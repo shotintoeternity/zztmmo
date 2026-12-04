@@ -588,7 +588,7 @@ The scripts in the corpus are short, ritualized, and voice-heavy:
   pickups get a rising jingle, refusals a falling one.
 - The writing voice is second-person, wry, and short — one or two lines per
   beat, exclamation-heavy, parentheticals for asides. Vendor-style menus use
-  `!label;text` choice lines (see TASKS.md M3.10's vendor fixture).
+  `!label;text` choice lines.
 
 ## 6. Color conventions worth copying
 

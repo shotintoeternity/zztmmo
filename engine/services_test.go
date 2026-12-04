@@ -1533,7 +1533,7 @@ func TestServicesTitleScreenRoutesServeAndRefuse(t *testing.T) {
 		t.Fatalf("/api/help = %q/%d lines, want the About text", help.Title, len(help.Lines))
 	}
 	for _, bad := range []string{
-		"/api/help?file=../TASKS.md",
+		"/api/help?file=../PARITY.md",
 		"/api/help?file=" + url.QueryEscape("../ABOUT.HLP"),
 		"/api/help?file=TOWN.ZZT",
 		"/api/help?file=",

@@ -56,7 +56,7 @@ func manifestScaffoldHandEdited(t *testing.T) []byte {
 		},
 		{
 			ID: "service.hand-added", Dimension: "service", Subject: "a row no deriver produces",
-			Contract: "E", Authority: "completed task contracts (TASKS.md); NOTES.md",
+			Contract: "E", Authority: "PARITY.md, the multiplayer contract",
 			Parity: "exact", Test: "TestDemo", Status: "pass",
 			Notes: "added by a later task, exactly as M16.7a added service.prompt-*",
 		},

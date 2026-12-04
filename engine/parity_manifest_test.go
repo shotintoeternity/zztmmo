@@ -4,11 +4,11 @@ package zztgo
 //
 // The manifest at fixtures/parity/manifest.json is the machine-readable half of
 // the feature-parity contract (PARITY.md). This file is its validator: it
-// derives the authoritative inventory of five *mechanical* surfaces from the
-// code at test time - checked tasks, element procs, ZZT-OOP words, protocol
+// derives the authoritative inventory of four *mechanical* surfaces from the
+// code at test time - element procs, ZZT-OOP words, protocol
 // message/event types, and HTTP routes - and proves the manifest carries
 // exactly one row for each, plus internal-consistency rules for the curated
-// dimensions. A newly added element/command/route/task therefore reddens the
+// dimensions. A newly added element/command/route therefore reddens the
 // build until a manifest row is added; it cannot be silently unlisted.
 //
 // TestParityManifest - the gate (runs under `go test ./...`).
@@ -82,9 +82,9 @@ var (
 	validContracts  = map[string]bool{"V": true, "P": true, "E": true, "out-of-scope": true}
 	validParity     = map[string]bool{"exact": true, "deviation": true}
 	validStatus     = map[string]bool{"pass": true, "unverified": true, "deviation": true, "gap": true, "out-of-scope": true}
-	mechanicalDims  = map[string]bool{"task": true, "element": true, "oop": true, "protocol": true, "route": true}
+	mechanicalDims  = map[string]bool{"element": true, "oop": true, "protocol": true, "route": true}
 	validDimensions = map[string]bool{
-		"task": true, "element": true, "oop": true, "protocol": true, "route": true,
+		"element": true, "oop": true, "protocol": true, "route": true,
 		"oop-structural": true, "input": true, "browser-mode": true, "service": true,
 	}
 )
@@ -497,7 +497,7 @@ func marshalParityManifest(m parityManifest) ([]byte, error) {
 }
 
 func dimOrder(dim string) int {
-	order := []string{"task", "element", "oop", "oop-structural", "input", "protocol", "route", "browser-mode", "service"}
+	order := []string{"element", "oop", "oop-structural", "input", "protocol", "route", "browser-mode", "service"}
 	for i, d := range order {
 		if d == dim {
 			return i
@@ -510,12 +510,11 @@ func dimOrder(dim string) int {
 // Inventory derivation
 // ---------------------------------------------------------------------------
 
-// buildParityRows returns the complete expected row set: five mechanically
+// buildParityRows returns the complete expected row set: four mechanically
 // derived dimensions plus the curated dimensions.
 func buildParityRows(t *testing.T) []parityRow {
 	t.Helper()
 	var rows []parityRow
-	rows = append(rows, deriveTaskRows(t)...)
 	rows = append(rows, deriveElementRows(t)...)
 	rows = append(rows, deriveOopRows(t)...)
 	rows = append(rows, deriveProtocolRows(t)...)
@@ -525,55 +524,6 @@ func buildParityRows(t *testing.T) []parityRow {
 	rows = append(rows, curatedBrowserModeRows()...)
 	rows = append(rows, curatedServiceRows()...)
 	return rows
-}
-
-// --- tasks: checked [x] boxes in TASKS.md, except the certification tasks ---
-
-func deriveTaskRows(t *testing.T) []parityRow {
-	t.Helper()
-	data := mustRead(t, "../TASKS.md")
-	re := regexp.MustCompile(`(?m)^- \[x\] \*\*(M(\d+)\.[0-9a-z]+)`)
-	var rows []parityRow
-	seen := map[string]bool{}
-	for _, m := range re.FindAllStringSubmatch(data, -1) {
-		id := m[1]
-		milestone := m[2]
-		// Inventory scope: every completed task outside milestone 16. That
-		// milestone is the certification itself and never a task row.
-		if milestone == "16" {
-			continue
-		}
-		if seen[id] {
-			continue
-		}
-		seen[id] = true
-		rows = append(rows, parityRow{
-			ID:           "task." + id,
-			Dimension:    "task",
-			Subject:      "Completed task " + id + " — its DoD still holds",
-			Contract:     taskContract(milestone),
-			Authority:    "TASKS.md " + id,
-			Parity:       "exact",
-			Status:       "unverified",
-			AssignedTask: "M16.20",
-			Notes:        "task-claim row; behavioral parity carried by the element/oop/protocol/input/service rows this task touched; reconciled at M16.20",
-		})
-	}
-	if len(rows) == 0 {
-		t.Fatal("no checked tasks parsed from TASKS.md")
-	}
-	return rows
-}
-
-func taskContract(milestone string) string {
-	switch milestone {
-	case "0":
-		return "V"
-	case "4", "7", "17":
-		return "P"
-	default:
-		return "E"
-	}
 }
 
 // --- elements: ElementDefs procs that differ from the defaults (reflection) ---
@@ -1003,7 +953,7 @@ func curatedServiceRows() []parityRow {
 			Dimension:    "service",
 			Subject:      it.subject,
 			Contract:     "E",
-			Authority:    "completed task contracts (TASKS.md); NOTES.md",
+			Authority:    "PARITY.md, the multiplayer contract",
 			Parity:       "exact",
 			Status:       "unverified",
 			AssignedTask: it.task,
