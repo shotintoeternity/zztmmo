@@ -10,8 +10,8 @@ row points at a test/fixture that does not exist.
 **Status of this milestone (M16.0):** this task defines the contract, the
 manifest, the validator, and the seeded deviation catalog. It records *no*
 oracle evidence — every `V`/`P` behavioral row is `unverified` and assigned to
-the later M16 task that will certify it. M16.0 is complete when the owner (and,
-when available, the advisor) approve the contract and deviation list below; the
+the later M16 task that will certify it. M16.0 is complete when the owner
+approves the contract and deviation list below; the
 independent oracle (M16.2) records no fixtures until then.
 
 ---
@@ -448,7 +448,7 @@ out-of-scope rows, on the platforms §6a covers. It does not mean bug-for-bug
 identity with vanilla ZZT in the abstract, and it is a claim about the tree at
 `95982bd`: it survives only as long as `make certify` keeps passing, which is
 why CI runs it on every push. One half of the gate was **waived rather than
-met** — the advisor's independent review of the oracle chain, for want of the
-tool since M16.0; `TestM1620OracleInputsMatchTheirPinnedHashes` and
+met** — an independent review of the oracle chain, never done since
+M16.0; `TestM1620OracleInputsMatchTheirPinnedHashes` and
 `TestM1620EveryOracleCaptureHasAPinnedScenario` are what mechanically stands in
 its place.

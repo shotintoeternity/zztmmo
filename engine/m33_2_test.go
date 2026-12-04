@@ -4,7 +4,7 @@
 // that matters is not the seven: it is that nothing said so. Five shipped
 // product changes each moved a surface an older suite drives, each added a
 // browser journey for itself, and none re-ran the suites it moved — because the
-// real-browser family is opt-in (CLAUDE.md rule 3, owner decision 2026-08-01).
+// real-browser family is opt-in (owner decision 2026-08-01).
 //
 // This file is the half of M33.2 that costs nothing. It runs in the everyday
 // `go test ./...`, launches no browser, reads no client source, and takes

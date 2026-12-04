@@ -3121,8 +3121,8 @@ function startBoardTransition(snapshot: SnapshotMessage) {
       old.set(i, { ch: cells[i].ch, color: cells[i].color });
     }
   }
-  // Local shuffle — presentation only, so Math.random is fine (CLAUDE.md rule 2
-  // governs the simulation, not the client).
+  // Local shuffle — presentation only, so Math.random is fine (the determinism
+  // rule governs the simulation, not the client).
   const order = shuffle(boardCellIndices(COLS, BOARD_COLS, ROWS), Math.random);
   boardTransition = createTransition(order);
   transitionOld = old;

@@ -204,7 +204,7 @@ func TestRandom(t *testing.T) {
 	}
 
 	// Reseeding reproduces the sequence exactly — determinism is the point
-	// of the seeded generator (CLAUDE.md rule 2).
+	// of the seeded generator.
 	RandomSeed(1)
 	for i, w := range want {
 		if got := Random(100); got != w {

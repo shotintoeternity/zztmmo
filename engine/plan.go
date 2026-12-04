@@ -24,7 +24,7 @@ import (
 // solvable (every key/flag is acquired before the door/gate it opens, and the
 // finale is reachable).
 //
-// Design decisions (advisor was unavailable 2026-07-10; recorded in NOTES.md):
+// Design decisions (2026-07-10; recorded in NOTES.md):
 //   - Reciprocity is enforced for directional edge exits only. A one-way edge
 //     A --E--> B is satisfied if B links back to A by the opposite edge OR by
 //     any passage/bidirectional link. LASTLITE returns village->cellar through a

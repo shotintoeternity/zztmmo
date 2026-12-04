@@ -49,7 +49,7 @@ their own name. It takes roughly 65 seconds.
 
 - `-count=1` matters. `go test` caches the Go driver, and the `.mjs` script is
   not a tracked dependency, so a cached pass can outlive the code it passed on.
-- Like the other real-browser suites the journey is **opt-in** (CLAUDE.md rule 3):
+- Like the other real-browser suites the journey is **opt-in**:
   without `ZZT_BROWSER=1` it declares a skip, and `make certify` requires it.
 - On failure each player's trace, screenshot and protocol transcript land in
   `engine/web/test-results/coop/`.

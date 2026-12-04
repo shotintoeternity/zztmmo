@@ -8,7 +8,7 @@
 // like resume.ts / modal.ts. The rendering half lives in main.ts's drawScreen.
 //
 // Presentation only: the shuffle uses a caller-supplied rng (Math.random in the
-// browser). CLAUDE.md rule 2 governs the simulation, not the client, so the
+// browser). The determinism rule governs the simulation, not the client, so the
 // order need not match the server's seeded TransitionTable.
 
 // The full-block glyph and its DOS colour, matching TransitionDrawToFill('\xdb',

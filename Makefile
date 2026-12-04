@@ -14,7 +14,7 @@
 # skip — is a failure rather than an expected state.
 #
 # `make browser` is the everyday half of that: the opt-in real-browser family and
-# nothing else around it. CLAUDE.md rule 3 sends client work here (M33.2).
+# nothing else around it. Client work runs it before a commit (M33.2).
 
 .PHONY: parity certify browser browser-only parity-report parity-canaries oracle-tools oracle-regen world
 
@@ -42,7 +42,7 @@ certify:
 BROWSER_PARALLEL ?= 3
 
 # The opt-in real-browser family, run on purpose (task M33.2). This is what
-# CLAUDE.md rule 3 means by "run the browser suites": it builds the client the
+# "run the browser suites" means: it builds the client the
 # suites load — a stale web/dist is the M18.0a failure, and the suites cannot
 # tell it from a working one — runs the client's own node unit suite, and then
 # runs the Go tests with the browser family requested rather than skipped. Ten
@@ -60,7 +60,7 @@ BROWSER_PARALLEL ?= 3
 # most of ten minutes, and `go test`'s default IS ten minutes — M33.1's run
 # finished with eight seconds to spare and M33.2's first run died on the wall
 # clock with a suite three seconds in. A timeout panic reads exactly like a
-# hung suite, so the margin is spent here rather than in the next executor's
+# hung suite, so the margin is spent here rather than in the next person's
 # afternoon (M33.3 carries the same fix to the certification run).
 browser:
 	cd engine/web && npm run build

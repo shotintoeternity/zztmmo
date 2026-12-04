@@ -105,7 +105,7 @@ func (g kitGive) apply(state *PlayerState) {
 // stored inventory is applied straight after its join, and would overwrite a
 // kit handed out at the join itself. Players are taken in PlayerID order and
 // the board's stats in stat order, so the result is deterministic and a replay
-// derives it from the same joins and transfers (CLAUDE.md rule 2).
+// derives it from the same joins and transfers.
 func (rm *RoomManager) settleArrivalKits() {
 	for _, id := range rm.playerIDs() {
 		player := rm.players[id]

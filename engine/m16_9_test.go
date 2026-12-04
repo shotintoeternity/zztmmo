@@ -711,7 +711,7 @@ func TestM169TickLockedAcceptanceRun(t *testing.T) {
 	if t.Failed() {
 		t.Logf("observed run: %s", m169MustJSON(got))
 		t.Log("a differing hash means the simulation this route produces changed. If that was intended, " +
-			"re-record with TICK_RUN_UPDATE=1 and justify it in the commit message (CLAUDE.md rule 3).")
+			"re-record with TICK_RUN_UPDATE=1 and justify it in the commit message.")
 	}
 }
 
@@ -775,7 +775,7 @@ func m169SaveTickRun(t *testing.T, run m169TickRun) {
 	t.Helper()
 	run.Note = "M16.9's tick-locked acceptance run: the per-room StateHash at each checkpoint of the route in " +
 		"engine/web/test/tick_locked.test.mjs, driven through a real browser with one input frame per server " +
-		"tick. Re-record only with TICK_RUN_UPDATE=1, and justify the change (CLAUDE.md rule 3)."
+		"tick. Re-record only with TICK_RUN_UPDATE=1, and justify the change."
 	data, err := json.MarshalIndent(run, "", "  ")
 	if err != nil {
 		t.Fatal(err)

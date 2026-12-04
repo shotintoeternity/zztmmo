@@ -142,7 +142,7 @@ func NoSound() {
 // Math functions
 
 // e.RandSeed is the engine's random-number state. It replaces Go's global
-// math/rand so simulation is deterministic and seedable (CLAUDE.md rule 2).
+// math/rand so simulation is deterministic and seedable.
 // The generator is Turbo Pascal's: the same LCG and Word-argument reduction
 // the original ZZT relied on, so e.Random() reproduces vanilla sequences.
 // ZZT-QUIRK: TP's e.Random(Range: Word) is (hi16(e.RandSeed) * Range) >> 16 with

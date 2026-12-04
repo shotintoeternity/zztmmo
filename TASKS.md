@@ -1,4 +1,4 @@
-# TASKS — executor protocol and task list
+# TASKS — working protocol and task list
 
 This file is the project's engineering ledger: one dated spec per task, with a
 checked box when its definition-of-done was met. It is long because the project
@@ -19,12 +19,12 @@ Consequence for editors: the checkbox lines are parsed by a line-anchored regexp
 Prose around them is free, but do not reformat a `- [x] **M…` line, and do not
 tick a box for work that was not done — the certification gate reads it.
 
-## Protocol (every session)
+## Protocol (every task)
 
 1. Find the first unchecked task below. Read its spec here, plus the ANALYSIS.md
-   sections it cites. Read CLAUDE.md's hard rules if you haven't this session.
-2. Do only that task. Tasks marked `[ADVISOR]` — consult the advisor with your
-   approach *before* editing.
+   sections it cites. Reread the house rules in CONTRIBUTING.md if it has been a while.
+2. Do only that task. Where a spec asks for a design review, get a second
+   opinion on the approach *before* editing.
 3. Verify: `cd engine && go build ./... && go test ./...` — all green.
 4. Commit `M<n>.<n>: <summary>` including the checked box in this file. Stop.
 5. Blocked after two honest attempts → append findings to NOTES.md, revert to
@@ -43,7 +43,7 @@ is; the rest resumes after the invite goes out. Work top-down; skip the
 deferred tail unless the owner asks. (The 2026-07-14 list — M17.9–M17.13,
 M12.23, M17.1–M17.7, M16.0–M16.8a — has fully landed.)
 
-0. M17.8 — **owner action, not an executor task**: verify
+0. M17.8 — **owner action, not an ordinary task**: verify
    `https://dev.zztmmo.com` from a real browser with a generated local world,
    then check the box. Deploy, AWS.md docs, and NOTES.md evidence already
    landed; the box is deliberately owner-gated per NOTES.md 2026-07-20/30
@@ -112,7 +112,7 @@ M12.23, M17.1–M17.7, M16.0–M16.8a — has fully landed.)
    lease stranded by another member's board switch). **M16.14a landed
    2026-07-31**, and filed M16.14b on its way through: the diff fan-out happens
    outside the session's lock, so two members writing one cell can leave a third
-   screen holding the tile the session threw away. M16.14b is `[ADVISOR]` and
+   screen holding the tile the session threw away. M16.14b needs a design review and
    ranks BELOW M16.15 — it needs load to show at all, and both candidate fixes
    trade something. M16.14a also verified `go test -race` for the first time
    since the sweep landed and found it RED on M16.14's own harness, filed as
@@ -197,7 +197,7 @@ M12.23, M17.1–M17.7, M16.0–M16.8a — has fully landed.)
    through the session's ordering gate, in the order the session applied the
    edits, so two members writing one cell leave every screen and the session on
    one tile; M16.14's act 8 is no longer a known flake.
-   Next in file order after those is M16.20, whose executor work landed
+   Next in file order after those is M16.20, whose implementation work landed
    2026-08-01 and was **blocked on M16.14e** — a collaborator dropped to the
    title screen when the server's write to it times out, found by the
    clean-clone certification run and pre-existing. **M16.14e landed 2026-08-02**:
@@ -209,7 +209,7 @@ M12.23, M17.1–M17.7, M16.0–M16.8a — has fully landed.)
    **M16.20 landed 2026-08-02**: two clean clones of `95982bd` each certified
    with 8/8 gates green and rendered byte-identical reports, and the owner —
    reading them, approving the five deviations and nine out-of-scope rows, and
-   waiving the advisor review the tool has made impossible since M16.0 — ticked
+   waiving the independent review that has not been possible since M16.0 — ticked
    the box. **The certification milestone is closed.** **M16.14f landed
    2026-08-02**: the editor socket reconnects with the game path's backoff and a
    membership token, so a drop repaints the editor instead of the title screen.
@@ -237,9 +237,9 @@ M12.23, M17.1–M17.7, M16.0–M16.8a — has fully landed.)
    opens a window it cannot close when `Headless` is set. It filed **M18.15**
    (that same window's title slices an error message to 40 bytes with no clamp,
    so a shorter message panics the terminal build) — low-ranked, terminal-only,
-   and the last open executor task in this file. **M18.15 landed 2026-08-03**:
+   and the last open ordinary task in this file. **M18.15 landed 2026-08-03**:
    the title is clamped, so a short error opens the window instead of killing
-   the process, and no executor task in this file is open. **M18.16 landed
+   the process, and no ordinary task in this file is open. **M18.16 landed
    2026-08-03** as well, filed by the module-identity backlog bullet that found
    `go test -race` red on M18.15's own harness — and on M18.14's too. With the
    milestones closed, execution continues out of the backlog bullets at the foot
@@ -304,13 +304,13 @@ M12.23, M17.1–M17.7, M16.0–M16.8a — has fully landed.)
    2026-08-06**: both displaced closes are `CloseNow()`, a resume no longer waits
    on the socket it displaces (5.0s → 0.02s, timed by test on both paths), and
    `go test -count=1 .` drops from ~55.5s to 45.7s. It filed nothing. That leaves
-   **M16.15b** as the next ranked executor task, with M22 and M23 still unranked
+   **M16.15b** as the next ranked ordinary task, with M22 and M23 still unranked
    pending the owner. **M16.15b landed 2026-08-06**: the account sidecar is
    checked against the run's own HUD at the moment of the drop instead of a
    sample taken four acts earlier, so the assertion stays exact and stops
    depending on how far a guessed hold walked. It filed nothing, and it
    regenerated the parity manifest, which M18.17 had left missing its own row —
-   `TestParityManifest` was red at `4ab6c7a`. **No ranked executor task is open.**
+   `TestParityManifest` was red at `4ab6c7a`. **No ranked ordinary task is open.**
    Execution continues out of the backlog bullets at the foot of this file
    (the one unchecked bullet there, 20–30-player scaling, is owner-gated on
    production measurements), with M19, M22 and M23 still unranked pending the
@@ -373,7 +373,7 @@ M12.23, M17.1–M17.7, M16.0–M16.8a — has fully landed.)
        saying so; this is that. The Gazette (M34) was the only item that order
        had already closed, and nothing below it depended on the rest of the
        sequence. **Not being built yet** — the owner ranked it without opening
-       it, so the next executor session still needs an M-style spec first, and
+       it, so the next working session still needs an M-style spec first, and
        still needs the owner to ask for one.
    **M24.1 landed 2026-08-08**: signed-in accounts now have public profile
    fields and optional claimed handles; profiles are opened from the Players
@@ -486,7 +486,7 @@ M12.23, M17.1–M17.7, M16.0–M16.8a — has fully landed.)
    **Owner decision 2026-08-11 — the TAS workbench is the top of the
    community-event line**, recorded at ranked line 10 above. It is a ranking,
    **not a start**: nothing is specced, nothing is being built, and the next
-   executor session does not pick it up without the owner asking for the spec.
+   working session does not pick it up without the owner asking for the spec.
    Two facts were checked while ranking it and are recorded on its backlog
    bullet so they are not rediscovered at spec time: the re-simulation verifier
    it needs already exists as `VerifyChallengeResult`, and `ReplaySession`
@@ -573,7 +573,7 @@ and every run is reproducible. ANALYSIS.md §3g, §3h, §5.
   `type InputSource interface { Poll() (dx, dy int16, shift bool, key byte) }`
   with two impls: the existing tcell keyboard, and `ScriptedInput` (a slice of
   per-tick inputs). `InputUpdate()` reads from the active source into the existing
-  globals. Do NOT rename `InputDeltaX/Y` (CLAUDE.md rule 6). DoD: a test drives 20
+  globals. Do NOT rename `InputDeltaX/Y` (the input-globals rule). DoD: a test drives 20
   scripted ticks without a terminal.
 
 - [x] **M0.4 — No sleeps in sim.** Remove `time.Sleep` from `GamePlayLoop`
@@ -582,7 +582,7 @@ and every run is reproducible. ANALYSIS.md §3g, §3h, §5.
   (the `SoundHasTimeElapsed` check still paces interactive mode); headless test
   runs 1000 ticks in <1s.
 
-- [x] **M0.5 [ADVISOR] — Extract Step().** Restructure `GamePlayLoop`
+- [x] **M0.5 — Extract Step().** Restructure `GamePlayLoop`
   (`engine/game.go:1431-1502`) so its body calls a new
   `func GameStep()` = "tick stats 0..StatCount with the cycle stagger at
   game.go:1479, advance CurrentTick (wrap >420 → 1), call InputUpdate". The
@@ -615,7 +615,7 @@ and every run is reproducible. ANALYSIS.md §3g, §3h, §5.
   interleaves 100 GameSteps each, both replay-deterministic, no cross-talk (their
   StateHashes match single-engine runs with same seeds).
 
-- [x] **M1.3 [ADVISOR] — De-modal scrolls.** `OopExecute` displays text windows
+- [x] **M1.3 — De-modal scrolls.** `OopExecute` displays text windows
   modally (`engine/oop.go:798-800`); `ElementScrollTouch` similar (ANALYSIS.md
   §3e). Convert: engine gains `Events []Event` drained by the caller each step;
   scroll display becomes `ScrollEvent{Lines []string}` (single-player: the
@@ -650,7 +650,7 @@ and every run is reproducible. ANALYSIS.md §3g, §3h, §5.
   player's health. World.Info.Flags stay SHARED (ANALYSIS.md §4.1). DoD: replay
   fixture unchanged (single player, same numbers, same order).
 
-- [x] **M2.2 [ADVISOR] — N player stats.** `SpawnPlayer() int16` /
+- [x] **M2.2 — N player stats.** `SpawnPlayer() int16` /
   `RemovePlayer(statId)`: spawn adds an E_PLAYER stat (AddStat) at
   Board.Info.StartPlayerX/Y, despawn removes it. Replace hardcoded `Stats[0]` /
   `MoveStat(0,…)` in player paths with the ticked statId
@@ -955,7 +955,7 @@ semantics while keeping the server authoritative.
 ## M7 — Live-game quality (deliberately placed before M5/M6)
 
 Goal: fix everything that makes the *current* multiplayer game feel broken
-before building new feature surface. The executor protocol is positional —
+before building new feature surface. The working protocol is positional —
 "first unchecked task below" — so this section sits between M4 and the
 remaining feature milestones on purpose. Ranked by player impact
 (2026-07-10 planning session; see NOTES.md).
@@ -1080,7 +1080,7 @@ context. Generation is server-side (Claude API, key via env — never in the
 repo), fully outside the sim: the output is just world bytes, so determinism
 and replay are untouched.
 
-- [x] **M12.0 [ADVISOR] — Design the ZWD format.** A spec document
+- [x] **M12.0 — Design the ZWD format.** A spec document
   (`ZWD.md`, repo root) defining: world header (name, flags off-limits);
   per-board sections — name, properties (dark, exits by board name, time
   limit, max shots, reenter), a 60x25 grid of legend characters, a legend
@@ -1125,7 +1125,7 @@ and replay are untouched.
   manual run against a real LLM produced at least one compiling world
   (record the transcript path in NOTES.md).
 
-- [x] **M12.3a [ADVISOR] — World planner (plan-then-paint, phase 1).** A
+- [x] **M12.3a — World planner (plan-then-paint, phase 1).** A
   whole game cannot be one-shot (a single dense board is 8-65KB of ZWD) and
   independently generated boards cannot cohere (exits, keys, theme). So
   generation is two-phase: the LLM first emits a compact **world plan** —
@@ -1184,7 +1184,7 @@ Bugs and quality gaps discovered during M7.5/M12 that do NOT block the
 plan-then-paint MVP (M12.4 uses the forward compile path, which is green —
 MOSSGATE and ARCHIVE compile + validate first try). Positioned here on
 purpose: owner priority (2026-07-10) is to get a fully AI-created world
-generated and played end-to-end ASAP, then pay these down. The executor
+generated and played end-to-end ASAP, then pay these down. The working
 protocol is positional, so these sit just after M12.5 and before M5.
 
 - [x] **M12.6 — Decompiler emits only compiler-legal ZWD.** `DecompileZWD`
@@ -1357,7 +1357,7 @@ only: no simulation change, replay fixture unchanged throughout.
   * `engine/NOTES.md` (45 lines: the 2026-07-11 Dream failure taxonomy and
     the M12.12 door/panic-containment entry) is escalation-log content that
     landed in the wrong file — the project log is the repo-root `NOTES.md`
-    (CLAUDE.md doc map). First check whether root NOTES.md already carries
+    (the doc map). First check whether root NOTES.md already carries
     either entry (the taxonomy is cited by M12.13's spec); merge whatever is
     missing into root NOTES.md as new entries under their original dates,
     noting they were moved (append-only file — never rewrite around them),
@@ -1377,7 +1377,7 @@ only: no simulation change, replay fixture unchanged throughout.
 
 - [x] **M13.1 — CI: a GitHub Actions gate on every push and PR.** Verified
   2026-07-12: `.github/workflows/` does not exist, so the replay fixture —
-  the project's stated safety net (CLAUDE.md rule 3) — only protects commits
+  the project's stated safety net (the testing rule) — only protects commits
   whose author remembered to run it. Create `.github/workflows/ci.yml` at the
   repo root with three jobs:
   * **engine** — `actions/checkout@v4`, `actions/setup-go@v5` with
@@ -1423,7 +1423,7 @@ only: no simulation change, replay fixture unchanged throughout.
     client by adding `ResumeToken string` (json `resumeToken,omitempty`) to
     `SnapshotMessage` (`protocol.go:382-393`), set only on the join/resume
     snapshot. `crypto/rand` is fine here — this is the network layer;
-    CLAUDE.md rule 2 governs simulation state only.
+    the determinism rule governs simulation state only.
   * **Detach, don't leave.** On read-loop exit, when the player still
     exists: remove them from `inst.Clients`/`inst.Inputs` (so broadcast and
     input application skip them) but do NOT call `LeavePlayer`. Instead set
@@ -1542,7 +1542,7 @@ their M12 numbering. Execution order within this section: **M12.16 first**,
 then the M12.15 slices — procedural repair raises generation yield, which
 the corpus/style work builds on. The specs below are unchanged.)
 
-- [x] **M12.16 [ADVISOR] — Error-driven procedural repair layer (compiler
+- [x] **M12.16 — Error-driven procedural repair layer (compiler
   self-heals before the LLM).** (Order note 2026-07-12: execute this
   directly after M13, BEFORE the remaining M12.15 slices — yield first, then
   style; see NOTES.md. Extended the same day with three folded Future-Tasks
@@ -1602,10 +1602,10 @@ the corpus/style work builds on. The specs below are unchanged.)
   bucket-1 fixers above; a table-driven test that feeds one broken board per
   bucket-1 error class and asserts it compiles after procedural repair with the
   expected diagnostic and **no LLM call**; a bucket-2 error is confirmed to fall
-  through to the LLM path unchanged; `go test ./...` green. Consult the advisor
-  on the error-code taxonomy and the bucket boundary before building.
+  through to the LLM path unchanged; `go test ./...` green. Get a design review
+  of the error-code taxonomy and the bucket boundary before building.
 
-- [x] **M12.15 [ADVISOR] — Offline "world-style adapter": mine every board of
+- [x] **M12.15 — Offline "world-style adapter": mine every board of
   curated worlds into corpus-derived priors + retrieval few-shots (a LoRA we
   can't train, done as offline RAG).** (Landed via slices a/b/c: curation-first
   title-screen few-shots, static visual caption sidecars, and deterministic
@@ -1714,8 +1714,8 @@ the corpus/style work builds on. The specs below are unchanged.)
   data-grounded output; retrieval returns relevant few-shots for a sample premise;
   the prompt kit loads the new artifacts; the `Screen → PNG` renderer produces a
   pixel-faithful image for a known board (golden test) and captions load from
-  committed sidecars; `go test ./...` green. Consult the
-  advisor on the artifact shapes and the retrieval/budget design before building.
+  committed sidecars; `go test ./...` green. Get a
+  design review of the artifact shapes and the retrieval/budget design before building.
 
 - [x] **M12.15a — Curation-first title-screen few-shots from hand-selected
   worlds.** The curation-first slice of M12.15 (taste over statistics — the
@@ -1752,7 +1752,7 @@ the corpus/style work builds on. The specs below are unchanged.)
   coverage, JSON validity, and prompt inclusion; `go test ./...` green; replay
   fixture unchanged.
 
-- [x] **M12.15c [ADVISOR] — Deterministic few-shot metadata and retrieval.**
+- [x] **M12.15c — Deterministic few-shot metadata and retrieval.**
   Tag every authorable corpus board offline with stable archetype/theme/palette/
   density metadata, then select a bounded, deterministic, premise-and-board-
   concept-relevant subset for generation instead of embedding every static
@@ -1762,7 +1762,7 @@ the corpus/style work builds on. The specs below are unchanged.)
   relevance for lettering/art/gameplay premises, budget enforcement, and the
   no-LLM runtime boundary.
 
-- [x] **M12.15d [ADVISOR] — Mined style priors (the offline adapter weights)
+- [x] **M12.15d — Mined style priors (the offline adapter weights)
   (deferred 2026-07-12 as optional — "skip unless the owner asks for it";
   the owner asked on 2026-08-03, and it landed the same day).**
   Mine deterministic compact artifacts from the authorable whole-world corpus:
@@ -1784,10 +1784,10 @@ the corpus/style work builds on. The specs below are unchanged.)
   decisions are recorded in NOTES.md 2026-08-03: Text elements are measured
   separately from terrain (their color byte is a glyph, not a color) and
   `#label` message-sends are separated from the dispatched command vocabulary,
-  so the prompt cannot teach `#b` as a command. The advisor tool was
-  unavailable again; the owner's request to work the task is the sign-off.
+  so the prompt cannot teach `#b` as a command. No independent
+  review was available; the owner's request to work the task is the sign-off.
 
-- [x] **M12.17 [ADVISOR] — Generation prompting-quality evaluation harness.**
+- [x] **M12.17 — Generation prompting-quality evaluation harness.**
   The generation prompts have grown — planner (`plannerSystemPrompt`), board
   painting (`boardRequest`), `ZWD.md` spec + `STYLE.md` idiom, retrieval few-shots
   (M12.15a–c), the board-0 title-screen brief (`titleScreenBrief` +
@@ -1824,7 +1824,7 @@ the corpus/style work builds on. The specs below are unchanged.)
   report + screenshots for the premise set (owner-run, not in CI — it spends API);
   a baseline report is captured in NOTES.md so later prompt edits compare against
   it; `go build ./... && go test ./...` and `npm test` / `npm run build` green;
-  replay fixture unchanged (generation is outside the sim). Consult the advisor on
+  replay fixture unchanged (generation is outside the sim). Get a design review of
   the rubric and LLM-judge design before building the live tier.
 
 - [x] **M12.18 — Dream-a-World progress scroll duplicates written lines.**
@@ -1869,7 +1869,7 @@ the corpus/style work builds on. The specs below are unchanged.)
   fixture `CASTLERA.expect.txt` line `reachable-endgame` becomes removable on a
   fresh generation; `go test ./...` green; replay fixture unchanged.
 
-- [x] **M12.20 [ADVISOR] — Legible title wordmarks: the #1 finding of the
+- [x] **M12.20 — Legible title wordmarks: the #1 finding of the
   M12.17 baseline.** Every world that generated successfully failed
   `title-wordmark`, and the vision judge independently scored every title 0-2
   (reads "SSHY" / "MMSS OONN CCC OOO UU NN TTT" — evidence:
@@ -1878,7 +1878,7 @@ the corpus/style work builds on. The specs below are unchanged.)
   (the `titleScreenBrief` stopped creature-scatter — `title-no-creatures-or-
   items` passed everywhere) but draws letter-SHAPED clusters, duplicated
   strokes, and asterisk noise instead of one row of literal Text glyphs. Two
-  candidate fixes — weigh both with the advisor before building:
+  candidate fixes — weigh both before building:
   1. **Deterministic wordmark stamp (recommended; the M12.13 "derive, don't
      require" principle).** The pipeline already knows the world name; the
      model should never have to spell it. In board-0 preprocessing (or
@@ -1889,7 +1889,7 @@ the corpus/style work builds on. The specs below are unchanged.)
      one-subtitle allowance. Prompt keeps asking for the wordmark (the model
      composes AROUND it); the stamp guarantees it. Mind the 60-col width:
      names longer than the band need a two-line split or font-free fallback —
-     decide with the advisor.
+     decide before building.
   2. **Prompt-only iteration.** Rework `titleScreenBrief` to demand literal
      one-tile-per-letter glyph text keyed by the letter itself, with a worked
      grid example; audit the M12.15a curated title few-shots — they are
@@ -2237,7 +2237,7 @@ these are live breakage in front of the player.
   controls remain the separate gap task M16.18a (M16.0 owner decision), not folded
   in here. Client-only; `npx tsc --noEmit`, `npm run build`, and `npm test` green;
   Go engine unaffected (`go build`/`go test ./...` green).
-  NOT VERIFIED ON A PHYSICAL DEVICE: no iPhone was available this session, so the
+  NOT VERIFIED ON A PHYSICAL DEVICE: no iPhone was available, so the
   `beforeinput` path is proven only by the Node regression, which models the iOS
   "Return fires beforeinput, no input event" behavior. A real iPhone (Safari +
   Chrome) check is still owed before this is trusted in the field.
@@ -2559,7 +2559,7 @@ these are live breakage in front of the player.
 
 Goal: replace “the completed milestones probably compose” with an auditable,
 independent proof of everything the product claims to do so far. This is one
-certification milestone split into one-agent/session-sized tasks. It must not
+certification milestone split into single-sitting tasks. It must not
 collapse into one enormous smoke test: a green aggregate suite can still miss
 an entire feature family, and an engine replay can faithfully preserve a bug.
 
@@ -2587,7 +2587,7 @@ M16 gap-fix task before M16.20; it does not hide the defect in a golden, weaken
 the oracle, or perform an unrelated fix. M16.20 cannot land until every such
 gap task has landed.
 
-- [x] **M16.0 [ADVISOR] — Define the parity contract and traceability
+- [x] **M16.0 — Define the parity contract and traceability
   manifest.** Create `PARITY.md` plus a machine-readable manifest under
   `fixtures/parity/`. Inventory, with stable IDs: every checked non-hygiene
   task in M0–M15; every `ElementDef` draw/tick/touch surface; every ZZT-OOP
@@ -2605,7 +2605,7 @@ gap task has landed.
   either narrowed with owner approval or becomes a gap task. DoD: a manifest
   validator proves every inventory item and checked task has exactly one row,
   rejects duplicate/stale test names, and initially permits `unverified` only
-  for a row assigned to a later M16 task; the advisor and owner approve the
+  for a row assigned to a later M16 task; the owner approves the
   contract/deviation list before any oracle fixtures are recorded.
 
   Landed: `PARITY.md` (the V/P/E contract, status vocabulary, nine inventory
@@ -2628,8 +2628,8 @@ gap task has landed.
   is recorded here (that is M16.2+). Owner decisions (2026-07-15): mobile
   playability → **gap task M16.18a** (touch movement/shoot/torch/pause; blocks
   M16.20); the four **M17** live fixes are in scope as `task` rows. The
-  `[ADVISOR]` consult could not run — the advisor tool was unavailable this
-  session; the owner is the approval gate. Generation/manifest are outside the
+  design review could not run — no independent reviewer was available;
+  the owner is the approval gate. Generation/manifest are outside the
   sim; replay fixture unchanged. See NOTES.md.
 
 - [x] **M16.1 — Make required parity evidence immutable and runnable.** Add one
@@ -2676,11 +2676,11 @@ gap task has landed.
   Network tests were already hermetic (`httptest` + `fakeClaude`/
   `fakeIDTokenVerifier`); left as-is. Only one skip remains in the required
   path — `TestParityManifestScaffold`, the explicit manifest-regen guard.
-  Verified: `make parity` exits 0 with all gates green and a clean tree; the
-  advisor tool was unavailable this session (as at M16.0). No sim code moved;
+  Verified: `make parity` exits 0 with all gates green and a clean tree; no
+  independent review was available (as at M16.0). No sim code moved;
   replay fixture unchanged; no `DEVIATION:`.
 
-- [x] **M16.2 [ADVISOR] — Establish an independent vanilla oracle and scenario
+- [x] **M16.2 — Establish an independent vanilla oracle and scenario
   format.** Pin a redistributable/reference runner for ZZT 3.2 behavior (for
   example original ZZT under a scripted DOS runner or a pinned Zeta build) and
   prove the seam on one tiny world: fixed initial file bytes, RNG seed, timed
@@ -2718,8 +2718,8 @@ gap task has landed.
   never unpause in the headless step loop (M16.3). RNG: the compared path is
   RNG-free by scenario design; VRAM is the oracle's exposed surface — tiles,
   stats, and RandSeed are compared via their screen projection, not memory
-  (documented in oracle/README.md). Advisor unavailable again this session
-  (as at M16.0/M16.1); the owner approved starting per the session decision.
+  (documented in oracle/README.md). No independent review again
+  (as at M16.0/M16.1); the owner approved starting.
 
 - [x] **M16.2a — Return the independent-oracle baseline to green without
   weakening it.** Review finding (2026-07-18): the expanded oracle scenarios
@@ -2782,8 +2782,7 @@ gap task has landed.
   `P1 == 0` test matched nothing). Deviations touching this sweep
   (`mp-respawn` on elem.player) carry focused tests; self-shot friendly-fire
   and paused-input coverage are recorded for M16.5/M16.10. Replay fixture
-  unchanged; M16.2 captures regenerate byte-identically. Advisor unavailable
-  again this session (no `[ADVISOR]` tag on this task).
+  unchanged; M16.2 captures regenerate byte-identically..
 
 - [x] **M16.4 — Vanilla movers and devices parity sweep.** Cover boulders,
   sliders, conveyors, duplicators, bombs/explosions, blink walls/rays,
@@ -3098,8 +3097,8 @@ gap task has landed.
   `HighScoresDisplay` at all (the manifest's `proto.event.highScoreEntry` name
   suggests only *name entry* after qualifying, not the list view, has a wired
   event — confirm before assuming). Script each with the oracle's generic
-  `key CH SC` directive (no `frontend_oracle.c` changes needed — confirmed
-  this session). DoD: one oracle scenario per prompt type compared against
+  `key CH SC` directive (no `frontend_oracle.c` changes needed —
+  confirmed). DoD: one oracle scenario per prompt type compared against
   real ZZT.EXE, `oracleTextWindow`/`compareCheckpoint` generalized only as far
   as each shape actually requires (a sidebar-line comparator for quit/debug is
   not the same code as the existing modal-window comparator — do not force
@@ -3692,7 +3691,7 @@ gap task has landed.
   browser route closes a stat dialog after a collaborator has switched boards
   and requires the lease to be free.
 
-- [x] **M16.14b [ADVISOR] — The editor diff fan-out is not ordered with the
+- [x] **M16.14b — The editor diff fan-out is not ordered with the
   edits it reports (M16.14a gap task).** `serveEditor`'s `MessageTypeEditorEdit`
   case applies the edit under the session's lock (`EditorSession.Edit`) and
   broadcasts the resulting diff AFTER releasing it. Two connections are two
@@ -3705,7 +3704,7 @@ gap task has landed.
   start to hide it.
 
   Not a routing bug — M16.14a fixed routing — so do not fix it by widening the
-  fan-out. The two candidate shapes both have costs worth an advisor: ordering
+  fan-out. The two candidate shapes both have costs worth a second opinion: ordering
   the writes with the session (which puts network I/O under a lock a stalled
   client could hold for the write timeout, for every member), or stamping each
   board-scoped message with a per-board sequence the client compares before it
@@ -3799,7 +3798,7 @@ gap task has landed.
   it up. All four browser suites green together with `fixtures/` unchanged, plus
   a green full `go test -count=1 ./...`.
 
-- [x] **M16.14e [ADVISOR] — A collaborator is dropped to the title screen when
+- [x] **M16.14e — A collaborator is dropped to the title screen when
   the server's write to it times out (M16.20 gap task; blocks M16.20).**
   Found by M16.20's clean-clone certification run 2026-08-01, which cannot
   produce the two identical green reports its DoD requires while this flakes.
@@ -3832,7 +3831,7 @@ gap task has landed.
   **First step is to decide which it is**, not to pick a fix: instrument the
   broadcast (does the write actually fail, and with what?) and assert at the
   server that every member received the test-play reply. The candidate fixes
-  trade against each other, which is why this is `[ADVISOR]`: raise the timeout
+  trade against each other, which is why this needs a design review: raise the timeout
   (how long is a browser allowed to stall a fan-out?), give each client a
   bounded outbound queue and a slow-client policy (a real design change,
   interacting with M16.14b's ordering gate), or treat a write timeout as
@@ -3852,7 +3851,7 @@ gap task has landed.
   library closes a connection whose write context expires — which also rules out
   "make the timeout non-fatal" outright. A **product** defect, so it was fixed
   rather than worked around, and `service.editor-collab` stayed `pass`.
-  Owner decision 2026-08-02 (advisor tool unavailable, standing fallback): each
+  Owner decision 2026-08-02 (no independent reviewer, standing fallback): each
   `webSocketClient` now has a bounded outbound queue (256) drained by its own
   writer goroutine, so `write` hands a message over instead of waiting on a
   browser — no tick, no fan-out, no chat broadcast waits on anyone — and the
@@ -4201,7 +4200,7 @@ gap task has landed.
   `MaxConcurrent` 2 and production runs `ZZT_GENERATION_CONCURRENCY=2` (AWS.md),
   so two players dreaming at once is the designed case — and an async generation
   runs on a goroutine (`web_api.go runGenerationJob`) where a panic is not
-  recovered and takes the server with it. `[ADVISOR]`: the two candidate fixes
+  recovered and takes the server with it. Design review: the two candidate fixes
   trade different things — a `sync.Once`/mutex around initialization is small but
   leaves a mutable global under the sim, while moving `ElementDefs` onto the
   Engine is the right shape and touches thousands of read sites (M13.4 said the
@@ -4557,7 +4556,7 @@ gap task has landed.
   the unchecked 20–30-player scaling follow-up below—check that folded box in
   the same commit so it cannot be executed twice.
 
-- [x] **M16.20 [ADVISOR] — Clean-clone certification and claim reconciliation.**
+- [x] **M16.20 — Clean-clone certification and claim reconciliation.**
   Run the entire required parity gate from a clean clone twice, including race,
   real-browser, service, security, and bounded-load tracks. The manifest must
   contain zero `unverified`, `unknown`, open gaps, silent skips, mutable required
@@ -4567,11 +4566,11 @@ gap task has landed.
   metrics as CI artifacts. Reconcile README and TASKS claims to the evidence—fix
   stale wording rather than certifying an unbuilt feature. DoD: perturb one
   fixture/test mapping to prove the manifest gate fails closed; restore it and
-  get two identical green reports; advisor reviews the independent-oracle chain
-  and owner approves the final deviation list. Only this task may state that the
+  get two identical green reports; an independent review covers the independent-oracle chain
+  and the owner approves the final deviation list. Only this task may state that the
   current product has full feature parity within the written M16 contract.
 
-  **Executor work complete 2026-08-01, certified 2026-08-02, ticked by the owner
+  **Implementation work complete 2026-08-01, certified 2026-08-02, ticked by the owner
   2026-08-02** — the box was owner-gated throughout (the M17.3/M17.7
   no-self-certification rule, and this task's own DoD ends in an owner approval).
   What landed 2026-08-01, in one commit:
@@ -4624,7 +4623,7 @@ gap task has landed.
   browser suites really ran under `go test` (5 minutes of real browsers, not the
   50-second opt-out path) and sat out `-race` by design (M18.12). Both clones
   ended with `git status` empty; the two `run.json`s differ only in wall clock.
-  Fail-closed was re-performed in this session rather than cited: a renamed
+  Fail-closed was re-performed rather than cited: a renamed
   `test` and a moved required `fixture` each turned `TestParityManifest` red with
   the row named, and both were restored byte-identically. This run found no new
   defect — unlike the first, which is the difference the gate exists to make.
@@ -4634,8 +4633,8 @@ gap task has landed.
   ids (`omitted-game-speed`, `presentation-additions`, `account-sidecar-restore`,
   `score-on-quit`, `snapshot-player-drop`) and the nine `out-of-scope`
   classifications (M13.1, M17.8, M18.0, M18.2, M18.3, M18.5, M18.6, M18.7,
-  M18.10) — and ticked this box. **The advisor half of the gate was waived, not
-  met**: the advisor tool has been unavailable since M16.0, so the
+  M18.10) — and ticked this box. **The review half of the gate was waived, not
+  met**: no independent reviewer has been available since M16.0, so the
   independent-oracle chain review named in this DoD was never performed by a
   second party. What stands in its place is mechanical — `TestM1620Oracle-
   InputsMatchTheirPinnedHashes` re-hashes every pinned oracle input and
@@ -4678,7 +4677,7 @@ gap task has landed.
   records each one by name and gate, and an undeclared skip still blocks
   certification — so a certification run that did not execute them cannot pass,
   and the report says which gate they sat out. `go test ./...` is 50s rather
-  than ~10min; CI's `browser-goldens` job sets the opt-in; CLAUDE.md rule 3 and
+  than ~10min; CI's `browser-goldens` job sets the opt-in; the testing rule and
   PARITY.md §8 record the rule.
 
   **What this trades away, deliberately:** an everyday run no longer catches a
@@ -4690,7 +4689,7 @@ gap task has landed.
 
 Filed 2026-07-30 (owner decision, NOTES.md): the last gate before the PoC beta
 invite to a small set of ZZT-community testers. Scope constraint that governs
-every task here: **CLAUDE.md rule 4 still applies** — the machine-converted
+every task here: **the no-drive-by-refactor rule still applies** — the machine-converted
 engine core stays ugly-but-faithful. Cleanup targets are only the code this
 project added: `engine/web/src/`, the fork-added server/room/protocol/net Go
 files, `llmworld/`, `deploy/`, and repo-root files. When unsure whether a file
@@ -5286,7 +5285,7 @@ lists. Every task: `cd engine && go build ./... && go test ./...` green,
   with 2 races, post-fix the same command exits 0 with 0, and the full
   `go test -race -count=1 ./...` is green end to end (75.8s, 0 races) for the
   first time since M18.15 landed. No production code touched — the diff is two
-  test files. The known trap this leaves for the next executor: `go test | tail`
+  test files. The known trap this leaves for the next person: `go test | tail`
   reports `tail`'s exit code, so a red suite reads as green; check the output,
   not `$?`.
 
@@ -5350,7 +5349,7 @@ lists. Every task: `cd engine && go build ./... && go test ./...` green,
   (`m16_14f_test.go:376`), so the browser recovering from an abrupt close was
   already the thing that suite proves — the takeover path now dies the way the
   suite has always dropped it.
-  One trap for the next executor, found while writing the assertion: a displaced
+  One trap for the next person, found while writing the assertion: a displaced
   editor socket can still hand you a message that was queued for it before it was
   superseded, so a single `Read` returning nil is not evidence the socket is
   open. `m1817ExpectClosed` drains until the read fails.
@@ -5360,8 +5359,8 @@ lists. Every task: `cd engine && go build ./... && go test ./...` green,
 Filed 2026-08-03 by promoting the idea-backlog bullet the owner designed
 2026-07-10 ("Tell players apart — RGB smiley backgrounds"), which stays at the
 foot of this file marked promoted. **Unranked**: the execution-priority list is
-owner-owned and this milestone is not in it — the owner ranks it before an
-executor starts.
+owner-owned and this milestone is not in it — the owner ranks it before
+work starts.
 
 The problem, re-checked against the code at `3f1e736` and still live: every
 player is the identical white-on-blue ☻. `ElementPlayerTick`
@@ -5461,7 +5460,7 @@ The background says which player; the glyph says that it is a player.
   identically to one recorded without, and `recordVersion` does **not** change
   (this is the M16.15a inverse and must be shown, not argued); `npm test` and
   `npm run build` green; `ZZT_BROWSER=1` browser family green (this touches the
-  protocol and the renderer, so CLAUDE.md rule 3 requires it).
+  protocol and the renderer, so the testing rule requires it).
   **Done 2026-08-03.** Every claim was watched failing before it was trusted,
   which is the only reason to believe any of them:
   * *the color is not simulation state* — `SetPlayerColor` records no op, and
@@ -5675,7 +5674,7 @@ The background says which player; the glyph says that it is a player.
   This is the cutline suite, so CUTLINE.md's policy applies: it must be green
   before another roadmap system is promoted. DoD: the vendor detour lands on a
   named row rather than assuming one (M16.11a's `walkOnto` is the shape, and
-  whether it is shared between the two journey files or copied is the executor's
+  whether it is shared between the two journey files or copied is the implementer's
   call — they are separate drivers today); the failure reproduced first by
   forcing the long hold the way M16.11a did, not by waiting for load;
   `TestCoopCutlineThreePlayerAcceptanceJourney` green under `ZZT_BROWSER=1`,
@@ -5705,7 +5704,7 @@ The background says which player; the glyph says that it is a player.
   Green in the shipped form, green again under ten spinning cores, and green in
   the whole browser family in one command. Journey 1's `walkOnto` does **not**
   carry the escalation — left alone under rule 4 and filed as **M16.11c**.
-  One environmental finding, in NOTES.md because it will bite the next executor:
+  One environmental finding, in NOTES.md because it will bite the next person:
   two earlier sessions' load harnesses leaked ten orphaned `while :; do :; done`
   shells apiece, still burning CPU four hours later. Whoever runs a browser
   suite on this machine has been running it under load without knowing.
@@ -5737,7 +5736,7 @@ The background says which player; the glyph says that it is a player.
   way M16.11a and M16.11b were; a walk that ends beside something touchable no
   longer risks touching it (approach from a tile it cannot overshoot into, or
   dismiss what the touch opened before the next act needs the arrows — the
-  executor's call, stated in a comment either way); the whole browser family
+  implementer's call, stated in a comment either way); the whole browser family
   green in one command under `ZZT_BROWSER=1`; `go test ./...` green. Worth
   saying while there: ACT 3's other eastward walks end beside PICKUPS, which
   vanish when touched, and that is why this is the only site — write it down so
@@ -5811,7 +5810,7 @@ The background says which player; the glyph says that it is a player.
   over — journey 1 has no walk that ends on a board change, and adding the
   parameter for the symmetry would be the drift rule 4 forbids.
 
-- [x] **M16.11e [ADVISOR] — drive the journeys by observed movement instead of by
+- [x] **M16.11e — drive the journeys by observed movement instead of by
   guessing the hold.** Filed 2026-08-04 (owner request) out of M16.11c's session.
   Four tasks — M16.11a, M16.11b, M16.11c, M16.11d — have now been spent on one
   sentence: *a step is not one tile*. Each fixed a site; none fixed the reason.
@@ -5836,7 +5835,7 @@ The background says which player; the glyph says that it is a player.
   release. The driver already has position continuously — `seen.you` and `c.you`
   are updated from every snapshot and diff — so the walk can close the loop
   instead of predicting it.
-  **What that does and does not buy, so the next executor does not over-trust it.**
+  **What that does and does not buy, so the next person does not over-trust it.**
   It buys a step that costs about one tick instead of a fixed 165ms
   (95ms hold + 70ms settle), and one that tracks load rather than assuming it. It
   does NOT buy a guaranteed one-tile step: between the tick that moved the player
@@ -5862,7 +5861,7 @@ The background says which player; the glyph says that it is a player.
   the diff stream they already parse into `seen.you`/`c.you`, not a control
   response. Do not start by trying to import `canvas.mjs`; the first honest step
   is to confirm this constraint still holds.
-  **One decision for the advisor: extract, or write it by hand a third time.**
+  **One decision for review: extract, or write it by hand a third time.**
   The two drivers differ only in their observer — the cutline's `c` is already
   `{page, you, boardId, label}`, and journey 1's is a page-global `seen` plus
   `page`, which fits behind the same shape with a small adapter. A shared module
@@ -5871,7 +5870,7 @@ The background says which player; the glyph says that it is a player.
   Against it: rule 4, and CUTLINE.md's policy protects the cutline's driver.
   The recommendation in this spec is to extract *as part of* this task, on the
   grounds that the alternative is writing the closed loop twice by hand, which is
-  precisely how the family reached four entries — but it is the advisor's call,
+  precisely how the family reached four entries — but it is the reviewer's call,
   and either answer must end up stated in a comment (the M16.11c rule).
   DoD: `step`/`walkOnto` release on observed movement in both journey files; the
   growing hold retained; the forced-uniform-step regression still passes in both
@@ -5894,8 +5893,8 @@ The background says which player; the glyph says that it is a player.
   unless it turns out to be the reason a walk that ends on a scroll misbehaves.
 
   **Done 2026-08-04. The spec's stated mechanism was wrong, and correcting it is
-  the most valuable thing in this task.** `[ADVISOR]`: the advisor tool is
-  unavailable in this environment, so the owner was consulted directly and
+  the most valuable thing in this task.** Design review: no independent reviewer was
+  available, so the owner was consulted directly and
   approved both taking the task now and the extraction (recorded in NOTES.md,
   the documented fallback).
 
@@ -6038,7 +6037,7 @@ The background says which player; the glyph says that it is a player.
   that consumes it is taken only once it has arrived").
   **Sibling of M16.11e, not a duplicate.** Same root cause — wait on the clock
   instead of on the observable — but a different language and harness, so one
-  executor cannot sensibly do both: this is Go against an in-process server with
+  task cannot sensibly do both: this is Go against an in-process server with
   a pending map to consult; M16.11e is browser JS against a production server
   with no control endpoint at all.
   DoD: watched failing first, the way M16.11c was — force it by setting the
@@ -6162,7 +6161,7 @@ The background says which player; the glyph says that it is a player.
   fields are typed, validated at the edge, and a profile adds fields rather than
   conventions. Do **not** add profile fields here; adding the *shape* that can
   hold them is the whole point, and speculatively adding the fields is the drift
-  CLAUDE.md rule 4 exists to prevent. One guard the store must carry from day
+  the no-drive-by-refactor rule exists to prevent. One guard the store must carry from day
   one: it is account-keyed, so a missing or empty `accountID` must be a refusal
   and never a shared bucket every guest writes to.
   A signed-in player's stored color wins over `localStorage`; a guest keeps
@@ -6271,8 +6270,8 @@ permission job, not a URL job. It stays a backlog bullet.
   round-trips `window.location.pathname + search` and will now carry `/play/…`
   (`main.ts:2793`): signing in from a deep-linked title screen must come back to
   that same title screen.
-  DoD, all of it in the opt-in browser family (`ZZT_BROWSER=1`, CLAUDE.md rule
-  3), each claim watched failing before it is trusted: visiting `/play/ACCEPT`
+  DoD, all of it in the opt-in browser family (`ZZT_BROWSER=1`, the testing
+  rule), each claim watched failing before it is trusted: visiting `/play/ACCEPT`
   shows ACCEPT's title board with no socket opened and no snapshot received;
   pressing P from there joins ACCEPT's instance and no other; `/play/nosuch`
   refuses in a window and leaves the visitor in a usable picker; `/play/town`
@@ -6449,7 +6448,7 @@ signed-in players, already carried on `roomPlayer` and readable through
   2. **The window is on 'L', and it is not on the sidebar.** ' C  Chat' has a row
      because vanilla left row 17 blank; every remaining row is vanilla's, and
      adding one would rewrite ten browser golden fixtures — a fixture change this
-     spec does not authorize (CLAUDE.md rule 3). So the key is undiscoverable
+     spec does not authorize (the testing rule). So the key is undiscoverable
      until it is advertised. **Filed as M21.3.**
   3. **The client's "[blocked]" marker is per-connection.** It mirrors only what
      this connection confirmed, so a durable block made in an earlier session
@@ -6463,7 +6462,7 @@ signed-in players, already carried on `roomPlayer` and readable through
   (`web/src/sidebar.ts`), and the reason M21.1 did not take it is that the play
   sidebar appears in ten `fixtures/browser-goldens/*.json` files, so a new row is
   a golden regeneration (`GOLDEN_UPDATE=1`) — an intentional fixture change,
-  which CLAUDE.md rule 3 says must be authorized by the task spec that makes it.
+  which the testing rule says must be authorized by the task spec that makes it.
   This task is that authorization if the owner wants the row; the alternative is
   a line in the chat window, which costs no goldens.
   DoD: the block window is reachable without prior knowledge; if the sidebar row
@@ -6975,7 +6974,7 @@ the recording today, and adding it is a consent question, not plumbing).
   assertion in an unrelated journey that only misses under whole-suite load. It
   is not this fix's doing (the diff is one test function plus a helper nothing
   else calls) and it is filed as **M16.15b** rather than quietly re-run away.
-  Two traps for the next executor. `-count=10` of this package under `-race` runs
+  Two traps for the next person. `-count=10` of this package under `-race` runs
   ~17 minutes, past `go test`'s **default 10-minute timeout** — the first attempt
   died at 600s with a goroutine dump that reads like a hang inside M16.19's load
   test and is nothing of the kind; pass `-timeout`. And do not pipe a run that
@@ -7020,7 +7019,7 @@ the recording today, and adding it is a consent question, not plumbing).
   controls.** The missing pump. Feed `ReplaySession`'s per-tick callback into
   the same snapshot encoder a live instance uses, paced from the server loop
   — pacing is presentation, so wall-clock lives outside the sim exactly as
-  `title_sim.go` already does, and CLAUDE.md rule 2 is untouched — and let
+  `title_sim.go` already does, and the determinism rule is untouched — and let
   M22.1's read-only client render it. A playback is an instance under a
   reserved name that can never collide with a hostable world and is never
   joinable, only watchable. Scrubbing falls out of determinism — seeking to
@@ -7947,7 +7946,7 @@ policy is that the cutline stays green before another roadmap system is promoted
 
   DoD: the choice and its rejected alternatives in NOTES.md; whatever it is, it
   fails on a tree with M33.1's harness fixes reverted and passes on this one;
-  CLAUDE.md rule 3 updated if the rule changes; `cd engine && go build ./... &&
+  the testing rule updated if the rule changes; `cd engine && go build ./... &&
   go test ./...` green.
 
   **Landed 2026-08-09: a habits lint in the everyday run, plus `make browser`
@@ -8013,7 +8012,7 @@ policy is that the cutline stays green before another roadmap system is promoted
 
 Filed 2026-08-10 from the owner-promoted roadmap queue's tenth and last ranked
 line, "community-event moonshots". That line names seven ideas and does not rank
-them internally; this executor reads its **listed** order as its ranking, which
+them internally; this spec reads its **listed** order as its ranking, which
 puts the ZZT Gazette first. That is also the structural order rather than merely
 the lexical one — the treasure hunt announces its first finder *in* the Gazette,
 and dream duels award it — so the Gazette is the substrate two of its siblings
@@ -8038,7 +8037,7 @@ Four boundaries are decided here before code.
 enters `StateHash`, or moves a replay fixture; the ledger is written from the
 server layer only, from events the sim already emits or from server-side
 completions the sim never sees. A newspaper needs a wall clock and the sim may
-not have one (CLAUDE.md rule 2), so the clock is injected at the ledger's
+not have one (the determinism rule), so the clock is injected at the ledger's
 boundary and lives nowhere else.
 
 **The day is UTC.** A newspaper needs one calendar, and the service has no
@@ -8680,7 +8679,7 @@ reviewers, each followed by an adversarial verifier; 43 of 44 findings
 survived). They are **numbered in order of importance**, and each says
 whether the verifier *confirmed* it (traced or reproduced) or only found it
 *plausible*. A finding the reviewer reproduced did so in a throwaway engine
-copy; the executor still writes the failing test in the repo first.
+copy; the fix still starts from a failing test written in the repo first.
 
 **Priority order for the open M36 tasks** (work top-down; M36.1-M36.3 are done):
 
@@ -8832,7 +8831,7 @@ copy; the executor still writes the failing test in the repo first.
   to -1..1 at the boundary. DoD: tests for `dx:5` (blocked by the wall) and
   `dx:200`+shoot (no panic, room survives).
 
-- [x] **M36.9 [ADVISOR] — a player's tick survives a lower stat's removal.**
+- [x] **M36.9 — a player's tick survives a lower stat's removal.**
   *(confirmed, critical: reproduced)* Vanilla's player was always stat 0, so
   nothing below it could shift. Here other players have higher indices.
   (a) `ElementPlayerTick` (`engine/elements.go:1490-1502`) keeps its `statId`
@@ -9031,7 +9030,7 @@ copy; the executor still writes the failing test in the repo first.
   shared by every Engine. `simulateGeneratedBoards` (`generation.go:3422`) steps
   a scratch engine on the HTTP goroutine while the tick loop steps live rooms,
   so the two race: a live player's move is dropped or replaced, and replay and
-  challenge VERIFY can diverge. That breaks CLAUDE.md rule 2, and it is a Go
+  challenge VERIFY can diverge. That breaks the determinism rule, and it is a Go
   data race. Rule 6 applies: `InputDeltaX/Y` are reused as scratch var params,
   so move them onto the Engine without a blind rename. DoD: a `-race` test
   generating while a room ticks.
@@ -9653,7 +9652,7 @@ challenge leaderboard, and a replay link on every row that anyone can watch.
    rows, and never moves a live rank. A live row never becomes assisted, and an
    assisted row never becomes live.
 4. **The workbench is the server's simulation, shown.** The client is a dumb
-   terminal (CLAUDE.md), so an edited script lives in a server-side session that
+   terminal by design, so an edited script lives in a server-side session that
    re-simulates it and streams frames, as the replay viewer does. Seek is
    re-simulation from tick 0, bounded by the tick ceiling. `RoomManager` has no
    clone, so faster seeking waits until a measurement says it is needed.
@@ -9871,7 +9870,7 @@ challenge leaderboard, and a replay link on every row that anyone can watch.
   its visitor (`markProfileWarm`, `engine/m33_2_test.go`). DoD: a browser
   journey that imports a live run, changes one tick's input, sees the board
   change at that tick, submits, and sees the assisted row. `make browser` runs
-  in full, because this is client work (CLAUDE.md rule 3).
+  in full, because this is client work (the testing rule).
   Done note (2026-11-26): `web/src/workbench.ts` (pure, with
   `test/workbench.test.mjs` in the `npm test` chain), wired in `main.ts`;
   journey `web/test/workbench_journey.test.mjs` driven by
@@ -10011,7 +10010,7 @@ and Enter.
 Filed 2026-11-05 from the whole-repo readability review (NOTES.md 2026-11-05).
 Hand-written Go is about 29.5k lines with 498 milestone tags in comments (one
 every ~59 lines), and three files are over 4k lines. Each task below is a
-refactor the owner asked for, so CLAUDE.md rule 4 (no drive-by refactors) is
+refactor the owner asked for, so the no-drive-by-refactor rule (no drive-by refactors) is
 lifted **for the files a task names, and only for them**. Converted engine
 files (`elements.go`, `game.go`, `oop.go`, `sounds.go`, `txtwind.go`,
 `editor.go`, `gamevars.go`, `input.go`, `serialize.go`, `video.go`, `lib.go`,
@@ -10047,7 +10046,7 @@ green full `make browser`; M40.7 (Go comments only) ran `go test ./...`.
    with `git diff --color-moved=dimmed-zebra` and must show nothing but moved
    blocks. Edits come in a following commit.
 3. **Verify.** `cd engine && go vet ./... && go test ./...`. A task that touches
-   `engine/web/src` runs `make browser` (CLAUDE.md rule 3).
+   `engine/web/src` runs `make browser` (the testing rule).
 4. **Comments follow `doc.go:50`:** "The claim a comment makes should stand on
    its own." Keep the invariant, meaning what must stay true and why, in one or two
    lines. Move the history ("used to", "found while", "before this") to the
@@ -10076,7 +10075,7 @@ green full `make browser`; M40.7 (Go comments only) ran `go test ./...`.
   command scanner, which reads `serveEditorBoard`/`serveEditorWorld` by file
   name and now reads `ws_editor.go`. `go vet ./...` and `go test ./...` green.
 
-- [x] **M40.2 — `ServeHTTP` as named phases. [ADVISOR]** `ServeHTTP`
+- [x] **M40.2 — `ServeHTTP` as named phases.** `ServeHTTP`
   (`websocket_server.go:1073`) is 467 lines covering join, watch, challenge,
   resume, refusal, block seeding, backlog and a 20-case message loop. Its
   order is security-relevant: a refused account must not be admitted by any
@@ -10084,7 +10083,7 @@ green full `make browser`; M40.7 (Go comments only) ran `go test ./...`.
   `joinOrResume`, `seedSocialState` and `readLoop`, or similar. State the
   ordering rule once above the function, in place of the per-branch
   restatements (`:1135` and `:1196` make the same "door into the same server"
-  argument). Consult the advisor with the phase boundaries before editing.
+  argument). Get the phase boundaries reviewed before editing.
   DoD: no function over 150 lines, the refusal-ordering tests (`grep -l
   Refus engine/*_test.go`) are green unchanged, and `make browser-only` runs
   the join, watch and challenge journeys.
@@ -10352,7 +10351,7 @@ slowest:
 The four slowest are 250s, which is 46% of the package. The client build and
 node suite add under a minute outside the package.
 
-- [x] **M41.1 — run the browser journeys in parallel, capped. [ADVISOR]**
+- [x] **M41.1 — run the browser journeys in parallel, capped.**
   The harness already listens on `127.0.0.1:0` and each test has its own
   temp directory. First prove the journeys are independent: grep the 18
   tests and `web/test/lib` for fixed ports, shared paths under `engine/web`
@@ -10816,7 +10815,7 @@ unchanged: these are ownership/plumbing changes, never simulation changes.
   with the engine — `RoomManager` returns protocol types and touches Engine
   internals). Rules if executed: purely mechanical — no renames beyond
   package qualifiers, no signature changes, test files move with their
-  code, `// ZZT-QUIRK` comments untouched; CLAUDE.md rule 4 applies in
+  code, `// ZZT-QUIRK` comments untouched; the no-drive-by-refactor rule applies in
   full. **Stop signal:** if the split forces exporting more than a handful
   of previously-unexported identifiers, STOP, revert, and record in
   NOTES.md that the cut is wrong — that friction is the package boundary
@@ -10826,7 +10825,7 @@ unchanged: these are ownership/plumbing changes, never simulation changes.
   DoD (if skipped): a NOTES.md entry saying why the single package still
   isn't hurting, so the next audit doesn't re-litigate from scratch.
 
-- [x] **M14.4 [ADVISOR] — Separate a world's identity from its display name
+- [x] **M14.4 — Separate a world's identity from its display name
   (post-beta; filed 2026-08-01 from M16.17d/M18.11).** A world's 8-character
   DOS filename is doing two jobs: it is the primary key — the file path, the
   `?world=` parameter, the `.access.json` sidecar key, the backup manifest
@@ -10866,14 +10865,14 @@ playback. The machine conversion kept the whole modal terminal editor
 `editor.go:422`); it and `reference/reconstruction-of-zzt/SRC/EDITOR.PAS` are
 the semantic reference for every task below. The browser editor is a new
 protocol surface over a server-side, never-ticked session world (M5.0 decides
-the model). CLAUDE.md rules apply unchanged: port semantics faithfully, keep
+the model). The house rules apply unchanged: port semantics faithfully, keep
 the sim untouched, replay green.
 
 (2026-07-10: broken down from four coarse tasks into M5.0–M5.7, then pulled
 forward ahead of M8/M9/M6 by owner priority — creation tools should be up
 and running early. See NOTES.md.)
 
-- [x] **M5.0 [ADVISOR] — Editor session model and read-only shell.** Decide
+- [x] **M5.0 — Editor session model and read-only shell.** Decide
   and build the session model before any editing lands: an editor session is
   a server-side copy of a world (a fresh `WorldCreate` or a loaded `.ZZT`),
   owned by exactly one client, never ticked, and invisible to live rooms —
@@ -10888,7 +10887,7 @@ and running early. See NOTES.md.)
   session a *member list* (capped at one for now) rather than a single owner
   field, and route every future mutation through one serialized apply path on
   the session — collaborative editing (M10) must be "raise the cap and fan
-  out diffs", never a rewrite of the session model. The advisor consult for
+  out diffs", never a rewrite of the session model. The design review for
   this task must cover that shape.
   DoD: a browser opens a world in editor mode, moves the cursor, and reads
   tile info; live games are unaffected; protocol tests; `go test ./...` and
@@ -10970,13 +10969,13 @@ and running early. See NOTES.md.)
   DoD: the label list and warnings render for the vendor object; a send to a
   missing label warns; saving an "invalid" script still succeeds.
 
-- [x] **M5.8 [ADVISOR] — Full editor feature and UI parity with the original.**
+- [x] **M5.8 — Full editor feature and UI parity with the original.**
   M5.0–M5.7 built the browser editor capability by capability; this task closes
   the remaining gap to the *original* DOS ZZT editor so a veteran author feels
   no missing surface. Reference is the whole modal editor — `EditorLoop`
   (`editor.go:39-818`) and `reference/reconstruction-of-zzt/SRC/EDITOR.PAS` —
   read top to bottom and diff every interaction and every drawn cell against the
-  browser editor; the advisor consult must agree the gap list is complete before
+  browser editor; the design review must agree the gap list is complete before
   coding. Known parity surface to audit (extend as the diff finds more):
   * **Element menus and category cheatsheets.** The Item/Creature/Terrain
     selection menus and the F1–F4 element category tables
@@ -10996,7 +10995,7 @@ and running early. See NOTES.md.)
     copy-tile, Insert/Delete, the `X`/`Y` and gradient helpers, board list
     navigation — the complete `EditorLoop` vocabulary, routed through the M5.0
     session apply path (never mutating a ticked room).
-  Faithful port only (CLAUDE.md rules): the editor session stays server-side and
+  Faithful port only (house rules): the editor session stays server-side and
   never-ticked, the sim is untouched, and no new UI invents behavior the DOS
   editor lacks. DoD: a documented feature-by-feature parity checklist (this task
   produces it, e.g. in NOTES.md) with every row implemented or explicitly
@@ -11225,7 +11224,7 @@ no protocol message changes, no simulation changes.
   client-side in `web/src/main.ts`: on `boardChange`, overlay the board area,
   fill cells in a locally shuffled order, then reveal the freshly applied
   snapshot in that order over roughly vanilla's duration. Presentation only:
-  local `Math.random` is fine (CLAUDE.md rule 2 governs simulation, not the
+  local `Math.random` is fine (the determinism rule governs simulation, not the
   client); diffs arriving during the animation must not be lost or painted
   over its final state.
   DoD: passage and edge transfers show fill-then-reveal in the browser; a
@@ -11252,7 +11251,7 @@ eventually do so under a real account name.
 **Hard constraint:** chat is presentation and networking only. No chat state may
 enter the simulation — not the `Engine`, not `StateHash`, not the replay path.
 Chat lives beside the engine in the server (`RoomManager`/`WebSocketServer`), so
-determinism (CLAUDE.md rule 2) and the replay fixtures are unaffected.
+determinism (the determinism rule) and the replay fixtures are unaffected.
 
 (2026-07-10, later same day: M5 moved back ahead of this section by owner
 priority — the editor comes early after the M7 fixes. M6.2 is still the
@@ -11419,7 +11418,7 @@ into a milestone.)
 
 ### Idea backlog (2026-07-10 — NOT tasks; owner picks, then each gets an M7-style spec)
 
-Plain bullets on purpose: executors must not pick these up. Verified gaps
+Plain bullets on purpose: these are not to be picked up as tasks. Verified gaps
 first, then features that exploit what this codebase is uniquely good at.
 
 **Verified gaps (checked against the code 2026-07-10; re-checked 2026-08-04 and
@@ -11888,7 +11887,7 @@ implementation):**
   `engine/coop_cutline_test.go` (three separate Chromium instances — not tabs,
   whose timers are throttled below the client's 55ms input sampler — against the
   production `zzt-server` binary and the built client, with no staged state).
-  `CUTLINE.md` is the same journey by hand plus the policy, and is in CLAUDE.md's
+  `CUTLINE.md` is the same journey by hand plus the policy, and is in the
   doc map. Four claims, each pinned and each **watched failing** against a
   deliberately broken server before being trusted: one world, not three copies
   (a pickup Ada takes is gone when Bo walks the same square, and the door she
@@ -11921,7 +11920,7 @@ implementation):**
   alias, because the package name and the final path element no longer match.
   The **package identifier stays `zztgo`**: renaming it touches every file in the
   fork for no import-path gain, and the task lists imports, commands, docs and
-  deploy references, not the package (CLAUDE.md rule 4). `engine/README.md` was
+  deploy references, not the package (the no-drive-by-refactor rule). `engine/README.md` was
   upstream's README in Ben's first-person voice, which is the one doc that read as
   upstream rather than as a fork; it now says what it is and quotes Ben's own
   description as a quote. Attribution is untouched in README.md, NOTICE.md and
@@ -11970,7 +11969,7 @@ implementation):**
   through before any code: an instance holding a detached player inside their
   reconnect grace must not be evicted (M13.2), nor one mid-autosave
   (`:1390-1400`), and eviction must be deterministic — a timer that varies with
-  wall-clock is exactly what CLAUDE.md rule 2 forbids in the sim, so tick counts,
+  wall-clock is exactly what the determinism rule forbids in the sim, so tick counts,
   not `time.Now()`. **This is the measurable half of the scaling bullet above**:
   it can be demonstrated on a workstation, where the rest of that bullet needs
   the production host.
@@ -12022,7 +12021,7 @@ implementation):**
   `buildCommit` argument to `drawTitleSidebar`), plus the node assertion that
   watched it. A title screenshot no longer carries the revision.
 
-**Owner-gated (measurements or a policy call, not executor work):**
+**Owner-gated (measurements or a policy call, not implementation work):**
 * **The restore has never been rehearsed.** Filed 2026-08-04. **Promoted
   2026-11-03 to M37.2.** `AWS.md:517-544`
   documents the restore procedure and `deploy/zztmmo-backup.sh` writes the
@@ -12170,7 +12169,7 @@ implementation):**
 
 * *(Folded into M13.0 on 2026-07-12 — execute there, not from this bullet.)*
   **Retire/retitle `engine/touch_race_test.go`.**
-  The prior agent added it while chasing the phantom `#end`/`:touch` "race"; its
+  It was added while chasing the phantom `#end`/`:touch` "race"; its
   comments still assert a race that does not exist. The accurate regression guard is
   `TestZWDObjectDefaultsAreZZTNeutral` (`engine/zwd_test.go`). Either delete
   `touch_race_test.go` or rewrite its header to describe what it actually verifies

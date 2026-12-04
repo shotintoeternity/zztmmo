@@ -32,7 +32,7 @@ llmworld/eval/**/*.ZZT
 # Deterministic zzt-build previews are local review artifacts.
 llmworld/previews/
 
-# Local agent/project planning notes; keep out of the public repository.
+# Local project planning notes; keep out of the public repository.
 #
 # TASKS.md is deliberately NOT in this list even though it is the same kind of
 # document. The parity certification tests parse its checked boxes as the
@@ -42,7 +42,6 @@ llmworld/previews/
 /ANALYSIS.md
 /TASKS-BETA.md
 /AWS.md
-/CLAUDE.md
 /IMPLEMENTATION.md
 /NOTES.md
 /PLAN.md

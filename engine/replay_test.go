@@ -42,7 +42,7 @@ func TestTownReplayDeterminism(t *testing.T) {
 	path := filepath.Join("..", "fixtures", "town.replay.json")
 	data, err := os.ReadFile(path)
 	if os.IsNotExist(err) {
-		// The replay fixture is the core parity safety net (CLAUDE.md rule 3):
+		// The replay fixture is the core parity safety net:
 		// it is committed and must fail closed when absent, never silently
 		// auto-write a fresh baseline that would launder whatever the engine
 		// currently does. Regeneration is an explicit maintainer command.

@@ -1248,8 +1248,8 @@ func TestM1612InvariantCoverage(t *testing.T) {
 // names the exact `-run` that reproduces it.
 
 // m1612Rand is xorshift64*: a few lines, no dependency, and no relationship to
-// the engine's own RNG, which these schedules must not perturb (CLAUDE.md rule
-// 2 — the simulation's randomness stays the engine's seeded generator, and the
+// the engine's own RNG, which these schedules must not perturb (the
+// simulation's randomness stays the engine's seeded generator, and the
 // schedule generator lives entirely outside it). math/rand is deliberately
 // avoided so nothing in this package can reach for the global one.
 type m1612Rand struct{ state uint64 }

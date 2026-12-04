@@ -1,7 +1,7 @@
 # World Generation
 
-World generation runs entirely in the server process; it does not depend on a
-Codex session or local visual inspection. Configure the existing Anthropic
+World generation runs entirely in the server process; it does not depend on
+local visual inspection. Configure the existing Anthropic
 provider with `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`, and
 `ANTHROPIC_MAX_TOKENS`. `ANTHROPIC_API_URL` is optional. Generated `.ZZT`, ZWD,
 plan, and prompt sidecars go to `ZZT_GENERATED_DIR`.

@@ -2,7 +2,7 @@ package zztgo
 
 // Session recording (M14.2): a complete multiplayer session is just its world
 // identity, the seeds, and the per-tick external stimuli — the inputs and the
-// submits. Because the simulation is deterministic (CLAUDE.md rule 2), replaying
+// submits. Because the simulation is deterministic, replaying
 // those stimuli through the same entry points reproduces every room's state
 // exactly. That is the determinism dividend: kilobytes of log stand in for
 // gigabytes of frames, and it is the foundation for shareable replays, ghost

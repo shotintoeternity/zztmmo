@@ -39,11 +39,10 @@
 //
 // # References in comments to documents that are not here
 //
-// Comments throughout this package cite NOTES.md, ANALYSIS.md, CLAUDE.md and
+// Comments throughout this package cite NOTES.md, ANALYSIS.md and
 // similar files. Those are the project's internal working documents — a
-// decision log, a line-by-line analysis of the converted code, and the working
-// agreement the engine is built under — and they are kept out of the
-// distribution rather than shipped. A citation is there so a maintainer can
+// decision log and a line-by-line analysis of the converted code — and they
+// are kept out of the distribution rather than shipped. A citation is there so a maintainer can
 // find the reasoning behind an unobvious decision; nothing in the build, the
 // tests or the running server depends on those files, with one deliberate
 // exception, TASKS.md, which ships because the certification tests parse it.

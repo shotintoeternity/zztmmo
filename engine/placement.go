@@ -12,7 +12,7 @@ package zztgo // unit: Placement
 // that described it survives only as the arriving player's stat.Under.
 //
 // Every scan runs in stat-index / ring order and touches no map, so placement
-// is deterministic (CLAUDE.md rule 2).
+// is deterministic.
 
 // StatAt returns the id of a stat standing on (x, y), ignoring exceptStatId.
 // Pass exceptStatId = -1 to consider every stat.
@@ -156,7 +156,7 @@ var (
 
 // findPlacementOutward is the orthogonal walk FindPlacement tries first. It
 // is a breadth-first search over a fixed-size array in a fixed direction
-// order, touching no map, so it is deterministic (CLAUDE.md rule 2).
+// order, touching no map, so it is deterministic.
 func (e *Engine) findPlacementOutward(x, y int16, exceptStatId int16) (int16, int16, bool) {
 	if x < 1 || x > BOARD_WIDTH || y < 1 || y > BOARD_HEIGHT {
 		return x, y, false
@@ -197,7 +197,7 @@ func (e *Engine) findPlacementOutward(x, y int16, exceptStatId int16) (int16, in
 
 // findPlacement is FindPlacement's one pass. reachableOnly says whether a
 // candidate must also be a square the player can walk off. The scan is in ring
-// order and touches no map, so placement stays deterministic (CLAUDE.md rule 2).
+// order and touches no map, so placement stays deterministic.
 func (e *Engine) findPlacement(x, y int16, exceptStatId int16, reachableOnly bool) (int16, int16, bool) {
 	takeable := func(cx, cy int16) bool {
 		if !e.PlacementOpen(cx, cy, exceptStatId) {
