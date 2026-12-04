@@ -1,4 +1,4 @@
-package zztgo // unit: M8.1 point-blank energizer + no-PvP
+package zztgo
 
 // M8.1: BoardShoot's point-blank damage branch must respect the *target*
 // player's energizer (vanilla read the one player's World.Info.EnergizerTicks;

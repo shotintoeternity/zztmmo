@@ -1,4 +1,4 @@
-package zztgo // unit: the friendly-fire policy, from the flag to the recording
+package zztgo
 
 // The friendly-fire deviation (PARITY.md §4, "friendly-fire-policy") has three
 // live surfaces, and only one of them was ever a world's business:

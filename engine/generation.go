@@ -19,6 +19,7 @@
 package zztgo
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/json"
@@ -1108,6 +1109,33 @@ func (g *GenerationService) callWithPlan(ctx context.Context, system, planText, 
 	}, user)
 }
 
+// postMessages sends one Messages API request and returns the response body,
+// read up to limit bytes. A transport failure or a non-2xx status is an error
+// named after label, with the upstream body kept in the message because that
+// is where a rate limit or an overload says what it is.
+func postMessages(ctx context.Context, client *http.Client, apiURL, apiKey, label string, body []byte, limit int64) ([]byte, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, apiURL, bytes.NewReader(body))
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("x-api-key", apiKey)
+	req.Header.Set("anthropic-version", "2023-06-01")
+	resp, err := client.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("%s API request: %w", label, err)
+	}
+	defer resp.Body.Close()
+	data, err := io.ReadAll(io.LimitReader(resp.Body, limit))
+	if err != nil {
+		return nil, err
+	}
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		return nil, fmt.Errorf("%s API returned %s: %s", label, resp.Status, strings.TrimSpace(string(data)))
+	}
+	return data, nil
+}
+
 func (g *GenerationService) callBlocks(ctx context.Context, system []systemBlock, user string) (string, error) {
 	return g.callBlocksWithTokens(ctx, system, user, g.maxTokens)
 }
@@ -1139,24 +1167,9 @@ func (g *GenerationService) callBlocksWithTokens(ctx context.Context, system []s
 	if err != nil {
 		return "", err
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, g.apiURL, strings.NewReader(string(body)))
+	data, err := postMessages(ctx, g.httpClient, g.apiURL, g.apiKey, "Claude", body, 4<<20)
 	if err != nil {
 		return "", err
-	}
-	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("x-api-key", g.apiKey)
-	req.Header.Set("anthropic-version", "2023-06-01")
-	resp, err := g.httpClient.Do(req)
-	if err != nil {
-		return "", fmt.Errorf("Claude API request: %w", err)
-	}
-	defer resp.Body.Close()
-	data, err := io.ReadAll(io.LimitReader(resp.Body, 4<<20))
-	if err != nil {
-		return "", err
-	}
-	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return "", fmt.Errorf("Claude API returned %s: %s", resp.Status, strings.TrimSpace(string(data)))
 	}
 	var decoded struct {
 		Content []struct {
@@ -1211,24 +1224,9 @@ func (g *GenerationService) callGrounded(ctx context.Context, system, user strin
 		if err != nil {
 			return "", err
 		}
-		req, err := http.NewRequestWithContext(ctx, http.MethodPost, g.apiURL, strings.NewReader(string(body)))
+		data, err := postMessages(ctx, g.httpClient, g.apiURL, g.apiKey, "Claude", body, 8<<20)
 		if err != nil {
 			return "", err
-		}
-		req.Header.Set("Content-Type", "application/json")
-		req.Header.Set("x-api-key", g.apiKey)
-		req.Header.Set("anthropic-version", "2023-06-01")
-		resp, err := g.httpClient.Do(req)
-		if err != nil {
-			return "", fmt.Errorf("Claude API request: %w", err)
-		}
-		data, err := io.ReadAll(io.LimitReader(resp.Body, 8<<20))
-		resp.Body.Close()
-		if err != nil {
-			return "", err
-		}
-		if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-			return "", fmt.Errorf("Claude API returned %s: %s", resp.Status, strings.TrimSpace(string(data)))
 		}
 		var decoded struct {
 			StopReason string            `json:"stop_reason"`

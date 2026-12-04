@@ -13,7 +13,6 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
-	"io"
 	"net/http"
 	"os"
 	"strconv"
@@ -174,24 +173,9 @@ func (j *EvalJudge) Judge(ctx context.Context, req EvalJudgeRequest) (EvalVerdic
 	if err != nil {
 		return EvalVerdict{}, err
 	}
-	httpReq, err := http.NewRequestWithContext(ctx, http.MethodPost, j.apiURL, strings.NewReader(string(body)))
+	data, err := postMessages(ctx, j.httpClient, j.apiURL, j.apiKey, "judge", body, 4<<20)
 	if err != nil {
 		return EvalVerdict{}, err
-	}
-	httpReq.Header.Set("Content-Type", "application/json")
-	httpReq.Header.Set("x-api-key", j.apiKey)
-	httpReq.Header.Set("anthropic-version", "2023-06-01")
-	resp, err := j.httpClient.Do(httpReq)
-	if err != nil {
-		return EvalVerdict{}, fmt.Errorf("judge API request: %w", err)
-	}
-	defer resp.Body.Close()
-	data, err := io.ReadAll(io.LimitReader(resp.Body, 4<<20))
-	if err != nil {
-		return EvalVerdict{}, err
-	}
-	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return EvalVerdict{}, fmt.Errorf("judge API returned %s: %s", resp.Status, strings.TrimSpace(string(data)))
 	}
 	var decoded struct {
 		Content []struct {

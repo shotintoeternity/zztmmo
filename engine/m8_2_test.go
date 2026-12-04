@@ -1,4 +1,4 @@
-package zztgo // unit: M8.2 sweep of single-player assumptions
+package zztgo
 
 // M8.2: ResetMessageNotShownFlags reset the one-shot hint flags for stat 0
 // only, so in a multiplayer world a reset (e.g. a world create with players
