@@ -1,11 +1,12 @@
 package zztgo
 
-// M22.2's browser half: /watch/<world> is a real, shareable read-only URL.
+// The watch link's browser half: /watch/<world> is a real, shareable
+// read-only URL.
 //
 // This is deliberately hosted by the production zzt-server binary, like
-// M20.1's /play suite. The claim starts at the address bar: /watch/TOWN has to
-// be served by the SPA fallback, resolved through /api/worlds, and joined as a
-// spectator by the browser with no test-only state injected.
+// the /play deep-link suite. The claim starts at the address bar: /watch/TOWN
+// has to be served by the SPA fallback, resolved through /api/worlds, and
+// joined as a spectator by the browser with no test-only state injected.
 
 import (
 	"bytes"

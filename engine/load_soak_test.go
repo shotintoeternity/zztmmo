@@ -31,10 +31,10 @@ var (
 )
 
 // TestMain removes the zzt-server binary getLoadSoakServerBinary built, so a test
-// run leaves nothing behind in $TMPDIR (M36.26d). It is the package's only
+// run leaves nothing behind in $TMPDIR. It is the package's only
 // TestMain: every suite that launches the shipped server shares one build.
 //
-// M41.3: it also stands up one local fake Museum and points the package's
+// It also stands up one local fake Museum and points the package's
 // environment at it before any test runs, so every server a test launches
 // (which inherits the environment) and every in-process NewMuseumService
 // searches it instead of museumofzzt.com. A browser run then needs no network.
@@ -51,8 +51,8 @@ func TestMain(m *testing.M) {
 }
 
 // museumBaseUrlFakeMuseum answers a search with no results, the Museum's shape for a
-// query that matches nothing, and refuses everything else. Only M16.16 needs
-// Museum results, and it serves its own fake.
+// query that matches nothing, and refuses everything else. A test that needs
+// Museum results serves its own fake.
 func museumBaseUrlFakeMuseum(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodGet && r.URL.Path == "/api/v1/search/files" {
 		w.Header().Set("Content-Type", "application/json")
@@ -474,7 +474,7 @@ func TestLoadSoakChatAndGenerationRateLimits(t *testing.T) {
 	conn, snap := loadSoakJoin(t, ctx, sp, "Tester")
 	defer conn.Close(websocket.StatusNormalClosure, "")
 
-	// Five lines in the window are admitted and the sixth is refused (M16.16a).
+	// Five lines in the window are admitted and the sixth is refused.
 	// The number is the contract, written out rather than read back from
 	// chatRateLimitMax, so loosening the constant reddens this test.
 	const admitted = 5
@@ -708,7 +708,7 @@ func TestThirtyNetworkClientLoadAndMetrics(t *testing.T) {
 		botName := fmt.Sprintf("LoadBot%d", i+1)
 		// Five bots to a board, across six TOWN boards: a board admits at most
 		// five arrivals at once, on its start and the four squares beside it,
-		// and these bots never walk off (M42.4). These six have all four sides
+		// and these bots never walk off. These six have all four sides
 		// free; several other TOWN boards admit only two to four.
 		board := [6]int16{1, 2, 4, 5, 8, 12}[i/5]
 		if err := wsjson.Write(ctx, conn, JoinMessage{Type: MessageTypeJoin, Name: botName, Board: board}); err != nil {

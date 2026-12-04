@@ -1,9 +1,9 @@
-// Command zzt-parity is the single repo command for M16 parity certification.
+// Command zzt-parity is the single repo command for parity certification.
 //
 // It runs the clean gates the project relies on, in the order PARITY.md §8
 // fixes - npm ci, the pinned Playwright engines, npm run build, npm test, then
 // go build, go vet, go test and go test -race - and emits a deterministic JSON
-// + Markdown report keyed by the M16 traceability manifest
+// + Markdown report keyed by the traceability manifest
 // (fixtures/parity/manifest.json), plus a run record (run.json) carrying the
 // tool versions, commit and per-gate wall clock the report deliberately
 // excludes. The report names the exact test certifying each verified row, lists
@@ -14,7 +14,7 @@
 //
 //	cd engine && go run ./cmd/zzt-parity            # run gates + write report
 //	make parity                                     # same, from the repo root
-//	make certify                                    # the same run, gated (M16.20)
+//	make certify                                    # the same run, gated
 //
 // Flags:
 //
@@ -24,7 +24,7 @@
 //	-race               include the `go test -race` gate (default true)
 //	-browser            install the pinned Playwright engines and require the
 //	                    real-browser suites to run rather than skip (default true)
-//	-require-certified  exit non-zero unless the manifest certifies (the M16.20 gate)
+//	-require-certified  exit non-zero unless the manifest certifies
 //
 // The command exits non-zero if any gate fails, and under -require-certified if
 // the manifest is not certified, so CI can gate on it while still uploading the
@@ -80,7 +80,7 @@ func main() {
 		}
 	}
 
-	// M16.18's device/browser matrix travels with the report. A missing file is
+	// The device/browser matrix travels with the report. A missing file is
 	// not fatal - the report says so and refuses to certify (deviceMatrixBlockers)
 	// rather than failing the command that was asked to write it.
 	devices, err := loadDeviceMatrix(filepath.Join(root, "fixtures", "parity", "device-matrix.json"))
@@ -104,9 +104,9 @@ func main() {
 	}
 	// The run record is everything about THIS run that the report deliberately
 	// excludes because it is not a function of the tree: tool versions, the
-	// commit, per-gate wall clock, and the load run's measured numbers (task
-	// M16.20). Keeping it in its own file is what lets two certification runs
-	// produce byte-identical reports and still publish their timings.
+	// commit, per-gate wall clock, and the load run's measured numbers. Keeping
+	// it in its own file is what lets two certification runs produce
+	// byte-identical reports and still publish their timings.
 	if *runGates {
 		if err := writeRunRecord(dir, root, rep, timings, loadMetrics); err != nil {
 			fmt.Fprintf(os.Stderr, "zzt-parity: %v\n", err)
@@ -119,8 +119,8 @@ func main() {
 	// Exit policy (after the report artifact is written above, so CI can always
 	// upload it):
 	//   - a failed/skipped clean gate is always a hard failure;
-	//   - not-yet-certified is expected before M16.20 and is a failure only
-	//     under -require-certified (the final certification gate).
+	//   - not-yet-certified is a failure only under -require-certified (the
+	//     final certification gate).
 	if *runGates {
 		for _, g := range gates {
 			if g.Skipped || !g.Passed {
@@ -165,7 +165,7 @@ func loadManifest(path string) (*manifest, error) {
 	return &m, nil
 }
 
-// loadDeviceMatrix reads M16.18's device/browser matrix. A matrix that is not
+// loadDeviceMatrix reads the device/browser matrix. A matrix that is not
 // there returns (nil, err) so the caller can report both: the report renders
 // "none recorded" and lists a blocker, which is stricter than a silent absence.
 func loadDeviceMatrix(path string) (*deviceMatrix, error) {
@@ -181,17 +181,14 @@ func loadDeviceMatrix(path string) (*deviceMatrix, error) {
 }
 
 // goTestTimeout is the wall clock each `go test` gate is given, and it exists
-// because `go test`'s DEFAULT is ten minutes per package (task M33.3). The
-// engine package runs the whole real-browser family inside this gate: M33.1's
-// run finished at 592s of that 600s budget, and M33.2's verification run died
-// on the clock with a browser suite three seconds in. A timeout panic is
-// indistinguishable, at a glance, from a hung suite - so the certification run,
-// whose entire job is to be believed, must not be one added suite away from
-// reporting a wall clock as a gate failure - it was already past it. Measured
-// on this workstation, 2026-08-09: the baseline run WAS killed at 600.88s with
-// no verdict, and with the timeout below the same gate PASSES at 635.5s. The
-// `-race` gate, which M33.2 filed as the slower of the two, is in fact the
-// faster by a wide margin (87.9s): it declare-skips the browser family, and the
+// because `go test`'s DEFAULT is ten minutes per package. The engine package
+// runs the whole real-browser family inside this gate, and that family alone
+// takes about ten minutes. A timeout panic is indistinguishable, at a glance,
+// from a hung suite - so the certification run, whose entire job is to be
+// believed, must not report a wall clock as a gate failure. Measured: under the
+// default the gate is killed at 600.88s with no verdict, and with the timeout
+// below the same gate PASSES at 635.5s. The `-race` gate is the faster of the
+// two by a wide margin (87.9s): it declare-skips the browser family, and the
 // family is the whole cost. 30m is ~2.8x the measured browser gate, matches the
 // `make browser` target so the two agree, and is still short enough that a
 // genuinely hung suite ends the run rather than the afternoon.
@@ -199,16 +196,14 @@ const goTestTimeout = "30m"
 
 // plannedGates is the fixed, ordered list of clean gates. `go test` runs with
 // -count=1 because the parity manifest validator reads files Go's test cache
-// does not track (NOTES.md 2026-07-15), so a cached pass could otherwise mask a
-// manifest edit.
+// does not track, so a cached pass could otherwise mask a manifest edit.
 //
-// ORDER MATTERS (task M16.20). The browser track - `npm ci`, the pinned
-// Playwright engines and the built client - comes FIRST, because the real-
-// browser suites live inside `go test ./...` and skip themselves when the
-// harness is absent. Running the Go gates first, as this list used to, meant a
-// clean clone certified itself with every browser suite silently skipped: the
-// exact hole M16.20's DoD names. The go gates then run under `-json` so those
-// skips are recorded by name rather than hidden inside an "ok".
+// ORDER MATTERS. The browser track - `npm ci`, the pinned Playwright engines
+// and the built client - comes FIRST, because the real-browser suites live
+// inside `go test ./...` and skip themselves when the harness is absent. With
+// the Go gates first, a clean clone would certify itself with every browser
+// suite silently skipped. The go gates then run under `-json` so those skips
+// are recorded by name rather than hidden inside an "ok".
 func plannedGates(withRace, withBrowser bool) []gateResult {
 	engine := "engine"
 	web := "engine/web"
@@ -286,7 +281,7 @@ func runCleanGates(root string, withRace, withBrowser bool) ([]gateResult, []ski
 			if gates[i].TimedOut {
 				// Named as a wall clock, not a verdict: a gate that ran out of
 				// time has proved nothing about the tree, and a certification
-				// run that cannot tell the two apart is the M33.3 hazard.
+				// run must be able to tell the two apart.
 				fmt.Printf("=== gate %s TIMED OUT after %s — no verdict, not a test failure ===\n", g.Name, goTestTimeout)
 			}
 			fmt.Printf("=== gate %s FAILED: %v ===\n", g.Name, err)
@@ -310,8 +305,8 @@ func gateEnv(requireBrowser bool) []string {
 
 // runGoTestJSON runs one `go test` gate under -json, streaming a condensed
 // progress line per package and collecting (a) every skipped test with the
-// reason it printed and (b) the load run's measured metrics, which M16.19 emits
-// as test log lines and M16.20 publishes as an artifact.
+// reason it printed and (b) the load run's measured metrics, which the load
+// test emits as log lines and this command publishes as an artifact.
 func runGoTestJSON(gate, dir string, args []string, requireBrowser bool) ([]skipRecord, string, bool, error) {
 	jsonArgs := goTestJSONArgs(args)
 	cmd := exec.Command(jsonArgs[0], jsonArgs[1:]...)
@@ -352,7 +347,7 @@ func runGoTestJSON(gate, dir string, args []string, requireBrowser bool) ([]skip
 			// against the running test on some runs and against the package on
 			// others, and it is echoed here because the fail branch below only
 			// prints test-attributed output - a timeout would otherwise be a
-			// bare "FAIL" with nothing said about why (task M33.3).
+			// bare "FAIL" with nothing said about why.
 			if isTimeoutPanic(ev.Output) {
 				timedOut = true
 				fmt.Printf("--- TIMEOUT: %s (%s)\n", strings.TrimRight(ev.Output, "\n"), ev.Package)
@@ -401,8 +396,8 @@ func isTimeoutPanic(line string) bool {
 }
 
 // goTestJSONArgs splices `-json` in as a flag of the `test` subcommand, which
-// is where it belongs: `go -json test ./...` is not a command, and the first
-// M16.20 certification run failed with `go help` output because of it.
+// is where it belongs: `go -json test ./...` is not a command, and fails with
+// `go help` output.
 func goTestJSONArgs(args []string) []string {
 	if len(args) < 2 {
 		return args
@@ -411,8 +406,8 @@ func goTestJSONArgs(args []string) []string {
 	return out
 }
 
-// loadMetricsTest is M16.19's bounded-load run; its measured numbers are log
-// lines, and M16.20 publishes them beside the report.
+// loadMetricsTest is the bounded-load run; its measured numbers are log
+// lines, published beside the report.
 const loadMetricsTest = "TestThirtyNetworkClientLoadAndMetrics"
 
 // lastMeaningfulLine returns the reason a test printed as it skipped: the last
@@ -487,11 +482,11 @@ type gateTiming struct {
 	Seconds float64 `json:"seconds"`
 	Passed  bool    `json:"passed"`
 	// TimedOut says the seconds beside it are the -timeout, not the work: the
-	// gate was killed rather than finished (task M33.3).
+	// gate was killed rather than finished.
 	TimedOut bool `json:"timedOut,omitempty"`
 }
 
-// runRecord is the environment half of the certification evidence (M16.20):
+// runRecord is the environment half of the certification evidence:
 // what ran it, on what, from which commit, and how long each gate took.
 type runRecord struct {
 	SchemaVersion int               `json:"schemaVersion"`
@@ -503,7 +498,7 @@ type runRecord struct {
 	Tools         map[string]string `json:"tools"`
 	// GoTestTimeout is the wall clock the go gates were given. It sits beside
 	// the tool versions because it is the same kind of fact: what this run was
-	// run with, next to the timings it has to be read against (task M33.3).
+	// run with, next to the timings it has to be read against.
 	GoTestTimeout string       `json:"goTestTimeout"`
 	Gates         []gateTiming `json:"gates"`
 	TotalSeconds  float64      `json:"totalSeconds"`

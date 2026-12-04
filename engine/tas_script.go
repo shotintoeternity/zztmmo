@@ -1,8 +1,8 @@
 package zztgo
 
-// M38.1: the TAS input script, and its admission.
+// The TAS input script, and its admission.
 //
-// A submission is an input script, not a recording (TASKS.md M38, boundary 1):
+// A submission is an input script, not a recording:
 // per tick, one player's input and the scroll replies that player gave. The
 // server supplies everything else - the canonical world, the join at the
 // challenge start, the player's name - and writes the recording itself after
@@ -11,7 +11,7 @@ package zztgo
 //
 // Admission is a pure function from bytes and a ChallengeDefinition to an
 // admitted script or a named refusal. It never reads a claimed result: a script
-// has no field for ticks, score, gems or evidence (boundary 2).
+// has no field for ticks, score, gems or evidence.
 //
 // Keys. The in-play key switch is ElementPlayerTick (elements.go). Movement and
 // shooting are DeltaX/DeltaY and Shift, and the client sends the arrow and space
@@ -20,7 +20,7 @@ package zztgo
 // switch ignores it. S (save), Q and Escape (quit), H (help) and ? (the cheat
 // prompt) are refused: none has a place in a measured run.
 //
-// B (sound) is allowed. Checked for M38.1: B flips PlayerState.SoundEnabled,
+// B (sound) is allowed: B flips PlayerState.SoundEnabled,
 // which hashPlayers deliberately leaves out of StateHash as presentation
 // (state_hash.go), and clears the process sound queue, which a headless judge
 // does not have. It cannot change what a run measures, and a live run that
@@ -36,8 +36,7 @@ import (
 )
 
 // TASTickCeiling is the most ticks a script may hold: about ten minutes of play
-// at the server tick rate (M38.0's budget default), until M38.2's measurement
-// of a full-ceiling judge says otherwise.
+// at the server tick rate.
 const TASTickCeiling = int(10 * time.Minute / ServerTickDuration)
 
 // TASByteCeiling bounds a submission before it is decoded. A full-ceiling
@@ -73,7 +72,7 @@ type TASTick struct {
 
 // TASReply answers the scroll an object opened, by the object's stat and the
 // label chosen. Only its shape is checked here: SubmitScrollReply refuses a
-// label the open scroll did not offer (M36.16), so the simulation decides.
+// label the open scroll did not offer, so the simulation decides.
 type TASReply struct {
 	StatID int16  `json:"stat"`
 	Label  string `json:"label"`
@@ -85,7 +84,7 @@ func (t TASTick) Input() PlayerInput {
 }
 
 // TASRefusal names why a script was not admitted. Its Class is stable, for
-// tests and for the route (M38.4); its Detail is for the person who wrote it.
+// tests and for the route; its Detail is for the person who wrote it.
 type TASRefusal struct {
 	Class  string
 	Detail string
@@ -157,7 +156,7 @@ func AdmitTASScript(data []byte, def ChallengeDefinition) (TASScript, error) {
 }
 
 // CheckTASScript applies admission's rules to a script already in hand: the
-// workbench (M38.5) checks each edit with it as the edit is applied.
+// workbench checks each edit with it as the edit is applied.
 func CheckTASScript(script TASScript, def ChallengeDefinition) error {
 	if script.Challenge != def.ID {
 		return tasRefuse(TASRefuseChallenge, "the script is for %q, not %q", script.Challenge, def.ID)
@@ -215,11 +214,11 @@ func EncodeTASScript(script TASScript) ([]byte, error) {
 
 // ProjectRecordingToTAS keeps a challenge recording's one player's inputs and
 // scroll replies, tick for tick from the tick the player joined on, which is
-// the script's tick 0 (M38.2): a recording can open with empty ticks before the
-// join, which simulate nothing and which a live run no longer counts. It is how
-// a live run is imported into the workbench, and what M38.2's equivalence test
-// judges. Everything else in the recording (the world, the join, names,
-// state) is the server's to supply again. The result is not admitted here:
+// the script's tick 0: a recording can open with empty ticks before the
+// join, which simulate nothing and which a live run does not count. It is how
+// a live run is imported into the workbench, and what the live/assisted
+// equivalence test judges. Everything else in the recording (the world, the
+// join, names, state) is the server's to supply again. The result is not admitted here:
 // a live run that pressed a refused key projects faithfully and is refused
 // when it is admitted.
 func ProjectRecordingToTAS(r io.Reader) (TASScript, error) {

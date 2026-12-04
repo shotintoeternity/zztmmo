@@ -1,20 +1,20 @@
-// M36.24 - the client keeps one socket, one player, and one title screen.
+// The client keeps one socket, one player, and one title screen.
 //
 // Driven by engine/one_socket_browser_test.go, which hosts ACCEPT on the production
 // zzt-server binary. Two races, each set up so it provably happens rather than
 // hoping localhost is slow enough:
 //
 //  1. Double P. Two keydowns are dispatched in ONE page.evaluate, so the second
-//     lands while the first socket is still CONNECTING. Before M36.24, connect()
-//     refused only an OPEN socket, so this opened two sockets and joined two
-//     players under one nickname; quitting closed only the second, leaving a
+//     lands while the first socket is still CONNECTING. If connect() refused
+//     only an OPEN socket, this would open two sockets and join two players
+//     under one nickname; quitting would close only the second, leaving a
 //     ghost in the room. Asserted from the sockets the page opened, the join
 //     frames it sent, and the server's own player count.
 //
 //  2. P during the title fetch. Quitting repaints the title from /api/title,
-//     which is held open here until P has been pressed. Before M36.24,
-//     showTitle resumed after its await regardless, painting the title over
-//     play and opening the title stream behind it.
+//     which is held open here until P has been pressed. showTitle must not
+//     resume after its await regardless: that would paint the title over
+//     play and open the title stream behind it.
 //
 // The repeated challenge retry (the stacked input sampler) is asserted in
 // challenge_journey.test.mjs, which already hosts a challenge.
@@ -38,7 +38,7 @@ page.on("pageerror", (err) => pageErrors.push(String(err)));
 page.on("request", (request) => requests.push({ at: Date.now(), path: new URL(request.url()).pathname }));
 page.on("websocket", (ws) => {
   // Counted once it sends its first frame: the client opens its play socket
-  // while the title screen shows (M42.8), and a socket that has sent nothing
+  // while the title screen shows, and a socket that has sent nothing
   // is not a player. A double P that opened two sockets still sends two joins.
   let counted = false;
   ws.on("framesent", () => {

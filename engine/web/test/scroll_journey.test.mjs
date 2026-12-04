@@ -1,11 +1,11 @@
-// M36.25 - a scroll never replaces the chat window, or loses its draft.
+// A scroll never replaces the chat window, or loses its draft.
 //
 // Driven by engine/scroll_journey_browser_test.go, which hosts fixtures/scrolls.zwd: one
 // board with an object that idles ~25 cycles and then speaks two lines to the
 // whole board, forever. A board-wide scroll freezes nobody, so it can arrive
-// while chat is open. Before M36.25, enqueueScroll then called openModal
-// directly, replacing the chat and its unsent draft. Now the scroll waits until
-// the chat closes.
+// while chat is open. If enqueueScroll then called openModal
+// directly it would replace the chat and its unsent draft, so the scroll waits
+// until the chat closes.
 //
 // The cap, de-duplication and board-change rules are asserted in
 // scroll_queue.test.mjs: a board change cannot happen while any modal blocks

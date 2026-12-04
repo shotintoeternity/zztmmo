@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-// M18.18 - idle world instances are evicted on the tick clock, but only after
+// Idle world instances are evicted on the tick clock, but only after
 // every live service claim on them is gone.
 
 func TestIdleNonDefaultInstanceEvictsAfterTickBudget(t *testing.T) {

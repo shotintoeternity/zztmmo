@@ -100,7 +100,7 @@ func TestFileChatDatabase(t *testing.T) {
 // handle leaves them perfectly writable. A connection goroutine that outlived
 // its server -- an httptest server does not wait for hijacked WebSocket conns --
 // could therefore recreate both files in a directory already being torn down,
-// and t.TempDir's cleanup would fail with "directory not empty". Two M21 block
+// and t.TempDir's cleanup would fail with "directory not empty". Two chat block
 // tests failed that way on and off, and the suite reported them as broken block
 // features rather than as a stale goroutine, which is the expensive part.
 func TestFileChatDatabaseWritesNothingAfterClose(t *testing.T) {

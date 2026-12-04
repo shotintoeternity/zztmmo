@@ -72,7 +72,7 @@ type AuthService struct {
 	Verifier   IDTokenVerifier
 	Signer     *CookieSigner
 	Now        func() time.Time
-	// Accounts keeps a record of every completed sign-in (M37.9). Nil keeps
+	// Accounts keeps a record of every completed sign-in. Nil keeps
 	// none, which is what a server without -saves gets.
 	Accounts *AccountStore
 }
@@ -234,7 +234,7 @@ func (a *AuthService) HandleCallback(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "id token verification failed", http.StatusUnauthorized)
 		return
 	}
-	// M37.9: recorded only once Google has vouched for the account, so a
+	// Recorded only once Google has vouched for the account, so a
 	// refused or forged sign-in leaves no record. A disk error is logged rather
 	// than refusing the player: the sign-in itself is good.
 	if _, err := a.Accounts.RecordSignIn(account, a.now()); err != nil {

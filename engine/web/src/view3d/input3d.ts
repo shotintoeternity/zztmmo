@@ -2,10 +2,10 @@
 //
 // THE ARROWS ALWAYS MOVE YOU. That is the oldest promise this game makes and
 // nothing here breaks it: an arrow has meant "walk" since 1991, and a view is
-// not a reason for it to mean "turn". An earlier cut of this file put turning
-// on the arrows and walking on WASD, and that was wrong twice over -- it took
-// the game's oldest control away, and it walked straight back into the S
-// collision that M4.2 removed WASD for in the first place.
+// not a reason for it to mean "turn". Putting turning on the arrows and
+// walking on WASD would be wrong twice over -- it takes the game's oldest
+// control away, and it walks straight into the S collision (move down versus
+// save) that the text screen avoids by having no WASD at all.
 //
 // What DOES change with the view is the frame those arrows are read in, and it
 // changes because the camera is what the player is reasoning with:
@@ -26,10 +26,10 @@
 //
 // At eye level W and S walk instead: W is the up arrow and S the down arrow,
 // read in the same body frame, so W walks the way you face and S walks
-// backwards (owner decision 2026-11-02 -- a few degrees of tilt bought nothing
-// at eye level, and W/S-to-walk is what every first-person hand expects).
+// backwards (a few degrees of tilt buys nothing at eye level, and W/S-to-walk
+// is what every first-person hand expects).
 // They go out exactly as those arrows do, never as the letter, so S cannot reach
-// the server as ZZT's save key. `input.play-wasd-removed` (M16.10) is about the
+// the server as ZZT's save key. `input.play-wasd-removed` is about the
 // text screen, where W/A/D are still inert and S still saves.
 //
 // S is the one that costs something. It is ZZT's save key, and in the 3D view

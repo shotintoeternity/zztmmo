@@ -1,5 +1,5 @@
 // scroll_queue.ts decides what an arriving scroll does: open now, wait its turn
-// behind what is on screen, or not be shown at all (M36.25).
+// behind what is on screen, or not be shown at all.
 //
 // Scrolls arrive as events and must never overwrite one another: a second
 // scroll opening on top of the first is text the player never got to read. They
@@ -94,7 +94,7 @@ export class ScrollQueue {
   }
 
   // boardChanged forgets every scroll from the board that was left. The server
-  // drops them too (M36.16: a stat id names an object on the board it was read
+  // drops them too (a stat id names an object on the board it was read
   // on), so the open one is owed no reply, and a queued one shown on the new
   // board would answer an unrelated object with the same stat id.
   boardChanged() {

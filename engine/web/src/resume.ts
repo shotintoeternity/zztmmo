@@ -1,6 +1,6 @@
-// resume.ts - the browser's reconnect + resume-token state machine (M13.2),
-// deliberately free of the DOM and WebSocket so it can be unit-tested under Node
-// (the M4.1 test pattern). main.ts owns the socket and wires these helpers in.
+// resume.ts - the browser's reconnect + resume-token state machine,
+// deliberately free of the DOM and WebSocket so it can be unit-tested under
+// Node. main.ts owns the socket and wires these helpers in.
 
 // A minimal Storage face so tests can pass a plain object instead of the real
 // sessionStorage.
@@ -11,7 +11,7 @@ export interface TokenStore {
 }
 
 const TOKEN_PREFIX = "zzt-resume:";
-// The editor's membership token (M16.14f) is stored under its own prefix: a
+// The editor's membership token is stored under its own prefix: a
 // browser can hold a dropped run and a dropped editing session for the same
 // world at once, and they name different things on the server - one a player in
 // a room, the other a member of an EditorSession.
@@ -98,7 +98,7 @@ export function buildJoinMessage(
   if (token) {
     message.resumeToken = token;
   }
-  // M19.1: omitted when unset, matching JoinMessage.Color's `omitempty` - an
+  // Omitted when unset, matching JoinMessage.Color's `omitempty` - an
   // absent color is the vanilla white-on-blue player, not a color of "".
   if (color) {
     message.color = color;
@@ -106,11 +106,11 @@ export function buildJoinMessage(
   return message;
 }
 
-// The picked player color (M19.1). Unlike the resume tokens above this is
+// The picked player color. Unlike the resume tokens above this is
 // localStorage rather than sessionStorage and is not keyed by world: it is a
 // property of the player, not of a run, and it should survive closing the tab.
-// M19.2 adds the picker that writes it; M19.3 moves a signed-in player's copy
-// to their account, where localStorage becomes the guest-only fallback.
+// The color picker writes it; a signed-in player's copy lives on their
+// account, and localStorage is the guest-only fallback.
 const COLOR_KEY = "zzt-color";
 
 export function loadPlayerColor(store: TokenStore): string {
@@ -121,7 +121,7 @@ export function savePlayerColor(store: TokenStore, color: string): void {
   writeToken(store, COLOR_KEY, color);
 }
 
-// clearPlayerColor is the picker's "No color" row (M19.2). It has to remove the
+// clearPlayerColor is the picker's "No color" row. It has to remove the
 // key rather than write "": writeToken deliberately ignores an empty value (an
 // empty resume token is not a token), and an absent key is what every join path
 // already reads as the vanilla white-on-blue player.
@@ -129,8 +129,8 @@ export function clearPlayerColor(store: TokenStore): void {
   dropToken(store, COLOR_KEY);
 }
 
-// buildWatchMessage is buildJoinMessage's read-only counterpart (M22.1): the
-// same join, marked as a spectate.
+// buildWatchMessage is buildJoinMessage's read-only counterpart: the same
+// join, marked as a spectate.
 //
 // It carries neither a name, a color nor a resume token, and that is the point
 // rather than an omission - a watcher has nobody on the board to name or color,
@@ -140,7 +140,7 @@ export function buildWatchMessage(type: string): Record<string, unknown> {
   return { type, spectate: true };
 }
 
-// buildEditorEnterMessage is buildJoinMessage's editor counterpart (M16.14f):
+// buildEditorEnterMessage is buildJoinMessage's editor counterpart:
 // the world instead of a nickname, and the membership token only when one is
 // stored, so a first entry is not read as a lookup of the empty token.
 export function buildEditorEnterMessage(type: string, world: string, token: string): Record<string, unknown> {

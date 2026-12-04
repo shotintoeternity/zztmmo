@@ -1,14 +1,14 @@
-// M16.9 - the tick-locked acceptance run.
+// The tick-locked acceptance run.
 //
-// This is M16.11's carried-over DoD clause (NOTES.md M18.0b): "the
-// acceptance-world run is deterministic and catches a client/server tick-order
-// change". M16.11's journey could not be, because a browser driving real keys
-// against a 110ms wall-clock ticker lands its inputs on whichever tick happens
-// to be next - the behaviour was right, the StateHash was different every run.
+// The claim: the acceptance-world run is deterministic and catches a
+// client/server tick-order change. The end-to-end journey cannot make it,
+// because a browser driving real keys against a 110ms wall-clock ticker lands
+// its inputs on whichever tick happens to be next - the behaviour is right,
+// the StateHash is different every run.
 //
 // Here nothing is injected: every input below is a real keystroke in a real
-// browser, delivered by the client's own sampler over the real socket. What
-// changed is that the SERVER only takes a tick once the frame the browser sent
+// browser, delivered by the client's own sampler over the real socket. The
+// difference is that the SERVER only takes a tick once the frame the browser sent
 // for that tick has arrived (walk()/command() in lib/canvas.mjs, /control/step's
 // `await` in engine/goldens_test.go), and the page's clock is a fake one, so the
 // 55ms sampler fires only when this script advances it. One browser frame, one

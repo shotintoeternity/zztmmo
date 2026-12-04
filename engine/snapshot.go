@@ -22,11 +22,10 @@ import (
 	"strings"
 )
 
-// M4.3a - savable, rejoinable room snapshots. A snapshot is the whole world:
-// every live room's board re-serialized, every frozen board as it was left, and
-// the union of the flags the rooms have set. The decisions behind it (players
-// are dropped, flags are unioned, restore is refused while anyone plays) are
-// written out in NOTES.md.
+// Savable, rejoinable room snapshots. A snapshot is the whole world: every live
+// room's board re-serialized, every frozen board as it was left, and the union
+// of the flags the rooms have set. Players are dropped, flags are unioned, and
+// restore is refused while anyone plays.
 
 // SaveNameMaxLength is the width of vanilla's save-game field
 // (SidebarPromptString passes 8 to PromptString, game.go).
@@ -42,7 +41,7 @@ var (
 	// ErrWorldOccupied refuses a restore while players are still in rooms.
 	ErrWorldOccupied = errors.New("someone is still playing")
 	// ErrSaveFromAnotherWorld refuses a restore of one world's save into a
-	// different world (M36.15).
+	// different world.
 	ErrSaveFromAnotherWorld = errors.New("that saved game is from another world")
 )
 
@@ -124,7 +123,7 @@ func ListSnapshots(dir string) []string {
 //
 // It does the copy and the write in one call, so a caller holding the room lock
 // holds it across disk I/O. The server does not: it calls PrepareSnapshot under
-// the lock and Write after releasing it (M36.17).
+// the lock and Write after releasing it.
 func (rm *RoomManager) SaveSnapshot(dir, name string, playerID PlayerID) (string, error) {
 	job, err := rm.PrepareSnapshot(dir, name, playerID)
 	if err != nil {
@@ -158,7 +157,7 @@ func (rm *RoomManager) PrepareSnapshot(dir, name string, playerID PlayerID) (*Pr
 	}
 	// Log the save as a submit for session fidelity. It has no simulation effect
 	// (it only writes a file), so playback skips it - but a recording should still
-	// show that a player saved (M14.2).
+	// show that a player saved.
 	rm.recorder.record(recOp{Op: "submit", Kind: "save", Player: playerID, Name: CP437String(name)})
 	job := &PreparedSnapshot{dir: dir, name: name, world: world, worldName: rm.WorldName()}
 	if player := rm.players[playerID]; player != nil && player.accountID != "" {
@@ -187,7 +186,7 @@ func (job *PreparedSnapshot) Write() (string, error) {
 // caller has taken the world copy under whatever lock guards the rooms, so this
 // touches no live state and may run unlocked. The write is atomic: a temp file
 // is written and renamed into place, so a crash mid-write can never corrupt the
-// previous good snapshot (M13.3).
+// previous good snapshot.
 func writeWorldSnapshot(dir, name string, world TWorld) (string, error) {
 	path, err := snapshotPath(dir, name)
 	if err != nil {
@@ -244,14 +243,14 @@ func (rm *RoomManager) RestoreSnapshot(dir, name string) error {
 }
 
 // RestoreOwnSnapshot is RestoreSnapshot that also refuses a save of a
-// different world (M36.15): restoring a CAVES save into LOBBY would make LOBBY
+// different world: restoring a CAVES save into LOBBY would make LOBBY
 // CAVES, and autosave would then keep it that way. The .SAV is a plain .ZZT and
 // carries no instance identity, so the save is matched by World.Info.Name.
 // That is vanilla's own tie between a save and its world: GameWorldSave sets
 // Info.Name only for a .ZZT (GAME.PAS:824), so a .SAV keeps the name of the
 // world it was taken in, and pressing P on a restored save reloads
 // Info.Name + '.ZZT' (GAME.PAS:1637). Two hosted worlds sharing an Info.Name are
-// not told apart; that is the name-as-identity problem M14.4 owns.
+// not told apart: the name is the only identity a save carries.
 func (rm *RoomManager) RestoreOwnSnapshot(dir, name string) error {
 	return rm.restoreSnapshot(dir, name, true)
 }
@@ -285,7 +284,7 @@ func (rm *RoomManager) restoreSnapshot(dir, name string, ownWorldOnly bool) erro
 	rm.world = scratch.World
 	rm.rooms = make(map[int16]*Room)
 	// The starts are re-read for the restored rooms, but from designWorld,
-	// which a restore leaves alone: a save is the same world, played (M42.3).
+	// which a restore leaves alone: a save is the same world, played.
 	rm.boardStarts = nil
 	return nil
 }
@@ -388,7 +387,7 @@ func (rm *RoomManager) snapshotWorld(playerID PlayerID) (TWorld, bool) {
 // snapshotWorldNoSaver is the world copy for an autosave, which has no saving
 // player. The vanilla one-player inventory fields are zeroed rather than left at
 // whatever the frozen world happened to carry - the server ignores them on join
-// anyway (M4.3a decision 1), so they describe nobody.
+// anyway, so they describe nobody.
 func (rm *RoomManager) snapshotWorldNoSaver() TWorld {
 	world := rm.snapshotWorldBase()
 	world.Info.Health = 0

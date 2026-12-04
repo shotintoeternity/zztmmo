@@ -11,13 +11,14 @@ import (
 	"nhooyr.io/websocket/wsjson"
 )
 
-// Task M36.7 - a replay spectator cannot deadlock every world.
+// A replay spectator cannot deadlock every world.
 //
-// serveReplaySpectator used to keep any non-zero join.Board, take replay.mu
-// without a defer, and open that board directly. Board -1 indexed
-// BoardData[-1] and panicked; net/http recovered the goroutine but replay.mu
-// stayed held, so the next WebSocketServer.Tick blocked in replay.Tick and no
-// hosted world ticked again. Anonymous, one message.
+// A replay watcher's join.Board is range-checked (resolveReplayWatchBoard) and
+// replay.mu is released by a deferred unlock (replaySpectatorSnapshot). Without
+// both, board -1 would index BoardData[-1] and panic; net/http would recover
+// the goroutine but replay.mu would stay held, so the next WebSocketServer.Tick
+// would block in replay.Tick and no hosted world would tick again. Anonymous,
+// one message.
 
 func replayLockReplayServer(t *testing.T) (*WebSocketServer, string, context.Context, string) {
 	t.Helper()
@@ -70,7 +71,7 @@ func TestReplaySpectatorOffTheBoardTableDoesNotStopTheServer(t *testing.T) {
 		if err := wsjson.Write(ctx, watcher, JoinMessage{Type: MessageTypeJoin, Spectate: true, Board: board}); err != nil {
 			t.Fatalf("board %d: write replay watch join: %v", board, err)
 		}
-		// Errorf, not Fatalf: before the fix the read fails here, and the tick
+		// Errorf, not Fatalf: if the read fails here, the tick
 		// below is what shows the damage that does to every other world.
 		readCtx, cancel := context.WithTimeout(ctx, 3*time.Second)
 		var snap SnapshotMessage
@@ -85,7 +86,7 @@ func TestReplaySpectatorOffTheBoardTableDoesNotStopTheServer(t *testing.T) {
 			t.Errorf("board %d: replay watcher was put on board %d, outside 0..%d", board, snap.BoardID, count)
 		}
 
-		// The DoD: the server still ticks a hosted world afterwards.
+		// The server still ticks a hosted world afterwards.
 		player, playerSnap := dialJoin(t, ctx, wsURL, JoinMessage{Type: MessageTypeJoin, Name: "player", Board: 1})
 		startTick := playerSnap.Tick
 		replayLockTickWithin(t, ctx, server, "first tick")

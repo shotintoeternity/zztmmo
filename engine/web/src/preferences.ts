@@ -1,5 +1,5 @@
 // preferences.ts - the account-wide preferences a signed-in player carries from
-// browser to browser (M19.3), kept free of the DOM and of module state so every
+// browser to browser, kept free of the DOM and of module state so every
 // rule below is unit-testable under Node (the resume.ts / player_tint.ts shape).
 // main.ts owns when these are fetched and what is redrawn afterwards.
 
@@ -10,7 +10,7 @@ import { DEFAULT_COMFORT, normalizeComfortPreferences, type ComfortPreferences }
 // an account WITH a document whose color is empty has chosen the vanilla
 // white-on-blue player, and an account with no document has never chosen
 // anything. Collapsing the two would make "No color" un-choosable, which is the
-// M19.2 lesson one layer up.
+// color picker's own rule one layer up.
 export interface AccountPreferences {
   authenticated: boolean;
   stored: boolean;
@@ -123,7 +123,7 @@ export async function saveAccountProfile(fetchFn: FetchLike, profile: AccountPro
   return putPreferences(fetchFn, { profile });
 }
 
-// M37.10: the launch box's username claim. Unlike saveAccountProfile it says
+// The launch box's username claim. Unlike saveAccountProfile it says
 // why a claim failed, because the box answers a taken name (409) and a
 // malformed one (400) differently. status 0 is a network failure.
 export type UsernameClaim = { prefs: AccountPreferences | null; status: number };
@@ -164,7 +164,7 @@ export async function saveAccountComfort(fetchFn: FetchLike, comfort: ComfortPre
 }
 
 // effectivePlayerColor is the whole of "a signed-in player's stored color wins
-// over localStorage; a guest keeps localStorage only" (M19.3), in one place so
+// over localStorage; a guest keeps localStorage only", in one place so
 // the join, the title swatch and the picker's own starting value cannot drift
 // apart.
 //

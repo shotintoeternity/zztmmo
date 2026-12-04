@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-// M36.5: the cost of widening CP437 for the wire. A scroll line with high
+// The cost of widening CP437 for the wire. A scroll line with high
 // bytes, and a whole help file marshalled as CP437Lines (re-encoded on every
 // help send).
 

@@ -39,7 +39,7 @@ func zwdLineWrapCorruptZip(t *testing.T) []byte {
 	return buf.Bytes()
 }
 
-// M36.27b: a failed extraction is an error, leaves nothing behind, and so is
+// A failed extraction is an error, leaves nothing behind, and so is
 // fetched again next run rather than SKIPped forever.
 func TestFailedExtractionIsAnErrorAndLeavesNoFile(t *testing.T) {
 	zipBytes := zwdLineWrapCorruptZip(t)

@@ -1,6 +1,6 @@
 package zztgo
 
-// M16.16a - chat admission and Museum cache-commit hardening.
+// Chat admission and Museum cache-commit hardening.
 //
 // Chat: a message is persisted and broadcast only after normalization (at most
 // 120 printable CP437 bytes, control/unmappable input removed, empty refused)
@@ -44,7 +44,7 @@ func TestChatAdmissionBoundary(t *testing.T) {
 		{"control-only", "\x01\x02\x1f\x7f", "", false},
 		{"control-and-spaces-only", "\x01 \x02", "", false},
 		{"control-stripped-inside", "a\x00b\tc\nd", "abcd", true},
-		{"cp437-accent-kept", "héllo", "h\x82llo", true}, // M37.5: é is CP437 0x82
+		{"cp437-accent-kept", "héllo", "h\x82llo", true}, // é is CP437 0x82
 		{"unmappable-dropped", "h日llo", "hllo", true},
 		{"emoji-only", "\U0001f642\U0001f642", "", false},
 		{"typographic-folds", "“hi”—ok", `"hi"-ok`, true},

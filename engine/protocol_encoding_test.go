@@ -1,6 +1,6 @@
 package zztgo
 
-// M36.6 - one encoding policy at the protocol boundary.
+// One encoding policy at the protocol boundary.
 //
 // cp437.go names three kinds of text, and every string a protocol message
 // carries must be one of them:
@@ -8,7 +8,7 @@ package zztgo
 //   - world bytes (scrolls, programs, board and world titles) are CP437 and
 //     travel as CP437String / CP437Lines, widened byte for rune;
 //   - text a person typed (chat, names, prompts) arrives as UTF-8 and is
-//     encoded to CP437 where it is admitted (encodeTypedCP437, M37.5; the `?`
+//     encoded to CP437 where it is admitted (encodeTypedCP437; the `?`
 //     prompt is still folded to ASCII), so it is one glyph per byte by the time
 //     anything stores it, and it is sent back as CP437String like world bytes;
 //   - protocol tokens (message types, enums, ids, base64, sanitized file
@@ -24,7 +24,7 @@ package zztgo
 // root types: a list is one more thing to forget to extend, while a parse sees
 // a new struct the moment it is written. The cost is that a message built as an
 // anonymous struct elsewhere is invisible to it, which is why the chat frames
-// that used to be anonymous are now ChatMessage, here.
+// are the named type ChatMessage, here.
 
 import (
 	"go/ast"
@@ -272,7 +272,7 @@ func TestProtocolEncodingElementDefsAreASCII(t *testing.T) {
 
 func TestProtocolEncodingPlayerNamesAreFoldedAtJoin(t *testing.T) {
 	cases := []struct{ raw, want string }{
-		{"José", "Jos\x82"}, // M37.5: the CP437 é
+		{"José", "Jos\x82"}, // the CP437 é
 		{"Ada", "Ada"},
 		{"  Bo  ", "Bo"},
 		{"Zoë “Z” Smith", "Zo\x89 \"Z\" Smith"},
@@ -320,7 +320,7 @@ func TestProtocolEncodingRosterCarriesFoldedNames(t *testing.T) {
 	for _, p := range snap.Players {
 		names[p.ID] = string(p.Name)
 	}
-	// M37.5: the accents are kept as their CP437 bytes (é 0x82, ë 0x89).
+	// The accents are kept as their CP437 bytes (é 0x82, ë 0x89).
 	if names[guest] != "Jos\x82" || names[member] != "Zo\x89" {
 		t.Fatalf("roster names = %q, want guest %q and member %q", names, "Jos\x82", "Zo\x89")
 	}

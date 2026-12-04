@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-// TestLoadPromptKit is the M12.3 DoD "prompt kit loads from Go": the kit reads
+// TestLoadPromptKit checks that the prompt kit loads from Go: the kit reads
 // its embedded assets and exposes the three ingredients.
 func TestLoadPromptKit(t *testing.T) {
 	kit, err := LoadPromptKit()
@@ -88,7 +88,7 @@ func TestBlueprintPromptIsSemanticAndBounded(t *testing.T) {
 			t.Errorf("blueprint system prompt still teaches renderer-owned syntax %q", unwanted)
 		}
 	}
-	// The ceiling rose from 18000 with M12.15d: the corpus-mined style priors
+	// The ceiling leaves room for the corpus-mined style priors, which
 	// add ~4KB of measured palette/architecture/OOP numbers to this cached
 	// block. It stays a ceiling - the per-request material is still separate.
 	if len(system) > 20_000 {
@@ -124,7 +124,7 @@ func TestPromptKitSystemPrompt(t *testing.T) {
 		"Use ZZT-OOP fluently",           // authoring capability
 		"Douglas Adams-style wit",        // narrative voice
 		"# ZWD format specification",     // spec section
-		"## Limits",                      // the M12.0 limits table heading
+		"## Limits",                      // the limits table heading
 		"MAX_STAT = 150",                 // a specific limits row, verbatim
 		"# House style",                  // style section
 		"composed scenes, not tile soup", // a STYLE.md heading, verbatim
@@ -176,7 +176,7 @@ func TestPromptKitAssetsMatchSource(t *testing.T) {
 	assertMatchesFile(t, "style_priors.json", string(priors), filepath.Join("..", "llmworld", "style_priors.json"))
 }
 
-// TestPromptKitCarriesStylePriors is the M12.15d exposure gate: the mined
+// TestPromptKitCarriesStylePriors is the style priors' exposure gate: the mined
 // artifact loads with the kit and reaches every generation prompt that has a
 // use for it - board painting, the legacy ZWD path, and the planner - while
 // staying out of the per-request block that would move the cache key.
@@ -190,7 +190,7 @@ func TestPromptKitCarriesStylePriors(t *testing.T) {
 		t.Fatalf("kit loaded no style priors: %+v", priors.Corpus)
 	}
 	// The embedded artifact must be the one mining the corpus produces, so the
-	// prompt can never quote a number the corpus no longer supports.
+	// prompt can never quote a number the corpus does not support.
 	mined, err := MineStylePriorsFromCorpus(corpusExamplesDir, corpusTopologyPth)
 	if err != nil {
 		t.Fatal(err)
@@ -293,7 +293,7 @@ func TestPromptKitFewShotsCompile(t *testing.T) {
 	}
 }
 
-// TestTitleRetrievalContextPrefersTitleShots locks in the M12 title fix: the
+// TestTitleRetrievalContextPrefersTitleShots locks in title retrieval: the
 // title board must see the curated title-lettering examples first, not whatever
 // gameplay board the premise happens to rank highest.
 func TestTitleRetrievalContextPrefersTitleShots(t *testing.T) {

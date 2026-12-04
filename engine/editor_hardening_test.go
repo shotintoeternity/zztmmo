@@ -7,25 +7,26 @@ import (
 	"time"
 )
 
-// Task M36.11 - no editor action can crash or wedge a session.
+// No editor action can crash or wedge a session.
 //
 // Three ways in, one class: bytes from a client reach a board unchecked, the
 // board accepts them, and a later draw, BoardClose, publish or download
 // panics on them.
 //
-//  (a) editorPlaceTile/editorFloodFill took any element byte with copied:true.
-//      54..255 panics in TileToColorAndChar, and EditAndFanOut had already
-//      taken its fan-out ticket, so the ticket was never retired and every
-//      later edit by every member blocked forever. copied:true with a
-//      stat-backed element (an Object, a Scroll) placed a tile with no stat.
-//  (b) SaveProgram capped only DataLen <= 0x7FFF, but BoardClose serializes
-//      into the fixed 20000-byte IoTmpBuf. The oversized program stayed in the
-//      board, so every later BoardClose panicked too.
-//  (c) ImportBoard and UploadWorld rolled back only on a panic inside
+//  (a) editorPlaceTile/editorFloodFill with copied:true and any element byte.
+//      54..255 panics in TileToColorAndChar after EditAndFanOut has taken
+//      its fan-out ticket, so the ticket would never be retired and every
+//      later edit by every member would block forever. copied:true with a
+//      stat-backed element (an Object, a Scroll) would place a tile with no
+//      stat.
+//  (b) SaveProgram with a program that fits DataLen <= 0x7FFF but not the
+//      fixed 20000-byte IoTmpBuf BoardClose serializes into. Left in the
+//      board, it would panic every later BoardClose too.
+//  (c) ImportBoard and UploadWorld with a board that does not panic inside
 //      safeBoardOpen. A board with an element byte above MAX_ELEMENT opens
 //      cleanly and panics later, already committed. Ordinary world loads
-//      (validateWorldBoards) are deliberately left as they were: owner
-//      decision 2026-11-02, since seven community worlds carry one such tile.
+//      (validateWorldBoards) deliberately accept such a board, since seven
+//      community worlds carry one such tile.
 
 // editorHardeningSession is the editor fixture world with one member who may edit.
 func editorHardeningSession(t *testing.T) (*EditorSession, *webSocketClient) {
@@ -236,7 +237,7 @@ func TestEditorHardeningSaveProgramRefusesTheProgramThatOverflowsTheBoard(t *tes
 	editorHardeningStillEditable(t, session)
 }
 
-// The guard on the fix itself: BoardClose stores a program once and points
+// The other side of the size check: BoardClose stores a program once and points
 // every identical one at it, so twenty objects sharing one 1500-byte program
 // cost 1500 bytes, not 30000. Editing the shared source must be accepted.
 func TestEditorHardeningSaveProgramCountsASharedProgramOnce(t *testing.T) {

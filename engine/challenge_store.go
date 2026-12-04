@@ -1,6 +1,6 @@
 package zztgo
 
-// The challenge leaderboard's durable store (M32.1).
+// The challenge leaderboard's durable store.
 //
 // What it holds is deliberately narrow: one best run per account per challenge,
 // bounded, with the account key kept server-side and only a display summary ever
@@ -37,10 +37,10 @@ var (
 	ErrChallengeDivision = errors.New("zztgo: unknown challenge division")
 )
 
-// M38.3: a challenge has two boards. Live runs are played; assisted runs are
-// TAS scripts the judge re-simulated (M38.2). They share this store and its
+// A challenge has two boards. Live runs are played; assisted runs are
+// TAS scripts the judge re-simulated. They share this store and its
 // file, and a row's Division says which board it is on: empty is live, so
-// every row written before M38 reads back as live. Each division ranks only
+// a row written without a division reads back as live. Each division ranks only
 // against itself, so an assisted run never moves a live rank, and a row never
 // changes division.
 const (
@@ -53,7 +53,7 @@ func validChallengeDivision(division string) bool {
 }
 
 // challengeBoardKey is the in-memory key of one challenge's board in one
-// division. The file keeps M32.1's shape (rows grouped by challenge id, each
+// division. The file keeps one shape (rows grouped by challenge id, each
 // carrying its division); only memory is split.
 func challengeBoardKey(challengeID, division string) string {
 	if division == ChallengeDivisionLive {
@@ -68,14 +68,14 @@ type ChallengeResult struct {
 	ChallengeID string `json:"challengeId"`
 	Version     int    `json:"version"`
 	AccountKey  string `json:"accountKey"`
-	// Name is the runner's admitted name, CP437 (M37.5).
+	// Name is the runner's admitted name, CP437.
 	Name        CP437String `json:"name"`
 	Ticks       int         `json:"ticks"`
 	Score       int         `json:"score"`
 	Gems        int         `json:"gems"`
 	RecordingID string      `json:"recordingId,omitempty"`
 	// Division is the board the row is on: "" is live, "assisted" is a judged
-	// TAS script (M38.3).
+	// TAS script.
 	Division string `json:"division,omitempty"`
 	// Evidence is the run's final room-state hash at completion, hex encoded.
 	// It is what a verification pass compares a replay of RecordingID against:
@@ -318,7 +318,7 @@ func (s *ChallengeStore) writeLocked() error {
 	if s.path == "" {
 		return nil
 	}
-	// The file groups rows by challenge id, as M32.1 wrote it; each row says
+	// The file groups rows by challenge id; each row says
 	// its own division. Live rows come first, in board order.
 	byChallenge := make(map[string][]ChallengeResult)
 	keys := make([]string, 0, len(s.results))

@@ -13,19 +13,20 @@ import (
 	"time"
 )
 
-// M36.14 - generation retry is admitted, owned and non-destructive.
+// Generation retry is admitted, owned and non-destructive.
 //
 // A retry resumes a salvaged or failed dream and spends model calls doing it.
-// It used to skip admit(), so it paid no attention to the per-client pace or the
-// daily spend ceiling; its route checked no identity, and job ids are gen-1,
-// gen-2, …, so anyone could repaint anyone's dream as often as they liked. And
-// it re-persisted the world, so a retry after the owner had edited and
-// published that world wrote the dream back over their edits.
+// If it skipped admit(), it would pay no attention to the per-client pace or
+// the daily spend ceiling. Job ids are gen-1, gen-2, …, so a route that
+// checked no identity would let anyone repaint anyone's dream as often as they
+// liked. And a retry that re-persisted the world unconditionally would, after
+// the owner had edited and published that world, write the dream back over
+// their edits.
 //
-// Now: a retry is admitted like a generation; a signed-in dreamer's job is
+// So: a retry is admitted like a generation; a signed-in dreamer's job is
 // retried only by that account and a guest's only from the client key that
-// started it (owner decision 2026-11-02); and a retry refuses to persist over a
-// world whose bytes are no longer the ones this job wrote.
+// started it; and a retry refuses to persist over a world whose bytes are not
+// the ones this job wrote.
 
 // generationRetrySalvage generates a world whose Start board is stubbed, so the result is
 // complete and still retryable, with one more Start board queued on the fake
@@ -71,7 +72,7 @@ func TestARetryPastTheDailyCapIsRefused(t *testing.T) {
 }
 
 // TestARetryIsNotPacedByTheCooldown: the cooldown paces new dreams, and a
-// salvaged dream offers its repaint at once (owner decision 2026-11-02), so an
+// salvaged dream offers its repaint at once, so an
 // immediate retry is admitted - and does not restart the client's cooldown.
 func TestARetryIsNotPacedByTheCooldown(t *testing.T) {
 	service, _, salvaged := generationRetrySalvage(t, GenerationConfig{RateLimit: time.Hour, DailyMax: -1}, "PROMPT", AuthenticatedAccount{})

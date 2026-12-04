@@ -2,11 +2,11 @@ package zztgo
 
 import "testing"
 
-// M35.1 - the 3D view lives in the regular client.
+// The 3D view lives in the regular client.
 //
-// The 3D client was a separate app with a separate socket and no world picker,
-// no chat and no profile; it is now a second painter for the board half of the
-// text screen this client already draws. What has to be true is small and easy
+// It is not a separate app with its own socket: it is a second painter for
+// the board half of the text screen this client already draws, so the world
+// picker, chat and profile all stay. What has to be true is small and easy
 // to get wrong in a way that still looks plausible: pressing V must turn the
 // board columns into a window onto a scene, and pressing it again must put the
 // text screen back, with the sidebar drawn by drawScreen throughout.

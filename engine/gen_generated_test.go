@@ -8,7 +8,7 @@ import (
 )
 
 // TestGeneratedZWDWorldsCompileAndValidate compiles every ZWD world in
-// ../llmworld/generated/ and runs the M7.5-style gate (load + 200 headless
+// ../llmworld/generated/ and runs the structural gate (load + 200 headless
 // steps). These are LLM/hand-authored worlds - the forward direction of the
 // pipeline, where the decompiled corpus in ../llmworld/examples/ is the
 // reverse. Each compiled world is also written as <NAME>.ZZT into the engine
@@ -35,7 +35,7 @@ func TestGeneratedZWDWorldsCompileAndValidate(t *testing.T) {
 			// Compiling and validating the committed ZWD world is the required
 			// check. Writing the .ZZT so the server's world picker can host it
 			// is a maintainer side effect, gated behind the regen flag so the
-			// required path performs no auto-write (task M16.1).
+			// required path performs no auto-write.
 			if parityRegen() {
 				outPath := strings.ToUpper(name) + ".ZZT"
 				if err := os.WriteFile(outPath, data, 0644); err != nil {

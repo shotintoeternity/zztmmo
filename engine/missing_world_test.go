@@ -13,12 +13,12 @@ import (
 	"github.com/gdamore/tcell"
 )
 
-// M18.14. Loading a world that is not there reaches DisplayIOError (game.go),
+// Loading a world that is not there reaches DisplayIOError (game.go),
 // whose window ends in TextWindowSelect → InputReadWaitKey → a receive on the
-// key channel. Headless nothing ever feeds that channel, so before the fix this
-// call did not return at all: the Go runtime aborted the process with "fatal
-// error: all goroutines are asleep - deadlock!", and cmd/zzt-server's own
-// log.Fatalf("load %s.ZZT failed") on the next line was unreachable.
+// key channel. Headless nothing ever feeds that channel, so a load that waited
+// there would not return at all: the Go runtime would abort the process with
+// "fatal error: all goroutines are asleep - deadlock!", and cmd/zzt-server's
+// own log.Fatalf("load %s.ZZT failed") on the next line would be unreachable.
 func TestWorldLoadMissingHeadlessReturnsFalseWithoutBlocking(t *testing.T) {
 	dir := t.TempDir() // deliberately empty: no world of any name is in it
 
@@ -101,7 +101,7 @@ func TestDisplayIOErrorInteractiveStillOpensWindow(t *testing.T) {
 	screen = sim
 	E = e // TextWindow* draw through the package-level video functions
 
-	// M18.16, same fix as the M18.15 test this harness is shared with: the feeder
+	// The feeder
 	// sends on a local rather than the `keyChan` global the deferred restore
 	// above writes, and the restore waits for the goroutine to exit instead of
 	// only signalling it.

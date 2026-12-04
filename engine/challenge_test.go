@@ -1,9 +1,8 @@
 package zztgo
 
-// M32.1 - daily challenge runs with replay-verified leaderboards and ghosts.
+// Daily challenge runs with replay-verified leaderboards and ghosts.
 //
-// The claims these tests exist to keep, in the order the spec's three boundaries
-// make them:
+// The claims these tests exist to keep, one for each of the three boundaries:
 //
 //  1. Only server-created runs count. A challenge is resolvable only through the
 //     committed catalogue, its world only through /play's identity path, and the
@@ -15,7 +14,7 @@ package zztgo
 //  3. Ghosts are presentation. A track is positions read out of a finished
 //     recording; extracting one adds no player, no stat and no state.
 //
-// And the isolation the spec spells out: no play count, no autosave, no
+// And the isolation of a run: no play count, no autosave, no
 // friends-here presence, no account sidecar, no `.HI`, no cheat prompt, no save,
 // no transit out - each asserted rather than argued.
 
@@ -160,7 +159,7 @@ func challengeFinish(t *testing.T, h *challengeHarness, inst *WorldInstance, pla
 func TestChallengeWorldCompilesShipsIsCanonicalAndListed(t *testing.T) {
 	data := challengeWorldBytes(t)
 	// The committed fixtures/GEMDASH.ZZT must be what gemdash.zwd compiles to.
-	// It is rewritten only on request (M36.26c); every other run compares, so a
+	// It is rewritten only on request; every other run compares, so a
 	// stale binary fails instead of being silently replaced. Regenerate with:
 	//
 	//	ZZT_GEMDASH_WRITE=1 go test -run TestChallengeWorldCompilesShipsIsCanonicalAndListed .

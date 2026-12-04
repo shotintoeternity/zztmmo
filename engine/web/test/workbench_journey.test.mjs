@@ -1,6 +1,6 @@
-// M38.6 - the TAS workbench in a real browser.
+// The TAS workbench in a real browser.
 //
-// The DoD's journey: a signed-in player makes a live run, opens the workbench
+// The journey: a signed-in player makes a live run, opens the workbench
 // from the challenge screen, imports that run, changes one tick's input, sees
 // the board change at that tick, submits, and sees the assisted row.
 //
@@ -65,7 +65,7 @@ async function openClient(label, path) {
   });
   page.on("websocket", (ws) => {
     // Counted once it sends its first frame: the client opens its play socket
-    // while the title screen shows (M42.8), and a socket that has sent nothing
+    // while the title screen shows, and a socket that has sent nothing
     // has joined nothing.
     let counted = false;
     ws.on("framesent", () => {
@@ -121,7 +121,7 @@ try {
   await waitFor(() => ada.sockets.some((url) => url.includes("challenge=gem-dash")), "the run's socket");
   // The key goes down only once the run's join snapshot has landed: a press
   // made before the client is in play mode is never seen again, and holding a
-  // key sends no second keydown (the load-sensitive start M32.1 waits out too).
+  // key sends no second keydown.
   await waitFor(() => ada.runSnapshots > 0, "the run's join snapshot");
   await waitForPage(ada, (cells) => hasText(cells, "Health"), "the play sidebar");
   await ada.page.keyboard.down("ArrowRight");
@@ -216,7 +216,7 @@ try {
   await waitForPage(ada, (cells) => hasText(cells, "Assisted Run") && hasText(cells, "Assisted rank 1") && hasText(cells, `Judged: ${met.ticks} ticks`), "the assisted row");
   console.log(`  - submitted: assisted rank ${submitted.result.rank} in ${submitted.result.ticks} ticks`);
 
-  // 8. M38.7: the assisted board in the open. From the landing, the assisted
+  // 8. The assisted board in the open. From the landing, the assisted
   //    table under the live one, its row, and that row's replay, which says
   //    it is assisted.
   await ada.page.goto(`${baseURL}/challenge`, { waitUntil: "domcontentloaded" });

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { build } from "esbuild";
 
-// Bundle the same browser source under Node. This gives M12.5 a small,
+// Bundle the same browser source under Node. This gives the dream flow a small,
 // dependency-free scripted-client test instead of leaving the async UI flow as
 // a manual browser check.
 const output = await build({
@@ -33,23 +33,23 @@ const longName = generationLines([
 ]);
 assert.equal(longName.length, 1);
 assert.ok(longName[0].length <= 42, `progress line too wide: ${longName[0].length}`);
-// M18.7: the cut is marked with three ASCII periods. CP437 has no horizontal
-// ellipsis glyph, and the single "\x85" this used to append draws as 'a' with a
+// The cut is marked with three ASCII periods. CP437 has no horizontal
+// ellipsis glyph, and a single "\x85" draws as 'a' with a
 // grave accent - a stray letter on the screen testers watch while a world
 // generates. Assert the exact marker, and that no CP437-unmappable character
 // reached the line.
 assert.ok(longName[0].endsWith("..."), `over-width line should end in "...": ${longName[0]}`);
 assert.ok(!/\x85/.test(longName[0]), "the a-grave truncation marker is gone");
 
-// M18.7: the exact line from the owner's screenshot, which rendered as
-// "Painting board 6 of 8: Coat Check (attempà". Same events, same clamp.
+// A line whose clamp falls inside "(attempt": cut with "\x85" it would render
+// as "Painting board 6 of 8: Coat Check (attempà". Same events, same clamp.
 const reported = generationLines([
   { stage: "painting", board: "Coat Check", index: 6, total: 8, attempt: 2, maxAttempts: 3 },
 ]);
 assert.deepEqual(reported, ["Painting board 6 of 8: Coat Check (atte..."]);
 assert.equal(reported[0].length, 42);
 
-// M12.18: the server emits two wire events for one logical step (the world
+// The server emits two wire events for one logical step (the world
 // loop's "painting" with index/total, then paintBoard's "painting" with only a
 // detail - generation.go:224/374; "planning" twins the same way at 198/342).
 // Each poll returns the full cumulative array, so replay one as it grows and
@@ -144,7 +144,7 @@ await assert.rejects(
   /board Start exhausted 3 generation attempts/,
 );
 
-// M12.22: a retryable failure rejects with DreamFailure carrying the job id
+// A retryable failure rejects with DreamFailure carrying the job id
 // and failed board, and retryDreamBoard re-requests that board and resumes
 // polling the same job id to completion.
 const retryCalls = [];
@@ -190,7 +190,7 @@ assert.equal(planFailure.retryable, false);
 
 console.log("M12.5 dream flow: success, failure, and M12.22 retry paths passed");
 
-// M17.13: a salvaged board renders as a named loss, not as a raw stage token.
+// A salvaged board renders as a named loss, not as a raw stage token.
 assert.deepEqual(
   generationLines([{ stage: "salvaging", board: "The Tide Cellar", detail: "exhausted 3 attempts" }]),
   ["Lost board: The Tide Cellar"],
@@ -200,7 +200,7 @@ assert.deepEqual(
   ["Some rooms would not form..."],
 );
 
-// M16.17c: a salvaged dream is complete AND retryable. The world name must
+// A salvaged dream is complete AND retryable. The world name must
 // arrive together with that state - the client enters the world and offers the
 // repaint, so dropping either field here is the whole defect.
 const salvageCalls = [];
@@ -251,7 +251,7 @@ assert.deepEqual(JSON.parse(salvageCalls.at(-2).init.body), { retry: "gen-6", as
 
 console.log("M16.17c salvage offer: a complete-and-retryable dream carries its world and its lost rooms");
 
-// M16.17d: the plan's name was taken (a classic, or another account's), so the
+// The plan's name was taken (a classic, or another account's), so the
 // world was minted one instead. The player chose neither name, so the line says
 // only the thing they need - which world is theirs.
 assert.deepEqual(

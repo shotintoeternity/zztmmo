@@ -64,14 +64,13 @@ func main() {
 	// in memory, which is what the tests want but not what a server does.
 	server.RoomManager.HighScorePath = *worldName + ".HI"
 	server.RoomManager.LoadHighScores()
-	// The only directory a client's save name can reach (M4.3a).
+	// The only directory a client's save name can reach.
 	server.SavesDir = *savesDir
-	// Where the browser editor publishes worlds and the picker lists them (M5.6).
+	// Where the browser editor publishes worlds and the picker lists them.
 	server.WorldsDir = *worldsDir
 	// PvP is deployment policy, not world content: this is the only way to turn
-	// it on, and it applies to every instance the server hosts. M30.1 shipped the
-	// engine capability against first-party ARENA; 640c99c removed that world and
-	// with it the only thing that set the flag, leaving the switch unreachable.
+	// it on, and it applies to every instance the server hosts. No world sets
+	// the flag, so without this switch the engine capability is unreachable.
 	server.SetFriendlyFire(*friendlyFire)
 	if *friendlyFire {
 		log.Printf("friendly fire ON: player bullets damage other players")
@@ -92,7 +91,7 @@ func main() {
 		} else {
 			server.Activity = activity
 		}
-		// The challenge leaderboard (M32.1). Without it runs still play and
+		// The challenge leaderboard. Without it runs still play and
 		// still report their own result; what is missing is the public row.
 		challenges, err := zztgo.NewChallengeStore(zztgo.ChallengeStorePath(*savesDir))
 		if err != nil {
@@ -101,7 +100,7 @@ func main() {
 			server.ChallengeStore = challenges
 		}
 	}
-	// Moderation (M21.2). Operator status is deployment configuration - an
+	// Moderation. Operator status is deployment configuration - an
 	// allowlist of account ids in ZZT_MODERATOR_ACCOUNTS - so it cannot be granted
 	// from inside the game, and an unset variable means there are no operators
 	// rather than any. The refusals a moderator imposes and the audit of every
@@ -124,9 +123,9 @@ func main() {
 		log.Printf("google auth disabled: %v", err)
 	} else if auth != nil {
 		server.Auth = auth
-		// M37.10: a signed-in player picks a unique username and is shown by it.
+		// A signed-in player picks a unique username and is shown by it.
 		server.RequireUsername = true
-		// M37.9: who has signed in, kept beside the other durable state.
+		// Who has signed in, kept beside the other durable state.
 		if *savesDir != "" {
 			auth.Accounts = zztgo.NewAccountStore(zztgo.AccountStorePath(*savesDir))
 			log.Printf("google auth enabled; %d account record(s) under %s", auth.Accounts.Len(), *savesDir)
@@ -135,7 +134,7 @@ func main() {
 		}
 	}
 
-	// Autosave + restore-on-boot (M13.3). Drive the cadence off the tick clock, so
+	// Autosave + restore-on-boot. Drive the cadence off the tick clock, so
 	// there is one clock and tests can step it. Restore before serving: a crash
 	// recovery must be in place before the first client can join.
 	if *autosaveSecs > 0 {
@@ -145,7 +144,7 @@ func main() {
 		server.RestoreAutosaves()
 	}
 
-	// Session recording (M14.2). Enable after restore so the recording's header
+	// Session recording. Enable after restore so the recording's header
 	// captures the actual starting world, then every join/input/submit is logged
 	// for deterministic replay via cmd/zzt-replay.
 	if *recordDir != "" {
@@ -162,7 +161,7 @@ func main() {
 	// ctx stops the tick loop and HTTP server. It is deliberately NOT wired
 	// straight to the OS signal: on SIGINT/SIGTERM we first warn connected players
 	// and drain for shutdownGrace so they can save, then cancel ctx. The tick loop
-	// flushes and closes any session recordings on ctx.Done (M14.2).
+	// flushes and closes any session recordings on ctx.Done.
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 
@@ -265,8 +264,8 @@ func drainAndAnnounce(server *zztgo.WebSocketServer, grace time.Duration, sigCh 
 // warnIfClientStale logs a loud warning when the built browser bundle (webDir,
 // e.g. web/dist) is older than the client source next to it (web/src). The
 // server serves the BUILT bundle, so editing web/src without re-running
-// `npm run build` silently ships stale UI - the trap behind the M17.1/M17.4
-// "already fixed but still broken" reports. Catching it at boot turns a
+// `npm run build` silently ships stale UI: a change that is in the source but
+// not on screen. Catching it at boot turns a
 // confusing runtime symptom into an actionable one-line message. It is advisory
 // only: a deploy that shipped just dist/ (no src/ beside it) is not flagged.
 func warnIfClientStale(webDir string) {

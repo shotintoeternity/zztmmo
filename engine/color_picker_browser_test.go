@@ -1,10 +1,10 @@
 package zztgo
 
-// M19.2's browser half: the color picker in a real Chromium - opened from the
+// The color picker in a real Chromium - opened from the
 // title menu, driven by the keyboard and (a second profile) by the on-screen
 // touch bar, and read back off the canvas (web/test/color_picker_journey.test.mjs).
 //
-// The same shape as M19.1's driver and the co-op cutline's: the PRODUCTION
+// The same shape as the co-op cutline's driver: the PRODUCTION
 // zzt-server binary, a temp worlds/saves directory and the real Vite-built
 // client. The claim is that a player of the software we ship can pick a color
 // and keep it, so a harness with a control listener would weaken it.
@@ -68,7 +68,7 @@ func TestColorPickerJourney(t *testing.T) {
 
 	cmd := exec.Command(binPath,
 		// ACCEPT is the only world hosted, so it is also the startup world: the
-		// server's default is TOWN and a missing startup world is fatal (M18.14).
+		// server's default is TOWN and a missing startup world is fatal.
 		"-world", "ACCEPT",
 		"-addr", addr,
 		"-web", webDir,

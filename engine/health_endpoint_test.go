@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-// M18.19 - public liveness, protected service detail.
+// Public liveness, protected service detail.
 
 func TestHealthIsPublicAndAggregated(t *testing.T) {
 	server := NewWebSocketServer(testEmptyWorld(t), 1)

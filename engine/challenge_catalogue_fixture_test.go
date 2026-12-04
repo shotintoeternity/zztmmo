@@ -13,7 +13,7 @@ import (
 // prove it still need a challenge to point at - and they bring their own rather
 // than reading one out of the product.
 //
-// gemDashFixture is that row. It is the course the M32/M34 suites were written
+// gemDashFixture is that row. It is the course the challenge suites were written
 // against, kept here so those suites keep measuring the same game.
 
 func gemDashFixture() ChallengeDefinition {

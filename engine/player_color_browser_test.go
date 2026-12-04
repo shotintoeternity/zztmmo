@@ -1,7 +1,8 @@
 package zztgo
 
-// M19.1's browser half: two real Chromium instances in one room, each with its
-// own picked color, asserted on the canvas (web/test/player_color.test.mjs).
+// Player colors in the browser: two real Chromium instances in one room, each
+// with its own picked color, asserted on the canvas
+// (web/test/player_color.test.mjs).
 //
 // The same shape as the co-op cutline driver: the PRODUCTION zzt-server binary,
 // a temp worlds/saves directory and the real Vite-built client. The claim is
@@ -69,7 +70,7 @@ func TestTwoBrowsersShowTwoDifferentPlayerColors(t *testing.T) {
 
 	cmd := exec.Command(binPath,
 		// ACCEPT is the only world hosted, so it is also the startup world: the
-		// server's default is TOWN and a missing startup world is fatal (M18.14).
+		// server's default is TOWN and a missing startup world is fatal.
 		"-world", "ACCEPT",
 		"-addr", addr,
 		"-web", webDir,

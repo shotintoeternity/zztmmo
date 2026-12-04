@@ -1,4 +1,4 @@
-/* M4.0 - ZZT screen shell parity.
+/* ZZT screen shell parity.
  *
  * The page is the 80x25 text-mode screen and nothing else: no topbar, no
  * overlay, no event log. Anything the player must see is drawn as CP437 cells
@@ -168,7 +168,7 @@ canvas {
 .touch-controls [hidden] {
   display: none;
 }
-/* M39.1: the ☰ menu. A sibling of the bar, not a child, so --touch-bar-h still
+/* The ☰ menu. A sibling of the bar, not a child, so --touch-bar-h still
    measures the bar alone; it sits just above the bar at the right edge, where
    the thumb that opened it already is. */
 .touch-menu {
@@ -193,7 +193,7 @@ canvas {
   font-size: 15px;
   text-align: left;
 }
-/* M39.2: the editor's menu has sixteen rows and a phone in portrait has room
+/* The editor's menu has sixteen rows and a phone in portrait has room
    for about eight above the bar, so the panel flows into two columns and
    scrolls rather than running off the top. The open F1-F3 picker's elements
    come first, spanning both columns. */

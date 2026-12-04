@@ -490,8 +490,8 @@ func decompileBoard(b *strings.Builder, e *Engine, boardID int16, boardNames []s
 				oopData = stat.Data
 			}
 			// Each line is written at the block's indent, which the parser
-			// strips (M36.27e). Written at column 0, a line that began with
-			// four spaces lost them on the way back in.
+			// strips. Written at column 0, a line that begins with four spaces
+			// would lose them on the way back in.
 			oopLines := strings.Split(oopData, string([]byte{KEY_ENTER}))
 			for _, ol := range oopLines {
 				b.WriteString("    ")
@@ -524,7 +524,7 @@ func inspectZWDDecompileLowerings(world *TWorld) []ZWDDecompileDiagnostic {
 	// A program line that reads "end" would close its oop block early (the
 	// parser ends a block at any such line), leaving the rest of the program
 	// to be read as ZWD. Refuse it by name rather than emit source that only
-	// fails later with an opaque parse error, or not at all (M36.27e).
+	// fails later with an opaque parse error, or not at all.
 	for boardID := int16(0); boardID <= world.BoardCount; boardID++ {
 		e.BoardOpen(boardID)
 		for statID := int16(1); statID <= e.Board.StatCount; statID++ {
@@ -575,15 +575,15 @@ func decompileStatIsRepresentable(board *TBoard, statID int16) bool {
 	if stat.X == 0 || stat.Y == 0 || int(stat.X) > BOARD_WIDTH || int(stat.Y) > BOARD_HEIGHT {
 		return false
 	}
-	// May, not needs (M36.27e): a conveyor turns only with a stat, and the
-	// compiler accepts one (elementMayHaveStat); asking "needs" dropped it.
+	// May, not needs: a conveyor turns only with a stat, and the compiler
+	// accepts one (elementMayHaveStat); asking "needs" would drop it.
 	return elementMayHaveStat(board.Tiles[stat.X][stat.Y].Element)
 }
 
 // zwdUniqueBoardNames makes every board name distinct, so each reference in
-// the emitted source resolves to the board it names (M36.27e). The compiler
+// the emitted source resolves to the board it names. The compiler
 // binds a name to its first board, so a world with two boards called "Room"
-// came back with every link to the second pointing at the first. A repeat is
+// would come back with every link to the second pointing at the first. A repeat is
 // renamed "Name #<board id>", cut to fit the 50-byte limit, and its id is
 // returned so the caller can say so.
 func zwdUniqueBoardNames(names []string) ([]string, []int16) {

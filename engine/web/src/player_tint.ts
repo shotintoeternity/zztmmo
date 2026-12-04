@@ -1,4 +1,4 @@
-// player_tint.ts - M19.1: which screen cells get a player's 24-bit background.
+// player_tint.ts - which screen cells get a player's 24-bit background.
 //
 // Deliberately free of the DOM, the canvas and the socket (the editor_cursor.ts
 // pattern), so the rule that decides what gets tinted can be unit-tested under
@@ -105,8 +105,8 @@ export function playerTintCells({
  * (0x0F), whatever the background. main.ts already has a white font canvas, so
  * no new glyph tinting is needed.
  *
- * Owner decision, 2026-08-03, reversing M19.1's auto-contrast (Rec. 601 luma,
- * black glyph over a light pick). The reason is identification, not legibility:
+ * There is deliberately no auto-contrast (no Rec. 601 luma test, no black
+ * glyph over a light pick). The reason is identification, not legibility:
  * a WHITE ☻ is the player, and only the player. Recoloring the glyph to black
  * on a light background makes a smiley that reads as some other element - ZZT
  * boards are full of dark-on-bright tiles - so the one thing that must never be

@@ -27,9 +27,10 @@ func spliceStampedTitle(t *testing.T, full, board0Name, displayName string) stri
 	return out
 }
 
-// TestStampTitleWordmarkMakesGatePass is the measured proof of M12.20: a REAL
-// recorded generation whose title-wordmark the M12.17 baseline scored 0-2 passes
-// the gate once its board 0 is stamped, and no other tier-1 check regresses.
+// TestStampTitleWordmarkMakesGatePass is the measured proof that the stamp
+// works: a REAL recorded generation whose title-wordmark scores 0-2 unstamped
+// passes the gate once its board 0 is stamped, and no other tier-1 check
+// regresses.
 func TestStampTitleWordmarkMakesGatePass(t *testing.T) {
 	name := "Castle of the Crimson Count"
 	path := filepath.Join("..", "fixtures", "gen", "CASTLEOF.zwd")
@@ -38,7 +39,7 @@ func TestStampTitleWordmarkMakesGatePass(t *testing.T) {
 		t.Fatalf("required parity fixture %s is missing: %v (it is committed; do not skip past it)", path, err)
 	}
 
-	// Before: the recorded world fails title-wordmark (the baseline finding).
+	// Before: the recorded world fails title-wordmark.
 	before := EvalGeneratedZWD(string(src), name)
 	if c := findCheck(before, "title-wordmark"); c == nil || c.Passed {
 		t.Fatalf("expected recorded CASTLEOF to fail title-wordmark before stamping; got %+v", c)

@@ -9,10 +9,10 @@ import (
 	"strings"
 )
 
-// Generation prompt kit (M12.3). Assembles the system prompt that instructs a
+// Generation prompt kit. Assembles the system prompt that instructs a
 // real LLM to author ZZT boards/worlds as ZWD, from three embedded ingredients:
 //
-//   - spec.md - the ZWD format grammar AND the M12.0 limits table, verbatim
+//   - spec.md - the ZWD format grammar AND the limits table, verbatim
 //                 (a byte-for-byte copy of the repo-root ZWD.md; a drift test
 //                 in promptkit_test.go asserts they stay identical). STYLE.md is
 //                 idiom-only and teaches no syntax, so the format spec is a
@@ -22,7 +22,7 @@ import (
 //   - few-shots - a hand-picked archetype spread of real decompiled boards.
 //
 // Nothing here calls an LLM or touches simulation state; it produces a string.
-// The kit is embedded (not read from disk) so the M12.4 server carries its own
+// The kit is embedded (not read from disk) so the server carries its own
 // prompt: llmworld/ and ZWD.md live outside this Go module and cannot be
 // reached with go:embed, so promptkit_assets/ holds committed copies.
 
@@ -37,9 +37,9 @@ import (
 var promptKitFS embed.FS
 
 // fewShotArchetypes labels each embedded few-shot by the board archetype it
-// demonstrates. The original M12.3 action/interior/story spread remains, and
-// M12.15a adds owner-curated title lettering, pictorial art, and playable-scene
-// examples. Every entry is independently decompiled, link-neutralized, compiled,
+// demonstrates: an action/interior/story spread, plus hand-curated title
+// lettering, pictorial art, and playable-scene examples. Every entry is
+// independently decompiled, link-neutralized, compiled,
 // headlessly validated, and pixel-compared before it may enter this map.
 var fewShotArchetypes = map[string]string{
 	"CUTLASS_board27":                  "action arena",
@@ -67,7 +67,7 @@ type FewShot struct {
 
 // BoardCaption is an offline, structured visual label for a few-shot. Summary
 // is deliberately compact because it sits beside the board source in prompts;
-// the other fields remain available for M12.15c's deterministic retrieval.
+// the other fields remain available for deterministic retrieval.
 type BoardCaption struct {
 	Title        string   `json:"title"`
 	Archetype    string   `json:"archetype"`
@@ -111,7 +111,7 @@ type PromptKit struct {
 	FewShots       []FewShot
 	Captions       map[string]BoardCaption    // keyed by FewShot.Name
 	Metadata       map[string]FewShotMetadata // keyed by FewShot.Name
-	// Priors is the M12.15d corpus-mined artifact: the palette, architecture
+	// Priors is the corpus-mined artifact: the palette, architecture
 	// and ZZT-OOP numbers measured from real worlds (stylepriors.go).
 	Priors StylePriors
 }
@@ -250,7 +250,7 @@ func (k *PromptKit) BlueprintSystemPrompt() string {
 	b.WriteString("\n\n# House style\n\n")
 	b.WriteString("Use this corpus-derived guidance for composition, palette, pacing, and voice.\n\n")
 	b.WriteString(k.BlueprintStyle)
-	// The mined priors (M12.15d) are stable for the life of the build, so they
+	// The mined priors are stable for the life of the build, so they
 	// belong in the cached system block rather than the per-request retrieval.
 	b.WriteString("\n\n")
 	b.WriteString(k.Priors.PromptBlock())

@@ -24,7 +24,7 @@ assert.equal(titleCommand(key("Escape", "Escape")), "quit");
 assert.equal(titleCommand(key("KeyH", "h")), "highScores");
 assert.equal(titleCommand(key("KeyE", "e")), "editor");
 assert.equal(titleCommand(key("KeyF", "f")), "feedback");
-// M19.2: the color picker. 'C' is a title-menu key and only a title-menu key -
+// The color picker. 'C' is a title-menu key and only a title-menu key -
 // in play mode main.ts binds the same byte to chat.
 assert.equal(titleCommand(key("KeyC", "c")), "color");
 assert.equal(titleCommand(key("KeyS", "s")), "none");
@@ -36,7 +36,7 @@ const sidebarText = writes.map((write) => write.text).join("\n");
 assert.match(sidebarText, / About ZZT!/);
 assert.match(sidebarText, / High Scores/);
 assert.match(sidebarText, / Board editor/);
-// M18.4: the beta feedback pointer is always drawn, signed in or not.
+// The beta feedback pointer is always drawn, signed in or not.
 assert.match(sidebarText, / Feedback/);
 assert.doesNotMatch(sidebarText, /Google sign-in/);
 assert.doesNotMatch(sidebarText, /Game speed/);
@@ -57,7 +57,7 @@ assert.match(authSidebarText, / Google sign-in/);
   }
 }
 
-// M17.11: how busy the server is, before the player opens the picker. A quiet
+// How busy the server is, before the player opens the picker. A quiet
 // server draws nothing rather than zeros, and neither count may reach into the
 // sidebar's right edge (column 79) or collide with the label beside it.
 {
@@ -99,7 +99,7 @@ assert.match(authSidebarText, / Google sign-in/);
   assert.equal(editing.y, busy.find((write) => write.text.includes(" Playing:")).y);
 }
 
-// M19.2 - the ' C ' row, and the swatch that says what is picked.
+// The ' C ' row, and the swatch that says what is picked.
 {
   const draw = (color) => {
     const writes = [];

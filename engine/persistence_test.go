@@ -1,10 +1,10 @@
 package zztgo
 
-// M16.15 - persistence, reconnect, and replay service journey.
+// Persistence, reconnect, and replay service journey.
 //
 // WHAT THIS ADDS. The persistence seams each have unit coverage already:
-// M4.3a save/restore, M13.2 reconnect grace, M13.3 autosave/restore-on-boot,
-// M14.2 record/replay. Every one of those drives a RoomManager or a
+// save/restore, reconnect grace, autosave/restore-on-boot, and
+// record/replay. Every one of those drives a RoomManager or a
 // WebSocketServer object in the test process. None of them proves that the
 // *shipped* server - the cmd/zzt-server binary, with its own flags, its own
 // directories and its own boot order - puts the promised bytes on disk and
@@ -23,13 +23,13 @@ package zztgo
 //   service.save-restore - …Journey + …RestoreRoutesThroughTheBinary
 //   service.account-persistence - …Journey + …CrashRestart… + …GraceExpiry…
 //   service.reconnect - …Journey (near side) + …GraceExpiry… (far side)
-//   service.session-replay - …Journey; the account restore M16.15 found
-//                                 missing and M16.15a closed is held by
+//   service.session-replay - …Journey; the account restore a recording
+//                                 has to carry is held by
 //                                 …AccountRestoreIsCarriedByTheRecording and
 //                                 …aReturningAccountReplaysThroughTheServer
 //   service.high-scores - …Journey (a death enters nothing; a quit does)
 //   route.api.saves/.restore/.loadworld - …RestoreRoutesThroughTheBinary
-//   input.title-restore - those routes, plus M16.11's real-browser 'R'
+//   input.title-restore - those routes, plus e2e_journey's real-browser 'R'
 
 import (
 	"bytes"
@@ -331,7 +331,7 @@ func (s *persistenceServer) authCookie() *http.Cookie {
 		s.t.Fatalf("sign auth cookie: %v", err)
 	}
 	cookie := &http.Cookie{Name: authSessionCookie, Value: value}
-	// M37.10: zzt-server requires a username with sign-in on, so the account
+	// zzt-server requires a username with sign-in on, so the account
 	// claims one the way the launch box does before it plays. It is stored with
 	// the rest of the account's preferences, so it survives the restarts here.
 	claimTestUsername(s.t, s.baseURL, cookie, "ada_persist")
@@ -763,9 +763,9 @@ func persistenceAssertTracksReplayed(t *testing.T, tracks []persistenceTrack, re
 // The journey
 // ---------------------------------------------------------------------------
 
-// TestPersistenceReconnectAndReplayJourney is the DoD's single journey: a
+// TestPersistenceReconnectAndReplayJourney is the single journey: a
 // multi-board run with a shared flag and a real inventory, carried across every
-// boundary this task promises - a manual save, an account sidecar, a guest with
+// persistence boundary - a manual save, an account sidecar, a guest with
 // no sidecar at all, an autosave taken under play, a dropped socket resumed
 // inside the grace window, a second connection claiming the same run, a death
 // that enters no high score, a quit that does, and finally a recording whose
@@ -852,10 +852,10 @@ func TestPersistenceReconnectAndReplayJourney(t *testing.T) {
 	// --- act 7: the socket drops; the account keeps the run ----------------
 	// The sidecar's claim is that it mirrors THIS run, so it is checked against
 	// what the run's own HUD said at the moment the socket went away - not
-	// against act 3's sample, which the walks since have made stale (M16.15b:
-	// act 5's bound is only a lower one, so a gem crossed on the way, or one
+	// against act 3's sample, which the walks since have made stale: act 5's
+	// bound is only a lower one, so a gem crossed on the way, or one
 	// overshot into before the check next fires, leaves an act-3 expectation
-	// short - and only under load).
+	// short - and only under load.
 	// The sample point needs no quiescence wait: act 5's queued walk inputs can
 	// land a step or two late, but act 6 dials and walks the guest across many
 	// ticks with Ada idle, so by here the server has stopped changing her
@@ -1330,7 +1330,7 @@ func persistencePostJSON(t *testing.T, url string, body interface{}) (int, strin
 // screen's 'R' (and world picker) stand on - /api/saves, /api/restore,
 // /api/loadworld - against the production binary. The browser half of this
 // journey (pressing R, choosing the save, playing the restored world) is
-// covered in a real browser by M16.11's e2e_journey; what is proven here is the
+// covered in a real browser by e2e_journey; what is proven here is the
 // server contract underneath it, including every refusal.
 func TestPersistenceRestoreRoutesThroughTheBinary(t *testing.T) {
 	if testing.Short() {
@@ -1532,8 +1532,8 @@ func TestPersistenceGraceExpiryEndsTheRunButNotTheAccount(t *testing.T) {
 		t.Errorf("the account kept gems=%d ammo=%d score=%d, want 9/25/250", stored.Gems, stored.Ammo, stored.Score)
 	}
 
-	// Run the window out. One tick short is covered by M13.2's own test; what
-	// matters here is what is left afterwards.
+	// Run the window out. One tick short is covered by the reconnect grace's
+	// own test; what matters here is what is left afterwards.
 	for i := 0; i < ReconnectGraceTicks; i++ {
 		server.Tick(ctx)
 	}
@@ -1594,29 +1594,24 @@ func TestPersistenceGraceExpiryEndsTheRunButNotTheAccount(t *testing.T) {
 }
 
 // ---------------------------------------------------------------------------
-// What M16.15 found and M16.15a closed: the recording carries an account restore
+// The recording carries an account restore
 // ---------------------------------------------------------------------------
 
-// TestPersistenceAccountRestoreIsCarriedByTheRecording is M16.15a, inverted. It was
-// filed by M16.15 as a PINNED DEFECT - it asserted the wrong behaviour on
-// purpose so that the day the recorder learned to carry an account restore it
-// would go red and be flipped, the same convention M16.13a/M16.14a were filed
-// under. This is that flip; the name lost its "IsMissingFrom" too.
-//
-// What was wrong: the session recorder logged every external stimulus the
-// server applies to a room EXCEPT one. When a signed-in player rejoins, the
+// TestPersistenceAccountRestoreIsCarriedByTheRecording holds the session
+// recorder to logging EVERY external stimulus the server applies to a room.
+// When a signed-in player rejoins, the
 // server calls RoomManager.ApplyPlayerState with the inventory read out of the
-// account sidecar (websocket_server.go, the authenticated fresh-join branch),
-// and nothing recorded it. A replay therefore re-ran the same session with a
+// account sidecar (websocket_server.go, the authenticated fresh-join branch).
+// If nothing recorded that, a replay would re-run the same session with a
 // freshly-spawned player: different ammo, different gems, different score, and
 // from the first tick a different StateHash - silently, because the replay
-// completed and reported success.
+// would complete and report success.
 //
-// It could not happen on a server without auth, and could not happen on a
+// It cannot happen on a server without auth, and cannot happen on a
 // player's first visit, which is why the journey above (a fresh account on a
-// fresh server) always replayed exactly. It happened to every returning
+// fresh server) replays exactly either way. It would happen to every returning
 // signed-in player on the production host, which is where the recordings that
-// matter come from. ApplyPlayerState now records a "state" op, so what is
+// matter come from. ApplyPlayerState records a "state" op, so what is
 // asserted below is the inventory AND every room's StateHash surviving the
 // round trip.
 func TestPersistenceAccountRestoreIsCarriedByTheRecording(t *testing.T) {
@@ -1675,8 +1670,8 @@ func TestPersistenceAccountRestoreIsCarriedByTheRecording(t *testing.T) {
 	}
 }
 
-// TestPersistenceReturningAccountReplaysThroughTheServer proves the fix on the path
-// that actually has the defect. The test above calls ApplyPlayerState itself;
+// TestPersistenceReturningAccountReplaysThroughTheServer proves the same on
+// the path a returning player takes. The test above calls ApplyPlayerState itself;
 // this one never mentions it - it signs in, earns an inventory, drops (which
 // writes the account sidecar), rejoins as a returning account through the real
 // WebSocket join handler, plays on, and requires the recording that server wrote

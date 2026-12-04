@@ -16,7 +16,7 @@ import (
 	"nhooyr.io/websocket/wsjson"
 )
 
-// M4.3a - savable, rejoinable room snapshots.
+// Savable, rejoinable room snapshots.
 
 // openSnapshotBoard reads one board out of a world without joining anybody, so
 // a test can inspect what a snapshot actually holds.
@@ -86,7 +86,7 @@ func TestRoomSnapshotsSanitizeSaveName(t *testing.T) {
 	}
 }
 
-// The DoD's named case: a filename containing "../" never escapes -saves, and
+// The named case: a filename containing "../" never escapes -saves, and
 // leaves nothing behind when it is rejected.
 func TestRoomSnapshotsTraversalFilenameIsRejected(t *testing.T) {
 	root := t.TempDir()
@@ -131,7 +131,7 @@ func TestRoomSnapshotsSaveRequiresSavesDirAndRealPlayer(t *testing.T) {
 	}
 }
 
-// The whole DoD: A saves, the process "restarts" (a fresh RoomManager that has
+// The whole journey: A saves, the process "restarts" (a fresh RoomManager that has
 // never seen the world), B loads the snapshot by name and joins it, and the
 // board contents, flags, and puzzle progress are all there.
 func TestRoomSnapshotsSaveRestoreRoundTrip(t *testing.T) {
@@ -192,7 +192,7 @@ func TestRoomSnapshotsSaveRestoreRoundTrip(t *testing.T) {
 		t.Errorf("after B joins, board holds %d player tiles, want 1", got)
 	}
 
-	// DECISION (NOTES.md): B joins a restored snapshot exactly as B would join
+	// B joins a restored snapshot exactly as B would join
 	// any running world - fresh stats, not A's.
 	stateB, ok := restored.PlayerState(playerB)
 	if !ok {
@@ -580,11 +580,11 @@ func TestRoomSnapshotsRestoreEndpoint(t *testing.T) {
 	}
 }
 
-// DEVIATION (NOTES.md): GAME.PAS:780 zeroes the whole 512-byte header before
-// filling it. The machine conversion zeroed byte 0 five hundred and twelve
-// times, so the padding between IsSave and the first board carried whatever
-// BoardClose had left in IoTmpBuf. Mutation-checked: restoring `ptr[0] = 0`
-// turns this red.
+// DEVIATION: GAME.PAS:780 zeroes the whole 512-byte header before filling
+// it. The machine conversion zeroed byte 0 five hundred and twelve times,
+// which leaves the padding between IsSave and the first board carrying
+// whatever BoardClose left in IoTmpBuf; the port zeroes the whole header.
+// Mutation-checked: restoring `ptr[0] = 0` turns this red.
 func TestRoomSnapshotsSavedHeaderPaddingIsZeroed(t *testing.T) {
 	dir := t.TempDir()
 
@@ -594,9 +594,9 @@ func TestRoomSnapshotsSavedHeaderPaddingIsZeroed(t *testing.T) {
 	e.World = testEmptyWorld(t)
 	e.BoardOpen(1)
 	// Alternating tiles defeat the RLE, so serializing this board fills
-	// thousands of bytes of IoTmpBuf. That is the memory the header padding
-	// used to leak - a board that serializes to under 279 bytes never reaches
-	// the padding and would hide the bug.
+	// thousands of bytes of IoTmpBuf. That is the memory an unzeroed header
+	// padding would leak - a board that serializes to under 279 bytes never
+	// reaches the padding and would hide the bug.
 	for ix := int16(1); ix <= BOARD_WIDTH; ix++ {
 		for iy := int16(1); iy <= BOARD_HEIGHT; iy++ {
 			if (ix+iy)%2 == 0 {
@@ -626,7 +626,7 @@ func TestRoomSnapshotsSavedHeaderPaddingIsZeroed(t *testing.T) {
 }
 
 // openSavePrompt presses S and waits for the savePrompt, which a saveFilename
-// must answer (M36.17).
+// must answer.
 func openSavePrompt(ctx context.Context, t *testing.T, conn *websocket.Conn, server *WebSocketServer, snapshot SnapshotMessage) {
 	t.Helper()
 	if err := wsjson.Write(ctx, conn, InputMessage{Type: MessageTypeInput, PlayerID: snapshot.You.ID, Seq: 1, Key: 'S'}); err != nil {

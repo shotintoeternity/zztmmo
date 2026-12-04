@@ -7,10 +7,10 @@ import (
 	"testing"
 )
 
-// M36.4: /api/help echoes its title through the same codec as every other
+// /api/help echoes its title through the same codec as every other
 // CP437 field. The title arrives as the client wrote it, widened CP437 runes
 // sent as UTF-8 by encodeURIComponent, so it must be decoded before it is
-// encoded again; widening the raw UTF-8 bytes double-encoded anything above
+// encoded again; widening the raw UTF-8 bytes would double-encode anything above
 // ASCII.
 func TestHelpTitleRoundTripsCP437(t *testing.T) {
 	api := &WebAPI{}

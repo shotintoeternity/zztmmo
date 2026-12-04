@@ -31,7 +31,7 @@ const currentReply = { x: 30, y: 12 };
 assert.equal(editorReplyMatchesCursor(current, staleReply), false, "stale editor replies are ignored");
 assert.equal(editorReplyMatchesCursor(current, currentReply), true, "current-position replies may update inspect UI");
 
-// M5.11: the cursor blink follows EditorLoop's 3-phase cursorBlinker. Phase 0 is
+// The cursor blink follows EditorLoop's 3-phase cursorBlinker. Phase 0 is
 // the "tile shown" phase; phases 1 and 2 are "cursor shown".
 assert.equal(editorCursorShown(0), false, "phase 0 reveals the tile underneath");
 assert.equal(editorCursorShown(1), true, "phase 1 shows the cursor");
@@ -68,7 +68,7 @@ const presence = [
   { id: "peer", name: "Collaborator", color: 0x1a, x: 10, y: 8 },
   { id: "off", name: "OffBoard", color: 0x1b, x: 200, y: 8 },
 ];
-// M17.9: a collaborator is the ordinary editor cursor in their own colour - one
+// A collaborator is the ordinary editor cursor in their own colour - one
 // cell, the same 0xC5 cross the local cursor uses, and no name label beside it.
 const withPeer = editorCursorOverlay({ blink: 2, cursor, presence, selfId: "me", boardCols, rows });
 assert.equal(withPeer.length, 2, "local cursor + one cell per remote peer; self and off-board skipped");
@@ -81,7 +81,7 @@ assert.ok(
   !withPeer.some((cell) => cell.text.length > 1),
   "no collaborator name text is painted onto the board",
 );
-// M17.12: a collaborator on another board is not drawn at all - no ghost cursors
+// A collaborator on another board is not drawn at all - no ghost cursors
 // from boards the viewer cannot see.
 const boarded = [
   { id: "me", name: "Self", color: 0x0e, boardId: 1, x: 5, y: 5 },
@@ -104,7 +104,7 @@ assert.equal(unfiltered.length, 3, "omitting boardId keeps pre-M17.12 behaviour 
 const peerRevealed = editorCursorOverlay({ blink: 0, cursor, presence, selfId: "me", boardCols, rows });
 assert.deepEqual(peerRevealed, [], "collaborator cursors blink off with the local one");
 
-// M17.10 - the colour↔name legend. With names off the board, the only way to tell
+// The colour↔name legend. With names off the board, the only way to tell
 // three collaborators apart is to map their cursor colours back to names.
 {
   const members = [
@@ -151,7 +151,7 @@ assert.deepEqual(peerRevealed, [], "collaborator cursors blink off with the loca
   assert.deepEqual(alone.here.map((entry) => entry.name), ["Alice"], "solo editor sees only themselves");
   assert.deepEqual(alone.elsewhere, [], "no elsewhere section when nobody is elsewhere");
 
-  // Pre-M17.12 peers send no board at all; those cursors are all drawn, so the
+  // Older peers send no board at all; those cursors are all drawn, so the
   // legend must class them all as visible rather than inventing an elsewhere.
   const boardless = editorPresenceLegend({
     presence: presence,

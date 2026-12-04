@@ -1,12 +1,12 @@
 package zztgo
 
-// M37.5 - accented names keep their accents.
+// Accented names keep their accents.
 //
-// Typed text (chat, player names, high-score names) used to be folded to
-// printable ASCII, so a Google display name "José" was shown as "Jos". It is
-// now encoded to CP437 where it is admitted: é is byte 0x82, and the client
+// Typed text (chat, player names, high-score names) is encoded to CP437 where
+// it is admitted, not folded to printable ASCII, so a Google display name
+// "José" is not shown as "Jos": é is byte 0x82, and the client
 // draws it from the atlas like any other world byte. A character CP437 cannot
-// draw is folded (dashes, curly quotes) or dropped (日), as before.
+// draw is folded (dashes, curly quotes) or dropped (日).
 
 import (
 	"bytes"
@@ -81,7 +81,7 @@ func TestAccentedNamesTypedTextIsEncodedToCP437(t *testing.T) {
 	if got := admitPlayerName(strings.Repeat("é", 100)); got != strings.Repeat("\x82", playerNameMax) {
 		t.Errorf("admitPlayerName(100 x é) = %q, want %d x 0x82", got, playerNameMax)
 	}
-	// A title wordmark is not typed text and still folds (M37.5 leaves it).
+	// A title wordmark is not typed text and still folds.
 	if got := foldWordmark("José"); got != "Jos" {
 		t.Errorf("foldWordmark(José) = %q, want Jos", got)
 	}

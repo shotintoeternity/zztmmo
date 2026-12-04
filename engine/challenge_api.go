@@ -1,6 +1,6 @@
 package zztgo
 
-// The challenge HTTP surface (M32.1): what a browser needs to show the landing,
+// The challenge HTTP surface: what a browser needs to show the landing,
 // the leaderboard, and a ghost - and nothing that could decide a result.
 //
 // Every write to the leaderboard happens on the tick goroutine, from an observed
@@ -36,14 +36,14 @@ type ChallengeSummary struct {
 type ChallengeResponse struct {
 	Challenge   ChallengeSummary          `json:"challenge"`
 	Leaderboard []ChallengeLeaderboardRow `json:"leaderboard"`
-	// Assisted is the M38.3 assisted board: judged TAS scripts, ranked only
+	// Assisted is the assisted board: judged TAS scripts, ranked only
 	// against each other.
 	Assisted  []ChallengeLeaderboardRow `json:"assisted"`
 	CanSubmit bool                      `json:"canSubmit"`
 	Catalogue []ChallengeSummary        `json:"catalogue,omitempty"`
 }
 
-// challengeNow is the injected non-simulation clock (M16.16a). It picks WHICH
+// challengeNow is the injected non-simulation clock. It picks WHICH
 // challenge is today's and stamps the landing; it never reaches a result.
 func (a *WebAPI) challengeNow() time.Time {
 	if a.Server != nil {
@@ -53,7 +53,7 @@ func (a *WebAPI) challengeNow() time.Time {
 }
 
 func (a *WebAPI) handleChallenge(w http.ResponseWriter, r *http.Request) {
-	// M38.4: the one route here that is not a GET.
+	// The one route here that is not a GET.
 	if id, ok := isAssistedPath(strings.Trim(strings.TrimPrefix(r.URL.Path, "/api/challenge"), "/")); ok {
 		a.handleAssistedSubmit(w, r, id)
 		return

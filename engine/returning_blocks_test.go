@@ -1,13 +1,13 @@
 package zztgo
 
-// M21.4 - a returning player is told who they have blocked.
+// A returning player is told who they have blocked.
 //
-// M21.1 made blocks durable for a signed-in player and enforced them from the
-// moment they join, but the client only ever learned of a block by MAKING one:
-// its mirror started empty on every connection, so the Players window showed a
-// block made last week as unmarked. Nothing was broken - blocking twice is
-// idempotent, and the enforcement was server-side either way - but the window
-// misreported state the server knew.
+// Blocks are durable for a signed-in player and enforced from the moment they
+// join. A client that learned of a block only by MAKING one would start its
+// mirror empty on every connection, and the Players window would show a block
+// made last week as unmarked. Nothing would break - blocking twice is
+// idempotent, and the enforcement is server-side either way - but the window
+// would misreport state the server knows.
 //
 // The three things these tests exist to stop:
 //   1. the first frame arriving with nothing to say about blocks the server is
@@ -34,7 +34,7 @@ import (
 )
 
 // returningBlocksJoinRaw is dialJoinWithCookie keeping the bytes as well as the message.
-// The bytes are the point of one of the claims below: the field this task adds
+// The bytes are the point of one of the claims below: the blocked-list field
 // is derived from a set of account ids, and the proof that none of them travels
 // has to look at the frame rather than at the struct it was decoded into.
 func returningBlocksJoinRaw(t *testing.T, ctx context.Context, wsURL string, join JoinMessage, cookie *http.Cookie) (*websocket.Conn, SnapshotMessage, []byte) {
@@ -71,7 +71,7 @@ func returningBlocksHasID(ids []PlayerID, want PlayerID) bool {
 	return false
 }
 
-// TestReturningPlayerSeesTheirBlocksOnTheFirstFrame is the DoD, all three
+// TestReturningPlayerSeesTheirBlocksOnTheFirstFrame is the whole claim, all three
 // clauses, in one run - because the claim is a CONTRAST between three joiners
 // arriving at the same room: the returning account is told, the account it never
 // blocked is not named, and the guest is told nothing at all.

@@ -1,9 +1,8 @@
 package zztgo
 
-// M37.3a: a signed-in player can delete their account. What deletion does was
-// the owner's decision (TASKS.md M37.3): chat lines stay as "(deleted
-// player)"; worlds, challenge times and replays stay, unowned and anonymous;
-// moderation records survive.
+// A signed-in player can delete their account. Deletion keeps chat lines as
+// "(deleted player)"; worlds, challenge times and replays stay, unowned and
+// anonymous; moderation records survive.
 
 import (
 	"context"

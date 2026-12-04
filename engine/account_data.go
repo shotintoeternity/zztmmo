@@ -1,8 +1,7 @@
 package zztgo
 
-// M37.3: a signed-in player can download everything the server keeps about
-// their account (GET /api/account/export). The owner's decisions (2026-11-26)
-// are recorded in TASKS.md M37.3; deletion is M37.3a.
+// A signed-in player can download everything the server keeps about
+// their account (GET /api/account/export).
 //
 // The export is the account holder's own data and nothing of anyone else's:
 // the accounts they follow or block are given by username, never by account

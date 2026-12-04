@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-// One status per generation error, on every route that maps them (M40.4).
+// One status per generation error, on every route that maps them.
 // Wrapped, as the services return them.
 func TestGenerationErrorStatusTable(t *testing.T) {
 	wrap := func(err error) error { return fmt.Errorf("world %q: %w", "X", err) }

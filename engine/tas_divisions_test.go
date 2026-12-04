@@ -1,6 +1,6 @@
 package zztgo
 
-// M38.3: the assisted division. Live and assisted rows share ChallengeStore and
+// The assisted division. Live and assisted rows share ChallengeStore and
 // its file, rank only within their own division, and never move each other.
 
 import (
@@ -88,7 +88,7 @@ func TestTasDivisionsAStoreWrittenBeforeM38ReadsBackAsLive(t *testing.T) {
 	withChallengeCatalogue(t, gemDashFixture())
 	def := gemDashFixture()
 	path := filepath.Join(t.TempDir(), "challenge_scores.json")
-	// M32.1's file, exactly: no division anywhere.
+	// The file as written without divisions, exactly: no division anywhere.
 	old := `{"version":1,"seq":2,"results":{"gem-dash":[` +
 		`{"challengeId":"gem-dash","version":1,"accountKey":"google:ada","name":"ada","ticks":120,"score":30,"gems":3,"recordingId":"rec-a","seq":1},` +
 		`{"challengeId":"gem-dash","version":1,"accountKey":"google:bob","name":"bob","ticks":150,"score":30,"gems":3,"recordingId":"rec-b","seq":2}]}}`

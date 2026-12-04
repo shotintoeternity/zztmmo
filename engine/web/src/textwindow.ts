@@ -7,7 +7,7 @@
 //
 // One deliberate difference from the original: ZZT stashes the screen cells
 // under the window and blits them back on close. We can't, because the
-// simulation no longer freezes while a window is open (the M1.3 de-modal
+// simulation does not freeze while a window is open (the de-modal
 // deviation) - the board keeps moving underneath. So the caller renders this
 // window as an overlay on top of the live board each frame instead.
 
@@ -75,7 +75,7 @@ function drawTitle(write: WriteText, color: number, title: string) {
 // open animation's Delay(25) dropped.
 //
 // Exported as renderTextWindowFrame for the one window that lays out its own
-// interior instead of feeding renderTextWindow a line list (the M19.2 color
+// interior instead of feeding renderTextWindow a line list (the color
 // picker, whose rows have to be drawn in the colors they offer): the frame is
 // still this frame, so every window on screen is the same window.
 export function renderTextWindowFrame(write: WriteText, title: string) {

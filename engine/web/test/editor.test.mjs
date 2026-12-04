@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { build } from "esbuild";
 
-// Bundle editor.ts under Node so M5.8's sidebar parity (the F4 "Enter text" and
+// Bundle editor.ts under Node so the sidebar parity (the F4 "Enter text" and
 // "Help" command rows, and the "Text entry" mode indicator) is exercised as
 // pure rendering, the same way modal.test.mjs covers the code editor.
 const output = await build({
@@ -186,17 +186,17 @@ const brush = { element: 21, character: 0xdb, color: 0x0e, copied: false };
   assert.ok(!all.includes("Plot"), "Plot label suppressed over a stat");
 }
 
-// M17.12 - the sidebar paints the board this member is viewing, never a
+// The sidebar paints the board this member is viewing, never a
 // collaborator's. Two people in one editor session can be on different boards;
 // an edit diff carries the board its cells and inspected tile belong to, and a
 // diff for another board is dropped before it can reach the sidebar. Without
-// this, a member on board 1 saw the element row name tiles that only exist on
+// this, a member on board 1 would see the element row name tiles that only exist on
 // somebody else's board ("Element 53", keys and bombs that are not there).
 {
   assert.equal(editorMessageIsForBoard(1, 1), true, "a diff for the viewed board applies");
   assert.equal(editorMessageIsForBoard(2, 1), false, "a diff for another board is dropped");
   assert.equal(editorMessageIsForBoard(0, 1), false, "the title board is a board like any other");
-  // An older peer that sends no board is accepted, the pre-M17.12 behaviour.
+  // A peer that sends no board is accepted unfiltered.
   assert.equal(editorMessageIsForBoard(undefined, 1), true, "a diff with no board applies");
   assert.equal(editorMessageIsForBoard(1, undefined), true, "no viewing board means no filtering");
 
@@ -220,7 +220,7 @@ const brush = { element: 21, character: 0xdb, color: 0x0e, copied: false };
   assert.ok(s2.text().includes("Bomb"), "a same-board diff still updates the sidebar");
 }
 
-// M17.10 - the collaborator legend. M17.9 took names off the board, so the only
+// The collaborator legend. Names are not drawn on the board, so the only
 // thing identifying a collaborator is their cursor colour; the W panel is what
 // maps that colour back to a name. The board itself must stay free of names.
 {

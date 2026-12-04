@@ -1,20 +1,19 @@
 package zztgo
 
-// M38.5: the TAS workbench session. One connection holds one editable script
+// The TAS workbench session. One connection holds one editable script
 // for one challenge; the server re-simulates it and streams frames, as the
-// replay viewer does, because the client is a dumb terminal (TASKS.md M38,
-// boundary 4).
+// replay viewer does, because the client is a dumb terminal.
 //
 // It is built on ReplayPlayback fed from memory: scriptPlayback turns the
 // script's ticks into the recTicks a recording of the judged run would carry
 // (the join and the name on tick 0, the scroll replies as submit ops), so the
 // workbench steps exactly what a fresh replay of the judge's recording steps.
-// Seek is re-simulation from tick 0, bounded by the tick ceiling (M38.2
-// measured a full-ceiling Gem Dash script at about 80 ms); RoomManager has no
+// Seek is re-simulation from tick 0, bounded by the tick ceiling (a
+// full-ceiling Gem Dash script takes about 80 ms); RoomManager has no
 // clone, so a faster seek waits for a measurement that says it is needed.
 //
 // Editing never writes anything server-side: the playback has no recorder, and
-// only submit, which hands the script to M38.4's path, opens a file.
+// only submit, which hands the script to the assisted route's path, opens a file.
 //
 // Locking. Every op runs on the connection's read goroutine under s.mu, and
 // writes its frames to the client's outbound queue (a non-blocking enqueue)
@@ -46,7 +45,7 @@ const (
 	maxWorkbenchSessions = 8
 )
 
-// Workbench refusal classes beyond M38.1's.
+// Workbench refusal classes beyond the TAS script's.
 const (
 	WorkbenchRefuseOp         = "unknown-op"
 	WorkbenchRefuseRange      = "tick-out-of-range"
@@ -416,8 +415,8 @@ func (wb *WorkbenchSession) importLocked(ctx context.Context, op WorkbenchOpMess
 	wb.frameLocked(ctx, nil)
 }
 
-// submit hands the script to M38.4's path. The judge runs outside the session
-// lock; only the answer is queued.
+// submit hands the script to the assisted route's path. The judge runs
+// outside the session lock; only the answer is queued.
 func (wb *WorkbenchSession) submit(ctx context.Context) {
 	wb.mu.Lock()
 	if wb.evicted {

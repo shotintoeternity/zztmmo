@@ -1,12 +1,12 @@
-// M16.10 - sound, in a real browser, through the real client.
+// Sound, in a real browser, through the real client.
 //
 // Driven by engine/browser_controls_test.go (TestBrowserAudioParity).
 //
 // engine/web/test/sound.test.mjs already exercises ZztSound against a mock
 // graph by importing it under Node. What it cannot show is that the synth is
 // WIRED: that a server SoundEvent reaches queue() with the priority the engine
-// gave it, that a gesture unlocked the context before the first note (M17.3's
-// bug), or that the sidebar's 'B' toggle actually silences it. Here the world
+// gave it, that a gesture unlocked the context before the first note,
+// or that the sidebar's 'B' toggle actually silences it. Here the world
 // makes the sounds, the built client receives them over its own WebSocket, and
 // the only thing replaced is the AudioContext constructor - so every assertion
 // below is about automation the REAL ZztSound scheduled.
@@ -84,9 +84,8 @@ try {
   // =========================================================================
   // 1. The context is created and unlocked by a real gesture
   // =========================================================================
-  // M17.3 shipped an AudioContext that never left "suspended" because nothing
-  // resumed it, and M17.7 recorded that it was "not yet audibly confirmed in a
-  // real browser". This is that confirmation: typing a name is a gesture, and
+  // An AudioContext never leaves "suspended" unless something resumes it.
+  // Typing a name is a gesture, and
   // main.ts's capture-phase unlock listener must have turned it into a resume.
   const opening = await audioLog(page);
   assert.equal(opening.contexts, 1, "the client must build exactly one AudioContext");
@@ -129,7 +128,7 @@ try {
   }
 
   // The footstep poke rides the same oscillator and is the other half of what
-  // a player hears while walking (M16.6b fixed it never being heard at all), so
+  // a player hears while walking, so
   // the melody assertions filter it out and this one requires it.
   assert.ok(
     tones(await audioLog(page)).includes(WALK_CLICK_HZ),

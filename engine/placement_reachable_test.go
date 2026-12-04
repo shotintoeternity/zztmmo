@@ -2,28 +2,28 @@ package zztgo
 
 import "testing"
 
-// Placement reachability (owner-reported, 2026-09-08).
+// Placement reachability.
 //
-// A player walked off a board edge and arrived unable to move: E_PLAYER had
-// been written into the middle of a wall, all four neighbours wall. Two holes
-// let that happen, and both are covered here.
+// A player who walks off a board edge must never arrive unable to move, with
+// E_PLAYER written into the middle of a wall and all four neighbours wall. Two
+// rules prevent that, and both are covered here.
 //
 // 1. A *named* arrival square (a passage's far end, a board edge's mirrored
-//    square) was accepted on the strength of not already showing another
-//    player. A wall is not showing another player.
-// 2. FindPlacement, the fallback for every other placement, answered with the
-//    nearest open square without asking whether a player could walk off it. An
+//    square) is accepted only if a player can stand there. Not already showing
+//    another player is not enough: a wall is not showing another player.
+// 2. FindPlacement, the fallback for every other placement, answers with the
+//    nearest open square a player could walk off. Open alone is not enough: an
 //    empty square sealed inside a wall is open.
 //
 // Vanilla refuses the transfer outright (ELEMENTS.PAS ElementBoardEdgeTouch:
 // Walkable or E_PLAYER, else BoardChange back). This engine deliberately does
-// not: refusing was tried and it closes a route TOWN actually uses. The castle's
+// not: refusing closes a route TOWN actually uses. The castle's
 // south edge lands on row 1 of the Throne Room, and row 1 of the Throne Room is
 // the board's title in E_TEXT_YELLOW -- vanilla would turn you back at every
-// board whose top row carries a title, and the MMO has always let you through
-// (town_playthrough_test.go's palace path walks exactly that edge). So the crossing still
-// happens and the arrival is what got fixed: land on the nearest square you can
-// stand on and walk off, rather than inside the letters.
+// board whose top row carries a title, and the MMO lets you through
+// (town_playthrough_test.go's palace path walks exactly that edge). So the
+// crossing still happens and the arrival is what is corrected: land on the
+// nearest square you can stand on and walk off, rather than inside the letters.
 
 // placementTestBoard returns a headless engine whose board is solid wall, with
 // no stats: a test carves the open ground it wants.
@@ -140,8 +140,8 @@ func TestPlacementReachableCountsWhatAWalkOpens(t *testing.T) {
 	}
 }
 
-// TestRoomSpawnRefusesWallArrival is the reported bug: a transfer names a
-// square that holds a wall. The player must not be written into it.
+// TestRoomSpawnRefusesWallArrival covers a transfer that names a square holding
+// a wall. The player must not be written into it.
 func TestRoomSpawnRefusesWallArrival(t *testing.T) {
 	const wallX, wallY = int16(20), int16(12)
 	world := placementTestWorld(t, func(e *Engine) {

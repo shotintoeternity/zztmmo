@@ -1,6 +1,6 @@
 package zztgo
 
-// M37.11: where usernames are required, a guest cannot take one somebody has
+// Where usernames are required, a guest cannot take one somebody has
 // claimed, in any capitalisation or with a leading @. The launch box asks
 // /api/names/reserved first; the join refuses it regardless.
 

@@ -13,17 +13,19 @@ import (
 	"time"
 )
 
-// M18.11 - the canonical Museum of ZZT worlds are the main world, and
-// player-authored content never overwrites one (owner decision 2026-07-31).
+// The canonical Museum of ZZT worlds are the main world, and
+// player-authored content never overwrites one.
 //
-// The hole this closes was left open on purpose by M16.17b: a world with no
+// The ownership guard cannot provide this on its own: a world with no
 // .access.json "belongs to nobody and stays open", which is what keeps the ~100
-// shipped worlds, every pre-M16.17b dream and every guest reachable. The
+// shipped worlds, every dream saved without an access file and every guest
+// reachable. The
 // shipped classics are exactly that population - no access file - so to the
-// ownership guard they read as unowned and writable, and a dream or an editor
-// publish that landed on TOWN replaced the canonical bytes as soon as nobody
-// was standing in that world. The backups (M18.6/M18.10) archive player-created
-// worlds only, also on purpose, so the loss came back from a re-fetch or a
+// ownership guard they read as unowned and writable, and without a separate
+// guard a dream or an editor
+// publish that landed on TOWN would replace the canonical bytes as soon as nobody
+// was standing in that world. The backups archive player-created
+// worlds only, also on purpose, so the loss would come back from a re-fetch or a
 // redeploy and from nothing else.
 //
 // The one path that must NOT be gated is the Museum's own: writing a classic's
@@ -62,7 +64,7 @@ func TestWorldIsCanonicalKnowsTheShippedWorlds(t *testing.T) {
 
 // TestDreamNeverOverwritesACanonicalWorld covers both halves of the
 // generation guard: a name the player typed is refused, and a name the PLAN
-// chose falls back instead (M16.17d), because the player did not choose that
+// chose falls back instead, because the player did not choose that
 // one and cannot fix it.
 func TestDreamNeverOverwritesACanonicalWorld(t *testing.T) {
 	outDir := t.TempDir()
@@ -106,7 +108,7 @@ func TestDreamNeverOverwritesACanonicalWorld(t *testing.T) {
 		t.Errorf("the refusal painted %d board(s); a name conflict costs no model spend", got)
 	}
 
-	// --- a plan-derived name falls back (M16.17d) --------------------------
+	// --- a plan-derived name falls back ------------------------------------
 	derived := dreamNewModel(t)
 	derived.planReplies(dreamPlanNamed("TOWN"))
 	derived.boardReplies("start", generatedBoard("Start", false))
@@ -124,9 +126,7 @@ func TestDreamNeverOverwritesACanonicalWorld(t *testing.T) {
 	if result.Name == "TOWN" {
 		t.Fatal("the dream took TOWN after all")
 	}
-	// M14.4 changed the SHAPE of that name and not the protection above it.
-	// Until then the fallback was generatedFallbackSaveName's GEN%05X hash;
-	// now the plan's title only seeds a family and minting takes the first free
+	// The plan's title only seeds a family and minting takes the first free
 	// member, so a plan naming TOWN lands on TOWN2 - checked against the
 	// directory rather than hashed and hoped. TOWN's bytes are what matters, and
 	// they are asserted either way.

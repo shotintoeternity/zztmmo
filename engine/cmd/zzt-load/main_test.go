@@ -48,9 +48,9 @@ func zwdLineWrapServer(t *testing.T, failAfterFirst bool) *httptest.Server {
 	return srv
 }
 
-// M36.27d: a failed final metrics fetch is reported, and the run's own
-// measurements are still written out. main used to log.Fatal the error, so a
-// whole run's numbers vanished over the last request.
+// A failed final metrics fetch is reported, and the run's own
+// measurements are still written out. If main exited on the error, a
+// whole run's numbers would vanish over the last request.
 func TestRunKeepsMeasurementsWhenFinalMetricsFail(t *testing.T) {
 	srv := zwdLineWrapServer(t, true)
 	result, err := runLoad(srv.URL, "TOWN", 3, 10, 0)
@@ -69,9 +69,9 @@ func TestRunKeepsMeasurementsWhenFinalMetricsFail(t *testing.T) {
 	}
 }
 
-// M36.27d: the during-run sampler is stopped and waited for before the result
-// is returned. Run with -race: a sample in flight at shutdown used to append
-// to result.MetricsDuring after runLoad had read it.
+// The during-run sampler is stopped and waited for before the result
+// is returned. Run with -race: a sample in flight at shutdown must not append
+// to result.MetricsDuring after runLoad has read it.
 func TestSamplerIsJoinedBeforeTheResultIsRead(t *testing.T) {
 	srv := zwdLineWrapServer(t, false)
 	for i := 0; i < 3; i++ {

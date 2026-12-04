@@ -10,20 +10,18 @@ import (
 	"testing"
 )
 
-// M14.4 - a world's identity is separate from its display name.
+// A world's identity is separate from its display name.
 //
-// The 8-character stem was the primary key AND the name a player reads. Three
-// defects came out of that one conflation (M16.17b, M16.17d, M18.11) and each
-// was closed with its own patch on the same seam. This suite pins the seam
-// itself, on the shape the owner chose 2026-08-02: the identity stays the stem
-// but is MINTED collision-free, and the title moves to a NAME.meta.json sidecar.
+// The 8-character stem is the primary key, and it is not also the name a player
+// reads: the identity stays the stem but is MINTED collision-free, and the
+// title moves to a NAME.meta.json sidecar.
 
 // --------------------------------------------------------------------------
 // Minting
 // --------------------------------------------------------------------------
 
-// TestWorldIdentityMintingIsCheckedAgainstTheDirectoryNotHashedAndHoped is the DoD's
-// "minting is collision-checked, not hash-and-hope".
+// TestWorldIdentityMintingIsCheckedAgainstTheDirectoryNotHashedAndHoped proves
+// that minting is collision-checked, not hash-and-hope.
 //
 // generatedFallbackSaveName is GEN%05X - 20 bits, which at ~1000 worlds is a
 // near-even-odds birthday collision. It survives as a SEED. What must not
@@ -71,8 +69,8 @@ func TestWorldIdentityMintingIsCheckedAgainstTheDirectoryNotHashedAndHoped(t *te
 	}
 	releaseWorldName(dir, name)
 
-	// M18.11 holds inside minting, so the classics are simply not in the
-	// namespace rather than carved out of it after the fact.
+	// The canonical worlds are excluded inside minting, so the classics are
+	// simply not in the namespace rather than carved out of it after the fact.
 	name, err = mintWorldName(dir, "TOWN", nil)
 	if err != nil {
 		t.Fatal(err)
@@ -86,10 +84,10 @@ func TestWorldIdentityMintingIsCheckedAgainstTheDirectoryNotHashedAndHoped(t *te
 	releaseWorldName(dir, name)
 }
 
-// TestWorldIdentityMintedNamesStayInsideTheDOSNamespace is the constraint the owner's
-// "keep the 8-character stem" choice rests on: nothing on disk moves, so every
-// minted name has to be a legal .ZZT/.SAV/.HI stem and a legal ?world= value.
-// The family truncates the stem rather than extending it.
+// TestWorldIdentityMintedNamesStayInsideTheDOSNamespace is the constraint that
+// keeping the 8-character stem rests on: nothing on disk moves, so every minted
+// name has to be a legal .ZZT/.SAV/.HI stem and a legal ?world= value. The
+// family truncates the stem rather than extending it.
 func TestWorldIdentityMintedNamesStayInsideTheDOSNamespace(t *testing.T) {
 	dir := t.TempDir()
 	// Eight characters already: every variant has to give a character back.
@@ -164,9 +162,9 @@ func TestWorldIdentityConcurrentMintsNeverAgree(t *testing.T) {
 // The title
 // --------------------------------------------------------------------------
 
-// TestTitleAndIdentityAreSeparatelyAddressable is the first half of the
-// DoD. A title is metadata: free to collide, free of the DOS charset, and read
-// by the picker rather than by any path.
+// TestTitleAndIdentityAreSeparatelyAddressable proves that a title is metadata:
+// free to collide, free of the DOS charset, and read by the picker rather than
+// by any path.
 func TestTitleAndIdentityAreSeparatelyAddressable(t *testing.T) {
 	dir := t.TempDir()
 	for _, world := range []string{"HARBOUR", "HARBOUR2"} {
@@ -225,10 +223,9 @@ func TestWorldIdentityAClassicKeepsTheMuseumsTitle(t *testing.T) {
 	}
 }
 
-// TestAnExistingWorldResolvesUnderItsOldName is the migration half of the
-// DoD, and the reason the owner chose to keep the stem. A world that predates
-// M14.4 has no meta sidecar at all; it must list, keep its name, and keep the
-// title fallback it has always had.
+// TestAnExistingWorldResolvesUnderItsOldName is the migration half, and the
+// reason the identity stays the stem. A world with no meta sidecar at all must
+// list, keep its name, and keep the title fallback it has always had.
 func TestAnExistingWorldResolvesUnderItsOldName(t *testing.T) {
 	dir := t.TempDir()
 	if err := os.WriteFile(filepath.Join(dir, "OLDWORLD.ZZT"), []byte("x"), 0o644); err != nil {
@@ -260,15 +257,14 @@ func TestAnExistingWorldResolvesUnderItsOldName(t *testing.T) {
 // The dream, end to end
 // --------------------------------------------------------------------------
 
-// TestWorldIdentityADreamNamingAClassicNeedsNoRefusalToExplain is the DoD's headline:
-// "a dream whose plan names a classic keeps the classic's bytes and needs no
-// refusal to explain".
+// TestWorldIdentityADreamNamingAClassicNeedsNoRefusalToExplain proves that a
+// dream whose plan names a classic keeps the classic's bytes and needs no
+// refusal to explain.
 //
-// Before M14.4 this was M18.11's refusal followed by M16.17d's hashed fallback -
-// two patches on one seam, and a name the player could not predict. Now the
-// plan's title is a title: it seeds a stem, minting moves off the classic on
-// its own, and the world the player reads about in the picker is called what
-// the model called it.
+// The plan's title is a title: it seeds a stem, minting moves off the classic
+// on its own, and the world the player reads about in the picker is called
+// what the model called it. Nothing is refused, and the player never gets a
+// hashed name they could not predict.
 func TestWorldIdentityADreamNamingAClassicNeedsNoRefusalToExplain(t *testing.T) {
 	model := dreamNewModel(t)
 	model.planReplies(dreamPlanNamed("TOWN"))
@@ -347,11 +343,11 @@ func TestWorldIdentityADreamNamingAClassicNeedsNoRefusalToExplain(t *testing.T) 
 	releaseWorldName(outDir, result.Name)
 }
 
-// TestWorldIdentityATypedNameStillRefuses is the half M14.4 deliberately does not
-// change. Minting answers a name nobody chose. A name the PLAYER typed is
+// TestWorldIdentityATypedNameStillRefuses is the half minting deliberately does
+// not change. Minting answers a name nobody chose. A name the PLAYER typed is
 // still refused, because they chose it, the conflict is legible to them, and
 // quietly handing them a different world under a different name is worse than
-// saying so (M16.17b/M16.17d, owner decision 2026-07-31).
+// saying so.
 func TestWorldIdentityATypedNameStillRefuses(t *testing.T) {
 	outDir := t.TempDir()
 	server := NewWebSocketServer(testEmptyWorld(t), 1)
@@ -404,8 +400,8 @@ func TestWorldIdentityATypedNameStillRefuses(t *testing.T) {
 // world-property dialog lets an author call a world "The Salt Cellar"; the
 // publish stem can only be SALTCELL, and vanilla's GameWorldSave then writes
 // that stem over World.Info.Name inside the .ZZT (game.go:833, faithfully
-// mirrored by WorldBytes). So before M14.4 the authored title was destroyed by
-// the act of publishing. It is now captured on the way past.
+// mirrored by WorldBytes). The act of publishing would destroy the authored
+// title, so it is captured on the way past.
 func TestWorldIdentityAnEditorPublishKeepsTheAuthoredTitle(t *testing.T) {
 	dir := t.TempDir()
 	world := soloEditorEditorWorld(t)
@@ -445,7 +441,8 @@ func TestWorldIdentityAnEditorPublishKeepsTheAuthoredTitle(t *testing.T) {
 	}
 
 	// The .ZZT bytes are untouched by any of this: vanilla writes the stem into
-	// Info.Name and builds the .HI path from it, and M14.4 does not deviate.
+	// Info.Name and builds the .HI path from it, and the title sidecar changes
+	// none of that.
 	data, err := os.ReadFile(filepath.Join(dir, "SALTCELL.ZZT"))
 	if err != nil {
 		t.Fatal(err)
@@ -476,12 +473,11 @@ func TestWorldIdentityAnEditorPublishKeepsTheAuthoredTitle(t *testing.T) {
 	}
 }
 
-// TestWorldIdentityBackupsCarryTheTitleSidecar closes the loop the DoD asks for
-// ("backups and recordings still round-trip"): a world's title now lives
-// outside its .ZZT, so a backup that copies the world and not its sidecar
-// restores a world nobody can name. Recordings and saves are unaffected by
-// construction - they key on the stem, which did not move - so this asserts the
-// one file that is new.
+// TestWorldIdentityBackupsCarryTheTitleSidecar checks that backups still
+// round-trip: a world's title lives outside its .ZZT, so a backup that copies
+// the world and not its sidecar restores a world nobody can name. Recordings
+// and saves are unaffected by construction - they key on the stem - so this
+// asserts the one file a backup could miss.
 func TestWorldIdentityBackupsCarryTheTitleSidecar(t *testing.T) {
 	script, err := os.ReadFile(filepath.Join("..", "deploy", "zztmmo-backup.sh"))
 	if err != nil {

@@ -13,7 +13,7 @@ import (
 	"nhooyr.io/websocket/wsjson"
 )
 
-// M5.6 - save, host, download, and upload edited worlds.
+// Save, host, download, and upload edited worlds.
 
 // A world edited in the browser editor downloads as vanilla .ZZT bytes that
 // reload with board contents intact.

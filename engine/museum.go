@@ -28,7 +28,7 @@ const (
 	museumRequestDelay     = 300 * time.Millisecond
 	museumMaxZipBytes      = 64 << 20
 
-	// M41.3: where the Museum lives, when it is not museumofzzt.com. The test
+	// Where the Museum lives, when it is not museumofzzt.com. The test
 	// package's TestMain points every server it launches at a local fake, so a
 	// browser run needs no network; production leaves both unset.
 	museumAPIBaseEnv   = "ZZT_MUSEUM_API_BASE"
@@ -216,7 +216,7 @@ func (m *MuseumService) Play(ctx context.Context, req MuseumPlayRequest) (Museum
 	if err != nil {
 		return MuseumPlayResponse{}, err
 	}
-	// Caching is a post-validation commit (M16.16a): a refused request - a
+	// Caching is a post-validation commit: a refused request - a
 	// corrupt ZIP, an unsafe entry, no .ZZT worlds, a missing selection, or an
 	// invalid selected world - must leave no cache entry behind. commitCache
 	// runs only at a success return (a choices list or a hosted world).
@@ -269,7 +269,7 @@ func (m *MuseumService) Play(ctx context.Context, req MuseumPlayRequest) (Museum
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return MuseumPlayResponse{}, err
 	}
-	// M36.13: the same three questions the editor's publish and generation ask,
+	// The same three questions the editor's publish and generation ask,
 	// asked before the first byte is written. The request is anonymous, so it is
 	// "nobody" to the ownership guard: it may take an unowned name and never an
 	// owned one.
@@ -355,7 +355,7 @@ func museumZipEntryBase(name string) (string, error) {
 
 // downloadZip fetches an archive from the cache (fromCache=true) or the
 // Museum. It never writes the cache itself: Play commits via commitZipCache
-// only after the archive passes validation (M16.16a).
+// only after the archive passes validation.
 func (m *MuseumService) downloadZip(ctx context.Context, letter, filename string) (data []byte, fromCache bool, err error) {
 	if m.CacheDir != "" {
 		cachePath := filepath.Join(m.CacheDir, strings.ToLower(letter), filename)
@@ -465,10 +465,10 @@ func validateMuseumDownloadName(letter, filename string) error {
 	return nil
 }
 
-// museumRefuseOverwrite is the M36.13 guard on a Museum play's target name.
+// museumRefuseOverwrite is the guard on a Museum play's target name.
 // Occupancy and ownership are generation's own guards, asked with no account.
-// The canonical check is narrower than generation's: M18.11 deliberately lets
-// the Museum write a classic's name, because putting the classic's own bytes on
+// The canonical check is narrower than generation's: the Museum may
+// write a classic's name, because putting the classic's own bytes on
 // this server is what the Museum is for - but only the archive the manifest
 // says that classic comes from may do it. A classic with no archive (the
 // worlds that ship with the server, like TOWN) cannot be written by any.

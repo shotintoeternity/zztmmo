@@ -1,6 +1,6 @@
 package zztgo
 
-// M18.8 - objects that run their program at board load instead of waiting for
+// Objects that run their program at board load instead of waiting for
 // :touch.
 //
 // The engine side is vanilla and is not under test here: ElementObjectTick runs
@@ -19,10 +19,10 @@ import (
 	"testing"
 )
 
-// M18.8a: the prelude is what ZZT reaches from the top, and a label is not a
-// place to wait - OopExecute skips label lines and runs on (OOP.PAS:559-563).
-// The M18.8 version of this test stopped at the first label, which is how
-// `@name` / `:touch` / text (every object in TIMSWEEN) passed the audit.
+// The prelude is what ZZT reaches from the top, and a label is not a place to
+// wait - OopExecute skips label lines and runs on (OOP.PAS:559-563). An audit
+// that stopped at the first label would pass `@name` / `:touch` / text (every
+// object in TIMSWEEN).
 func TestOopPreludeFollowsExecution(t *testing.T) {
 	cases := []struct {
 		name string
@@ -46,7 +46,7 @@ func TestOopPreludeFollowsExecution(t *testing.T) {
 		},
 		{
 			// Nothing stops the run before :touch, so it falls through the label
-			// and "Halt." shows on the first tick. M18.8 wanted only the first two.
+			// and "Halt." shows on the first tick.
 			name: "setup falls through the label into its body",
 			data: "@patrol\r#cycle 2\r#walk n\r:touch\rHalt.\r#end",
 			want: []string{"#cycle 2", "#walk n", "Halt."},
@@ -265,8 +265,8 @@ func TestOopPreludeAuditReadsPristinePrograms(t *testing.T) {
 	}
 }
 
-// TestOopPreludeCommittedCorpusHasNoTalkativeObjects is the false-positive gate the
-// task DoD asks for: every world already committed under llmworld/generated
+// TestOopPreludeCommittedCorpusHasNoTalkativeObjects is the false-positive
+// gate: every world already committed under llmworld/generated
 // must pass the new audit untouched. A regression here means the next dream
 // spends a repair attempt on a board that was fine.
 func TestOopPreludeCommittedCorpusHasNoTalkativeObjects(t *testing.T) {
@@ -317,7 +317,7 @@ func talkativeGeneratedBoard(name string) string {
 // TestOopPreludeTalkativeBoardIsRepairedNotStubbed drives the real pipeline: the
 // first paint of Start talks at load, and the audit must push that board - and
 // only that board - back through the repair loop. It must not stub the board
-// (M17.13's floor is for boards that crash, and deleting a room over a
+// (the stub floor is for boards that crash, and deleting a room over a
 // misplaced #end trades a small defect for a large one) and must not fail the
 // world at the final validate gate.
 func TestOopPreludeTalkativeBoardIsRepairedNotStubbed(t *testing.T) {

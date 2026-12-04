@@ -44,7 +44,7 @@ type spectatorDelivery struct {
 	message interface{}
 }
 
-// spectatorMessagesLocked builds this tick's frame for every watcher (M22.1).
+// spectatorMessagesLocked builds this tick's frame for every watcher.
 // Caller holds inst.mu; the writes happen after it is released, like the
 // players'.
 //
@@ -132,7 +132,7 @@ func (s *WebSocketServer) resolveWatchBoard(inst *WorldInstance, board int16) in
 }
 
 // serveSpectator runs a read-only connection: it watches one board of one world
-// and can touch nothing (M22.1).
+// and can touch nothing.
 //
 // Nothing here reaches RoomManager except to READ a board frame. No PlayerID is
 // minted, no stat is spawned, no resume token exists, and the connection is
@@ -143,7 +143,7 @@ func (s *WebSocketServer) resolveWatchBoard(inst *WorldInstance, board int16) in
 func (s *WebSocketServer) serveSpectator(ctx context.Context, conn *websocket.Conn, client *webSocketClient, inst *WorldInstance, join JoinMessage) {
 	inst.mu.Lock()
 	for attempt := 0; inst.evicted; attempt++ {
-		// Evicted between the upgrade and this frame (M36.18): watch the live
+		// Evicted between the upgrade and this frame: watch the live
 		// instance, not one nobody ticks.
 		inst.mu.Unlock()
 		if attempt >= maxEvictedRejoins {
@@ -156,7 +156,7 @@ func (s *WebSocketServer) serveSpectator(ctx context.Context, conn *websocket.Co
 		client.setWorldName(inst.Name)
 		inst.mu.Lock()
 	}
-	// M36.15: resolved under inst.mu, because it reads the world a restore
+	// Resolved under inst.mu, because it reads the world a restore
 	// replaces.
 	boardID := s.resolveWatchBoard(inst, join.Board)
 	sub := &spectator{client: client, boardID: boardID}

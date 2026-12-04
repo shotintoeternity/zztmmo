@@ -1,8 +1,9 @@
-// M16.13 - the solo browser editor, end to end, and the files it produces.
+// The solo browser editor, end to end, and the files it produces.
 //
 // Driven by engine/solo_editor_test.go (TestBrowserEditorAndPortableOutput),
 // which hosts the EDIT world (fixtures/editor.zwd) on the production server
-// objects. Unlike M16.9/M16.10 there is no tick lock here and there are no
+// objects. Unlike the play-mode browser suites there is no tick lock here and
+// there are no
 // ticks: an EditorSession is never stepped, which is exactly why the editor can
 // never disturb a live room.
 //
@@ -203,12 +204,12 @@ async function moveCursor(page, code, x, y) {
 }
 
 // ---------------------------------------------------------------------------
-// Modal helpers (the editor's dialogs are M4.1 text windows)
+// Modal helpers (the editor's dialogs are text windows)
 // ---------------------------------------------------------------------------
 
 // A select list draws its entries as `!entry;entry` hyperlinks, whose caption
 // starts at column 14 (textwindow.ts drawLine: TEXT_WINDOW_X + 4 + 5), and the
-// selected line is always screen row 13 - the same probe M16.10 uses.
+// selected line is always screen row 13.
 const WINDOW_CURSOR_ROW = 13;
 // 14..50 is the caption region: the window's inner area is columns 7..51, and
 // the selected line's own marker arrows (0xAF, 0xAE) sit on 7 and 51.
@@ -496,7 +497,7 @@ try {
   await pressKey(page, "F4");
   record("key.editor.F4");
   await waitForGrid(page, (cells) => modeText(cells) === "Text entry ", "text-entry mode");
-  // No per-key delay: this is the DoD's "rapid input is ordered" clause on the
+  // No per-key delay: this is the "rapid input is ordered" check on the
   // editor's most order-sensitive command. Every character is one websocket
   // message and one board write, and they must land left to right.
   await page.keyboard.type("ORDERED!", { delay: 0 });
@@ -710,7 +711,7 @@ try {
   record("op.property.maxShots");
   await waitForSession((board) => board.properties.maxShots === 7, "the shot limit to become 7");
 
-  // M16.13a (a): the session installs InitElementsEditor's element table
+  // The session installs InitElementsEditor's element table
   // (editor.go:513), whose ForceDarknessOff keeps a dark board drawn cell for
   // cell - otherwise turning darkness on blacks out the 1500 cells the author
   // is trying to edit. TileToColorAndChar's darkness branch is exactly
@@ -787,8 +788,8 @@ try {
   // --- B again: back to board 0, which is a board like any other ----------
   // "Switch boards" is EditorSelectBoard with titleScreenIsNone FALSE
   // (editor.go:668-669): the world's first board is listed under its own name
-  // and selects like the rest. The browser used to call it "None" and then drop
-  // it from the list, so an author who moved off it was stranded (M16.13a).
+  // and selects like the rest. Were the browser to call it "None" and drop
+  // it from the list, an author who moved off it would be stranded.
   await pressKey(page, "KeyB");
   await waitForGrid(page, (cells) => hasText(cells, "Switch boards"), "the board switcher");
   await pickFromList(page, "0: DRAFTED", "the title board");
@@ -837,7 +838,7 @@ try {
   // Held-key repeat: Playwright marks the second and later keydowns of a held
   // key as auto-repeat, which is exactly what the browser sends when a person
   // leans on Shift+Right. Nothing is awaited between them, so this is also the
-  // DoD's "held input is ordered" clause: 57 places and 57 moves, interleaved,
+  // The "held input is ordered" check: 57 places and 57 moves, interleaved,
   // must produce one unbroken run.
   for (const row of WALL_ROWS) {
     await gotoCell(page, 2, row);
@@ -1130,7 +1131,7 @@ try {
   await waitForSession((board) => board.boardCount === 1 && board.properties.boardName === "Editor Annex",
     "the appended board");
 
-  // --- upload the file we just downloaded, through the M7.5 gate ----------
+  // --- upload the file we just downloaded, through the upload gate --------
   {
     await pressKey(page, "KeyS");
     await waitForGrid(page, (cells) => hasText(cells, "World:"), "the world menu");
@@ -1197,7 +1198,7 @@ try {
   await waitForGrid(page, (cells) => hasText(cells, "Type your name"), "the launch name prompt");
   await page.keyboard.type("Edna");
   await pressKey(page, "Enter");
-  // M20.1: this reload starts at /play/EDIT - enterWorld left the world in the
+  // This reload starts at /play/EDIT - enterWorld left the world in the
   // address bar - so the launch flow selects EDIT itself and no picker opens.
   if (launchOpensPicker(page)) {
     await waitForGrid(page, (cells) => hasText(cells, "Choose a World"), "the world picker");
@@ -1255,10 +1256,10 @@ try {
   await waitForSession((board) => board.properties.reenterWhenZapped === false, "re-entry to go off");
 
   // --- Q, and EditorAskSaveChanged's "Save first?" ------------------------
-  // leaveEditor transcribes EditorAskSaveChanged (editor.go:155-165). Until
-  // M16.13a nothing raised `editorModified`, so the prompt was unreachable and
-  // an edited world was abandoned in one keystroke; now every accepted edit,
-  // board-info change and stat change raises it, and Q asks. Answering yes runs
+  // leaveEditor transcribes EditorAskSaveChanged (editor.go:155-165). Every
+  // accepted edit, board-info change and stat change raises `editorModified`,
+  // and Q asks; if nothing raised it the prompt would be unreachable and an
+  // edited world would be abandoned in one keystroke. Answering yes runs
   // the save and lets it carry the exit through.
   await pressKey(page, "KeyQ");
   record("key.editor.KeyQ");

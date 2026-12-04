@@ -1,10 +1,10 @@
 package zztgo
 
-// M42.6: a board's starting kit reaches every player once, not only the first
-// to arrive. Owner-reported: on COTS24HR's "Apartment" an object opens with
+// A board's starting kit reaches every player once, not only the first
+// to arrive. On COTS24HR's "Apartment" an object opens with
 // `#give gems 20` / `#give torches 120` and another runs #endgame when a
-// `#take torches 1` fails, so a player arriving after somebody else had already
-// been given the torches died on arrival.
+// `#take torches 1` fails, so a player arriving after somebody else has already
+// been given the torches would otherwise die on arrival.
 
 import (
 	"testing"

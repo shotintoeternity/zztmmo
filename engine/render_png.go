@@ -1,11 +1,10 @@
-// Pixel-faithful CP437 board rendering (M12.15 phase 5 / M12.17).
+// Pixel-faithful CP437 board rendering.
 //
 // This is the Screen→PNG half of the caption/eval pipeline: it renders the
-// current board of an Engine to an image using the embedded CP437 atlas and
-// the browser client's DOS/EGA palette, via the engine's own
-// TileToColorAndChar. It moved here from cmd/zzt-shot so cmd/zzt-eval can use
-// the same renderer; it is presentation-only and never touches simulation
-// state.
+// current board of an Engine to an image using the embedded CP437 atlas and the
+// browser client's DOS/EGA palette, via the engine's own TileToColorAndChar. It
+// lives here rather than in cmd/zzt-shot so cmd/zzt-eval can use the same
+// renderer; it is presentation-only and never touches simulation state.
 
 package zztgo
 

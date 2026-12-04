@@ -1,7 +1,7 @@
 package zztgo
 
-// M42.7: the join snapshot is compressed on the wire. A player far from the
-// server waited about 0.8 s after the join for a 65 KB snapshot that takes
+// The join snapshot is compressed on the wire. Uncompressed, a player far from
+// the server waits about 0.8 s after the join for a 65 KB snapshot that takes
 // several round trips to arrive; deflated it is about 5 KB.
 
 import (

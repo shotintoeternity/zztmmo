@@ -1,4 +1,4 @@
-// M20.1 - the /play/<world> deep link, in a real browser.
+// The /play/<world> deep link, in a real browser.
 //
 // One headless Chromium drives the Vite-built client against the PRODUCTION
 // zzt-server binary (engine/deep_link_browser_test.go). The claim is about a URL a
@@ -10,8 +10,8 @@
 // suite that deep-linked to the startup world would pass without the feature
 // existing at all. The same trap in the other direction is why the lowercase
 // case asserts the /api/title parameter: the client asking for world=TOWN after
-// /play/town is what proves the name was resolved through /api/worlds (M18.13's
-// identity) rather than passed along as typed.
+// /play/town is what proves the name was resolved through /api/worlds (the
+// world's listed identity) rather than passed along as typed.
 //
 // WHAT THIS SUITE IS EVIDENCE FOR:
 //   mode.deep-link - /play/<world> lands on that world's title screen,
@@ -20,7 +20,7 @@
 //   mode.title - the title-screen pause a deep link must not bypass
 //
 // WHAT A BROWSER CANNOT PROVE HERE, AND WHO PROVES IT. That /api/worlds lists
-// one entry per joinable world is M18.13's own (Go) claim; that the server
+// one entry per joinable world is a Go-side claim; that the server
 // carries a /play/… return path through the OAuth state cookie is
 // TestSignInReturnsToTheDeepLinkedTitleScreen. The Google leg of act 4 is
 // stubbed at the browser: what is asserted here is which return path the CLIENT
@@ -118,7 +118,7 @@ const sockets = [];
 let snapshots = 0;
 page.on("websocket", (ws) => {
   // Counted once it sends its first frame (a join): the client opens its play
-  // socket while the title screen shows (M42.8), and a socket that has sent
+  // socket while the title screen shows, and a socket that has sent
   // nothing has joined nothing.
   let counted = false;
   ws.on("framesent", () => {
@@ -200,7 +200,7 @@ try {
     !onBoard(landed, "Choose a World"),
     `a deep link must not open the picker:\n${gridToArt(landed)}`,
   );
-  // The title-screen pause, in the three claims M16.11 asserts at every picker
+  // The title-screen pause, in the three claims asserted at every picker
   // selection. A deep link must not become the path that bypasses it.
   assert.equal(
     sockets.length,
@@ -323,13 +323,13 @@ try {
   const signInFrom = new URL(page.url()).pathname;
   assert.equal(signInFrom, `/play/${STARTUP}`, "act 4 must start from a deep-linked title screen");
   // A marker that cannot survive a navigation: its disappearance is how we know
-  // the whole redirect chain completed and the client reloaded (M16.16's shape).
+  // the whole redirect chain completed and the client reloaded.
   await page.evaluate(() => {
     window.__m201BeforeLogin = true;
   });
-  // M24.1 made G open the Account menu instead of redirecting straight to the
-  // provider (M33.1 found this suite still expecting the old shape), and M31.1
-  // then put "Comfort settings" above the sign-in row. The menu is opened and
+  // G opens the Account menu rather than redirecting straight to the
+  // provider, and "Comfort settings" sits above the sign-in row. The menu is
+  // opened and
   // the Sign in row is WALKED to rather than counted, so the next row anyone
   // adds fails here instead of quietly choosing something else; the claim below -
   // that the round trip returns to this path - is untouched.
@@ -348,7 +348,7 @@ try {
   );
   await page.keyboard.type("Linker", { delay: 8 });
   // The deep-linked title is already on screen behind the box, so the screen
-  // alone cannot say the launch finished. Since M37.11 Enter first asks the
+  // alone cannot say the launch finished. Enter first asks the
   // server whether the name is reserved; the world's own /api/title?world=
   // request is what says the launch reached it, and Q before that would be
   // overtaken by the late arrival.

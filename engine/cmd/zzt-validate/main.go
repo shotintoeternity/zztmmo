@@ -1,4 +1,4 @@
-// cmd/zzt-validate runs the M7.5 validation gate on .ZZT files.
+// cmd/zzt-validate runs the validation gate on .ZZT files.
 //
 // For each world: loads headlessly, runs N GameSteps (default 200), asserts no
 // panic, and checks that at least one screen cell renders non-empty.

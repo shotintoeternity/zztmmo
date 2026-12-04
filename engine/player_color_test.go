@@ -7,17 +7,17 @@ import (
 	"testing"
 )
 
-// M19.1 - the player color on the wire.
+// The player color on the wire.
 //
-// The milestone's governing constraint is that a 24-bit background must never
+// The governing constraint is that a 24-bit background must never
 // reach the simulation: not Board.Tiles, not StateHash, not a recording. These
 // tests are the proof of that constraint rather than a demonstration of the
 // feature - the feature itself (a smiley drawn on a colored square) is proved
 // on a canvas, by web/test/player_color.test.mjs.
 //
-// The inverse of M16.15a is the thing to keep in view. There, an account
-// sidecar the player was JOINED WITH changed simulation state, so it had to
-// become a recorded op and recordVersion had to move. A color changes nothing
+// The account sidecar is the contrast to keep in view. An account sidecar the
+// player is JOINED WITH changes simulation state, so it is a recorded op
+// (recordVersion 2). A color changes nothing
 // the simulation can observe, so it must ride the wire WITHOUT being recorded -
 // and TestAColoredSessionRecordsByteIdenticallyIsTheProof.
 
@@ -159,7 +159,7 @@ func TestColorNeverChangesStateHash(t *testing.T) {
 	}
 }
 
-// The M16.15a inverse, shown rather than argued. Two sessions identical except
+// That contrast, shown rather than argued. Two sessions identical except
 // that one's players picked colors must produce byte-identical recordings: a
 // color is not a stimulus, so nothing about it may be captured, and the
 // on-disk schema must not move for it.

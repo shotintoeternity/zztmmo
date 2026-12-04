@@ -10,8 +10,8 @@ import (
 	"strings"
 )
 
-// Corpus-mined style priors (M12.15d) - the offline "adapter weights" half of
-// the M12.15 world-style adapter. We cannot fine-tune a closed API model, so
+// Corpus-mined style priors - the offline "adapter weights" half of
+// the world-style adapter. We cannot fine-tune a closed API model, so
 // everything a LoRA would bake into weights we instead compute deterministically
 // from real ZZT worlds and inject at prompt time.
 //

@@ -1,5 +1,4 @@
-// challenge.ts - the /challenge landing, its leaderboard, and the local ghost
-// (M32.1).
+// challenge.ts - the /challenge landing, its leaderboard, and the local ghost.
 //
 // Everything here is pure - a function of the payloads the server sent and the
 // tick the client is on - in the deep_link.ts / comfort.ts shape: main.ts owns
@@ -37,7 +36,7 @@ export type ChallengeLeaderboardRow = {
 export type ChallengeResponse = {
   challenge: ChallengeSummary;
   leaderboard?: ChallengeLeaderboardRow[];
-  /** The assisted board (M38.3): judged TAS scripts, ranked only against each other. */
+  /** The assisted board: judged TAS scripts, ranked only against each other. */
   assisted?: ChallengeLeaderboardRow[];
   canSubmit: boolean;
   catalogue?: ChallengeSummary[];
@@ -72,11 +71,11 @@ export type ChallengeGhostTrack = {
   ticks: number;
   truncated?: boolean;
   points: ChallengeGhostPoint[];
-  /** Set by the client from the board the ghost was picked from (M38.7). */
+  /** Set by the client from the board the ghost was picked from. */
   division?: string;
 };
 
-/** The assisted division's wire name (M38.3). */
+/** The assisted division's wire name. */
 export const ASSISTED_DIVISION = "assisted";
 
 /** The CP437 window width the landing and leaderboard clamp to. */
@@ -84,7 +83,7 @@ const WINDOW_WIDTH = 44;
 
 /** The glyph a ghost is drawn as: a hollow ring, deliberately NOT the player's
  * ☻. A ghost that looked like a player would be read as one - and the reduced
- * -flashing filter (M31.1) rewrites the player glyph, which would then rewrite
+ * -flashing filter rewrites the player glyph, which would then rewrite
  * the ghost too. */
 export const GHOST_CHAR = 0x09;
 /** Dark grey on black: present, and plainly not somebody in the room. */
@@ -124,10 +123,10 @@ export function challengeLandingLines(
   if (options.hasGhost) {
     lines.push("!ghost;Race the ghost");
   }
-  // M38.6: last, so the rows above keep their places.
+  // Last, so the rows above keep their places.
   lines.push("!bench;TAS workbench");
   lines.push("");
-  // M37.7: sign-in is optional, so a server can run without it. There a guest
+  // Sign-in is optional, so a server can run without it. There a guest
   // is told plainly that a guest run is not posted, rather than to sign in
   // through a G row the title screen does not show.
   if (!options.signedIn) {
@@ -144,7 +143,7 @@ export function challengeLandingLines(
  */
 export function challengeLeaderboardLines(rows: ChallengeLeaderboardRow[], assisted?: ChallengeLeaderboardRow[]): string[] {
   const lines = rows.length === 0 ? ["", "  No times yet. Be the first.", ""] : ["", ...leaderboardRowLines(rows)];
-  // M38.7: the assisted board sits under the live one, said in words, so a
+  // The assisted board sits under the live one, said in words, so a
   // composed run is never read as a played one.
   if (assisted !== undefined) {
     lines.push("", "  Assisted runs (built tick by tick,", "  judged by the server):", "");
@@ -196,7 +195,7 @@ export function challengeResultLines(result: ChallengeResultMessage): string[] {
   return lines;
 }
 
-/** postcardURLForRun is the M22.4 postcard a leaderboard row can share. The
+/** postcardURLForRun is the postcard a leaderboard row can share. The
  * replay itself is opened through the client's own startReplay, which owns the
  * socket and the address bar. */
 export function postcardURLForRun(recordingId: string, startTick = 0, ticks = 0): string {
@@ -255,7 +254,7 @@ export function ghostStatusLine(track: ChallengeGhostTrack | null): string {
   if (!track) {
     return "";
   }
-  // An assisted ghost is marked (M38.0.4): racing one is allowed, and the
+  // An assisted ghost is marked: racing one is allowed, and the
   // player is told what it is.
   const mark = track.division === ASSISTED_DIVISION ? " TAS" : "";
   return `Ghost: ${(track.name || "record").slice(0, 9)} ${track.ticks}t${mark}`.slice(0, 20);

@@ -1,4 +1,4 @@
-// M12.17 tier-1 structural gate: objective, deterministic checks over
+// The tier-1 structural gate: objective, deterministic checks over
 // generated ZWD text - the properties the generation prompting is supposed to
 // guarantee. Used two ways: the CI fixture test (eval_test.go) runs it over
 // recorded generation outputs, and cmd/zzt-eval runs it as the objective half
@@ -166,7 +166,7 @@ func foldWordmark(s string) string {
 		}
 		// Any other rune is unrepresentable here: drop it rather than emit a
 		// mystery byte. Typed text keeps its accents through encodeTypedCP437
-		// instead (M37.5); a title wordmark deliberately does not.
+		// instead; a title wordmark deliberately does not.
 	}
 	return string(b)
 }
@@ -546,7 +546,7 @@ func EvalOOPSample(src string, maxBytes int) (string, error) {
 
 // evalNoOrphanStatTiles checks every stat-backed tile on every board has a
 // stat at its coordinate - the class of defect that stops an element ticking
-// or crashes draw procs (NOTES.md 2026-07-13, LEMWILLK). The ZWD compiler
+// or crashes draw procs (as in LEMWILLK). The ZWD compiler
 // rejects orphans at the source level; this guards the assembled binary.
 func evalNoOrphanStatTiles(e *Engine) EvalCheck {
 	check := EvalCheck{Name: "no-orphan-stat-tiles"}
@@ -591,7 +591,7 @@ func evalOrphanStatProblems(e *Engine) map[string][]string {
 
 // evalTitleProblems runs the two title-screen acceptance checks - the exact
 // wordmark and the no-creatures/no-items rule - against the already-open board 0.
-// zzt-build has always run these; M12.23 makes generation run them too, before
+// zzt-build runs these, and generation runs them too, before
 // persistence, so a title the authoring gate would reject is repainted instead of
 // shipped.
 func evalTitleProblems(e *Engine, displayName string) []string {

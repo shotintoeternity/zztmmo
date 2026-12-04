@@ -1,6 +1,6 @@
-// M12.17 tier-2 LLM judge: scores a generated world against the written
+// Tier-2 LLM judge: scores a generated world against the written
 // rubric in EVAL.md (llmworld/EVAL.md; embedded copy promptkit_assets/EVAL.md)
-// from board screenshots, the world plan, and an OOP sample. Owner-run via
+// from board screenshots, the world plan, and an OOP sample. Run by hand via
 // cmd/zzt-eval only - nothing in the server or CI calls this. The judge's
 // output is a report, never world content: no model output from here is ever
 // compiled, hosted, or executed.

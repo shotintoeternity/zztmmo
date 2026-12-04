@@ -1,14 +1,14 @@
 package zztgo
 
-// M37.9: the server keeps a record of every account that signs in with Google.
-// Before this the Google identity (id, email, the name on the Google account)
-// lived only in the signed session cookie, so the server had no list of who had
-// ever signed in. The owner chose what is kept (2026-11-25): the Google id, the
+// The server keeps a record of every account that signs in with Google.
+// The Google identity (id, email, the name on the Google account) otherwise
+// lives only in the signed session cookie, which gives the server no list of
+// who has ever signed in. What is kept: the Google id, the
 // email, the Google name, and when the account first and last signed in.
 //
 // It is private, operator-only data: nothing here is served to a browser or
 // shown in a world. The file is written 0600 beside the other durable service
-// state under -saves. M37.3 (players export and remove their data) covers it.
+// state under -saves. A player's data export and removal cover it.
 
 import (
 	"encoding/json"

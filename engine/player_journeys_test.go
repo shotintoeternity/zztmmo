@@ -29,7 +29,7 @@ func TestPlayerJourneysCompileAcceptanceWorld(t *testing.T) {
 	}
 
 	// The committed fixtures/ACCEPT.ZZT must be what accept.zwd compiles to. It
-	// is rewritten only on request (M36.26c), as charset_fixture_test.go does;
+	// is rewritten only on request, as charset_fixture_test.go does;
 	// every other run compares, so a stale binary fails instead of being
 	// silently replaced. Regenerate after editing the source with:
 	//
@@ -73,9 +73,9 @@ func TestPlayerJourneysCompileAcceptanceWorld(t *testing.T) {
 
 func TestBrowserEndToEndPlayerJourneys(t *testing.T) {
 	goldensParallel(t)
-	// This suite builds its own server rather than using M16.9's harness, so it
-	// asks for the browser gate itself (owner decision 2026-08-01: the browser
-	// suites are opt-in for everyday runs and mandatory for certification).
+	// This suite builds its own server rather than using the golden harness, so
+	// it asks for the browser gate itself (the browser suites are opt-in for
+	// everyday runs and mandatory for certification).
 	goldensRequireBrowserHarness(t)
 
 	// 1. Compile ACCEPT.ZZT
@@ -136,11 +136,11 @@ func TestBrowserEndToEndPlayerJourneys(t *testing.T) {
 	_ = l.Close()
 
 	cmd := exec.Command(binPath,
-		// -world names the suite's own world (M33.1). It used to be omitted, which
-		// meant the server's DEFAULT world - and M29.1 changed that default to
-		// LOBBY, a world this harness does not ship, so the server exited before
-		// its first request. A suite should name the world it is about rather
-		// than inherit whichever one the product currently starts with.
+		// -world names the suite's own world. Omitted, it would mean the server's
+		// DEFAULT world, LOBBY, a world this harness does not ship, and the
+		// server would exit before its first request. A suite should name the
+		// world it is about rather than inherit whichever one the product
+		// currently starts with.
 		"-world", "TOWN",
 		"-addr", addr,
 		"-web", spWebDir,

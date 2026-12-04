@@ -1,6 +1,6 @@
 package zztgo
 
-// Chat blocks (M21.1): one player asking not to hear another.
+// Chat blocks: one player asking not to hear another.
 //
 // Three properties shape everything here, and each of them is a decision rather
 // than an implementation detail:
@@ -14,7 +14,7 @@ package zztgo
 //     blocked player is never told - a block that announces itself invites the
 //     retaliation it exists to prevent.
 //  3. **Durability follows identity.** A signed-in player's block is keyed on the
-//     target's accountID and stored in the M19.3 preferences store, so it
+//     target's accountID and stored in the account preferences store, so it
 //     survives a restart and a different browser. A guest has no durable id to
 //     key on, so their block is keyed on the target's PlayerID and lasts the
 //     session - and the UI has to say so rather than silently forgetting it.

@@ -10,7 +10,7 @@
 // /watch/TOWN and /replay/TOWN-20260807-120000 are the app.
 //
 // The resolution rule is the load-bearing part. A deep link must name a world
-// the way the JOIN path names it, not by string: M18.13 made /api/worlds emit
+// the way the JOIN path names it, not by string: /api/worlds emits
 // SanitizeSaveName(base) - the identity LoadPristineWorld will open - one entry
 // per world. So a link is resolved against that list rather than handed to the
 // server as typed, which is what makes /play/town and /play/TOWN one world and
@@ -20,11 +20,11 @@
 export const DEEP_LINK_PREFIX = "/play/";
 /** The path prefix that names a world to watch read-only. */
 export const WATCH_LINK_PREFIX = "/watch/";
-/** The path prefix that names a recording to watch read-only (M22.3). */
+/** The path prefix that names a recording to watch read-only. */
 export const REPLAY_LINK_PREFIX = "/replay/";
-/** The reserved ambient channel route (M28.1). */
+/** The reserved ambient channel route. */
 export const WATCH_LIVE_PATH = "/watch/live";
-/** The daily challenge route (M32.1). /challenge is today's; /challenge/<id> is
+/** The daily challenge route. /challenge is today's; /challenge/<id> is
  * a named one. Both are the same client - a challenge is played in the ZZT
  * shell, not on a page about it. */
 export const CHALLENGE_LINK_PREFIX = "/challenge";
@@ -47,7 +47,7 @@ export function deepLinkWorldName(pathname: string): string {
   return worldNameFromPrefixedPath(pathname, DEEP_LINK_PREFIX);
 }
 
-/** watchLinkWorldName is deepLinkWorldName's read-only twin (M22.2). */
+/** watchLinkWorldName is deepLinkWorldName's read-only twin. */
 export function watchLinkWorldName(pathname: string): string {
   if (isWatchLivePath(pathname)) {
     return "";
@@ -128,7 +128,7 @@ export function replayLinkPath(id: string): string {
  * resolveDeepLinkWorld maps a requested name onto the identity /api/worlds
  * lists, or "" when nothing there answers to it.
  *
- * The match is case-insensitive because the list is already canonical: M18.13's
+ * The match is case-insensitive because the list is already canonical: its
  * entries are SanitizeSaveName output, so `town` and `TOWN` are the same single
  * entry and the caller must not have to know which case the link was written
  * in. The value returned is always the LISTED name, never the requested one -

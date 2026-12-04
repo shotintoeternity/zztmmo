@@ -7,27 +7,27 @@ import (
 	"unicode/utf8"
 )
 
-// Task M36.3 - a high-score name is typed text, so it is admitted as ASCII.
+// A high-score name is typed text, so it is admitted as ASCII.
 //
-// HighScoreNameMessage.Name arrives as UTF-8 and was stored as-is, while
-// HighScoreLines goes out one CP437 byte per glyph (CP437Lines). A typed
-// "José" was therefore stored as 4A 6F 73 C3 A9 and drawn as "JosÃ©": two
-// glyphs for one letter, and every column after it shifted.
+// HighScoreNameMessage.Name arrives as UTF-8, while HighScoreLines goes out
+// one CP437 byte per glyph (CP437Lines). Stored as-is, a typed "José" would
+// be 4A 6F 73 C3 A9 and draw as "JosÃ©": two glyphs for one letter, and every
+// column after it shifted.
 //
 // Our client cannot send that (its PopupPromptString entry takes printable
 // ASCII only, up to POPUP_FIELD_WIDTH = TextWindowWidth-16 = 34, as vanilla's
-// GAME.PAS:1067 does), so the server now holds every client to the same rule:
-// admit the way chat is admitted and cap at 34. Since M37.5 that is
+// GAME.PAS:1067 does), so the server holds every client to the same rule:
+// admit the way chat is admitted and cap at 34. That is
 // encodeTypedCP437: curly quotes and dashes become ASCII, a letter CP437 has
 // becomes its byte (é is 0x82), and anything else is dropped. The test name
-// predates M37.5 and is kept so the manifest row still finds it.
+// says "ASCII" and is kept so the manifest row still finds it.
 func TestHighScoreNameIsAdmittedAsPrintableASCII(t *testing.T) {
 	cases := []struct {
 		typed, want string
 	}{
 		{"DAVE", "DAVE"},
 		{"Kevin & co. #1", "Kevin & co. #1"},
-		{"José", "Jos\x82"}, // M37.5: the CP437 é, not a dropped letter
+		{"José", "Jos\x82"}, // the CP437 é, not a dropped letter
 		{"Zoë 李", "Zo\x89 "},
 		{"O’Neil", "O'Neil"},
 		{"A\nB\x00C\tD", "ABCD"},

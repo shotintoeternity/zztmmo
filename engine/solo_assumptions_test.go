@@ -1,9 +1,9 @@
 package zztgo
 
-// M8.2: ResetMessageNotShownFlags reset the one-shot hint flags for stat 0
-// only, so in a multiplayer world a reset (e.g. a world create with players
-// already tracked) left every other player's flags untouched. The fix resets
-// every entry in e.Players. See NOTES.md (M8.2) for the classification table.
+// ResetMessageNotShownFlags resets the one-shot hint flags of every entry in
+// e.Players. Resetting stat 0 only would, in a multiplayer world, leave every
+// other player's flags untouched by a reset (e.g. a world create with players
+// already tracked).
 
 import "testing"
 
@@ -42,7 +42,7 @@ func TestResetMessageNotShownFlagsCoversAllPlayers(t *testing.T) {
 
 // TestResetMessageNotShownFlagsEnsuresPlayerZero preserves vanilla's guarantee
 // that stat 0's state exists with flags set after a world create, even when no
-// one has joined yet (the old PlayerFor(0) read created it lazily).
+// one has joined yet (a PlayerFor(0) read would create it lazily).
 func TestResetMessageNotShownFlagsEnsuresPlayerZero(t *testing.T) {
 	e := NewEngine()
 	e.Headless = true

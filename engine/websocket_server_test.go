@@ -201,11 +201,11 @@ func TestEditorSessionBroadcastsDiffsAndPresence(t *testing.T) {
 	}
 }
 
-// TestEditorsOnDifferentBoardsDoNotSeeEachOthersEdits is the wire-level
-// half of M17.12: an edit diff must reach only the members viewing the board it
-// landed on. Before this, every member got every diff, so a collaborator on
-// board 1 had board 2's dirty cells painted over the board they were looking at -
-// the owner's "two people cannot edit different boards" report.
+// TestEditorsOnDifferentBoardsDoNotSeeEachOthersEdits is the wire-level check
+// that an edit diff reaches only the members viewing the board it landed on. If
+// every member got every diff, a collaborator on board 1 would have board 2's
+// dirty cells painted over the board they are looking at, and two people could
+// not edit different boards.
 func TestEditorsOnDifferentBoardsDoNotSeeEachOthersEdits(t *testing.T) {
 	world := testEmptyWorld(t)
 	world.Info.CurrentBoard = 1
@@ -236,7 +236,7 @@ func TestEditorsOnDifferentBoardsDoNotSeeEachOthersEdits(t *testing.T) {
 		t.Fatalf("B after add is on board %d, want 2", addedB.BoardID)
 	}
 
-	// M16.14a (a): A is told about the board B made, because the switcher's list
+	// A is told about the board B made, because the switcher's list
 	// is world-scoped - but is sent no frame of it, because A is not looking at
 	// it. That is the same split this test's diff claim rests on.
 	var addedForA EditorPropertiesMessage
@@ -471,7 +471,7 @@ func TestEditorTestPlayUsesIsolatedTickingCopy(t *testing.T) {
 	}
 }
 
-// M5.5: the editorBoard dispatch over a real WebSocket - add, switch, export,
+// The editorBoard dispatch over a real WebSocket - add, switch, export,
 // and import - replies with the shapes the browser client consumes.
 func TestWebSocketEditorBoardManagement(t *testing.T) {
 	world := testMultiplayerSmokeWorld(t)
@@ -636,9 +636,8 @@ func TestWebSocketServerBoardEdgeSendsBoardChange(t *testing.T) {
 func TestWebSocketServerTwoClientsSeeAndFight(t *testing.T) {
 	world := testFightWorld(t)
 	server := NewWebSocketServer(world, 1)
-	// Friendly fire used to follow from the world being ARENA. That world is
-	// gone (owner 2026-08-11) and nothing sets the flag by identity any more,
-	// so this fight test turns the surviving mechanism on directly.
+	// Friendly fire is a RoomManager flag that nothing sets by world identity,
+	// so this fight test turns it on directly.
 	server.RoomManager.FriendlyFire = true
 	server.TickDuration = 10 * time.Millisecond
 
@@ -666,7 +665,7 @@ func TestWebSocketServerTwoClientsSeeAndFight(t *testing.T) {
 
 	// p1 needs ammo to shoot with. The write goes through the instance lock: the
 	// server is ticking, and this same PlayerState is read by StateHash on every
-	// one of those ticks (M22.1a).
+	// one of those ticks.
 	withLiveRoomManager(t, server.DefaultInstance, func(rm *RoomManager) {
 		p1State, ok := rm.PlayerState(snap1.You.ID)
 		if !ok {
@@ -795,7 +794,7 @@ func TestWebSocketServerTwentyBotSoak(t *testing.T) {
 	for i := 0; i < botCount; i++ {
 		conn, snapshot := joinTestClient(t, ctx, httpServer.URL, "bot")
 		// Twenty bots on one board: each steps off the start so the next is
-		// not refused as crowded (M42.4).
+		// not refused as crowded.
 		joinFallbackStepAside(t, server.DefaultInstance, snapshot.You.ID)
 		bot := &soakBot{conn: conn, id: snapshot.You.ID}
 		bot.board.Store(int64(snapshot.BoardID))
@@ -950,7 +949,7 @@ func TestPlayerInputPastBoardSentinelDoesNotPanic(t *testing.T) {
 // waits for it to return, so a server's tick goroutine never outlives its test
 // and leaks into the next one. A leaked ticker reads the package-global
 // ElementDefs that the next test's WorldCreate rewrites - a -count race the
-// detector flags (M13.4, see NOTES.md). The caller's own `defer cancel()` fires
+// detector flags. The caller's own `defer cancel()` fires
 // before test cleanups, so it unblocks Run; this helper only joins it.
 func runServerAsync(t *testing.T, ctx context.Context, server *WebSocketServer) {
 	t.Helper()
@@ -966,8 +965,8 @@ func runServerAsync(t *testing.T, ctx context.Context, server *WebSocketServer) 
 // RoomManager. WorldInstance.Tick holds inst.mu across safeStepDiffs, so the
 // tick goroutine is reading every player's state, every room's engine and the
 // player table while it steps; a test that reaches in for setup is a second
-// goroutine touching the same memory and must take the same lock. That is
-// M22.1a: `p1State.Ammo = 5` in TestWebSocketServerTwoClientsSeeAndFight raced
+// goroutine touching the same memory and must take the same lock. An unlocked
+// `p1State.Ammo = 5` in TestWebSocketServerTwoClientsSeeAndFight would race
 // StateHash's read of the same PlayerState, and the shape (grab a pointer out
 // of the manager, write through it) is the reason this is a helper instead of
 // one lock at one line.
@@ -1513,7 +1512,7 @@ func testEdgeWorld(t *testing.T) TWorld {
 
 // The full browser path for a scroll: touch the vendor over a real WebSocket,
 // receive the scroll event, send back a scrollReply, and watch the trade land.
-// This exercises the JSON dispatch added alongside debugCommand - a message
+// This exercises the JSON dispatch that sits alongside debugCommand - a message
 // that is not an InputMessage must not be silently parsed as one.
 func TestWebSocketServerScrollReplyBuysFromVendor(t *testing.T) {
 	world := testTownWorld(t)
@@ -1640,7 +1639,7 @@ func testTownWorld(t *testing.T) TWorld {
 	return setup.World
 }
 
-// TestAnnounceShutdownSkipsWedgedInstance is the M-fix guarantee for the graceful
+// TestAnnounceShutdownSkipsWedgedInstance is the guarantee behind the graceful
 // shutdown warning: AnnounceShutdown must warn healthy worlds without blocking on
 // a world whose engine is wedged (its lock cannot be taken). If it blocked, the
 // whole shutdown drain would stall - the exact failure the warning exists to

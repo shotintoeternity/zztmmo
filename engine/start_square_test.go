@@ -1,6 +1,6 @@
 package zztgo
 
-// M42.2 (owner rule, 2026-11-26): a player always starts on the board's
+// A player always starts on the board's
 // designed square unless something stands there. Then they start one square
 // north, east, south or west, in that order, unless that is blocked too; then
 // on a free square beside any of those, nearest first. The search never goes

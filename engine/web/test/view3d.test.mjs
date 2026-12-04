@@ -1,4 +1,4 @@
-// view3d.test.mjs - M35: the 3D view inside the regular client.
+// view3d.test.mjs - the 3D view inside the regular client.
 //
 // The claim under test is narrow and load-bearing: pressing V turns the board
 // columns of the text screen into a window onto a 3D scene, and pressing it

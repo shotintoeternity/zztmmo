@@ -2,14 +2,14 @@ package zztgo
 
 import "testing"
 
-// TestGameStepHeadlessLoop is the M0.5 definition of done: GameStep can be
+// TestGameStepHeadlessLoop checks that GameStep can be
 // called in a loop with no terminal. It also pins the cycle-advance/wrap:
 // starting at E.CurrentTick=1, exactly 420 advances return to 1 (the counter
 // cycles 1..420), and one fewer lands on 420.
 //
 // The board is trivial (one stat with Cycle 0) so no TickProc fires - this
 // isolates the loop/advance mechanics from full ElementDefs initialization,
-// which the M0.6 TOWN.ZZT replay will exercise end to end.
+// which the TOWN.ZZT replay exercises end to end.
 func TestGameStepHeadlessLoop(t *testing.T) {
 	E.Headless = true
 	defer func() { E.Headless = false }()
@@ -114,7 +114,7 @@ func TestShootMaxShots(t *testing.T) {
 	}
 }
 
-// TestTigerChasesNearestPlayer is the M2.2 definition of done: with 3 players
+// TestTigerChasesNearestPlayer checks that with 3 players
 // on a board, a tiger always chases the nearest one via NearestPlayer.
 //
 // Layout:
@@ -127,7 +127,7 @@ func TestShootMaxShots(t *testing.T) {
 // With P1=10, the condition int16(stat.P1) < e.Random(10) is 10 < (0..9), always
 // false, so the lion always calls CalcDirectionSeek → NearestPlayer.
 // Nearest to (35,13) is P1 at (30,13); tiger must step left (decreasing X).
-// TestTwoPlayersIndependentInput is the M2.3 definition of done: two players
+// TestTwoPlayersIndependentInput checks that two players
 // on one board receive different inputs via GameStepWithInputs and each moves
 // to its own destination independently in one step.
 //
@@ -307,7 +307,7 @@ func TestGemPickupSoundEvent(t *testing.T) {
 	}
 }
 
-// TestDeathRespawnInventoryIsolation is the M2.4 definition of done:
+// TestDeathRespawnInventoryIsolation checks death, respawn and inventory:
 // one player dies (health reaches 0), a DeathEvent is emitted, a RespawnEvent
 // follows after RESPAWN_TICKS, the dying player comes back at StartPlayerX/Y
 // with full health and invulnerability - and the other player's inventory is

@@ -8,7 +8,7 @@ import (
 	"strings"
 )
 
-// World plan validator (M12.3a, plan-then-paint phase 1).
+// World plan validator (plan-then-paint phase 1).
 //
 // A "world plan" is the compact Markdown artifact the generator LLM emits before
 // any board is painted: a premise, palette rules, a board table (id, name,
@@ -24,7 +24,7 @@ import (
 // solvable (every key/flag is acquired before the door/gate it opens, and the
 // finale is reachable).
 //
-// Design decisions (2026-07-10; recorded in NOTES.md):
+// Design decisions:
 //   - Reciprocity is enforced for directional edge exits only. A one-way edge
 //     A --E--> B is satisfied if B links back to A by the opposite edge OR by
 //     any passage/bidirectional link. LASTLITE returns village->cellar through a
@@ -93,7 +93,7 @@ var (
 )
 
 // ValidatePlan parses a world plan and returns nil if it is coherent, or an
-// error naming every problem found (one per line). It is the M12.4 planner's
+// error naming every problem found (one per line). It is the planner's
 // repair food, so messages are specific.
 func ValidatePlan(src string) error {
 	plan, err := ParsePlan(src)

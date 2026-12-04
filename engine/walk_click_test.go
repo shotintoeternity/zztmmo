@@ -2,26 +2,22 @@ package zztgo
 
 import "testing"
 
-// M16.6b - the walk click is never heard.
+// The walk click is never heard.
 //
-// Vanilla pokes the PC speaker directly on every attempted player step
-// (`if SoundEnabled and not SoundIsPlaying then Sound(110)`, then `NoSound`
-// whether the step succeeded or was refused; ELEMENTS.PAS:1393-1402). The
-// port's Sound()/NoSound() are TODO stubs (lib.go:124), so no client ever
-// heard it, and fixtures/oracle's 20+ walking scenarios had to filter 110 Hz
-// onsets out of every sound comparison (oracle_parity_test.go). This task
-// replaces the stubbed call with WalkClickEvent, the same shape every other
-// presentation-only event already takes (SoundEvent, DeathEvent, ...): never
-// entering StateHash, never routed through SoundQueue's priority arbitration,
-// and - unlike SoundEvent, whose StatId can be -1 for a room-wide sound -
-// always attributed to the mover, because vanilla's Sound(110) has no
-// "somebody else's object" case.
+// Vanilla pokes the PC speaker directly on every attempted player step (`if
+// SoundEnabled and not SoundIsPlaying then Sound(110)`, then `NoSound` whether
+// the step succeeded or was refused; ELEMENTS.PAS:1393-1402). The port's
+// Sound()/NoSound() are TODO stubs (lib.go:124), so the click is carried by
+// WalkClickEvent, the same shape every other presentation-only event takes
+// (SoundEvent, DeathEvent, ...): never entering StateHash, never routed through
+// SoundQueue's priority arbitration, and - unlike SoundEvent, whose StatId can
+// be -1 for a room-wide sound - always attributed to the mover, because
+// vanilla's Sound(110) has no "somebody else's object" case.
 //
-// The real parity proof is oracle_parity_test.go: removing its 110 Hz filter
-// and replaying all 20+ walk scenarios against the real ZZT.EXE captures with
-// clicks compared. These tests cover what the oracle scenarios don't
-// isolate directly: the emission gate, the StateHash boundary, and
-// multiplayer attribution.
+// The real parity proof is oracle_parity_test.go, which replays all 20+ walk
+// scenarios against the real ZZT.EXE captures with clicks compared. These tests
+// cover what the oracle scenarios don't isolate directly: the emission gate,
+// the StateHash boundary, and multiplayer attribution.
 
 func newWalkClickTestEngine(t *testing.T) *Engine {
 	t.Helper()
@@ -113,11 +109,11 @@ func TestWalkClickNotEmittedWhenTouchProcBlocksMovement(t *testing.T) {
 	}
 }
 
-// TestWalkClickDoesNotAffectStateHash is the M16.6b DoD's "must not enter
-// StateHash" requirement, demonstrated rather than asserted from reading the
-// code: two engines driven through an identical scripted move, differing only
-// in whether the click fires, must land on identical StateHash and identical
-// board/player state.
+// TestWalkClickDoesNotAffectStateHash shows that the click does not enter
+// StateHash, demonstrated rather than asserted from reading the code: two
+// engines driven through an identical scripted move, differing only in whether
+// the click fires, must land on identical StateHash and identical board/player
+// state.
 func TestWalkClickDoesNotAffectStateHash(t *testing.T) {
 	withClick := newWalkClickTestEngine(t)
 	withClick.SetInputSource(&ScriptedInput{Ticks: []ScriptedTick{{DeltaX: 1, DeltaY: 0}}})
@@ -143,7 +139,7 @@ func TestWalkClickDoesNotAffectStateHash(t *testing.T) {
 }
 
 // TestWalkClickIsPrivateToTheMover mirrors TestPerPlayerSoundAttribution
-// (M7.4, deviation per-player-sound): a WalkClickEvent has no "room-wide"
+// (deviation per-player-sound): a WalkClickEvent has no "room-wide"
 // case the way an object's own #play does for SoundEvent, so it must always
 // route only to the player who took the step, never broadcast to the room.
 func TestWalkClickIsPrivateToTheMover(t *testing.T) {

@@ -1,9 +1,9 @@
 package zztgo
 
-// M20.1's browser half: the /play/<world> deep link in a real Chromium
+// The browser half of the /play/<world> deep link, in a real Chromium
 // (web/test/deep_link_journey.test.mjs).
 //
-// The same shape as M19.1's and M19.2's drivers: the PRODUCTION zzt-server
+// The same shape as the other browser drivers: the PRODUCTION zzt-server
 // binary, a temp worlds/saves directory and the real Vite-built client. The
 // claim is that a URL a player sends someone else lands them on that world's
 // title screen, and a URL is only a URL against the server that serves it -

@@ -9,12 +9,12 @@ import (
 	"testing"
 )
 
-// M12.23 - generated-world acceptance and targeted repair hardening.
+// Generated-world acceptance and targeted repair hardening.
 //
-// A live BAKERY generation reached a browser with a board that panicked when a
-// player walked into it, a title the authoring gate would have rejected, and a
-// picker that hid the file entirely. The five tests here are the five ways that
-// must not happen again: a malformed blueprint is repaired board-only, a board
+// A generation must not reach a browser with a board that panics when a
+// player walks into it, a title the authoring gate would reject, or a
+// picker that hides the file entirely. The five tests here are the five ways
+// that is prevented: a malformed blueprint is repaired board-only, a board
 // that cannot survive play is caught and named before persistence, the
 // self-erasing OOP form is rejected statically even where no simulation can
 // reach it, bad title art repaints board 0 instead of shipping, and a generated
@@ -29,8 +29,7 @@ func rawSection(section string) string {
 // TestMalformedOperationKindRepairsOnlyThatBoard covers item 1's acceptance
 // consequence: the blueprint decoder runs with DisallowUnknownFields, so a model
 // that writes `type` where the contract says `kind` is rejected - and that
-// rejection must cost one board's attempt, not the world. The deployed build at
-// b4579fe failed every generation this way.
+// rejection must cost one board's attempt, not the world.
 func TestMalformedOperationKindRepairsOnlyThatBoard(t *testing.T) {
 	plan := generationPlan("1. start: begin. #endgame")
 	malformed := `{"version":1,"board":"Start","start":{"x":1,"y":1},` +
@@ -153,7 +152,7 @@ func TestGenerationRepairSelfErasingChangeRejectedBehindTouchLabel(t *testing.T)
 }
 
 // TestBadTitleArtRepairsBoardZero is item 4: the title-screen checks
-// zzt-build has always run now run before persistence too, and a failure is
+// zzt-build runs also run before persistence, and a failure is
 // charged to board 0 rather than sinking the world or shipping past the gate.
 func TestBadTitleArtRepairsBoardZero(t *testing.T) {
 	plan := generationPlan("1. start: begin. #endgame")
@@ -235,9 +234,9 @@ func TestGenerationRepairGeneratedWorldIsListedAndSelectable(t *testing.T) {
 	if listed == nil {
 		t.Fatalf("generated world is missing from the picker: %+v", body.Worlds)
 	}
-	// M18.9 changed the fallback: a world this server dreamed is credited as
+	// A world this server dreamed is credited as
 	// such and grouped apart from uncatalogued community files, which keep the
-	// "Local" label. The point of this assertion is unchanged - a generated
+	// "Local" label. The point of this assertion is that a generated
 	// world reaches the picker with a title and a sensible author.
 	if listed.Title == "" || listed.Author != "Dreamed here" {
 		t.Fatalf("generated world listed as %+v, want a title and the dreamed author fallback", *listed)

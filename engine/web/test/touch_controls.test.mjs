@@ -1,4 +1,4 @@
-// M16.18a - the on-screen touch control surface, under Node against a fake DOM.
+// The on-screen touch control surface, under Node against a fake DOM.
 //
 // This is the pure half of the proof. It exercises the mapping and the mode
 // gating without a browser, so a mistyped code string (`"NumPad8"` typechecks
@@ -84,7 +84,7 @@ const controls = createTouchControls(host, {
 assert.notEqual(controls, null);
 
 const bar = controls.element;
-// M39.1: the bar and the ☰ menu's panel are two siblings. The panel must not be
+// The bar and the ☰ menu's panel are two siblings. The panel must not be
 // inside the bar: the bar's measured height is the board's reservation, and an
 // open menu would otherwise push the board up.
 assert.equal(body.children.length, 2, "the bar and the menu are appended once each");
@@ -98,14 +98,14 @@ const byLabel = (label) => {
   return found;
 };
 assert.equal(buttons.length, TOUCH_BUTTONS.length);
-// The fixed rows, then (M39.2) the container the open F1-F3 picker fills.
+// The fixed rows, then the container the open F1-F3 picker fills.
 assert.equal(controls.menu.children.length, TOUCH_MENU_ROWS.length + 1);
 const menuRows = controls.menu.children.slice(0, TOUCH_MENU_ROWS.length);
 const pickerList = controls.menu.children[TOUCH_MENU_ROWS.length];
 assert.equal(pickerList.className, "touch-menu-picker");
 assert.equal(pickerList.hidden, true, "no picker is open at load");
 // A control must never take focus from the hidden text input: that is what keeps
-// the soft keyboard up when a control is tapped (M15.1's seam).
+// the soft keyboard up when a control is tapped.
 for (const button of [...buttons, ...menuRows]) {
   assert.equal(button.tabIndex, -1, `${button.textContent} is focusable`);
 }
@@ -145,7 +145,7 @@ assert.deepEqual(pressed("Play"), [
   { down: true, code: "KeyP", key: "p" },
   { down: false, code: "KeyP", key: "p" },
 ]);
-// M19.2: the color picker's 'C', which is a title-menu key exactly like World.
+// The color picker's 'C', which is a title-menu key exactly like World.
 assert.deepEqual(pressed("Color"), [
   { down: true, code: "KeyC", key: "c" },
   { down: false, code: "KeyC", key: "c" },
@@ -155,7 +155,7 @@ assert.deepEqual(pressed("⏎"), [
   { down: false, code: "Enter", key: "Enter" },
 ]);
 
-// The three M16.18a gameplay controls. Torch and Pause are command bytes - one
+// The three gameplay controls. Torch and Pause are command bytes - one
 // tap, one byte, exactly as ElementPlayerTick's `switch UpCase(InputKeyPressed)`
 // expects (elements.go:1498-1530).
 assert.deepEqual(pressed("Torch"), [
@@ -169,7 +169,7 @@ assert.deepEqual(pressed("Pause"), [
   { down: false, code: "KeyP", key: "p" },
 ]);
 
-// M21.5's two windows. Both are letters main.ts handles in its play-mode branch
+// The two windows. Both are letters main.ts handles in its play-mode branch
 // before the key reaches the engine, so they are taps like Torch rather than
 // anything new on the wire.
 assert.deepEqual(pressed("Chat"), [
@@ -235,10 +235,10 @@ const KEYBOARD_CODES = new Set([
   "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", // keys.ts MOVEMENT_CODES
   "Space", "Enter",                                  // keys.ts isHandledKey
   "KeyT", "KeyP", "KeyW", "KeyC",                    // keys.ts COMMAND_CODES / title menu
-  "KeyE",                                            // title.ts ' E ' Board editor (M39.3)
-  "KeyL",                                            // main.ts play-mode branch (M21.1)
+  "KeyE",                                            // title.ts ' E ' Board editor
+  "KeyL",                                            // main.ts play-mode branch
   "Escape", "KeyY", "KeyN",                          // modal.ts textWindowKey / yesNoKey
-  "Tab",                                             // modal.ts entryKey launch sign-in (M37.8)
+  "Tab",                                             // modal.ts entryKey launch sign-in
 ]);
 for (const spec of TOUCH_BUTTONS) {
   if (spec.kind !== "key") continue;
@@ -262,7 +262,7 @@ assert.deepEqual(visible(), [...DPAD, "⌨", "⏎", "Chat", "Players", "Pause", 
 // The whole point of the gate: behind an open window there is no Fire to tap,
 // so a space cannot land in the game instead of the text buffer - and no Torch
 // or Pause either, which would be a command byte sent from behind a modal. Chat
-// and Players are gated for the same reason from M21.5 on: their letters would
+// and Players are gated for the same reason: their letters would
 // land in the buffer of the very window they opened.
 controls.setMode("modal");
 assert.deepEqual(visible(), [...DPAD, "⌨", "⏎", "Esc"]);
@@ -274,11 +274,11 @@ controls.setMode("prompt");
 assert.deepEqual(visible(), [...DPAD, "⌨", "⏎", "Esc", "Yes", "No"]);
 
 // The editor has its own key vocabulary; the pad and Enter navigate it, the
-// play/title commands mean nothing there, and (M39.2) ☰ holds the rest.
+// play/title commands mean nothing there, and ☰ holds the rest.
 controls.setMode("editor");
 assert.deepEqual(visible(), [...DPAD, "⌨", "⏎", "☰"]);
 
-// M22.1: a watcher's bar. It is the one mode with no direction pad and no
+// A watcher's bar. It is the one mode with no direction pad and no
 // Enter: the client's input sampler is off and the server drops anything a
 // watcher sends, so every one of those would be a button that does nothing.
 // What is left is the way out, which a room a phone can enter and not leave
@@ -302,7 +302,7 @@ for (const mode of ["title", "playing", "editor", "modal", "prompt"]) {
 }
 
 // ---------------------------------------------------------------------------
-// M39.1 - the ☰ menu
+// The ☰ menu
 // ---------------------------------------------------------------------------
 
 const more = byLabel("☰");
@@ -391,7 +391,7 @@ controls.setMode("playing");
 assert.equal(menu.hidden, false, "a redraw in the same mode leaves the menu open");
 
 // ---------------------------------------------------------------------------
-// M39.2 - the editor's ☰ menu
+// The editor's ☰ menu
 // ---------------------------------------------------------------------------
 
 const editorView = (editor) => ({ view3d: false, firstPerson: false, editor: { drawing: false, picker: null, busy: false, ...editor } });
@@ -488,7 +488,7 @@ assert.equal(menu.hidden, true);
 assert.equal(menu.className, "touch-menu");
 assert.deepEqual(visibleRows(), ["Save", "Help", "Quit", "3D view"], "play mode's rows come back");
 
-// M39.3: the title bar's Editor taps E, the title menu's Board editor key, and
+// The title bar's Editor taps E, the title menu's Board editor key, and
 // is on no other screen's bar.
 controls.setMode("title");
 keyCalls.length = 0;
@@ -499,7 +499,7 @@ for (const m of ["playing", "editor", "modal", "prompt", "watching"]) {
   assert.equal(byLabel("Editor").hidden, true, `Editor must not be on the ${m} bar`);
 }
 
-// M37.8: the launch name box's Google button taps Tab, and only while that box
+// The launch name box's Google button taps Tab, and only while that box
 // offers sign-in (main.ts sets view.signIn).
 controls.setMode("modal");
 assert.equal(byLabel("Google").hidden, true, "no Google button on a window without sign-in");

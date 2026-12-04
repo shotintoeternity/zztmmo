@@ -213,7 +213,7 @@ func TestRandom(t *testing.T) {
 	}
 }
 
-// TestDelayHeadlessNoOp is the M0.4 definition of done: with E.Headless set, the
+// TestDelayHeadlessNoOp checks the headless pace: with E.Headless set, the
 // per-cycle pace from GamePlayLoop must not sleep, so 1000 tick-paces finish
 // well under a second (they take microseconds).
 func TestDelayHeadlessNoOp(t *testing.T) {
@@ -230,7 +230,7 @@ func TestDelayHeadlessNoOp(t *testing.T) {
 	}
 }
 
-// TestDelaySleepsWhenInteractive guards the other half of the DoD: interactive
+// TestDelaySleepsWhenInteractive guards the other half: interactive
 // pacing is unchanged, i.e. Delay still sleeps when not headless.
 func TestDelaySleepsWhenInteractive(t *testing.T) {
 	E.Headless = false

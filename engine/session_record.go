@@ -1,6 +1,6 @@
 package zztgo
 
-// Session recording (M14.2): a complete multiplayer session is just its world
+// Session recording: a complete multiplayer session is just its world
 // identity, the seeds, and the per-tick external stimuli - the inputs and the
 // submits. Because the simulation is deterministic, replaying
 // those stimuli through the same entry points reproduces every room's state
@@ -30,7 +30,7 @@ import (
 // recordVersion is the on-disk schema version, bumped when the line format
 // changes so playback can refuse a file it cannot read.
 //
-// v2 (M16.15a) added the "state" op: the account-sidecar inventory a returning
+// v2 added the "state" op: the account-sidecar inventory a returning
 // signed-in player is joined with. A v1 file is refused rather than replayed,
 // because the two are indistinguishable from the inside - a v1 recording of a
 // returning account has no state op and no way to say one is missing, so this
@@ -57,22 +57,22 @@ type recHeader struct {
 	WorldBytes string `json:"worldBytes"`
 	Seed       uint32 `json:"seed"`
 	// ChallengeID and ChallengeVersion say which challenge definition a run was
-	// recorded under (M32.1). They are omitempty and deliberately do NOT bump
+	// recorded under. They are omitempty and deliberately do NOT bump
 	// recordVersion: they add a fact about the recording rather than changing
 	// how its stimuli replay, and a bump would refuse every recording and
 	// fixture written before them.
 	ChallengeID      string `json:"challengeId,omitempty"`
 	ChallengeVersion int    `json:"challengeVersion,omitempty"`
 	// FriendlyFire is the room manager's projectile/contact policy at the moment
-	// the recording started. It used to be re-derived at playback from the world
-	// identity; that derivation is gone (owner 2026-08-11), so a recording that
-	// does not carry the flag has no way to say the session was played under it.
+	// the recording started. Playback does not derive it from the world
+	// identity, so a recording that does not carry the flag has no way to say
+	// the session was played under it.
 	// Recorded on the same terms as the challenge fields above - omitempty, no
 	// recordVersion bump. A recording written before this field replays with the
 	// policy off, which is what an absent flag has always meant everywhere else.
 	FriendlyFire bool `json:"friendlyFire,omitempty"`
-	// Division is the challenge board a recording's run was measured for
-	// (M38.7): empty for a live run, "assisted" for one the TAS judge wrote.
+	// Division is the challenge board a recording's run was measured for:
+	// empty for a live run, "assisted" for one the TAS judge wrote.
 	// Recorded on the same terms as the fields above: it says what the run was,
 	// not how its stimuli replay, so recordVersion does not move.
 	Division string `json:"division,omitempty"`
@@ -130,7 +130,7 @@ type SessionRecorder struct {
 
 	// lossless makes flush wait for the writer instead of dropping a line. A
 	// live session must never stall its tick on disk, so it drops; the TAS
-	// judge (M38.2) steps thousands of ticks in a burst and its recording is
+	// judge steps thousands of ticks in a burst and its recording is
 	// the evidence, so it waits.
 	lossless bool
 }
@@ -348,7 +348,7 @@ func applyRecordedOp(rm *RoomManager, op recOp) {
 	case "join":
 		rm.JoinPlayerWithID(op.Player, op.Board, op.X, op.Y)
 	case "name":
-		// A recorded name was admitted when it was recorded (M37.5).
+		// A recorded name was admitted when it was recorded.
 		rm.setAdmittedPlayerName(op.Player, string(op.Name))
 	case "state":
 		// A malformed line (op without its payload) applies nothing rather than

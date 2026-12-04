@@ -32,18 +32,18 @@ func (s *WebSocketServer) autosaveDir() string {
 }
 
 // Autosave snapshots every occupied instance, and every empty one whose play
-// is not yet saved, to autosaveDir()/<NAME>.SAV. It is the M13.3 seam: the tick
-// loop calls it on cadence, and tests call it directly.
+// is not yet saved, to autosaveDir()/<NAME>.SAV. The tick loop calls it on
+// cadence, and tests call it directly.
 //
 // Concurrency (in autosaveWhere): each world copy is taken under that instance's lock and the file
 // is written after the lock is released, so a running room never blocks on disk
 // I/O (mirroring SaveSnapshot's "a save never disturbs the game it is a save
 // of"). The snapshot carries no saver, so the vanilla one-player inventory
-// fields are zero - the server ignores them on join (M4.3a decision 1).
+// fields are zero - the server ignores them on join.
 func (s *WebSocketServer) Autosave() {
 	// An occupied room, or an empty one whose last players' play is not saved
-	// yet (M36.18): the reconnect grace and the window before the last leave
-	// used to be skipped, because neither has clients.
+	// yet: the reconnect grace and the window before the last leave have no
+	// clients, and a test on clients alone would skip them.
 	s.autosaveWhere(func(inst *WorldInstance) bool {
 		return len(inst.Clients) != 0 || inst.unsaved
 	})
@@ -56,7 +56,7 @@ func (s *WebSocketServer) autosaveEnabled() bool {
 	return s.AutosaveEveryTicks > 0 && s.autosaveDir() != ""
 }
 
-// autosaveDeparted is the last-leave autosave (M36.18): every room whose
+// autosaveDeparted is the last-leave autosave: every room whose
 // players have all gone (the reconnect grace included) and whose play since
 // its last autosave is not on disk is written now, on the tick goroutine,
 // rather than waiting up to a cadence. It runs before evictIdleInstances, and
@@ -98,7 +98,7 @@ func (s *WebSocketServer) autosaveWhere(pick func(inst *WorldInstance) bool) {
 	// The default instance is registered in s.Instances (NewWebSocketServer), so
 	// iterating the map already covers it.
 	for _, inst := range instances {
-		// M32.1: a challenge run is never autosaved. Its instance is one
+		// A challenge run is never autosaved. Its instance is one
 		// player's measured attempt at a world it does not own, and an autosave
 		// of it would be a snapshot nobody can restore under a name no world
 		// answers to. (SanitizeSaveName below would refuse the key anyway; this
@@ -155,8 +155,8 @@ func (s *WebSocketServer) autosaveWhere(pick func(inst *WorldInstance) bool) {
 
 // RestoreAutosaves runs at boot, before serving: for every autosave whose name
 // matches a hostable world it restores that world as the instance's starting
-// state. An autosave beats the pristine .ZZT - that is what crash recovery means
-// (freshness policy in NOTES.md). A corrupt or truncated file is logged and
+// state. An autosave beats the pristine .ZZT - that is what crash recovery
+// means. A corrupt or truncated file is logged and
 // skipped, never a boot failure. -fresh skips this entirely (caller's choice).
 func (s *WebSocketServer) RestoreAutosaves() {
 	dir := s.autosaveDir()
@@ -165,7 +165,7 @@ func (s *WebSocketServer) RestoreAutosaves() {
 	}
 	// From here on this boot trusts the autosaves on disk, so GetOrCreateInstance
 	// loads one whenever it creates an instance: below, and again after an
-	// eviction (M36.18).
+	// eviction.
 	s.mu.Lock()
 	s.restoreAutosaves = true
 	s.mu.Unlock()
@@ -208,7 +208,7 @@ func safeRestoreSnapshot(rm *RoomManager, dir, name string) error {
 }
 
 // safeRestoreOwnSnapshot is safeRestoreSnapshot for a restore a client asked
-// for: the save must be of rm's own world (M36.15).
+// for: the save must be of rm's own world.
 func safeRestoreOwnSnapshot(rm *RoomManager, dir, name string) error {
 	return safeRestore(func() error { return rm.RestoreOwnSnapshot(dir, name) })
 }
@@ -223,11 +223,11 @@ func safeRestore(restore func() error) (err error) {
 }
 
 // restoreAutosaveOnCreateLocked starts a newly created instance from its
-// autosave, if it has one this boot trusts (M36.18): every autosave when the
+// autosave, if it has one this boot trusts: every autosave when the
 // boot restored autosaves, and otherwise (a -fresh boot) only the ones this
 // process wrote. This is what brings an evicted world back with its progress;
-// without it a rejoin after eviction got the pristine .ZZT, and the next
-// reboot revived an older autosave over newer play. A bad file is logged and
+// without it a rejoin after eviction would get the pristine .ZZT, and the next
+// reboot would revive an older autosave over newer play. A bad file is logged and
 // the pristine world kept, as at boot. The read happens under s.mu, as
 // LoadPristineWorld's does. Caller holds s.mu; rm is not yet shared.
 func (s *WebSocketServer) restoreAutosaveOnCreateLocked(rm *RoomManager, worldName string) {

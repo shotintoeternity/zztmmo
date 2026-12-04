@@ -1,4 +1,4 @@
-// M16.9 - the browser-canvas golden library.
+// The browser-canvas golden library.
 //
 // Everything here exists to turn "what the player sees" into something a test
 // can assert on without guessing. The client renders one <canvas> and exposes no
@@ -8,8 +8,8 @@
 // atlas, fetched from the same /assets URL the page loaded.
 //
 // Why not Go's PNG renderer (engine/render_png.go)? It shares this repo's font
-// and palette tables, so it would happily agree with a client bug. The DoD says
-// the goldens come from the browser, and they do: page pixels in, cells out.
+// and palette tables, so it would happily agree with a client bug. The goldens
+// come from the browser: page pixels in, cells out.
 //
 // DECODING, AND WHY IT IS SOUND. A cell holds at most two colours: the glyph ink
 // (foreground) and the fill (background). Decode is:
@@ -34,7 +34,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { chromium, firefox, webkit } from "playwright";
 
-// The three engines a desktop browser can be (M16.18). Chromium is the only one
+// The three engines a desktop browser can be. Chromium is the only one
 // the golden suites need - a golden is of the client, not of the engine - so the
 // other two are imported but launched only by the platform matrix.
 export const ENGINES = { chromium, firefox, webkit };
@@ -63,7 +63,7 @@ const CLOCK_TIME = "2026-01-01T00:00:00.000Z";
 /**
  * Where `launchGoldenBrowser` parks a page's recorded error channel, so
  * `pauseClock` can account for the one page error the harness produces itself
- * (M16.18c - the reasoning is at `pauseClock`). A property rather than a
+ * (the reasoning is at `pauseClock`). A property rather than a
  * WeakMap: the suites wrap `page` to force timings, and a wrapper forwards a
  * property where it cannot forward an identity.
  */
@@ -91,9 +91,8 @@ fs.mkdirSync(resultsDir, { recursive: true });
  * CSS does, but a DPR change would still alter what a screenshot captures),
  * animations under a fake clock, and a device-independent colour treatment.
  *
- * M16.18 widened the signature so the platform matrix can ask for another engine
- * or another screen without a second launcher: every default below is the
- * golden suites' existing one, so their calls are unchanged.
+ * The options let the platform matrix ask for another engine or another screen
+ * without a second launcher: every default below is the golden suites' own.
  */
 export async function launchGoldenBrowser({
   hasTouch = false,
@@ -111,7 +110,7 @@ export async function launchGoldenBrowser({
     reducedMotion: "no-preference",
     // hasTouch raises navigator.maxTouchPoints, which is the ONLY thing that
     // lets MobileTextInputBridge mount its hidden native control - and with it
-    // the composition/IME path (M16.10). Off by default: the goldens are of a
+    // the composition/IME path. Off by default: the goldens are of a
     // desktop client, and a touch context would also mount the on-screen bar.
     hasTouch,
   });
@@ -151,8 +150,8 @@ export async function pauseClock(page) {
   // Reading the clock and pausing it are two round trips, and the clock keeps
   // moving in between: Playwright re-syncs it to real time on a timer of at
   // most 100ms, so a slow round trip can carry it past `now + 1` and pauseAt
-  // then throws "Cannot fast-forward to the past" (M16.14d - it used to take
-  // down whichever browser suite was unlucky under load).
+  // then throws "Cannot fast-forward to the past", which under load would take
+  // down whichever browser suite was unlucky.
   //
   // The retry cannot lose. pauseAt stops the clock BEFORE it checks the target
   // (`_innerPause()` clears the real-time sync, and only then does it compare),
@@ -161,9 +160,9 @@ export async function pauseClock(page) {
   // necessarily in its future. One retry is enough, and a second failure means
   // this reasoning has stopped being true - so it is raised, not swallowed.
   //
-  // M16.18c: the retry recovers the script, but on Firefox the failed attempt
+  // The retry recovers the script, but on Firefox the failed attempt
   // ALSO lands in the page-error channel every browser suite asserts is empty,
-  // which is why a loaded machine could still redden a run that passed. The
+  // so a loaded machine could still fail a run that passed. The
   // mechanism, confirmed against both sides:
   //
   //   Playwright runs `__pwClock.controller.pauseAt(t)` in the page and takes
@@ -553,7 +552,7 @@ export function hasText(cells, needle) {
 /**
  * Whether this page load will open the world picker after the name prompt.
  *
- * M20.1 made that conditional. The client reads window.location.pathname on
+ * That is conditional. The client reads window.location.pathname on
  * boot, so a load whose address bar already names a world - `/play/<world>` or
  * `/watch/<world>` - goes straight to that world and opens no picker. Both are
  * the production launch flow; which one a suite gets depends on the URL the load
@@ -568,22 +567,23 @@ export function launchOpensPicker(page) {
 
 /**
  * The first-visit key: a browser that has it set is a returning guest. The
- * client no longer reads or writes it; markProfileWarm keeps writing it so
- * every suite still declares which visitor it is (M33.2), and a future
+ * client does not read or write it; markProfileWarm writes it so that
+ * every suite declares which visitor it is, and a future
  * first-visit flow has its storage already named.
  */
 export const FIRST_VISIT_WELCOME_KEY = "zzt-first-visit-welcome";
 
 /**
- * markProfileWarm makes a context a RETURNING guest before any page script runs
- * (M33.1).
+ * markProfileWarm makes a context a RETURNING guest before any page script
+ * runs.
  *
- * M23.3 gave a fresh guest's root visit WELCOME's title screen instead of the
- * picker. Every suite opens a brand-new context, so every suite silently became
- * a first visit, and the ones that navigate through the picker were left typing
- * a world name at a title screen instead of into the picker's search box.
+ * A fresh guest's root visit gets WELCOME's title screen instead of the
+ * picker. Every suite opens a brand-new context, so without this every suite
+ * would be a first visit, and the ones that navigate through the picker would
+ * be typing a world name at a title screen instead of into the picker's search
+ * box.
  *
- * Seeding the key the client itself writes puts those suites back in the
+ * Seeding the key puts those suites in the
  * scenario they are actually about - someone who has already met the welcome
  * world - without touching a single claim they make. The first-visit behaviour
  * has its own suite (first_visit_journey.test.mjs), which deliberately does not
@@ -601,20 +601,19 @@ export async function markProfileWarm(context) {
 }
 
 // A select list draws its entries as hyperlinks whose caption starts at column
-// 14, and the selected line is always screen row 13 (M16.10/M16.13's probe;
-// editor_collab.test.mjs, editor_solo.test.mjs and control_keys.test.mjs each
-// measure it the same way).
+// 14, and the selected line is always screen row 13 (editor_collab.test.mjs,
+// editor_solo.test.mjs and control_keys.test.mjs each measure it the same
+// way).
 export const WINDOW_CURSOR_ROW = 13;
 
 export const windowCursorLine = (cells) => textAt(cells, 14, WINDOW_CURSOR_ROW, 37).trimEnd();
 
 /**
- * Walk an open select list to the first entry `want` accepts and press Enter
- * (M33.1).
+ * Walk an open select list to the first entry `want` accepts and press Enter.
  *
- * Counting arrow presses instead is the M16.11e mistake in menu form: a menu
- * that grows a row - M31.1 put "Comfort settings" above "Sign in", M24.1 and
- * M25.1 put three actions above "Block" - silently redirects a suite onto a
+ * Counting arrow presses instead breaks whenever a menu grows a row: a new
+ * entry above "Sign in", or new actions above "Block", silently redirects a
+ * suite onto a
  * different command rather than failing where the change was made. The list is
  * walked rather than read off one screenshot because a text window shows only
  * the lines around its cursor, so an entry further down is genuinely not on
@@ -883,7 +882,7 @@ export async function serverState() {
   if (!response.ok) throw new Error(`control /state failed (${response.status})`);
   const state = await response.json();
   // Go marshals an empty slice as null; "no input is pending" is the assertion
-  // several M16.10 checks are built on, so normalize it to an array here rather
+  // several checks are built on, so normalize it to an array here rather
   // than making every caller spell the difference.
   state.pending = state.pending ?? [];
   state.players = state.players ?? [];

@@ -83,9 +83,9 @@ export function drawSidebar(write: WriteText) {
   write(72, 18, 0x1f, " Move");
   write(61, 19, 0x70, " Shift \x18\x19\x1a\x1b ");
   write(72, 19, 0x1f, " Shoot");
-  // M21.3: row 20 is the other row vanilla leaves blank (GAME.PAS:1441-1455
-  // writes 14-19 and 21-23), which is the whole reason the Players window can be
-  // advertised at all - 'L' opened it and nothing on screen said so. Like ' C '
+  // Row 20 is the other row vanilla leaves blank (GAME.PAS:1441-1455 writes
+  // 14-19 and 21-23), which is the whole reason the Players window can be
+  // advertised at all: 'L' opens it, and this row is what says so. Like ' C '
   // above, it is handled client-side and never reaches the engine's key switch.
   write(62, 20, 0x30, " L ");
   write(65, 20, 0x1f, " Players");
@@ -98,15 +98,15 @@ export function drawSidebar(write: WriteText) {
 }
 
 // watchersLine is the count a watched room shows, in the room's own words. It
-// is deliberately the same sentence a player's sidebar gets (M22.1): "3
+// is deliberately the same sentence a player's sidebar gets: "3
 // watching" is the honest thing to say, and it is a COUNT and never a list -
-// naming watchers is the stalking tool M21 spent a milestone refusing to build.
+// naming watchers would make it a stalking tool.
 export function watchersLine(watchers: number): string {
   const count = watchers > 0 ? watchers : 0;
   return `${count} watching`;
 }
 
-// drawWatchSidebar is the sidebar a read-only watcher gets (M22.1). It is
+// drawWatchSidebar is the sidebar a read-only watcher gets. It is
 // drawSidebar minus everything a watcher cannot do - no health, ammo, torches,
 // gems, score or keys, because those are one player's and a watcher is not a
 // player; no Move/Shoot/Torch/Pause/Save, because the input sampler is off and a
@@ -128,7 +128,7 @@ export function drawWatchSidebar(write: WriteText, watchers: number, replaying =
   // not playing.
   write(62, 7, 0x1f, String.fromCharCode(CHAR_PLAYER));
   write(64, 7, 0x1e, "Watching");
-  // What the replay is, when it is not a played run (M38.7: "Assisted run").
+  // What the replay is, when it is not a played run ("Assisted run").
   if (replaying && replayLabel) {
     write(64, 4, 0x1a, replayLabel.slice(0, 15).padEnd(15, " "));
   }

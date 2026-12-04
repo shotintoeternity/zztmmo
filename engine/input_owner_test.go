@@ -2,8 +2,7 @@ package zztgo
 
 import "testing"
 
-// Task M36.10 - input and bullet ownership follow the player, not a stale stat
-// index.
+// Input and bullet ownership follow the player, not a stale stat index.
 //
 // Two things name a player by stat id across a cycle, and RemoveStat shifts
 // every id above the removed one down by one:

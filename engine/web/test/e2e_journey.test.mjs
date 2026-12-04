@@ -1,4 +1,4 @@
-// M16.11 - browser end-to-end player journeys, without state staging.
+// Browser end-to-end player journeys, without state staging.
 //
 // Drives the real Vite-built client in headless Chromium against the real
 // zzt-server subprocess, entirely through the production title screen and
@@ -27,14 +27,13 @@
 //  4. `go test` caches this test and the .mjs is not a tracked dependency -
 //     iterate with `-count=1` or you will read a stale pass.
 //  5. step() is NOT one tile. Tiles moved = server ticks that fell inside the
-//     hold, so a hold that spans two boundaries moves two tiles. step() now
-//     ends its hold when the tile is OBSERVED to land instead of after a fixed
-//     95ms (M16.11e), which makes one tile the common case - but not a
+//     hold, so a hold that spans two boundaries moves two tiles. step()
+//     ends its hold when the tile is OBSERVED to land rather than after a fixed
+//     time, which makes one tile the common case - but not a
 //     guarantee, because the release still races the next boundary. Any walk
 //     whose target is a single tile must re-aim after every step (walkOnto),
-//     never satisfy a one-way inequality (M16.11a). The mechanism is stated in
-//     full at the top of lib/walk.mjs; earlier versions of this note said the
-//     server latched the mask, which it does not.
+//     never satisfy a one-way inequality. The mechanism is stated in
+//     full at the top of lib/walk.mjs; the server does not latch the mask.
 
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -58,21 +57,21 @@ const page = await context.newPage();
 const pageErrors = [];
 const consoleErrors = [];
 const sockets = [];
-// When each socket that joined was opened (M42.8): the first join must ride a
+// When each socket that joined was opened: the first join must ride a
 // socket opened on the title screen, before P.
 const firstJoins = [];
 // Every /api/title request the page makes, in order. The title screen has no
 // socket by design, so this is the only wire evidence of WHOSE board 0 is on
 // screen after a world is picked.
 const titleRequests = [];
-const transcript = []; // retained and dumped on failure (DoD: protocol transcript)
+const transcript = []; // retained and dumped on failure (the protocol transcript)
 
 const seen = {
   hud: null,
   you: null,
   boardId: null,
   resumeToken: null,
-  stateHash: null, // DoD: final server StateHash on failure
+  stateHash: null, // the final server StateHash, reported on failure
   events: [],
   snapshots: 0,
   boardChanges: 0,
@@ -97,7 +96,7 @@ page.on("request", (request) => {
 });
 page.on("websocket", (ws) => {
   // Counted once it sends its first frame (a join): the client opens its play
-  // socket while the title screen shows (M42.8), and a socket that has sent
+  // socket while the title screen shows, and a socket that has sent
   // nothing has joined nothing.
   let counted = false;
   const openedAt = Date.now();
@@ -111,7 +110,7 @@ page.on("websocket", (ws) => {
   transcript.push({ dir: "open", url: ws.url() });
   ws.on("close", () => {
     // Only a socket that joined counts: a prewarmed one the client dropped
-    // unused (M42.8) closing is not the player leaving.
+    // unused closing is not the player leaving.
     if (counted) seen.closes++;
     transcript.push({ dir: "close" });
   });
@@ -176,7 +175,7 @@ async function waitFor(pred, describe, timeoutMs = 10000) {
  *
  * coop_journey.test.mjs's per-client object is already this shape, which is what
  * lets both journeys share one walk implementation instead of carrying a copy
- * each (M16.11e). The defaults below are this driver's own: one player, no
+ * each. The defaults below are this driver's own: one player, no
  * contention, so a blocked walk is called stuck sooner than in the cutline.
  */
 const player = {
@@ -238,7 +237,7 @@ function expectTitleScreenPause(worldFilter, mark) {
  * already at the title and have to open the picker ourselves.
  */
 async function titleToPlay(worldFilter, { name } = {}) {
-  // M20.1: a load whose address bar already names a world (the reload below -
+  // A load whose address bar already names a world (the reload below -
   // enterWorld left /play/ACCEPT there) selects it in the launch flow itself, so
   // there is no picker to type into and the selection to watch happens at the
   // name submit rather than after it. The mark is therefore taken up front in
@@ -382,11 +381,10 @@ try {
   const healthBeforeBear = seen.you.health;
   const hurt = () => seen.you.health !== healthBeforeBear;
   // Every leg from here to the passage ends on a named tile (walkOnto, note 5),
-  // not on a one-way inequality. The old loop stepped down and up by single
-  // step()s and assumed each covered one row; when the down-steps covered more
-  // than the up-steps the player drifted south, and the passage walk's ArrowDown
-  // fallback - which only works from ABOVE row 12 - walked them further away
-  // (M16.11f; M16.11b fixed the cutline's copy of the same walk). Row 11 is empty
+  // not on a one-way inequality. Stepping down and up by single step()s would
+  // assume each covers one row; when the down-steps cover more than the
+  // up-steps the player drifts south, and an ArrowDown walk to the passage -
+  // which only works from ABOVE row 12 - walks them further away. Row 11 is empty
   // for the board's whole width (fixtures/accept.zwd), so it is the lane: up off
   // the vendor's row, then east to the square above the bear.
   await walkOnto(player, 30, 11, "the square above the bear", { until: hurt });
@@ -403,7 +401,7 @@ try {
   );
   console.log(`  - bear damage taken: health ${healthBeforeBear} -> ${seen.you.health}`);
 
-  // Passage at (34,12): a board transfer. M16.8a made "transfer" reachable.
+  // Passage at (34,12): a board transfer, which delivers a "transfer" event.
   // Wherever the bear loop left the player, walk onto the passage itself; the
   // walk ends on the board change, since the far side's coordinates are not
   // this board's.
@@ -418,7 +416,7 @@ try {
   console.log(`  - passage taken: board ${boardBefore} -> ${seen.boardId}, transfer event delivered`);
 
   // Reaper Object on board 2 runs #endgame on touch: death, then respawn.
-  // #endgame routes through the same death/respawn path as damage (M16.6a).
+  // #endgame routes through the same death/respawn path as damage.
   await walkUntil(player, "ArrowRight", () => has("death"), "the reaper's #endgame death", { maxSteps: 14 });
   await waitFor(() => has("death"), "the death event");
   await waitFor(() => seen.you.health <= 0, "health to reach zero on death");

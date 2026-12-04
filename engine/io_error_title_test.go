@@ -10,14 +10,14 @@ import (
 	"github.com/gdamore/tcell"
 )
 
-// M18.15. The interactive title line was `err.Error()[:40]`, a Go slice with no
-// clamp, so an error message shorter than 40 bytes panicked with a slice-bounds
-// error instead of opening the window. `write TOWN.ZZT: no space left on
-// device` (38 bytes) is exactly the disk-full case the window's own text is
-// about. GAME.PAS:664 builds the title from Str(IOResult, ...) - an error
-// *number* - and truncates nothing, so the 40 is the machine conversion's
-// invention and there is no vanilla behavior to be faithful to; the fix is the
-// clamp the slice always needed.
+// The interactive title line is the error message clamped to 40 bytes. A bare
+// `err.Error()[:40]` is a Go slice with no clamp, so an error message shorter
+// than 40 bytes would panic with a slice-bounds error instead of opening the
+// window. `write TOWN.ZZT: no space left on device` (38 bytes) is exactly the
+// disk-full case the window's own text is about. GAME.PAS:664 builds the title
+// from Str(IOResult, ...) - an error *number* - and truncates nothing, so the
+// 40 is the machine conversion's invention and there is no vanilla behavior to
+// be faithful to.
 func TestDisplayIOErrorTitleClampsShortMessages(t *testing.T) {
 	for _, tc := range []struct {
 		name string
@@ -40,8 +40,7 @@ func TestDisplayIOErrorTitleClampsShortMessages(t *testing.T) {
 			want: "Error: ",
 		},
 		{
-			// Exactly 40: the boundary the old slice happened to survive, which
-			// is the only reason M18.14's report did not panic.
+			// Exactly 40: the boundary a slice with no clamp survives.
 			name: "exactly forty characters",
 			err:  errors.New("open TOWN.ZZT: no such file or directory"),
 			want: "Error: open TOWN.ZZT: no such file or directory",
@@ -78,7 +77,7 @@ func TestDisplayIOErrorInteractiveShortMessageOpensWindow(t *testing.T) {
 	defer func() { E, keyChan, TextWindowRejected = prevE, prevKeyChan, prevRejected }()
 
 	e := NewEngine()
-	// Same harness as M18.14's interactive test: install the buffer headless so
+	// Install the buffer headless so
 	// presentInstall never opens a real terminal, then drop the flag so
 	// DisplayIOError takes the interactive branch and draws through tcell's
 	// simulation screen.
@@ -95,7 +94,7 @@ func TestDisplayIOErrorInteractiveShortMessageOpensWindow(t *testing.T) {
 	screen = sim
 	E = e
 
-	// M18.16. The feeder sends on a local, never on the `keyChan` global the
+	// The feeder sends on a local, never on the `keyChan` global the
 	// deferred restore above writes, and the restore waits for the goroutine to
 	// actually exit. `close(stop)` alone only signals: both select cases can be
 	// ready at once and Go picks between them at random, so the feeder could
@@ -129,7 +128,7 @@ func TestDisplayIOErrorInteractiveShortMessageOpensWindow(t *testing.T) {
 				panicked <- fmt.Sprint(r)
 			}
 		}()
-		// 10 characters, well under the 40 the title line used to slice at.
+		// 10 characters, well under the 40 the title line is clamped to.
 		done <- e.DisplayIOError(errors.New("disk full!"))
 	}()
 

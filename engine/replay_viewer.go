@@ -7,14 +7,14 @@ import (
 )
 
 // ReplayPlayback is a recorded session stepped one tick at a time for the
-// browser viewer (M22.3). It is ReplaySession with pacing moved outside the
+// browser viewer. It is ReplaySession with pacing moved outside the
 // simulation: the server tick loop calls Step, so wall-clock stays presentation
 // code and the deterministic replay path is still just recorded stimuli in,
 // RoomManager out.
 type ReplayPlayback struct {
 	header recHeader
 	// next yields the recording's ticks in order. It reads a file for the
-	// replay viewer and an in-memory TAS script for the workbench (M38.5); the
+	// replay viewer and an in-memory TAS script for the workbench; the
 	// stepping below is the same for both.
 	next        recTickSource
 	rm          *RoomManager
@@ -53,8 +53,8 @@ func NewReplayPlayback(r io.Reader) (*ReplayPlayback, error) {
 		return nil, err
 	}
 	rm := NewRoomManagerForWorld(world, header.World)
-	// The policy travels in the recording, not in the world's name (M30.1's
-	// identity rule went with the ARENA world it served). Set before any room is
+	// The policy travels in the recording, not in the world's name. Set before
+	// any room is
 	// thawed so every engine the playback creates is created under it.
 	rm.FriendlyFire = header.FriendlyFire
 	return &ReplayPlayback{
@@ -74,7 +74,7 @@ func (p *ReplayPlayback) WorldName() string {
 }
 
 // Division is the challenge board the recorded run was measured for: empty
-// for a live run, "assisted" for a judged script (M38.7).
+// for a live run, "assisted" for a judged script.
 func (p *ReplayPlayback) Division() string {
 	if p == nil {
 		return ""

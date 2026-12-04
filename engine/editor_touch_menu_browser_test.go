@@ -1,9 +1,10 @@
 package zztgo
 
-// M39.2's browser half: the editor's ☰ menu on a touch profile, driven by taps
-// (web/test/editor_touch_menu.test.mjs). The same shape as M19.2's driver: the
+// The browser half of the editor's ☰ menu on a touch profile, driven by taps
+// (web/test/editor_touch_menu.test.mjs). The same shape as the colour picker's
+// driver: the
 // PRODUCTION zzt-server binary, a temp worlds/saves directory and the real
-// Vite-built client, hosting only EDIT (fixtures/editor.zwd, M16.13's
+// Vite-built client, hosting only EDIT (fixtures/editor.zwd, the
 // solo-editor world), whose cursor starts over an empty tile at 30,12.
 
 import (
@@ -62,7 +63,7 @@ func TestEditorTouchMenuJourney(t *testing.T) {
 
 	cmd := exec.Command(binPath,
 		// EDIT is the only world hosted, so it is also the startup world: a
-		// missing startup world is fatal (M18.14).
+		// missing startup world is fatal.
 		"-world", "EDIT",
 		"-addr", addr,
 		"-web", webDir,

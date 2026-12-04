@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { build } from "esbuild";
 
-// M36.27: reaching window.localStorage / window.sessionStorage can itself
+// Reaching window.localStorage / window.sessionStorage can itself
 // throw (a sandboxed frame, storage blocked by the browser). The helpers in
-// resume.ts and preferences.ts guard their own calls, but the getter ran at
-// the call site, outside any guard. safeStorage is that guard.
+// resume.ts and preferences.ts guard their own calls, but a getter read at
+// the call site runs outside any guard. safeStorage is that guard.
 const output = await build({
   entryPoints: ["src/safe_storage.ts"],
   bundle: true,

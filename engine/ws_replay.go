@@ -15,7 +15,7 @@ import (
 	"nhooyr.io/websocket/wsjson"
 )
 
-// Replays are bounded the way hosted worlds are (M36.19). A replay instance
+// Replays are bounded the way hosted worlds are. A replay instance
 // nobody watches is dropped after DefaultReplayEvictIdleTicks; at most
 // maxReplayInstances exist at once, because the id@start key is client input;
 // and a restart, which reopens and re-steps the whole recording, is honoured
@@ -44,13 +44,13 @@ type ReplayInstance struct {
 	err        error
 	// ticks counts this replay's server ticks, paused or not; it is the clock
 	// the restart cooldown is measured on. restarts counts honoured restarts,
-	// and lastRestart is the tick the latest one was taken at (M36.19).
+	// and lastRestart is the tick the latest one was taken at.
 	ticks       int
 	restarts    int
 	lastRestart int
 	// idleTicks is how many consecutive ticks nobody has watched; evicted is
 	// set when the replay is dropped from the table, after which no watcher
-	// may register on it (M36.19).
+	// may register on it.
 	idleTicks int
 	evicted   bool
 	mu        sync.Mutex
@@ -90,7 +90,7 @@ func (replay *ReplayInstance) Close() {
 
 // evictIdleReplays drops replay instances nobody has watched for
 // ReplayEvictIdleTicks ticks and closes their files outside s.mu, as
-// evictIdleInstances does for worlds (M36.19).
+// evictIdleInstances does for worlds.
 func (s *WebSocketServer) evictIdleReplays() {
 	if s.ReplayEvictIdleTicks <= 0 {
 		return
@@ -166,7 +166,7 @@ func (replay *ReplayInstance) Restart() error {
 // Seek re-simulates the replay from its first tick until tick ticks have been
 // stepped, keeping its pause state, and returns a fresh frame for every
 // watcher: the replay is shared, so everyone watching it moves together, as a
-// pause or a restart already moves them. It is the workbench's seek (M38.5)
+// pause or a restart already moves them. It is the workbench's seek
 // on a recording instead of a script: reopen, step from 0. A tick past the
 // recording's end lands on its final frame, as an opening start does. It
 // shares the restart cooldown, because it costs what a restart costs.
@@ -197,7 +197,7 @@ func (replay *ReplayInstance) Seek(tick int) ([]spectatorDelivery, error) {
 
 func (replay *ReplayInstance) seekTo(tick int, resume bool) error {
 	// The cooldown is taken before the reopen, so two restarts racing each
-	// other cannot both pass it (M36.19).
+	// other cannot both pass it.
 	replay.mu.Lock()
 	if replay.restarts > 0 && replay.ticks-replay.lastRestart < replayRestartCooldownTicks {
 		replay.mu.Unlock()
@@ -426,7 +426,7 @@ func (s *WebSocketServer) GetOrCreateReplayInstanceAt(id string, startTick int) 
 		return replay, nil
 	}
 	// The cap is checked before the recording is opened and stepped, so a
-	// flood of distinct starts costs nothing once the table is full (M36.19).
+	// flood of distinct starts costs nothing once the table is full.
 	if len(s.ReplayInstances) >= maxReplayInstances {
 		s.mu.Unlock()
 		return nil, errReplayBusy
@@ -448,7 +448,7 @@ func (s *WebSocketServer) GetOrCreateReplayInstanceAt(id string, startTick int) 
 	// start is client input with no upper bound. Every start past the end of
 	// the recording opens the same final frame, so it is snapped to the tick
 	// after the last one and keyed by that, which bounds the distinct keys a
-	// recording has by its length (M36.19).
+	// recording has by its length.
 	if playback.LastTick() < startTick-1 {
 		startTick = playback.LastTick() + 1
 		key = replayInstanceKey(safe, startTick)
@@ -480,7 +480,7 @@ func (s *WebSocketServer) GetOrCreateReplayInstanceAt(id string, startTick int) 
 // watchReplay resolves the replay a watcher asked for and registers it there.
 // A replay can be evicted between being resolved and the watcher registering;
 // that one is refused and the lookup repeated, so the watcher always lands on
-// a replay the server still ticks (M36.19, as M36.18 did for worlds).
+// a replay the server still ticks, as a watcher of a world does.
 func (s *WebSocketServer) watchReplay(id string, startTick int, client *webSocketClient, board int16) (*ReplayInstance, *spectator, SnapshotMessage, error) {
 	for attempt := 0; attempt < 3; attempt++ {
 		replay, err := s.GetOrCreateReplayInstanceAt(id, startTick)
@@ -498,7 +498,7 @@ func (s *WebSocketServer) watchReplay(id string, startTick int, client *webSocke
 // resolveReplayWatchBoard is resolveWatchBoard for a recording: the board a
 // replay watcher asked for, range-checked against the recorded world, because
 // SpectatorSnapshot opens it directly and an id off the table would index it
-// out of bounds (M36.7).
+// out of bounds.
 func (s *WebSocketServer) resolveReplayWatchBoard(replay *ReplayInstance, board int16) int16 {
 	fallback := s.DefaultBoard
 	if fallback == 0 {
@@ -521,8 +521,8 @@ func (s *WebSocketServer) resolveReplayWatchBoard(replay *ReplayInstance, board 
 
 // replaySpectatorSnapshot registers sub's view of its board and returns
 // the frame to send. The unlock is deferred: a panic here must not leave
-// replay.mu held, since every WebSocketServer.Tick takes it (M36.7). It
-// reports false, registering nothing, on a replay already evicted (M36.19).
+// replay.mu held, since every WebSocketServer.Tick takes it. It
+// reports false, registering nothing, on a replay already evicted.
 func (replay *ReplayInstance) replaySpectatorSnapshot(sub *spectator) (SnapshotMessage, bool) {
 	replay.mu.Lock()
 	defer replay.mu.Unlock()
@@ -576,7 +576,7 @@ func (s *WebSocketServer) serveReplaySpectator(ctx context.Context, conn *websoc
 		case "restart":
 			if err := replay.Restart(); errors.Is(err, errReplayRestartTooSoon) {
 				// A restart inside the cooldown is dropped, not fatal: the
-				// replay plays on (M36.19).
+				// replay plays on.
 				continue
 			} else if err != nil {
 				_ = client.write(ctx, ReplayErrorMessage{Type: MessageTypeReplayError, Text: "Replay restart failed: " + err.Error()})

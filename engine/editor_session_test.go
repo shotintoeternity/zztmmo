@@ -379,8 +379,8 @@ func TestEditorSessionBoardAndWorldPropertiesRoundTripIntoLiveRoom(t *testing.T)
 		t.Fatalf("properties did not survive BoardClose/BoardOpen: %+v", p)
 	}
 
-	// A fresh RoomManager is what hosts a saved session world (M5.6). These
-	// assertions prove the three M5.2 gameplay-relevant settings survive that
+	// A fresh RoomManager is what hosts a saved session world. These
+	// assertions prove the three gameplay-relevant board settings survive that
 	// boundary: dark and time limit are visible to the room; the exit actually
 	// transfers a player to its selected board.
 	rm := NewRoomManager(saved)
@@ -543,7 +543,7 @@ func clearEditorBoardInterior(e *Engine) {
 	e.Board.StatCount = -1
 }
 
-// M5.5: add a second board, link the two boards' edges both ways in the editor,
+// Add a second board, link the two boards' edges both ways in the editor,
 // then host the saved world and walk a live player across the seam and back.
 func TestEditorSessionAddBoardAndCrossBoardsInPlay(t *testing.T) {
 	session := NewEditorSession("TEST", testEmptyWorld(t))
@@ -616,7 +616,7 @@ func TestEditorSessionAddBoardAndCrossBoardsInPlay(t *testing.T) {
 	}
 }
 
-// M5.5: EditorTransferBoard - export a board to .BRD bytes and re-import them
+// EditorTransferBoard - export a board to .BRD bytes and re-import them
 // into a different world's editor session. The board contents travel; the
 // destination board's edge exits are cleared, matching the Pascal import.
 func TestEditorSessionBoardExportImportRoundTrip(t *testing.T) {
@@ -688,7 +688,7 @@ func TestEditorSessionBoardExportImportRoundTrip(t *testing.T) {
 	}
 }
 
-// M5.5: a world edited entirely through the browser editor must serialize to the
+// A world edited entirely through the browser editor must serialize to the
 // vanilla on-disk .ZZT format, so it loads in DOS ZZT/zeta and ZZTMMO alike. The
 // editor session never ticks, joins a player, or fires a bullet, so no
 // multiplayer-only state (extra player stats, shot owners in bullet P1) can reach
@@ -756,7 +756,7 @@ func TestEditorSessionEditedWorldRoundTripsThroughVanillaFormat(t *testing.T) {
 	}
 }
 
-// M5.5: an imported .BRD comes from a client file. A malformed one - wrong
+// An imported .BRD comes from a client file. A malformed one - wrong
 // length prefix, or well-sized but internally garbage - must be rejected without
 // panicking the server or disturbing the current board.
 func TestEditorSessionImportRejectsMalformedBoard(t *testing.T) {
@@ -801,11 +801,11 @@ func TestEditorSessionImportRejectsMalformedBoard(t *testing.T) {
 	}
 }
 
-// TestEditorSessionMembersEditDifferentBoards is the M17.12 core claim: two
-// members of one session hold their own current board. Before M17.12 the
-// session had a single shared board, so whoever switched dragged everyone with
-// them - and each member's sidebar/palette state came from whichever board the
-// shared engine happened to have open, which is how phantom elements appeared.
+// TestEditorSessionMembersEditDifferentBoards pins the core claim: two
+// members of one session hold their own current board. With a single shared
+// board, whoever switched would drag everyone with them - and each member's
+// sidebar/palette state would come from whichever board the shared engine
+// happened to have open, which makes phantom elements appear.
 func TestEditorSessionMembersEditDifferentBoards(t *testing.T) {
 	session := NewEditorSession("TEST", testEmptyWorld(t))
 	alice := &webSocketClient{}
@@ -878,12 +878,12 @@ func TestEditorSessionMembersEditDifferentBoards(t *testing.T) {
 	}
 }
 
-// TestEditorPresenceColorsAreDistinctFromTheLocalCursor pins the M17.9 palette
-// against the bug that shipped with it: bright cyan 0x0B is #55ffff in the
+// TestEditorPresenceColorsAreDistinctFromTheLocalCursor pins the presence
+// palette: bright cyan 0x0B is #55ffff in the
 // client's EGA palette, white minus the red channel, and on the thin cross
-// cursor glyph it is indistinguishable from the local cursor's white 0x0F. It
-// was the second colour, so a two-person session hit it immediately - the first
-// player saw the second's cursor as white while the second saw yellow.
+// cursor glyph it is indistinguishable from the local cursor's white 0x0F. As
+// the second colour, a two-person session would hit it immediately - the first
+// player would see the second's cursor as white while the second saw yellow.
 func TestEditorPresenceColorsAreDistinctFromTheLocalCursor(t *testing.T) {
 	const localCursorColor = 0x0f // EDITOR_CURSOR_COLOR in editor_cursor.ts
 
@@ -918,10 +918,11 @@ func TestEditorPresenceColorsAreDistinctFromTheLocalCursor(t *testing.T) {
 }
 
 // TestEditorSessionDiffIsAddressedToItsOwnBoard covers the delivery half of
-// M17.12. Per-member board context stops an edit landing on the wrong board,
-// but the edit's dirty cells were still broadcast to every member: someone
-// viewing board 1 had board 2's tiles painted onto their screen. A diff carries
-// the board it belongs to, and only the members viewing that board are sent it.
+// per-member boards. Per-member board context stops an edit landing on the
+// wrong board, but if the edit's dirty cells were broadcast to every member,
+// someone viewing board 1 would have board 2's tiles painted onto their
+// screen. A diff carries the board it belongs to, and only the members
+// viewing that board are sent it.
 func TestEditorSessionDiffIsAddressedToItsOwnBoard(t *testing.T) {
 	session := NewEditorSession("TEST", testEmptyWorld(t))
 	alice := &webSocketClient{}

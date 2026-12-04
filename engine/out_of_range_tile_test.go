@@ -5,15 +5,16 @@ import (
 	"testing"
 )
 
-// Task M36.28 - a world tile above the last element does not drop the room.
+// A world tile above the last element does not drop the room.
 //
-// ElementDefs held MAX_ELEMENT+1 entries, so drawing, touching or testing a
-// tile whose element byte is above 53 panicked and stepRoom dropped the room.
+// If ElementDefs held only MAX_ELEMENT+1 entries, drawing, touching or testing
+// a tile whose element byte is above 53 would panic and stepRoom would drop
+// the room.
 // Seven community worlds carry such tiles: DOG! uses elements 61 and 69 as
 // extra-colour text, and six others carry one stray 246.
 //
 // What vanilla does was observed, not inferred: the real ZZT.EXE under the
-// oracle (NOTES.md 2026-11-02, M36.28) draws them through BoardDrawTile's text
+// oracle draws them through BoardDrawTile's text
 // branch, char = the tile's colour byte, attribute = byte(((e-47)+1)*16+$F),
 // and plays on normally until something touches one.
 

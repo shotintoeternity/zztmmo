@@ -1,13 +1,14 @@
 package zztgo
 
-// M36.18 - an evicted world comes back with its progress.
+// An evicted world comes back with its progress.
 //
-// After idle eviction GetOrCreateInstance reloaded the pristine .ZZT and
-// ignored autosave/<NAME>.SAV, against the M13.3 policy that an autosave beats
-// the pristine world; and Autosave skipped rooms with no clients, so the play
-// between the last cadence save and the last player leaving was never written.
-// Separately, an instance resolved at the socket upgrade could be evicted
-// before the join frame arrived, leaving the joiner in an orphan nobody ticks.
+// An autosave beats the pristine world, so after idle eviction
+// GetOrCreateInstance must load autosave/<NAME>.SAV rather than the pristine
+// .ZZT; and Autosave must not skip rooms with no clients, or the play
+// between the last cadence save and the last player leaving is never written.
+// Separately, an instance resolved at the socket upgrade must not be evicted
+// before the join frame arrives, which would leave the joiner in an orphan
+// nobody ticks.
 
 import (
 	"bytes"
@@ -114,7 +115,7 @@ func evictionProgressAssertProgress(t *testing.T, world TWorld, want bool) {
 	}
 }
 
-// The DoD: play, leave, evict, rejoin, and the state is still there.
+// Play, leave, evict, rejoin, and the state is still there.
 func TestEvictedWorldComesBackWithItsProgress(t *testing.T) {
 	server := evictionProgressServer(t)
 	first := evictionProgressPlay(t, server)

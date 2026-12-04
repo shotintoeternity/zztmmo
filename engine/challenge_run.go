@@ -1,6 +1,6 @@
 package zztgo
 
-// Challenge runs (M32.1): an isolated, always-recorded play instance whose only
+// Challenge runs: an isolated, always-recorded play instance whose only
 // product is a server-observed result.
 //
 // A run is a WorldInstance like any other - it ticks, it has reconnect grace, it
@@ -11,7 +11,7 @@ package zztgo
 // occupancy, ZZT TV's busy rooms, favorites, title thumbnails) cannot see it at
 // all. The three places that walk s.Instances and would otherwise pick a run up -
 // autosave, friends-here presence, and the join path's play counter - exclude
-// it explicitly, and M32.1's tests assert each of those exclusions.
+// it explicitly, and the challenge tests assert each of those exclusions.
 //
 // What a run deliberately does NOT do to the source world: no play count, no
 // favorite, no presence, no autosave, no `.HI` high-score file, no account
@@ -70,7 +70,7 @@ type challengeCompletion struct {
 // hosting directory - and refuses honestly.
 //
 // A world that is missing or corrupt fails here rather than at the first tick,
-// and a world some account OWNS (an .access.json written by the editor, M16.17b)
+// and a world some account OWNS (an .access.json written by the editor)
 // is refused too: a challenge is measured against content the service ships, and
 // a catalogue row pointing at a world a player can rewrite would make every
 // stored result incomparable the moment they did.
@@ -132,7 +132,7 @@ func (s *WebSocketServer) StartChallengeRun(def ChallengeDefinition, accountID, 
 
 	rm := newChallengeRoomManager(world, worldName)
 	// Deliberately NO HighScorePath: a challenge run must not write the source
-	// world's .HI, which is exactly the source-world mutation the spec forbids.
+	// world's .HI: a run never mutates its source world.
 	inst := &WorldInstance{
 		Name:        key,
 		SourceWorld: cloneWorld(world),
@@ -167,7 +167,7 @@ func (s *WebSocketServer) StartChallengeRun(def ChallengeDefinition, accountID, 
 }
 
 // newChallengeRoomManager is the room manager a challenge attempt simulates
-// in, live or judged (M38.2): the canonical world, and nothing else set.
+// in, live or judged: the canonical world, and nothing else set.
 func newChallengeRoomManager(world TWorld, worldName string) *RoomManager {
 	return NewRoomManagerForWorld(world, worldName)
 }
@@ -283,17 +283,18 @@ func (s *WebSocketServer) ChallengeRunInstance(key string) (*WorldInstance, bool
 // met. Caller holds inst.mu, inside WorldInstance.Tick, so the count and the
 // step it counts cannot interleave.
 //
-// The rules the spec asked to be explicit are all here:
+// The rules, stated explicitly:
 //   - death and respawn keep the run going; ticks keep counting.
 //   - a finished run never completes twice, however long the player lingers.
 //   - a run whose player has left (abandoned, quit, or dropped past the
 //     reconnect grace) completes never: there is nobody to have finished it.
 func (inst *WorldInstance) advanceChallengeLocked() *challengeCompletion {
 	run := inst.Challenge
-	// M38.2: a run's first tick is the one its player joined on. Ticks before
-	// the join (the tick goroutine can reach a new instance before its join
-	// lands) used to count, so a live time carried an accident of scheduling,
-	// and could not mean the same thing as a judged script's. No room exists
+	// A run's first tick is the one its player joined on. Ticks before the
+	// join (the tick goroutine can reach a new instance before its join
+	// lands) do not count: a live time that included them would carry an
+	// accident of scheduling, and could not mean the same thing as a judged
+	// script's. No room exists
 	// before the join, so nothing those ticks did is lost.
 	if run == nil || run.PlayerID == 0 {
 		return nil
@@ -315,7 +316,7 @@ func (inst *WorldInstance) advanceChallengeLocked() *challengeCompletion {
 }
 
 // measureChallengeTick is the one completion rule, shared by a live run and the
-// TAS judge (M38.2) so the two boards cannot measure different things: after
+// TAS judge so the two boards cannot measure different things: after
 // the tick-th tick, is the goal met, and what does the run measure? The result
 // carries no account, name or recording; the caller adds its own.
 func measureChallengeTick(def ChallengeDefinition, ticks int, playerID PlayerID, rm *RoomManager) (ChallengeResult, bool) {
@@ -403,7 +404,7 @@ func (s *WebSocketServer) finishChallengeRun(inst *WorldInstance, completion *ch
 		// A guest played a real run and gets a real result - it is just not a
 		// public row. Said out loud, because a silently missing row reads as a
 		// bug rather than as the sign-in boundary it is. On a server without
-		// sign-in (M37.7) there is no boundary to cross, so it is not offered.
+		// sign-in there is no boundary to cross, so it is not offered.
 		msg.Reason = guestRunReason(s.Auth != nil)
 		return msg
 	}

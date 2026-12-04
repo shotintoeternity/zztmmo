@@ -1,6 +1,6 @@
 package zztgo
 
-// M22.3's browser half: /replay/<id> opens a deterministic recording in the
+// The replay viewer's browser half: /replay/<id> opens a deterministic recording in the
 // production server and plays it to the end for a read-only browser.
 
 import (

@@ -1,17 +1,17 @@
 package zztgo
 
-// M18.4 - beta operational readiness.
+// Beta operational readiness.
 //
-// Two of the four items have code behind them and are covered here:
+// Two things have code behind them and are covered here:
 //
 //   (a) the in-game feedback pointer. BETA.HLP ships beside the other .HLP
 //       files and is reachable over the same /api/help route the About window
 //       uses, so a tester who presses F on the title screen gets the report
 //       address rather than "not available".
-//   (c) the generation limits actually enforced on the beta key. The per-client
-//       pace already existed but keyed on RemoteAddr, which is the loopback
-//       address for every request once the server sits behind Caddy; the spend
-//       ceiling did not exist at all.
+//   (b) the generation limits actually enforced on the beta key. The per-client
+//       pace must not key on RemoteAddr, which is the loopback
+//       address for every request once the server sits behind Caddy; and a
+//       server-wide spend ceiling bounds what all clients together can bill.
 
 import (
 	"context"

@@ -1,4 +1,4 @@
-// M22.3 - /replay/<id> is a shareable read-only playback link, in a real browser.
+// /replay/<id> is a shareable read-only playback link, in a real browser.
 
 import assert from "node:assert/strict";
 import { chromium } from "playwright";

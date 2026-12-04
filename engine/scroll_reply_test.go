@@ -6,9 +6,9 @@ import (
 	"testing"
 )
 
-// M36.16: a scroll reply must answer a scroll this player was shown, with a
-// label that scroll offered. The reply's stat id and label both come straight
-// off the wire, so before this a client could send any object to any label at
+// A scroll reply must answer a scroll this player was shown, with a label that
+// scroll offered. The reply's stat id and label both come straight off the
+// wire, so without this check a client could send any object to any label at
 // any time - buy from a vendor it never visited, run a label no hyperlink
 // offered, or delete a Scroll element from the board with a dismissal it was
 // never owed (GameStepWithInputs removes a Scroll on any reply).

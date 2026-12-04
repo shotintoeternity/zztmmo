@@ -30,9 +30,9 @@ func CompileZWD(src string) ([]byte, error) {
 // serializer. It is exposed separately so tests and later services can inspect
 // the compiled world without round-tripping through bytes.
 func CompileZWDWorld(src string) (TWorld, error) {
-	// M16.17a: read the element table, never rebuild it. Two players dreaming
+	// Read the element table, never rebuild it. Two players dreaming
 	// at once is the shipped configuration (ZZT_GENERATION_CONCURRENCY=2), and
-	// a compile that re-initialized the shared table made the other one fail.
+	// a compile that re-initialized the shared table would make the other one fail.
 	ensureElementDefs()
 	p := newZWDParser(src)
 	doc, err := p.parse()
@@ -44,11 +44,11 @@ func CompileZWDWorld(src string) (TWorld, error) {
 
 // zwdErrCode classifies a compile error so the procedural repair layer
 // (zwd_repair.go) can dispatch a fixer on the kind of failure rather than by
-// string-matching the human-readable message. The message stays precise (M12.1)
+// string-matching the human-readable message. The message stays precise
 // for the LLM and for humans; the code is what fixers switch on. Codes are only
 // assigned at the error sites for the "bucket 1" bookkeeping/syntactic failures
 // that a deterministic fixer can repair; everything else stays zwdErrOther and
-// falls through to the LLM (see NOTES.md 2026-07-11 for the bucket boundary).
+// falls through to the LLM.
 type zwdErrCode int
 
 const (
@@ -432,7 +432,7 @@ func (p *zwdParser) parseOOP(indent string) (string, error) {
 		// Any line reading "end" closes the block, whatever its indent:
 		// generated sources put it deeper or shallower than `oop` freely.
 		// So a program line that itself reads "end" cannot be written inside
-		// an oop block; the decompiler refuses such a program (M36.27e).
+		// an oop block; the decompiler refuses such a program.
 		if strings.TrimSpace(raw) == "end" {
 			return strings.Join(lines, string([]byte{KEY_ENTER})), nil
 		}
@@ -728,7 +728,7 @@ func compileZWDBoard(e *Engine, boardID int16, src zwdBoard, boardIDs map[string
 	if len(src.name) > 50 {
 		return zerr(src.line, 1, "board name must be 50 bytes or fewer")
 	}
-	// M36.27e: StoreString would cut a longer message to fit the board info's
+	// StoreString would cut a longer message to fit the board info's
 	// Pascal string, silently; refuse it the way the name above is refused.
 	if len(src.message) > SizeOfBoardInfoMessage-1 {
 		return zerr(src.line, 1, fmt.Sprintf("board message must be %d bytes or fewer", SizeOfBoardInfoMessage-1))
@@ -794,7 +794,7 @@ func compileZWDBoard(e *Engine, boardID int16, src zwdBoard, boardIDs map[string
 
 	// Pre-scan for undefined grid keys and report every one at once, so the
 	// procedural repair layer (zwd_repair.go) can inject all missing legend
-	// entries in a single pass instead of one repair round per key (M12.11/16).
+	// entries in a single pass instead of one repair round per key.
 	if firstLine, firstCol, missing := scanUndefinedGridKeys(src); len(missing) > 0 {
 		return zerrc(zwdErrUndefinedGridChar, firstLine, firstCol,
 			fmt.Sprintf("grid uses %d legend key(s) with no legend entry: %s", len(missing), strings.Join(missing, ", ")))
@@ -896,8 +896,8 @@ func compileZWDBoard(e *Engine, boardID int16, src zwdBoard, boardIDs map[string
 		statCoords[uint32(srcStat.x)<<16|uint32(srcStat.y)] = true
 	}
 
-	// Aggregate every orphan stat-backed glyph into one error (M12.16 folded
-	// bullet 2). Reporting the first only cost one repair round per tile; the
+	// Aggregate every orphan stat-backed glyph into one error. Reporting the
+	// first only would cost one repair round per tile; the
 	// procedural synthesizer (zwd_repair.go) repairs them all in a single pass.
 	var orphans []string
 	firstOrphanLine, firstOrphanCol := 0, 0
@@ -955,7 +955,7 @@ func scanUndefinedGridKeys(src zwdBoard) (firstLine, firstCol int, missing []str
 }
 
 // elementMayHaveStat answers a different question from elementNeedsStat, and
-// M16.4 is where the difference started to matter. "Needs" is about orphans: a
+// the difference matters for conveyors. "Needs" is about orphans: a
 // tile of this element with no stat is a defect. "May" is about authoring: a
 // stat on this element is legal.
 //
@@ -998,8 +998,8 @@ const (
 
 // wrapZWDTextWindowLines reflows only OOP lines that the engine renders as
 // text, and only those over their limit: a line that already fits keeps its
-// exact bytes, spaces included, so ASCII art survives (M36.27e). Commands, labels, movement instructions, and comments retain their
-// exact bytes. A long choice keeps its selectable first line; its remaining
+// exact bytes, spaces included, so ASCII art survives. Commands, labels,
+// movement instructions, and comments retain their exact bytes. A long choice keeps its selectable first line; its remaining
 // caption text becomes ordinary, non-selectable display lines.
 func wrapZWDTextWindowLines(data string) (string, error) {
 	lines := strings.Split(data, "\r")

@@ -6,8 +6,8 @@ import (
 	"testing"
 )
 
-// M13.3 - autosave and restore-on-boot. Nothing snapshots automatically before
-// this, so a crash or restart loses every live room. These tests drive the two
+// Autosave and restore-on-boot. Without an automatic snapshot, a crash or
+// restart loses every live room. These tests drive the two
 // seams directly: Autosave (write) and RestoreAutosaves (boot).
 
 // occupyDefaultInstance joins a player and marks the default instance occupied by
@@ -86,7 +86,7 @@ func TestAutosaveRestoreRoundTrip(t *testing.T) {
 	if room2.Engine.WorldGetFlagPosition("SOLVED") < 0 {
 		t.Error("flag SOLVED did not survive the autosave round trip")
 	}
-	// B joins fresh, exactly as they would any running world (M4.3a decision 1).
+	// B joins fresh, exactly as they would any running world.
 	stateB, ok := restored.DefaultInstance.RoomManager.PlayerState(playerB)
 	if !ok {
 		t.Fatal("B has no state")

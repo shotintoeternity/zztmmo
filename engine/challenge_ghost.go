@@ -1,6 +1,6 @@
 package zztgo
 
-// Ghost tracks (M32.1).
+// Ghost tracks.
 //
 // A ghost is presentation, and this file is where that boundary is enforced. A
 // track is extracted by REPLAYING a finished recording on the server - the same
@@ -87,8 +87,8 @@ func (s *WebSocketServer) ChallengeGhost(challengeID, recordingID string) (Chall
 	return s.ChallengeGhostIn(challengeID, ChallengeDivisionLive, recordingID)
 }
 
-// ChallengeGhostIn is ChallengeGhost for a row in one division (M38.3): an
-// assisted run's ghost is raced from the assisted board, labelled (M38.0.4).
+// ChallengeGhostIn is ChallengeGhost for a row in one division: an
+// assisted run's ghost is raced from the assisted board, labelled.
 func (s *WebSocketServer) ChallengeGhostIn(challengeID, division, recordingID string) (ChallengeGhostTrack, error) {
 	def, ok := ChallengeByID(challengeID)
 	if !ok {

@@ -307,7 +307,7 @@ func TestScrollEventAndReply(t *testing.T) {
 	}
 }
 
-// TestRoomManagerPassageTransfer is the M2.5/M3.1 definition of done:
+// TestRoomManagerPassageTransfer asserts a passage moves one player only:
 // P1 walks through a passage from board A to board B while P2 keeps playing
 // board A undisturbed.
 //

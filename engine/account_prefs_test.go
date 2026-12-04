@@ -16,17 +16,17 @@ import (
 	"nhooyr.io/websocket"
 )
 
-// M19.3 - the account-wide preferences store, with the color as its first key.
+// The account-wide preferences store, with the color as its first key.
 //
 // Two things are being proved here and they pull in opposite directions. The
 // store must be genuinely account-wide - the same player is the same color in
 // another world and in another browser, which is exactly what localStorage
-// cannot do - and it must stay outside the simulation, which is what M19.1
-// bought and what this task must not spend. So every test below either follows
+// cannot do - and it must stay outside the simulation, because a color is
+// presentation and never simulation state. So every test below either follows
 // a color somewhere localStorage cannot reach, or refuses something the store
 // must never accept.
 
-// The refusal the spec asks for from day one. An account-keyed store with no
+// The first refusal. An account-keyed store with no
 // account has no sane default: writing under "" makes one shared bucket that
 // every guest overwrites and every other guest reads back, which is a privacy
 // bug wearing a convenience feature's clothes.
@@ -124,7 +124,7 @@ func TestAccountPrefsFilePreferencesRoundTripAcrossAServerRestart(t *testing.T) 
 
 // accountPrefsFuturePreferences is the second caller the store is being shaped for,
 // standing in for whatever the profile work actually adds. It is declared in
-// the test and never shipped, exactly as the spec asks: the point is that the
+// the test and never shipped: the point is that the
 // NEXT preference is a field with a JSON tag, not a convention two callers
 // agree on out of band.
 type accountPrefsFuturePreferences struct {
@@ -207,8 +207,8 @@ func TestAccountPrefsSignedInColorFollowsToAnotherWorldAndAnotherBrowser(t *test
 	cookie := signedAuthCookie(t, alpha.Auth, account)
 
 	// The browser that made the pick. Nothing is stored for this account yet,
-	// so the join adopts it - the migration path for everyone who picked a
-	// color before this store existed.
+	// so the join adopts it - the migration path for a pick that lives only in
+	// one browser's localStorage.
 	conn, snap := dialJoinWithCookie(t, ctx, alphaURL, JoinMessage{Type: MessageTypeJoin, Name: "ignored", Board: 1, Color: "#ff0000"}, cookie)
 	defer conn.Close(websocket.StatusNormalClosure, "")
 	if got := accountPrefsMyColor(t, snap); got != "#ff0000" {
@@ -241,7 +241,7 @@ func TestAccountPrefsSignedInColorFollowsToAnotherWorldAndAnotherBrowser(t *test
 }
 
 // A guest has no durable identity to key on, so the store must not invent one:
-// their color still reaches the room (it rides the join, as M19.1 built it) and
+// their color still reaches the room (it rides the join) and
 // nothing at all is written.
 func TestAccountPrefsGuestColorIsNeverStored(t *testing.T) {
 	db := NewMemChatDatabase()
@@ -266,8 +266,8 @@ func TestAccountPrefsGuestColorIsNeverStored(t *testing.T) {
 // The write path. The picker cannot store a signed-in player's choice through
 // the join - a join that carries no color is indistinguishable from a browser
 // that has none - so "no color" has to be sayable out loud, which is what this
-// endpoint is for. It is the same lesson as M19.2's "No color" row, one layer
-// down.
+// endpoint is for. It is the same lesson as the picker's "No color" row, one
+// layer down.
 func TestAccountPrefsPreferencesEndpointIsTheWritePath(t *testing.T) {
 	db := NewMemChatDatabase()
 	secret := []byte("test-cookie-secret")
@@ -347,7 +347,7 @@ func TestAccountPrefsPreferencesEndpointIsTheWritePath(t *testing.T) {
 	}
 }
 
-// The invariant M19.1 bought, re-checked at this layer: a color that now comes
+// The simulation invariant, re-checked at this layer: a color that comes
 // from an account instead of a browser is still not simulation state. Two rooms
 // whose players differ only in stored color hash identically, and nothing about
 // the preferences store touches the recorder.

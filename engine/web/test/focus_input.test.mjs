@@ -1,12 +1,12 @@
-// M16.10 - the input surfaces that are not keys on the board.
+// The input surfaces that are not keys on the board.
 //
 // Driven by engine/browser_controls_test.go (TestBrowserFocusAndProtocol).
 //
 // Three claims, all of which need a browser to make:
 //
 //   * FOCUS NEVER LEAKS TEXT INTO MOVEMENT. A player typing in chat is pressing
-//     the same physical keys that walk, shoot, save, and quit. The DoD asks for
-//     this to be checked, and the only place it can honestly be checked is the
+//     the same physical keys that walk, shoot, save, and quit. It has to
+//     be checked, and the only place it can honestly be checked is the
 //     wire: not "the player did not appear to move" but "no input frame was
 //     sent at all".
 //
@@ -16,10 +16,10 @@
 //     where a keydown reports keyCode 229 and is useless - so the events have
 //     to be real ones on a real element, in a context that reports touch.
 //
-//   * A DROPPED CONNECTION RESUMES, AND STILL TAKES INPUT. M16.11 proved the
-//     resume puts the player back in place. What it did not press afterwards is
-//     a key: a client whose listeners did not survive the rejoin would look
-//     perfectly correct and be unplayable.
+//   * A DROPPED CONNECTION RESUMES, AND STILL TAKES INPUT. The reconnect
+//     journey proves the resume puts the player back in place. What it does not
+//     press afterwards is a key: a client whose listeners did not survive the
+//     rejoin would look perfectly correct and be unplayable.
 
 import assert from "node:assert/strict";
 
@@ -57,7 +57,7 @@ async function joinAndPlay(page, name) {
   await waitForGrid(page, (cells) => hasText(cells, "Type your name"), "the launch name prompt");
   await page.keyboard.type(name);
   await page.keyboard.press("Enter");
-  // M20.1: the picker only opens when the URL does not already name a world -
+  // The picker only opens when the URL does not already name a world -
   // after the reload below the address bar says /play/CONTROL, and this load
   // lands on CONTROL's title screen directly.
   if (launchOpensPicker(page)) {
@@ -224,7 +224,7 @@ try {
     `resume must reclaim the run in place, not spawn a fresh player at the start square`,
   );
 
-  // The part M16.11 did not check: the rejoined page still has working input.
+  // The rejoined page still has working input.
   await walk(page, "ArrowDown", 1);
   const afterResume = await me();
   assert.deepEqual(

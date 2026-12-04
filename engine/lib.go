@@ -123,7 +123,7 @@ func Replace(s string, index int16, b byte) string {
 
 func (e *Engine) Delay(milliseconds int16) {
 	// Pacing belongs to the caller: headless runs (server, replay harness) must
-	// never sleep in simulation code (M0.4). Interactive play still delays, so
+	// never sleep in simulation code. Interactive play still delays, so
 	// game speed and the scroll/sound animation timings are unchanged.
 	if e.Headless {
 		return

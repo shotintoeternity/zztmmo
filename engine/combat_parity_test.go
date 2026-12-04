@@ -1,14 +1,14 @@
 package zztgo
 
-// M16.5 - the combat behaviors the creature/projectile sweep could not put in
-// front of the vanilla oracle, and why.
+// The combat behaviors the creature/projectile sweep cannot put in front of
+// the vanilla oracle, and why.
 //
 // Everything else in the sweep is compared against the real ZZT.EXE through
 // fixtures/oracle (beast, fire, ooze, pede, hunt). What remains here is the
-// owner-approved deviation (PARITY.md §4 `mp-respawn`), of which an oracle
-// capture would record a divergence rather than a parity, plus M16.5a's
-// unit-level statement of the point-blank ownership rule the ORCLFIRE Blank Bay
-// station now proves against vanilla end to end.
+// approved deviation (PARITY.md §4 `mp-respawn`), of which an oracle
+// capture would record a divergence rather than a parity, plus a unit-level
+// statement of the point-blank ownership rule the ORCLFIRE Blank Bay station
+// proves against vanilla end to end.
 
 import "testing"
 
@@ -22,14 +22,13 @@ import "testing"
 // the player, a player shot damages anything but a player, and neither can
 // damage its own side.
 //
-// M16.5 found this line translated as `== (source >= SHOT_SOURCE_PLAYER_BASE)` -
-// "the shooter is a PLAYER", its negation - which inverted every point-blank
-// outcome, and M16.5a restored it in the form BulletTick already carries
-// (`Element = E_PLAYER or P1 = 0`, whose one extra case is the multiplayer
-// friendly-fire deviation gated inside the branch and pinned by point_blank_test.go).
-// The subtests below are the three consequences the inversion had, now asserted
-// as vanilla resolves them; the fourth is the sharp one, and the reason the
-// M16.5 sweep had to keep its tigers more than two columns from the player.
+// Translating this line as `== (source >= SHOT_SOURCE_PLAYER_BASE)` - "the
+// shooter is a PLAYER", its negation - inverts every point-blank outcome. The
+// port carries it in the form BulletTick does (`Element = E_PLAYER or P1 = 0`,
+// whose one extra case is the multiplayer friendly-fire deviation gated inside
+// the branch and pinned by point_blank_test.go). The subtests below assert, as
+// vanilla resolves them, the outcomes the inversion would flip; the fourth is
+// the sharp one.
 func TestPointBlankShotOwnership(t *testing.T) {
 	setup := func() *Engine {
 		e := NewEngine()
@@ -88,10 +87,10 @@ func TestPointBlankShotOwnership(t *testing.T) {
 	// whenever `Difference(X, playerX) <= 2`, and for a tiger in the player's own
 	// row that shot's delta is Signum(0) = 0: the tiger fires at its own square.
 	// Vanilla refuses it (the tiger is not a player, and neither is its shooter)
-	// and falls through to the horizontal shot. The inverted test accepted it and
-	// the tiger blew itself up - which is why no M16.5 scenario could put a tiger
-	// within two columns of the player. ORCLFIRE's Blank Bay now stands a spinning
-	// gun, whose firing half is the same code, right next to one (pb-point-blank).
+	// and falls through to the horizontal shot. An inverted test would accept it
+	// and the tiger would blow itself up. ORCLFIRE's Blank Bay stands a spinning
+	// gun, whose firing half is the same code, right next to the player
+	// (pb-point-blank).
 	t.Run("a tiger in the player's row does not shoot itself", func(t *testing.T) {
 		e := setup()
 		e.AddStat(12, 10, E_TIGER, int16(ElementDefs[E_TIGER].Color), ElementDefs[E_TIGER].Cycle, StatTemplateDefault)
@@ -123,15 +122,15 @@ func TestPointBlankShotOwnership(t *testing.T) {
 // Vanilla ends the game (ELEMENTS.PAS ElementPlayerTick): at Health <= 0 it
 // displays ' Game over  -  Press ESCAPE' for 32000 ticks, sets
 // TickTimeDuration to 0 and SoundBlockQueueing to true, and the board stops.
-// This fork treats death as a respawn - deviation `mp-respawn` in PARITY.md §4,
-// landed by M2.4/M4.3 - because a shared room cannot stop for one player.
+// This fork treats death as a respawn - deviation `mp-respawn` in PARITY.md §4
+// - because a shared room cannot stop for one player.
 //
 // So no oracle scenario in this sweep is allowed to reach 0 health; every one of
 // them ends with the player alive, and this test carries the death branch
 // instead. The multiplayer half (score penalty, invulnerability, per-player
-// isolation) is TestDeathRespawnInventoryIsolation and M16.12's business; what
-// is asserted here is only that the SINGLE-player path diverges the same way,
-// deliberately, and never reaches vanilla's terminal state.
+// isolation) is TestDeathRespawnInventoryIsolation and projection_test.go's
+// business; what is asserted here is only that the SINGLE-player path diverges
+// the same way, deliberately, and never reaches vanilla's terminal state.
 func TestSinglePlayerDeathIsRespawnDeviation(t *testing.T) {
 	e := NewEngine()
 	e.Headless = true

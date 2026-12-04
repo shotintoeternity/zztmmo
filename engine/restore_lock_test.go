@@ -1,13 +1,14 @@
 package zztgo
 
-// M36.15 - restore is locked and stays in its own world.
+// Restore is locked and stays in its own world.
 //
-// handleRestore swapped a hosted world's RoomManager contents without inst.mu,
-// so it raced the tick goroutine and every join on the same instance; and it
-// restored any save into any world, so `{world:"LOBBY", name:<a CAVES save>}`
-// loaded CAVES into LOBBY, where autosave then made it permanent. The same
-// unlocked reads sat in handleTitle, handleHighScores and the join/watch board
-// resolution. The race test below only proves anything under -race:
+// handleRestore swaps a hosted world's RoomManager contents, so it must hold
+// inst.mu: without it the swap races the tick goroutine and every join on the
+// same instance. And it must refuse a save of another world: otherwise
+// `{world:"LOBBY", name:<a CAVES save>}` would load CAVES into LOBBY, where
+// autosave would then make it permanent. The same lock covers the reads in
+// handleTitle, handleHighScores and the join/watch board resolution. The race
+// test below only proves anything under -race:
 //
 //	go test -race -run TestRestoreLock ./...
 

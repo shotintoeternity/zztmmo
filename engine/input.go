@@ -1,8 +1,8 @@
 // INPUT.PAS, machine-converted by pas2go. Upstream this read a DOS keyboard
 // into globals; in ZZTMMO the same state lives on each Engine (e.InputDeltaX
-// and friends, M36.22) and the server sets it from keymasks sent by browser
+// and friends) and the server sets it from keymasks sent by browser
 // clients, so the simulation below cannot tell the difference. Process-global
-// input let two engines stepping on different goroutines (a live room and
+// input would let two engines stepping on different goroutines (a live room and
 // generation's dry run) overwrite each other's moves.
 //
 // e.InputDeltaX and e.InputDeltaY are the trap in this file. They are the
@@ -54,7 +54,7 @@ func (e *Engine) InputUpdate() {
 		// The live keyboard edits this engine's key buffer in place, which
 		// Poll's return values cannot carry. Every engine starts on
 		// TcellInput, room engines included, so routing it through E would
-		// only move the M36.22 race onto E's fields.
+		// only move the two-engine race onto E's fields.
 		e.InputUpdateWithKey(0)
 	} else {
 		e.InputDeltaX, e.InputDeltaY, e.InputShiftPressed, e.InputKeyPressed = e.ActiveInput.Poll()
@@ -124,12 +124,12 @@ func InputReadWaitKey() {
 	E.InputUpdateWithKey(key)
 }
 
-// InputSource is the M0.3 seam that lets InputUpdate take a tick's input from
+// InputSource is the seam that lets InputUpdate take a tick's input from
 // something other than a live keyboard. Poll returns the same shape the input
 // state holds - movement delta, shift, and the raw key - and InputUpdate
 // copies it into e.InputDeltaX/e.InputDeltaY/e.InputShiftPressed/
 // e.InputKeyPressed, which the simulation reads unchanged (do NOT rename those
-// fields - rule 6).
+// fields; see doc.go).
 type InputSource interface {
 	Poll() (dx, dy int16, shift bool, key byte)
 }
@@ -145,11 +145,11 @@ func (e *Engine) SetInputSource(s InputSource) {
 
 // TcellInput is the live-keyboard source. It runs the original keyboard
 // processing (drain the poller channel, buffer keys, map arrows to deltas) and
-// reports the result, so InputUpdate behaves exactly as it did before M0.3.
+// reports the result, so InputUpdate behaves exactly as it does upstream.
 // With no poller running (headless) the channel drain hits the select's
 // default branch, so this is safe to call without a terminal too.
 // Engine.InputUpdate does not call this Poll: it runs InputUpdateWithKey on its
-// own engine instead (M36.22). Poll is kept for the interface and reads E.
+// own engine instead. Poll is kept for the interface and reads E.
 type TcellInput struct{}
 
 func (TcellInput) Poll() (dx, dy int16, shift bool, key byte) {
@@ -165,7 +165,7 @@ type ScriptedTick struct {
 }
 
 // ScriptedInput replays a fixed slice of ticks with no terminal - the basis of
-// the deterministic replay harness (M0.6). Once the script is exhausted it
+// the deterministic replay harness. Once the script is exhausted it
 // reports idle input (no movement, no key) rather than blocking.
 type ScriptedInput struct {
 	Ticks []ScriptedTick

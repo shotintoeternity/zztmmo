@@ -6,7 +6,7 @@ import (
 )
 
 // findVendor locates TOWN's Vendor object, whose #TOUCH code is the scroll
-// fixture named in TASKS.md M3.10.
+// fixture.
 func findVendor(t *testing.T, room *Room) (statID int16, x, y int16) {
 	t.Helper()
 
@@ -238,7 +238,7 @@ func TestScrollFreezesReaderUntilDismissed(t *testing.T) {
 }
 
 // scrollHyperlinkWorldZWD is a one-board world with a Scroll whose reward is
-// gated behind a `!go` hyperlink - the M17.4 regression fixture. The `#end`
+// gated behind a `!go` hyperlink. The `#end`
 // after the hyperlink halts the initial run so `#give ammo 9` is reachable only
 // via the reply, exactly like a shop object's `:label` branch.
 const scrollHyperlinkWorldZWD = `zwd 1
@@ -319,7 +319,7 @@ func scrollTileIs(e *Engine, x, y int16) bool {
 	return e.Board.Tiles[x][y].Element == E_SCROLL
 }
 
-// M17.4: touching a Scroll with a hyperlink must not delete it before the reply
+// Touching a Scroll with a hyperlink must not delete it before the reply
 // can reach it. Selecting the hyperlink runs the `:label`, then the scroll is
 // consumed.
 func TestScrollHyperlinkReplyGrantsRewardThenConsumes(t *testing.T) {

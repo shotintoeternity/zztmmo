@@ -1,13 +1,13 @@
 package zztgo
 
-// M32.1's real-browser clause: a signed-in Chromium plays the daily challenge
+// The challenge in a real browser: a signed-in Chromium plays the daily challenge
 // through the production server binary.
 //
 // The sign-in is a MINTED cookie rather than a driven OAuth round trip: the
 // session cookie is signed with ZZT_AUTH_COOKIE_SECRET, so a test that knows
 // the secret can produce exactly the cookie the server would have set. That
 // keeps this suite about the challenge - the OAuth flow itself already has a
-// real-browser suite of its own (M16.16).
+// real-browser suite of its own (TestServicesBrowserAuthAndMuseumJourney).
 
 import (
 	"bytes"
@@ -122,7 +122,7 @@ func TestChallengeBrowserJourney(t *testing.T) {
 
 	auth := NewAuthService("test-client", "test-secret", "", []byte(cookieSecret))
 	cookie := signedAuthCookie(t, auth, AuthenticatedAccount{ID: "google:ada", Email: "ada@example.test", Name: "Ada"})
-	// M37.10: zzt-server requires a username with sign-in on, so Ada claims
+	// zzt-server requires a username with sign-in on, so Ada claims
 	// one the way the launch box does before she plays.
 	claimTestUsername(t, baseURL, cookie, "ada")
 

@@ -2,13 +2,13 @@ package zztgo
 
 import "testing"
 
-// Task M36.12 - a key of any colour is safe to touch.
+// A key of any colour is safe to touch.
 //
-// ElementKeyTouch takes the key's colour from the foreground nibble mod 8 and
-// indexed the zero-based Keys/ColorNames with key-1. A black (0x00) or
-// dark-grey (0x08) key gives key 0, so a player walking into one panicked and
-// the room manager dropped the board. Such a key comes from a world file or
-// from `#put e key` onto a square whose colour is 0x08.
+// ElementKeyTouch takes the key's colour from the foreground nibble mod 8, and
+// the zero-based Keys/ColorNames are indexed with key-1. A black (0x00) or
+// dark-grey (0x08) key gives key 0, so an unguarded index would panic when a
+// player walked into one and the room manager would drop the board. Such a key
+// comes from a world file or from `#put e key` onto a square whose colour is 0x08.
 
 func keyColorsBoard(t *testing.T, keyColor byte) (e *Engine, player int16) {
 	t.Helper()

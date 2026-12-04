@@ -5,7 +5,7 @@ import (
 	"strings"
 )
 
-// A board's starting kit (M42.6) is the run of plain #give lines an object's
+// A board's starting kit is the run of plain #give lines an object's
 // program opens with: no touch, no label, no condition in front of them, so
 // they run by themselves the first time the board ticks and hand their items
 // to whoever is nearest. Classic worlds use it to give the player what a board

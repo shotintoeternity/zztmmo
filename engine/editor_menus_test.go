@@ -3,7 +3,7 @@ package zztgo
 import "testing"
 
 // TestEditorElementMenusExposeCategoriesAndShortcuts asserts the F1/F2/F3
-// element category tables (M5.8) are built from ElementDefs the way EditorLoop
+// element category tables are built from ElementDefs the way EditorLoop
 // lists them (EDITOR.PAS:702-726): three categories, every member in its
 // category, each with its EditorShortcut and a section header on the first of a
 // run. Without these menus the browser could only place the five patterns.
@@ -62,7 +62,7 @@ func TestEditorElementMenusExposeCategoriesAndShortcuts(t *testing.T) {
 	}
 }
 
-// TestEditorSessionPlaceMenuElement drives the "element" edit op (M5.8): a menu
+// TestEditorSessionPlaceMenuElement drives the "element" edit op: a menu
 // element with no cycle sets a coloured tile and adds no stat, while a
 // stat-backed creature adds exactly one stat seeded with the element's cycle,
 // porting the placement half of EditorLoop's switch (EDITOR.PAS:746-766).
@@ -178,7 +178,7 @@ func TestEditorSessionPlaceMenuPlayerMovesSingleStat(t *testing.T) {
 	}
 }
 
-// TestEditorSessionPlaceTextTile drives the F4 text-entry op (M5.8): a printable
+// TestEditorSessionPlaceTextTile drives the F4 text-entry op: a printable
 // character becomes a text tile whose element is the cursor-colour variant and
 // whose Color byte carries the typed character, porting EditorLoop's text branch
 // (EDITOR.PAS:459-467). A non-printable byte draws nothing.

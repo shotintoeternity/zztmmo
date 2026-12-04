@@ -1,10 +1,10 @@
 package main
 
-// The parity report model (task M16.1).
+// The parity report model.
 //
-// This file holds the *pure* half of the parity gate command: it reads the M16
-// traceability manifest (fixtures/parity/manifest.json, defined by PARITY.md and
-// built by M16.0) plus the results of the clean gates, and renders a
+// This file holds the *pure* half of the parity gate command: it reads the
+// traceability manifest (fixtures/parity/manifest.json, defined by PARITY.md)
+// plus the results of the clean gates, and renders a
 // deterministic JSON + Markdown report keyed by that manifest. No timestamps, no
 // durations, no wall-clock or map-iteration ordering leaks into the output, so a
 // clean clone produces byte-identical reports run to run and the artifact is
@@ -47,7 +47,7 @@ type manifest struct {
 }
 
 // ---------------------------------------------------------------------------
-// Device/browser matrix (task M16.18)
+// Device/browser matrix
 // ---------------------------------------------------------------------------
 
 // The mirror of fixtures/parity/device-matrix.json the report consumes. The
@@ -68,7 +68,7 @@ type deviceProfile struct {
 	} `json:"viewport"`
 	DeviceScaleFactor float64 `json:"deviceScaleFactor"`
 	// TouchPlay: this profile plays the game through the on-screen controls with
-	// no keyboard (task M16.18a). It is the evidence behind the manifest row
+	// no keyboard. It is the evidence behind the manifest row
 	// mode.mobile-touchplay, so the table names it rather than leaving a reader
 	// to infer it from "touch: yes", which only means the screen has a finger.
 	TouchPlay bool     `json:"touchplay,omitempty"`
@@ -86,21 +86,21 @@ type deviceMatrix struct {
 	Profiles []deviceProfile `json:"profiles"`
 }
 
-// skipRecord is one test the certification run skipped (task M16.20). A skip
+// skipRecord is one test the certification run skipped. A skip
 // is invisible in `go test`'s default output - a suite that skips itself
 // because a browser is not installed reports the same "ok" as one that ran -
-// which is exactly the "silent skip" M16.20's DoD forbids. The go test gates
+// and certification must not pass on such a silent skip. The go test gates
 // therefore run under `-json`, every skip is recorded here by name, and a skip
 // that does not declare itself blocks certification.
 //
 // A declared skip says so in its own message: it begins with `declared skip:`
-// followed by the reason (M16.18's firefox-touch-portrait profile, whose
+// followed by the reason (the firefox-touch-portrait profile, whose
 // reason the device matrix already carries). Anything else is undeclared.
 type skipRecord struct {
 	// Gate is the clean gate that skipped it. The same suite can run under
-	// `go test` and sit out `go test -race` (the browser suites do, by owner
-	// decision 2026-08-01), and a record that did not say which gate it came
-	// from would read as "this never ran".
+	// `go test` and sit out `go test -race` (the browser suites do), and a
+	// record that did not say which gate it came from would read as "this
+	// never ran".
 	Gate    string `json:"gate"`
 	Package string `json:"package"`
 	Test    string `json:"test"`
@@ -125,18 +125,18 @@ type gateResult struct {
 	Skipped bool   `json:"skipped,omitempty"`
 
 	// TimedOut marks a gate that ran out of wall clock rather than failing on
-	// the tree (task M33.3): `go test` panicked with "test timed out after …".
+	// the tree: `go test` panicked with "test timed out after …".
 	// It is `omitempty` on purpose - a green run never carries the field, so
-	// M16.20's two-clone byte-identical-report property is untouched, and a run
+	// two clean clones still produce byte-identical reports, and a run
 	// that does carry it has already failed certification on the gate itself.
 	TimedOut bool `json:"timedOut,omitempty"`
 
 	// goTest marks a gate the runner drives under `-json` so it can record the
-	// tests that skipped (task M16.20). requireBrowser makes the real-browser
+	// tests that skipped. requireBrowser makes the real-browser
 	// suites mandatory for that gate rather than opt-in; only the plain
-	// `go test` gate sets it, so the race gate no longer re-runs every
-	// Playwright suite for a finding the wire-level tests already cover (owner
-	// decision 2026-08-01). Neither is serialized: they are how a gate is run,
+	// `go test` gate sets it, because re-running every Playwright suite under
+	// the race detector would repeat what the wire-level tests already cover.
+	// Neither is serialized: they are how a gate is run,
 	// not facts about the tree, and the report must stay a pure function of it.
 	goTest         bool `json:"-"`
 	requireBrowser bool `json:"-"`
@@ -156,8 +156,8 @@ type dimensionSummary struct {
 	OutOfScope int    `json:"outOfScope"`
 }
 
-// verifiedRow is a `pass` row and the exact test certifying it - the DoD's
-// "reports the exact test covering each already-verified row".
+// verifiedRow is a `pass` row and the exact test certifying it, so the report
+// names the test covering each verified row.
 type verifiedRow struct {
 	ID        string `json:"id"`
 	Dimension string `json:"dimension"`
@@ -181,11 +181,11 @@ type report struct {
 
 	Gates []gateResult `json:"gates"`
 
-	// DeviceMatrix is M16.18's device/browser matrix, rendered as part of the
+	// DeviceMatrix is the device/browser matrix, rendered as part of the
 	// report so the platforms a claim covers travel with the claim.
 	DeviceMatrix *deviceMatrix `json:"deviceMatrix,omitempty"`
 
-	// Skips is every test the go test gates skipped, sorted (task M16.20).
+	// Skips is every test the go test gates skipped, sorted.
 	// Deterministic: the same tree skips the same tests, and an undeclared skip
 	// is a blocker rather than a line nobody reads.
 	Skips []skipRecord `json:"skips"`
@@ -317,11 +317,11 @@ func certificationBlockers(m *manifest, gates []gateResult, devices *deviceMatri
 	if passNoTest > 0 {
 		blockers = append(blockers, fmt.Sprintf("%d `pass` row(s) name no covering test", passNoTest))
 	}
-	// A certification run is the full plan (M36.27a). -race=false drops the
-	// race gate and -browser=false lets the real-browser suites declare-skip,
-	// and both used to certify: a gate that was never planned could not fail,
-	// and a declared skip is excused. Every gate of plannedGates(true, true)
-	// must be present, and the go test gate must have required the browsers.
+	// A certification run is the full plan. -race=false drops the
+	// race gate and -browser=false lets the real-browser suites declare-skip.
+	// Without this check both would certify: a gate that was never planned
+	// cannot fail, and a declared skip is excused. Every gate of
+	// plannedGates(true, true) must be present, and the go test gate must have required the browsers.
 	present := make(map[string]gateResult, len(gates))
 	for _, g := range gates {
 		present[g.Name] = g
@@ -345,7 +345,7 @@ func certificationBlockers(m *manifest, gates []gateResult, devices *deviceMatri
 		if g.TimedOut {
 			// A timeout is a blocker like any other - but it is a fact about
 			// the wall clock, not about the tree, and the report says which it
-			// is so nobody reads it as a red suite (task M33.3).
+			// is so nobody reads it as a red suite.
 			blockers = append(blockers, fmt.Sprintf("clean gate %q ran out of wall clock: `go test` timed out, so the gate reached no verdict (raise its -timeout or find what hung)", g.Name))
 			continue
 		}
@@ -358,7 +358,7 @@ func certificationBlockers(m *manifest, gates []gateResult, devices *deviceMatri
 	return blockers
 }
 
-// deviceMatrixBlockers is M16.18's DoD, mechanised: the report must carry a
+// deviceMatrixBlockers enforces the matrix rule: the report must carry a
 // device/browser matrix, and that matrix must contain no unexplained skip. A
 // covered profile that names no evidence is the same failure wearing the other
 // hat - a claim with nothing behind it.
@@ -455,7 +455,7 @@ func writeMarkdown(w io.Writer, r report) error {
 	_ = statuses
 	p("\n")
 
-	// Device/browser matrix (M16.18).
+	// Device/browser matrix.
 	p("## Device and browser matrix\n\n")
 	if r.DeviceMatrix == nil {
 		p("None recorded — `fixtures/parity/device-matrix.json` is missing (task M16.18).\n\n")
@@ -496,7 +496,7 @@ func writeMarkdown(w io.Writer, r report) error {
 		p("\n")
 	}
 
-	// Skipped tests (M16.20). A run with nothing here ran everything it built.
+	// Skipped tests. A run with nothing here ran everything it built.
 	p("## Skipped tests\n\n")
 	if len(r.Skips) == 0 {
 		p("None — no test in the go gates skipped itself.\n\n")

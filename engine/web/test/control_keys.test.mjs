@@ -1,4 +1,4 @@
-// M16.10 - the browser's play-mode control and modal vocabulary, end to end.
+// The browser's play-mode control and modal vocabulary, end to end.
 //
 // Driven by engine/browser_controls_test.go (TestBrowserControlVocabulary), which
 // hosts the CONTROL world (fixtures/control.zwd) on the production server
@@ -87,10 +87,10 @@ async function windowCursorLine(page) {
   return textAt(await readGrid(page), 0, WINDOW_CURSOR_ROW).trim();
 }
 
-// M16.10a. A tick's diff reaches the canvas over the socket, on the browser's
-// own schedule; nothing in this harness makes it land before the next CDP round
-// trip. Under a loaded machine it sometimes does not, which is how §4's Space
-// shot came to be photographed a tick before it happened.
+// A tick's diff reaches the canvas over the socket, on the browser's own
+// schedule; nothing in this harness makes it land before the next CDP round
+// trip. Under a loaded machine it sometimes does not, and §4's Space shot can
+// then be photographed a tick before it happens.
 //
 // HOLD_DIFFS forces that ordering instead of waiting for load to supply it: with
 // it set, `holdDiffs(n)` parks the next n socket messages and each subsequent
@@ -221,7 +221,7 @@ try {
   // =========================================================================
   // 2. input.play-wasd-removed - W/A/D must not reach the server at all
   // =========================================================================
-  // M3.5 invented WASD and M4.2 removed it, because 'S' meant both "move down"
+  // WASD is not a movement alias, because 'S' would mean both "move down"
   // and ZZT's save key while ElementPlayerTick reads both out of one byte. The
   // row is only satisfied if the keys are inert on the WIRE: a client that
   // silently sent a movement frame and a server that happened to ignore it
@@ -271,15 +271,15 @@ try {
   await walk(page, "ArrowDown", 1);
   await assertAt(9, 13, "one step south before the Space shot");
   // Park the shooting tick's own diff, so the first read after the shot is
-  // certainly the frame before it (M16.10a).
+  // certainly the frame before it.
   if (HOLD_DIFFS) await holdDiffs(page, 2);
   await shootSpace(page);
   // WHETHER Space fired is asked of the server, not of the sidebar. The sidebar
   // is a picture of a diff that has landed, and a diff lands when the socket
   // delivers it - so a canvas that is a tick behind spells "did not fire" and
-  // "has not been painted yet" exactly alike. That confusion is M16.10a: under a
-  // full-suite load this read caught the frame BEFORE the shot, reported no
-  // bullet anywhere and Ammo:4, while the shot had in fact fired.
+  // "has not been painted yet" exactly alike: under a full-suite load this
+  // read can catch the frame BEFORE the shot, reporting no bullet anywhere and
+  // Ammo:4, while the shot has in fact fired.
   assert.equal((await me()).ammo, 3, "Space must fire, spending one of the four shots left");
 
   // WHERE it went is still asked of the canvas - but of the frame that carries
@@ -363,18 +363,19 @@ try {
 
   // The same link once more, answered WITHOUT letting go of the arrow.
   //
-  // This is the clause the owner's report was made of and no harness had: every
-  // check above lets go of the key before answering, and `walk` ends with a
-  // keyup. A player does not. They walk into the object, the window opens over a
+  // Every check above lets go of the key before answering, and `walk` ends
+  // with a keyup. A player does not. They walk into the object, the window
+  // opens over a
   // key that is still physically down, and the browser's own auto-repeat --
   // which handleKeyDown deliberately passes through for movement keys -- puts
   // the arrow back on the wire the moment the window closes.
   //
-  // GameStepWithInputs used to answer a reply with OopSend alone and leave the
-  // label to the object's own next tick. This object is `cycle 3`, and the
-  // player ticks first: they walked back into it and sent TOUCH over the pending
-  // `:encore` before it could run, so the scroll reopened and no torch ever
-  // came. `:encore` is `#give torches 1` with no #zap, so a second answer must
+  // If GameStepWithInputs answered a reply with OopSend alone and left the
+  // label to the object's own next tick, the player, who ticks before this
+  // `cycle 3` object, would walk back into it and send TOUCH over the pending
+  // `:encore` before it could run, so the scroll would reopen and no torch
+  // would ever come. `:encore` is `#give torches 1` with no #zap, so a second
+  // answer must
   // produce a second torch.
   await walk(page, "ArrowRight", 1);
   await tickUntilGrid(page, (cells) => hasText(cells, "CTRL-01"), "the lecture scroll for the held-arrow reply");
@@ -448,7 +449,7 @@ try {
   // =========================================================================
   // 11. input.play-save + mode.modal-save - the filename entry, submitted
   // =========================================================================
-  // The M16.9 golden photographed this prompt; what it did not do is TYPE into
+  // The golden suite photographs this prompt; what it does not do is TYPE into
   // it. A name that round-trips to "Saved as CTRLSAVE.SAV" is the modal's
   // charset filter, its buffer, its Enter, and the server's save path.
   await command(page, "KeyS", KEY_S);
@@ -462,7 +463,7 @@ try {
   // =========================================================================
   // 12. input.play-quit - the prompt, declined
   // =========================================================================
-  // Declining rather than confirming: M16.9's high-score goldens already own the
+  // Declining rather than confirming: the high-score goldens already own the
   // confirmed path, and this session has work left to do.
   await command(page, "KeyQ", KEY_Q);
   await tickUntilGrid(page, (cells) => hasText(cells, "End this game?"), "Q to open the quit prompt");
@@ -474,8 +475,8 @@ try {
   // =========================================================================
   // 13. The same screen, from accumulated diffs and from a full snapshot
   // =========================================================================
-  // DoD: "the same script succeeds against both full snapshots and subsequent
-  // diffs". Every cell above arrived as a diff. Crossing a passage makes the
+  // The same script has to succeed against both full snapshots and subsequent
+  // diffs. Every cell above arrived as a diff. Crossing a passage makes the
   // client throw that board away and rebuild it from a full SnapshotMessage, so
   // walking back to the same tile must reproduce the same board - cell for
   // cell. Only the 60-column board region is compared: the sidebar is painted

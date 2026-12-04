@@ -9,7 +9,7 @@ import (
 	"time"
 )
 
-// M36.20: the post-login redirect stays on this site. Each query is sent
+// The post-login redirect stays on this site. Each query is sent
 // already encoded, exactly as an attacker's link would carry it, and walked
 // through start and callback so the assertion is on the Location the browser
 // is finally sent to.

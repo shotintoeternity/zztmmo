@@ -1,25 +1,20 @@
 package zztgo
 
-// M16.14e - a collaborator is no longer dropped to the title screen because the
-// server could not hand them one message inside a second.
+// A collaborator is not dropped to the title screen because the server could
+// not hand them one message inside a second.
 //
-// What M16.20's clean-clone run kept hitting was M16.14's act 11 timing out on a
-// browser showing the TITLE SCREEN of the world it had been editing. The cause,
-// instrumented rather than argued (NOTES.md 2026-08-01): `webSocketClient.write`
-// gave every message a one-second context, and nhooyr.io/websocket CLOSES the
-// connection when a write's context expires - there is no "this message failed,
-// the socket lives" path. A member whose browser was busy for one second lost
-// its editor socket, its read loop ended, `serveEditor`'s defer ran
-// `session.Exit`, and the client's `close` listener drew the title screen. The
-// measured shape, before the fix:
+// nhooyr.io/websocket CLOSES the connection when a write's context expires -
+// there is no "this message failed, the socket lives" path. If
+// `webSocketClient.write` wrote to the socket under a per-message deadline, a
+// member whose browser was busy for that long would lose its editor socket,
+// its read loop would end, `serveEditor`'s defer would run `session.Exit`, and
+// the client's `close` listener would draw the title screen of the world it
+// was editing.
 //
-//	write #60 took 1.001s err=... use of closed network connection
-//	MemberCount 2 -> 1
-//
-// Every write now goes through a bounded per-client queue drained by one writer
-// goroutine, so no broadcaster waits on a browser and a stall costs the stalled
+// So every write goes through a bounded per-client queue drained by one writer
+// goroutine: no broadcaster waits on a browser and a stall costs the stalled
 // member nothing but latency. These tests FORCE the stall rather than waiting
-// for load to supply one (the M16.14b/M16.18c shape): the reader's kernel
+// for load to supply one: the reader's kernel
 // receive buffer is shrunk, it stops reading, and each test asserts the stall
 // was really provoked - a green that provoked nothing would prove nothing.
 
@@ -139,12 +134,12 @@ func stalledCollabMember(t *testing.T, session *EditorSession, memberID string) 
 // It keeps pushing until the member's queue is holding something, which is what
 // a wedged socket looks like from the server. It is deliberately not satisfied
 // by one write that merely took a while: a shallow stall the kernel absorbs is
-// not the condition this bug needs, and stopping there would let a run pass
+// not the condition under test, and stopping there would let a run pass
 // having provoked nothing.
 //
-// A write that FAILS ends the run here, and that is the bug itself stated as an
-// assertion - a member finished off for reading slowly. That is how these tests
-// go red against the synchronous write they replaced.
+// A write that FAILS ends the run here, and that is the defect itself stated as
+// an assertion - a member finished off for reading slowly. That is how these
+// tests go red against a synchronous write.
 func stalledCollabStall(t *testing.T, ctx context.Context, client *webSocketClient, limit int) int {
 	t.Helper()
 	pad := strings.Repeat("x", stalledCollabStallPayload)
@@ -173,8 +168,8 @@ func stalledCollabStall(t *testing.T, ctx context.Context, client *webSocketClie
 	return 0
 }
 
-// TestStalledCollaboratorKeepsItsSessionAndCatchesUp is the inversion of
-// the bug: a member that has stopped reading keeps its session and its socket,
+// TestStalledCollaboratorKeepsItsSessionAndCatchesUp pins the central
+// property: a member that has stopped reading keeps its session and its socket,
 // the session keeps serving everyone else at full speed, and the stalled member
 // is handed every message it missed, in order, once it reads again.
 func TestStalledCollaboratorKeepsItsSessionAndCatchesUp(t *testing.T) {
@@ -198,10 +193,9 @@ func TestStalledCollaboratorKeepsItsSessionAndCatchesUp(t *testing.T) {
 	probes := stalledCollabStall(t, ctx, stalled, clientOutboundQueue/2)
 	t.Logf("the reader stalled after %d probes; %d messages are queued for it", probes, stalled.queued())
 
-	// (a) Nobody was evicted. This is the assertion that was red before the fix:
-	// the member used to lose its socket on the first write that ran past a
-	// second, and its browser to draw the title screen of the world it was
-	// editing.
+	// (a) Nobody was evicted. Without the queue the member would lose its
+	// socket on the first write that ran past its deadline, and its browser
+	// would draw the title screen of the world it was editing.
 	if got := session.MemberCount(); got != 2 {
 		t.Fatalf("the session holds %d members after one of them stalled, want both: a stalled browser must not be ejected", got)
 	}
@@ -210,8 +204,8 @@ func TestStalledCollaboratorKeepsItsSessionAndCatchesUp(t *testing.T) {
 	}
 
 	// (b) The session keeps serving everyone else. The fan-out gate orders
-	// enqueues now, not network writes, so the stalled member is not in anyone's
-	// way - this is the property M16.14's act 11 needs.
+	// enqueues, not network writes, so the stalled member is not in anyone's
+	// way - the collaboration browser suite depends on this.
 	const cellX, cellY = 40, 9
 	for i := 0; i < 3; i++ {
 		start := time.Now()
@@ -255,7 +249,7 @@ func TestStalledCollaboratorKeepsItsSessionAndCatchesUp(t *testing.T) {
 }
 
 // TestStalledCollabHopelessClientIsDisconnectedAloneAndSaysSo pins the other half of
-// the owner's decision (2026-08-02): the queue is bounded, and a client that has
+// the design: the queue is bounded, and a client that has
 // stopped reading for longer than that budget IS disconnected - deliberately,
 // with a log line, and without touching anybody else.
 func TestStalledCollabHopelessClientIsDisconnectedAloneAndSaysSo(t *testing.T) {
@@ -311,12 +305,12 @@ func TestStalledCollabHopelessClientIsDisconnectedAloneAndSaysSo(t *testing.T) {
 	}
 }
 
-// TestStalledPlayerDoesNotStallTheTick covers the same defect on the path
+// TestStalledPlayerDoesNotStallTheTick covers the same property on the path
 // that costs the most: WorldInstance.Tick writes to every client of every hosted
-// world, serially, on the one tick goroutine. A single stalled browser used to
-// cost that goroutine up to a second - every world, every player, once per
-// stalled client - which is a beta-scale problem and not only a collaborative
-// editing one.
+// world, serially, on the one tick goroutine. A write that waited on the socket
+// would let a single stalled browser cost that goroutine up to its whole
+// deadline - every world, every player, once per stalled client - which is a
+// problem at any scale and not only a collaborative editing one.
 func TestStalledPlayerDoesNotStallTheTick(t *testing.T) {
 	world := testFightWorld(t)
 	server := NewWebSocketServer(world, 1)
@@ -373,8 +367,8 @@ func TestStalledPlayerDoesNotStallTheTick(t *testing.T) {
 
 	stalledCollabStall(t, ctx, stalled, clientOutboundQueue/2)
 
-	// Ten ticks with a stalled player on the board. Each one used to pay that
-	// player's one-second write deadline.
+	// Ten ticks with a stalled player on the board. None of them may wait on
+	// that player's socket.
 	start := time.Now()
 	for i := 0; i < 10; i++ {
 		server.Tick(ctx)

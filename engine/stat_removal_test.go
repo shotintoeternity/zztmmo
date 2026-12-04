@@ -2,7 +2,7 @@ package zztgo
 
 import "testing"
 
-// Task M36.9 - a player's tick survives a lower stat's removal.
+// A player's tick survives a lower stat's removal.
 //
 // Vanilla's player was always stat 0, so nothing could ever be removed below
 // it, and ElementPlayerTick (ELEMENTS.PAS:1315) could hold its stat across a
@@ -10,14 +10,15 @@ import "testing"
 // assumptions break:
 //
 //  (a) a touch proc that removes a lower stat (BoardAttack -> BoardDamageTile
-//      -> RemoveStat) shifts the player down one index, but ElementPlayerTick
-//      kept the old statId and stat pointer, so MoveStat moved a stale copy:
-//      an E_PLAYER tile with no stat was left behind and the real player stood
-//      on E_EMPTY. Tick procs are dispatched by tile element, so that player
-//      never ticked again.
+//      -> RemoveStat) shifts the player down one index. If ElementPlayerTick
+//      kept the old statId and stat pointer, MoveStat would move a stale copy:
+//      an E_PLAYER tile with no stat would be left behind and the real player
+//      would stand on E_EMPTY. Tick procs are dispatched by tile element, so
+//      that player would never tick again.
 //  (b) BoardAttack (GAME.PAS:1233) decrements CurrentStatTicked for any
 //      attacker above 0, compensating for vanilla removing a non-player
-//      attacker. A player at index > 0 is not removed, so it ticked twice.
+//      attacker. A player at index > 0 is not removed, so uncorrected it
+//      would tick twice.
 
 // statRemovalBoard is an open board with player A far away at stat 0, a lion at
 // stat 1 and energized player B at stat 2 immediately west of the lion.
@@ -91,7 +92,7 @@ func TestPlayerSurvivesALowerStatsRemoval(t *testing.T) {
 	assertStatTile(t, e, 0, E_PLAYER, "player A")
 	assertEveryPlayerTileHasAStat(t, e)
 
-	// B must still tick: keyed by its new id (input keying is M36.10's bug).
+	// B must still tick, keyed by its new id.
 	step(e, map[int16]PlayerInput{1: {DeltaX: 1}})
 	if x := int16(e.Board.Stats[1].X); x != lionX+1 {
 		t.Errorf("player B at x=%d after a second step east, want %d: it stopped ticking", x, lionX+1)

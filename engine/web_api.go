@@ -30,7 +30,7 @@ import (
 	"sync/atomic"
 )
 
-// The title screen (M4.3) exists before the player has a WebSocket: they have
+// The title screen exists before the player has a WebSocket: they have
 // not joined a room yet, and pressing 'P' is what joins one. So the data it
 // draws - the title board, the world name, the high-score list, About ZZT -
 // arrives over plain HTTP instead of the snapshot stream.
@@ -76,13 +76,13 @@ type generationJob struct {
 	Status string `json:"status"`
 	World  string `json:"world,omitempty"`
 	Error  string `json:"error,omitempty"`
-	// Retryable and FailedBoard are set when a failure kept resumable state
-	// (M12.22): the client may POST {"retry": "<job id>"} to re-request the
+	// Retryable and FailedBoard are set when a failure kept resumable state:
+	// the client may POST {"retry": "<job id>"} to re-request the
 	// failed board instead of starting the whole world over.
 	Retryable   bool   `json:"retryable,omitempty"`
 	FailedBoard string `json:"failedBoard,omitempty"`
-	// StubbedBoards names the boards that failed and were salvaged as stub rooms
-	// (M17.13). Set on a *complete* job: the world is playable but incomplete.
+	// StubbedBoards names the boards that failed and were salvaged as stub
+	// rooms. Set on a *complete* job: the world is playable but incomplete.
 	StubbedBoards []string             `json:"stubbedBoards,omitempty"`
 	Progress      []GenerationProgress `json:"progress"`
 
@@ -91,13 +91,13 @@ type generationJob struct {
 	// account is who asked for this dream, captured on the request goroutine
 	// that started the job because the job outlives the request. The world is
 	// owned by, claimed for, and refused
-	// on behalf of this account (refuseIfNotOurs, claimGeneratedWorld). Since
-	// M36.14 it is also the only account that may retry the job.
+	// on behalf of this account (refuseIfNotOurs, claimGeneratedWorld). It is
+	// also the only account that may retry the job.
 	account AuthenticatedAccount
 	// client is the generationClientKey of the request that started the job.
-	// A guest has no account, so a guest's job is retried only from this key
-	// (M36.14, owner decision 2026-11-02). Unexported so the status route,
-	// which serialises the job, never publishes it.
+	// A guest has no account, so a guest's job is retried only from this key.
+	// Unexported so the status route, which serialises the job, never
+	// publishes it.
 	client string
 }
 
@@ -119,7 +119,7 @@ func (a *WebAPI) Handler() http.Handler {
 	mux.HandleFunc("/api/museum/search", a.handleMuseumSearch)
 	mux.HandleFunc("/api/museum/play", a.handleMuseumPlay)
 	mux.HandleFunc("/api/replay/postcard.gif", a.handleReplayPostcard)
-	// M32.1: one handler for /api/challenge, /api/challenge/<id> and
+	// One handler for /api/challenge, /api/challenge/<id> and
 	// /api/challenge/ghost. The subtree pattern is what makes an id addressable
 	// without a route per catalogue row.
 	mux.HandleFunc("/api/challenge", a.handleChallenge)
@@ -310,9 +310,9 @@ func queryInt(q url.Values, name string, fallback int) (int, error) {
 }
 
 // postcardClientKey names the caller the postcard limiter paces. It is the
-// generation limiter's key (M36.27): behind Caddy every request comes from
-// 127.0.0.1, so RemoteAddr alone made the per-client limit one global limit
-// any single visitor could hold; a loopback peer's last X-Forwarded-For hop
+// generation limiter's key: behind Caddy every request comes from
+// 127.0.0.1, so RemoteAddr alone would make the per-client limit one global
+// limit any single visitor could hold; a loopback peer's last X-Forwarded-For hop
 // is the player, and a header from a direct client is ignored.
 func postcardClientKey(r *http.Request) string {
 	if key := generationClientKey(r); key != "" {
@@ -325,12 +325,12 @@ func postcardClientKey(r *http.Request) string {
 // path that is not a file on disk.
 //
 // That fallback is what makes a client-side address a real URL: /play/TOWN
-// (M20.1) is not a file and never will be, so without it a deep link 404s and a
+// is not a file and never will be, so without it a deep link 404s and a
 // reload of one lands on nothing. Which is why this lives here rather than in
-// cmd/zzt-server, where it started: the client writes /play/<world> into the
-// address bar, so every server that serves that client owes the fallback, and a
-// test harness mounting a plain http.FileServer was a harness that could not
-// reload the page the browser was on (found by M20.1).
+// cmd/zzt-server: the client writes /play/<world> into the address bar, so
+// every server that serves that client owes the fallback, and a test harness
+// mounting a plain http.FileServer is a harness that cannot reload the page
+// the browser was on.
 func SPAFileServer(root http.FileSystem) http.Handler {
 	files := http.FileServer(root)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -352,8 +352,8 @@ func SPAFileServer(root http.FileSystem) http.Handler {
 	})
 }
 
-// preferencesResponse is what the title screen reads its own settings from
-// (M19.3). Authenticated says whether an account was found at all; Stored says
+// preferencesResponse is what the title screen reads its own settings from.
+// Authenticated says whether an account was found at all; Stored says
 // whether that account has a preferences document, which the client needs
 // separately from Color because an existing document with an empty Color is a
 // deliberate "no color" and an absent one is "never chose".
@@ -417,7 +417,7 @@ func (a *WebAPI) handlePreferences(w http.ResponseWriter, r *http.Request) {
 		// exactly that.
 		// Everything that can refuse the request, or that reads server state,
 		// is decided first; only plain assignments run inside the update below,
-		// which holds the store's lock (M36.27).
+		// which holds the store's lock.
 		var profile AccountProfilePreferences
 		if body.Profile != nil {
 			sanitized, err := SanitizeAccountProfile(*body.Profile)
@@ -451,10 +451,10 @@ func (a *WebAPI) handlePreferences(w http.ResponseWriter, r *http.Request) {
 		}
 
 		// Only the fields this request names are assigned, on the document as
-		// stored at that moment (M21.1: the store holds fields this endpoint
-		// knows nothing about, such as blocks). And it is one step, not a read
-		// then a write (M36.27): a Get followed by a Put wrote back the whole
-		// document as it was read, losing a block or a follow stored in between.
+		// stored at that moment (the store holds fields this endpoint knows
+		// nothing about, such as blocks). And it is one step, not a read then a
+		// write: a Get followed by a Put would write back the whole document as
+		// it was read, losing a block or a follow stored in between.
 		var prefs AccountPreferences
 		err := a.Server.ChatDB.UpdateAccountPreferences(account.ID, func(stored *AccountPreferences, _ bool) error {
 			if body.Color != nil {
@@ -466,8 +466,8 @@ func (a *WebAPI) handlePreferences(w http.ResponseWriter, r *http.Request) {
 				stored.Hints.Chat = stored.Hints.Chat || body.Hints.Chat
 			}
 			if body.Profile != nil {
-				// M37.10: where a username is required, it can be changed but
-				// not removed.
+				// Where a username is required, it can be changed but not
+				// removed.
 				if a.Server.RequireUsername && stored.Profile.Handle != "" && profile.Handle == "" {
 					return ErrUsernameRequired
 				}
@@ -585,23 +585,24 @@ func toggleFavoriteWorld(worlds []string, world string, favorite bool) []string 
 	return sanitizeFavoriteWorlds(out)
 }
 
-// --- the operator console (M21.6) -------------------------------------------
+// --- the operator console ---------------------------------------------------
 //
-// M21.2 shipped refusals and left exactly one hole in them: a refusal is
-// addressed by accountID, an account id never reaches another player's browser
-// (M21.1), and a refused account is by definition not connected to be picked out
-// of a roster - so nothing inside the game can name one to lift it, and lifting
-// meant editing saves/refused.json and restarting. That is survivable for
-// granting operator status, which nobody does in a hurry, and wrong for a
-// mis-aimed refusal, which is exactly when an operator most wants it gone.
+// A refusal is addressed by accountID, an account id never reaches another
+// player's browser, and a refused account is by definition not connected to be
+// picked out of a roster - so nothing inside the game can name one to lift it,
+// and without this console lifting means editing saves/refused.json and
+// restarting. That is survivable for granting operator status, which nobody
+// does in a hurry, and wrong for a mis-aimed refusal, which is exactly when an
+// operator most wants it gone.
 //
 // So the console is an HTTP surface, and that is the decision the rest follows
 // from: the one screen that has to show account ids cannot be a screen inside the
 // game. It is served to an operator's own browser or curl, gated on the same
 // allowlist the socket actions are gated on, and it deliberately does the two
-// things a restart used to do and nothing more - list the standing refusals, lift
-// one - plus a read of the audit tail, because "what has been done here" is the
-// question somebody opening a moderation console is usually asking.
+// things a restart would otherwise be needed for and nothing more - list the
+// standing refusals, lift one - plus a read of the audit tail, because "what
+// has been done here" is the question somebody opening a moderation console
+// is usually asking.
 //
 // Imposing a refusal is NOT here. That happens against a connected player from
 // the game, where the operator can see who they are acting on; a route that
@@ -643,8 +644,8 @@ type moderationAuditResponse struct {
 // server log below is what answers them, and it is why the log records the
 // account that asked.
 //
-// Denials are logged and deliberately NOT audited. M21.2 records a denied socket
-// action because that path is behind chat's rate limiter; this route is behind
+// Denials are logged and deliberately NOT audited. A denied socket action is
+// audited because that path is behind chat's rate limiter; this route is behind
 // nothing, so auditing its denials would let anyone holding the URL append to the
 // operator's own record until it is unreadable. That is the same reasoning that
 // keeps refusedAtTheDoor out of the audit.
@@ -673,7 +674,7 @@ func (a *WebAPI) handleModerationRefusals(w http.ResponseWriter, r *http.Request
 // handleModerationLift is the whole point of the console: the refusal goes away
 // now, not at the next restart.
 //
-// The order is M21.2's, unchanged, because it is the property that makes the
+// The order is the socket actions', because it is the property that makes the
 // audit worth keeping: authority first, then the action, then the audit, then the
 // operator's confirmation - so there is no outcome an operator can have seen that
 // the record does not contain.
@@ -787,7 +788,7 @@ func (a *WebAPI) handleAuthMe(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	account, ok := a.Auth.AccountFromRequest(r)
-	// M37.10: the username, and whether this server requires one, ride along
+	// The username, and whether this server requires one, ride along
 	// so the launch box knows to ask for it. The Google name stays in `name`:
 	// it is the account holder's own, and only ever shown back to them.
 	requireUsername := a.Server != nil && a.Server.RequireUsername
@@ -814,8 +815,8 @@ func (a *WebAPI) handleAuthMe(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// handleAccountExport is M37.3's download: everything the server keeps about
-// the signed-in account asking, as one JSON file.
+// handleAccountExport is the account's data download: everything the server
+// keeps about the signed-in account asking, as one JSON file.
 func (a *WebAPI) handleAccountExport(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		http.Error(w, "use GET", http.StatusMethodNotAllowed)
@@ -836,7 +837,7 @@ func (a *WebAPI) handleAccountExport(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, export)
 }
 
-// handleAccountDelete is M37.3a: the signed-in account asking is deleted. The
+// handleAccountDelete deletes the signed-in account asking. The
 // body must repeat the account's username ({"confirm":"<username>"}), checked
 // here rather than trusted to the page; an account with no username (only
 // possible where usernames are not required) confirms with "delete". The
@@ -882,8 +883,8 @@ func (a *WebAPI) handleAccountDelete(w http.ResponseWriter, r *http.Request) {
 }
 
 // handleNameReserved lets the launch box tell a guest, before any socket,
-// that the name they typed is a signed-in player's username (M37.11). It says
-// only yes or no: never whose.
+// that the name they typed is a signed-in player's username. It says only yes
+// or no: never whose.
 func (a *WebAPI) handleNameReserved(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		http.Error(w, "use GET", http.StatusMethodNotAllowed)
@@ -974,13 +975,12 @@ func generationErrorStatus(err error) int {
 		return http.StatusServiceUnavailable
 	case errors.Is(err, ErrGeneratedWorldOccupied), errors.Is(err, ErrGeneratedWorldNotYours),
 		errors.Is(err, ErrGeneratedWorldIsCanonical), errors.Is(err, ErrGeneratedWorldModified):
-		// M16.17b: a name conflict, not a failed generation. Nothing was
-		// written - and nothing will be until that world empties out, or
-		// never, if it is somebody else's or a classic (M18.11). Only a
-		// name the player typed reaches here: a name the plan chose was
-		// resolved to a minted one instead (M16.17d). For a Museum play
-		// (M36.13) the archive is fine; its world's name is taken by a
-		// world this request may not replace.
+		// A name conflict, not a failed generation. Nothing was written -
+		// and nothing will be until that world empties out, or never, if
+		// it is somebody else's or a classic. Only a name the player typed
+		// reaches here: a name the plan chose was resolved to a minted one
+		// instead. For a Museum play the archive is fine; its world's name
+		// is taken by a world this request may not replace.
 		return http.StatusConflict
 	default:
 		return http.StatusUnprocessableEntity
@@ -990,8 +990,7 @@ func generationErrorStatus(err error) int {
 // generateErrorStatus is generationErrorStatus for /api/generate, plus the one
 // case only that route has: the model API's own rate limit, which arrives only
 // as the text of its reply ("Claude API returned 429 …: …rate limit…").
-// Matching the text keeps today's status; NOTES.md 2026-11-05 asks whether to
-// key it on the API's 429 instead.
+// The status is keyed on that text, not on the API's own 429.
 func generateErrorStatus(err error) int {
 	if strings.Contains(err.Error(), "rate limit") {
 		return http.StatusTooManyRequests
@@ -999,7 +998,7 @@ func generateErrorStatus(err error) int {
 	return generationErrorStatus(err)
 }
 
-// handleGenerate starts the M12.4 plan-then-paint pipeline. The browser only
+// handleGenerate starts the plan-then-paint pipeline. The browser only
 // supplies a premise and optional save-safe name; the result is a hosted world
 // name, never unvalidated model text.
 func (a *WebAPI) handleGenerate(w http.ResponseWriter, r *http.Request) {
@@ -1042,8 +1041,8 @@ func (a *WebAPI) handleGenerate(w http.ResponseWriter, r *http.Request) {
 		a.Generator = generator
 	}
 	client := generationClientKey(r)
-	// M16.17b: who is asking, so a dream cannot take a world another account
-	// owns - and so a signed-in dreamer's own world is owned once it lands. A
+	// Who is asking, so a dream cannot take a world another account owns -
+	// and so a signed-in dreamer's own world is owned once it lands. A
 	// guest is the zero account: unowned names only. Read here, on the request
 	// goroutine, because the async job outlives r.
 	req := GenerationRequest{
@@ -1148,7 +1147,7 @@ func (a *WebAPI) finishGenerationJob(id string, generator *GenerationService, re
 		job.Status = "failed"
 		job.Error = err.Error()
 		// A board-scoped failure keeps its resume state so the player can
-		// re-request just the failed board (M12.22).
+		// re-request just the failed board.
 		var boardErr *GenerationBoardError
 		if errors.As(err, &boardErr) {
 			job.Retryable = true
@@ -1160,8 +1159,8 @@ func (a *WebAPI) finishGenerationJob(id string, generator *GenerationService, re
 	}
 	job.Status = "complete"
 	job.World = result.Name
-	// M17.13: a salvaged world is playable now, but the boards that failed are
-	// stub rooms. Keep the job retryable so the client can offer to repaint them
+	// A salvaged world is playable now, but the boards that failed are stub
+	// rooms. Keep the job retryable so the client can offer to repaint them
 	// while the player is already in the world.
 	job.StubbedBoards = result.Stubbed
 	if result.Retry != nil {
@@ -1186,7 +1185,7 @@ func (a *WebAPI) handleGenerationRetry(w http.ResponseWriter, r *http.Request, i
 		http.Error(w, "no such generation job", http.StatusNotFound)
 		return
 	}
-	// M36.14: job ids are sequential, so the id is no secret. A signed-in
+	// Job ids are sequential, so the id is no secret. A signed-in
 	// dreamer's job is retried by that account only; a guest's by the client
 	// key that started it. Asked before any job state is touched.
 	if job.account.ID != "" {
@@ -1200,8 +1199,8 @@ func (a *WebAPI) handleGenerationRetry(w http.ResponseWriter, r *http.Request, i
 		http.Error(w, "this dream belongs to another player", http.StatusForbidden)
 		return
 	}
-	// A salvaged job is "complete" and still retryable (M17.13), so the gate is
-	// the resume state rather than the status. Flipping to running below still
+	// A salvaged job is "complete" and still retryable, so the gate is the
+	// resume state rather than the status. Flipping to running below still
 	// makes a second concurrent retry impossible.
 	if (job.Status != "failed" && job.Status != "complete") || job.resume == nil || job.generator == nil {
 		a.generationMu.Unlock()
@@ -1210,7 +1209,7 @@ func (a *WebAPI) handleGenerationRetry(w http.ResponseWriter, r *http.Request, i
 	}
 	resume, generator := job.resume, job.generator
 	a.generationMu.Unlock()
-	// M36.14: admission is answered here, on the request, so a refusal reaches
+	// Admission is answered here, on the request, so a refusal reaches
 	// the player as one (the client's polling reads a complete job as done) and
 	// the job is left exactly as retryable as it was. Not under generationMu:
 	// it reads the world file and takes the generator's own lock.
@@ -1290,7 +1289,7 @@ func (a *WebAPI) handleRestore(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// M36.15: a hosted world's RoomManager is ticked and joined under inst.mu,
+	// A hosted world's RoomManager is ticked and joined under inst.mu,
 	// so the restore, which replaces its world and rooms, runs under it too, as
 	// RestoreAutosaves does. The save is the client's choice, so it must be of
 	// this world, and a malformed one can panic inside the reader: the safe
@@ -1310,7 +1309,7 @@ func (a *WebAPI) handleRestore(w http.ResponseWriter, r *http.Request) {
 			restoredName = inst.RoomManager.WorldName()
 			if err == nil && a.Server.autosaveEnabled() && !inst.Private {
 				// The restored world is this world's state now, so it is
-				// autosaved before an eviction can drop it (M36.18).
+				// autosaved before an eviction can drop it.
 				inst.unsaved = true
 			}
 			return err
@@ -1342,14 +1341,13 @@ func writeJSON(w http.ResponseWriter, value interface{}) {
 }
 
 // defaultWorldName is the world a request with no `?world` means: the one this
-// server was actually started with. M34.3a: this used to be a second hardcoded
-// "TOWN" in each title handler, which M29.1 left stale when it made LOBBY the
-// server's default - so the client's very first paint (main.ts sends a bare
-// /api/title while its world is still "Untitled") asked for a world the
-// deployment may not host at all. serveEditor already defaults this way
-// (websocket_server.go); a name that cannot go stale is the point. M34.3b
-// brought the last two copies here - handleRestore and handleHighScores, which
-// no player reaches unnamed but a direct API caller does.
+// server was actually started with. Every title handler asks here instead of
+// hardcoding a name, because a hardcoded one goes stale when the server's
+// default changes: the client's very first paint (main.ts sends a bare
+// /api/title while its world is still "Untitled") would ask for a world the
+// deployment may not host at all. serveEditor defaults the same way
+// (websocket_server.go). handleRestore and handleHighScores use it too: no
+// player reaches them unnamed, but a direct API caller does.
 func (a *WebAPI) defaultWorldName() string {
 	if a.Server != nil && a.Server.DefaultInstance != nil && a.Server.DefaultInstance.Name != "" {
 		return a.Server.DefaultInstance.Name
@@ -1362,7 +1360,7 @@ func (a *WebAPI) defaultWorldName() string {
 
 // writeWorldLoadError answers a world that could not be opened. A world nobody
 // hosts is the client asking for something absent, not a server fault, so it is
-// a 404 with a message rather than the 500 this used to be (M34.3a).
+// a 404 with a message rather than a 500.
 func writeWorldLoadError(w http.ResponseWriter, worldName string, err error) {
 	if errors.Is(err, os.ErrNotExist) {
 		http.Error(w, "no such world: "+worldName, http.StatusNotFound)
@@ -1392,7 +1390,7 @@ func (a *WebAPI) handleTitle(w http.ResponseWriter, r *http.Request) {
 			writeWorldLoadError(w, safeWorld, err)
 			return
 		}
-		// M36.15: read under the lock a restore replaces the world under.
+		// Read under the lock a restore replaces the world under.
 		inst.mu.Lock()
 		pristineWorld = inst.RoomManager.FrozenWorld()
 		displayName = inst.RoomManager.WorldName()
@@ -1505,7 +1503,7 @@ func (a *WebAPI) handleWorlds(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	// M17.11: editor occupancy, gathered exactly as the player counts above.
+	// Editor occupancy, gathered exactly as the player counts above.
 	var editorCounts map[string]int
 	if a.Server != nil {
 		editorCounts = a.Server.EditorCounts()
@@ -1553,10 +1551,11 @@ func (a *WebAPI) worldDirectoryAndNames() (string, []string) {
 		dir = filepath.Dir(E.LoadedGameFileName)
 	}
 	worlds := ListWorlds(dir)
-	// The challenge's world is not a world you choose (owner, 2026-09-08). It is
-	// the board a challenge run is played on, reached from the challenge itself,
-	// and listing it in the picker put "ZZTMMO Gem Dash" in the archive between
-	// TOWN and Bad Apple as though somebody had published it. Filtered here, at
+	// The challenge's world is not a world you choose. It is the board a
+	// challenge run is played on, reached from the challenge itself, and
+	// listing it in the picker would put "ZZTMMO Gem Dash" in the archive
+	// between TOWN and Bad Apple as though somebody had published it. Filtered
+	// here, at
 	// the one place the picker's list is built, rather than in the client: a
 	// world the API offers is a world every client may join.
 	filtered := worlds[:0]
@@ -1616,15 +1615,14 @@ func buildWorldShelves(entries []WorldListEntry, authenticated bool, favorites [
 	})
 	addShelf("active", "Friends here / Active now", active)
 
-	// There is no "Most played" shelf (owner, 2026-09-08). A play count that
-	// ranks worlds turns a picker into a chart, and the shelf spent most of its
-	// life repeating whatever "Friends here / Active now" had already listed one
-	// row above -- the same world, twice, with the same line under it. The count
-	// itself still rides on each entry and still shows beside a world; what is
-	// gone is sorting the archive by it.
+	// There is no "Most played" shelf. A play count that ranks worlds turns a
+	// picker into a chart, and such a shelf mostly repeats whatever "Friends
+	// here / Active now" has already listed one row above: the same world,
+	// twice, with the same line under it. The count itself rides on each entry
+	// and shows beside a world; the archive is just not sorted by it.
 
-	// Classics sit above Recent dreams (owner 2026-08-11): the archive is what
-	// the picker is for, and a day of dreaming used to push it under the fold.
+	// Classics sit above Recent dreams: the archive is what the picker is for,
+	// and a day of dreaming would otherwise push it under the fold.
 	classics := make([]string, 0)
 	for _, entry := range entries {
 		if entry.Kind == WorldKindClassic {
@@ -1727,23 +1725,23 @@ func ListWorlds(dir string) []string {
 }
 
 // joinableWorldNames collapses a worlds directory's file names onto the world
-// identities a player can actually join (M18.13).
+// identities a player can actually join.
 //
-// The two halves used to disagree. This loop matched the .ZZT suffix
-// case-insensitively but listed the base name verbatim, while the join path
-// (LoadPristineWorld) resolves a name through SanitizeSaveName and opens
-// <NAME>.ZZT - so TOWN.ZZT and town.zzt listed as two entries that opened one
-// file, and a directory holding only town.zzt listed an entry that opened
-// nothing at all on a case-sensitive filesystem. The identity here is now the
-// one the join path uses: SanitizeSaveName(base), one entry per distinct
-// result. That also makes the name the picker reports the key the occupancy
-// maps in handleWorlds are built under (instances are keyed on the sanitized
-// name), which a lower-case duplicate never matched.
+// The listing and the join path must agree on a world's identity. The join
+// path (LoadPristineWorld) resolves a name through SanitizeSaveName and opens
+// <NAME>.ZZT, so listing base names verbatim would show TOWN.ZZT and town.zzt
+// as two entries that open one file, and a directory holding only town.zzt
+// would list an entry that opens nothing at all on a case-sensitive
+// filesystem. The identity here is the one the join path uses:
+// SanitizeSaveName(base), one entry per distinct result. That also makes the
+// name the picker reports the key the occupancy maps in handleWorlds are built
+// under (instances are keyed on the sanitized name), which a lower-case
+// duplicate would never match.
 //
 // joinable answers whether <NAME>.ZZT opens; it is a parameter so a test can
 // state a collision a temp directory cannot hold - on a case-insensitive
-// filesystem TOWN.ZZT and town.zzt are one file, which is exactly why this
-// defect reproduces on the Linux host and not on a macOS workstation. It is
+// filesystem TOWN.ZZT and town.zzt are one file, which is exactly why the
+// collision can exist on a Linux host and not on a macOS workstation. It is
 // also why the gate is a stat rather than a scan for an exactly-named file:
 // where the filesystem folds case, town.zzt really does answer to TOWN.ZZT and
 // the world stays listed.
@@ -1828,7 +1826,7 @@ func (a *WebAPI) handleHighScores(w http.ResponseWriter, r *http.Request) {
 			writeWorldLoadError(w, safeWorld, err)
 			return
 		}
-		// M36.15: read under the lock a restore and a recorded score write under.
+		// Read under the lock a restore and a recorded score write under.
 		inst.mu.Lock()
 		title = inst.RoomManager.WorldName()
 		lines = inst.RoomManager.HighScoreLines(0, 0)
@@ -1867,7 +1865,7 @@ func (a *WebAPI) handleHelp(w http.ResponseWriter, r *http.Request) {
 	}{
 		// The title is the client's own CP437 text, widened byte for rune and
 		// percent-encoded as UTF-8; decode it before CP437String widens it
-		// again, or every byte above ASCII comes back as two (M36.4).
+		// again, or every byte above ASCII comes back as two.
 		Title: CP437String(cp437Decode(r.URL.Query().Get("title"))),
 		Lines: lines,
 	})

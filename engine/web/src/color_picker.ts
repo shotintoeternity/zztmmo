@@ -1,12 +1,12 @@
-// color_picker.ts - M19.2: the window where a player picks the 24-bit background
-// their ☻ is drawn on (M19.1 draws it; this chooses it).
+// color_picker.ts - the window where a player picks the 24-bit background
+// their ☻ is drawn on (player_tint.ts draws it; this chooses it).
 //
 // Pure in the player_tint.ts / editor_cursor.ts shape: no DOM, no canvas, no
 // storage and no socket. It takes a state object and a KeyboardEvent-shaped
 // value and returns what changed, so every rule below is unit-testable under
 // Node. main.ts owns the storage key and the join; modal.ts routes the keys.
 //
-// THE WINDOW IS THE M4.1 CP437 FURNITURE (textwindow.ts), like every other
+// THE WINDOW IS THE CP437 TEXT-WINDOW FURNITURE (textwindow.ts), like every other
 // window this client draws, but it lays out its own interior instead of feeding
 // renderTextWindow a line list: the 16 quick picks are a two-column grid and
 // each row has to be drawn in the color it offers, which a text-window line
@@ -17,12 +17,12 @@
 // background nibble is black: one write per row stands for all sixteen colors,
 // and the black cells either side keep the one color that IS the window's
 // background (dark blue) from vanishing into it. Showing the smiley on every row
-// is what retired the single "This is you:" preview line: the answer to "what
-// would I look like" is now on the row you are pointing at, not at the foot of
-// the window. Only the typed color still needs a preview cell of its own, since
+// stands in for a single "This is you:" preview line: the answer to "what
+// would I look like" is on the row you are pointing at, not at the foot of
+// the window. Only the typed color needs a preview cell of its own, since
 // no attribute can express a 24-bit background.
 //
-// WHY THE 16 QUICK PICKS AT ALL. The owner's 2026-07-10 design names purists:
+// WHY THE 16 QUICK PICKS AT ALL. They are for purists:
 // somebody who wants to be DOS light-cyan should not have to know that is
 // #55ffff. They are ordinary picks - each one submits its hex like any other, so
 // nothing downstream has to know a quick pick from a typed one.
@@ -149,7 +149,7 @@ export function colorPickerValue(m: ColorPickerModal): string | null {
  *
  * ↑↓ walk a column, ←→ change column, and the two rows below the grid are the
  * bottom of it - so the d-pad alone reaches every row, which is what makes the
- * window work on a phone (M16.18a's controls send exactly these codes).
+ * window work on a phone (the touch controls send exactly these codes).
  *
  * A hex digit typed anywhere lands in the custom field and moves the cursor
  * there, the worldSearch precedent: a player who knows their hex should not have
@@ -157,7 +157,7 @@ export function colorPickerValue(m: ColorPickerModal): string | null {
  * two things at once.
  *
  * Every key is consumed by the caller whatever this returns - a window that let
- * 'P' through would start the game underneath it (the M16.18a Fire lesson).
+ * 'P' through would start the game underneath it.
  */
 export function colorPickerKey(m: ColorPickerModal, event: ColorKeyLike): ColorPickerKeyResult {
   switch (event.code) {
@@ -279,7 +279,7 @@ const CURSOR_COLOR = 0x1c;
 const HINT_COLOR = 0x1a;
 const CURSOR = "\x10";
 
-/** The player glyph the preview draws, and the attribute the M19.1 tint gates on. */
+/** The player glyph the preview draws, and the attribute the player tint gates on. */
 export const PREVIEW_CHAR = 0x02;
 export const PREVIEW_COLOR = 0x1f;
 
@@ -343,7 +343,7 @@ export function renderColorPicker(write: WriteText, m: ColorPickerModal) {
   write(COLUMN_X[0] + 2, CUSTOM_ROW, m.selected === CUSTOM_INDEX ? SELECTED_COLOR : NORMAL_COLOR, "Any color: ");
   write(COLUMN_X[0] + 14, CUSTOM_ROW, m.selected === CUSTOM_INDEX ? 0x70 : NORMAL_COLOR, typed);
   // The typed row's ☻ is the real thing: char 2 in 0x1F, which is exactly what
-  // the server draws for a player and exactly what the M19.1 tint gate accepts.
+  // the server draws for a player and exactly what the player tint gate accepts.
   // It appears only once the field holds a color, so the row never shows a
   // vanilla smiley that the hex beside it does not stand for.
   if (m.custom.length === HEX_DIGITS) {

@@ -21,9 +21,9 @@ const (
 	postcardDelayCS      = int(ServerTickDuration / (10 * time.Millisecond))
 	postcardRateMax      = 5
 	postcardRateWindow   = 10 * time.Second
-	// postcardCacheMax caps the rendered GIFs kept in memory (M36.27). Each
+	// postcardCacheMax caps the rendered GIFs kept in memory. Each
 	// distinct (id, start, ticks, board) is its own entry, so without a cap
-	// the cache grew with every range anyone ever asked for.
+	// the cache would grow with every range anyone ever asked for.
 	postcardCacheMax = 64
 )
 
@@ -84,8 +84,8 @@ type postcardRateLimiter struct {
 func (l *postcardRateLimiter) allow(client string, now time.Time) bool {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	// Forget every other client whose window has fully expired (M36.27): the
-	// map used to keep a slice for each client ever seen. It only ever holds
+	// Forget every other client whose window has fully expired, so the map
+	// does not keep a slice for each client ever seen. It only ever holds
 	// clients active in the last window, so the sweep stays small.
 	for other, times := range l.accepted {
 		if other != client && (len(times) == 0 || now.Sub(times[len(times)-1]) >= postcardRateWindow) {

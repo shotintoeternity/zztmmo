@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { build } from "esbuild";
 
-// M19.3 - "a signed-in player's stored color wins over localStorage; a guest
+// "A signed-in player's stored color wins over localStorage; a guest
 // keeps localStorage only", as pure logic under Node (the resume.ts pattern).
 // The server half is proved in engine/account_prefs_test.go; what is proved here is the
 // decision this browser makes about which of two answers to believe, and the
@@ -256,7 +256,7 @@ function jsonResponse(body, { ok = true, status = 200 } = {}) {
 
 
 {
-  // M40.6: every save is putPreferences with its own patch. One PUT of exactly
+  // Every save is putPreferences with its own patch. One PUT of exactly
   // the patch to the preferences route; the stored document back, or null.
   const { fetchFn, calls } = stubFetch(() => jsonResponse({ authenticated: true, stored: true, color: "#112233" }));
   const saved = await putPreferences(fetchFn, { color: "#112233" });
@@ -270,7 +270,7 @@ function jsonResponse(body, { ok = true, status = 200 } = {}) {
   assert.equal(await putPreferences(stubFetch(() => { throw new Error("offline"); }).fetchFn, {}), null);
 }
 
-// M37.10: a username claim says why it failed, so the box can say so too.
+// A username claim says why it failed, so the box can say so too.
 {
   const profile = { handle: "ada_l", displayName: "", about: [] };
   const ok = await claimUsername(stubFetch((_url, init) => jsonResponse({ authenticated: true, stored: true, profile: JSON.parse(init.body).profile })).fetchFn, profile);

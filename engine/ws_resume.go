@@ -94,7 +94,7 @@ func (s *WebSocketServer) tryResume(inst *WorldInstance, client *webSocketClient
 	// player's own join, before their snapshot is written, and a graceful close
 	// waits up to five seconds for a close frame the displaced peer - a browser
 	// that has lost the network, or a tab nobody is reading - is the least
-	// likely of any to answer with (M18.17). The client's close listener takes
+	// likely of any to answer with. The client's close listener takes
 	// no event, so the code and the reason were never read.
 	if old != nil && old != client {
 		_ = old.conn.CloseNow()
@@ -115,9 +115,9 @@ func (s *WebSocketServer) handleReadLoopExit(inst *WorldInstance, client *webSoc
 	s.chatLimiter.forget(playerID)
 	// A guest's blocks were only ever promised for the session, and a signed-in
 	// player's are already written down: either way this id is never minted
-	// again, so keeping its set would be a leak rather than a memory (M21.1).
+	// again, so keeping its set would be a leak rather than a memory.
 	s.chatBlocks.forget(playerID)
-	// The connection half of a mute goes with the connection (M21.2); the account
+	// The connection half of a mute goes with the connection; the account
 	// half stays, so a muted signed-in player is still muted when they come back.
 	s.mutes.forget(playerID)
 	inst.mu.Lock()
@@ -158,7 +158,7 @@ func (s *WebSocketServer) handleReadLoopExit(inst *WorldInstance, client *webSoc
 // expireDetached advances every instance's reconnect-grace countdown by one tick
 // and removes any player whose grace has run out. It runs once per instance per
 // tick from WebSocketServer.Tick, so the room-state mutation of a departing
-// player happens on the tick goroutine (the shape M13.4 wants).
+// player happens on the tick goroutine.
 func (s *WebSocketServer) expireDetached() {
 	s.mu.Lock()
 	instances := make([]*WorldInstance, 0, len(s.Instances))
@@ -203,7 +203,7 @@ func (s *WebSocketServer) removeClientFromInstance(inst *WorldInstance, playerID
 	// They may have quit and closed the tab before typing a name.
 	inst.RoomManager.DiscardPendingScore(playerID)
 	if s.autosaveEnabled() && inst.Challenge == nil && !inst.Private {
-		// Whatever they did since the last tick is saved too (M36.18).
+		// Whatever they did since the last tick is saved too.
 		inst.unsaved = true
 	}
 	inst.mu.Unlock()

@@ -49,10 +49,11 @@ func shot(worldPath, outPath string, boardArg int) error {
 	if !e.WorldLoad(base, filepath.Ext(worldPath), false) {
 		return fmt.Errorf("load %s", worldPath)
 	}
-	// M36.27c: a board the world does not have is an error. BoardOpen clamps
-	// an id above BoardCount to the current board and refuses a negative one,
-	// so -board 99 used to write a picture of some other board and exit 0. The
-	// check is on the int flag, before any int16 conversion could wrap it.
+	// A board the world does not have is an error. BoardOpen clamps an id above
+	// BoardCount to the current board and refuses a negative one, so without
+	// this check -board 99 would write a picture of some other board and exit
+	// 0. The check is on the int flag, before any int16 conversion could wrap
+	// it.
 	if boardArg < 0 || boardArg > int(e.World.BoardCount) {
 		return fmt.Errorf("board %d is not in %s, which has boards 0..%d", boardArg, worldPath, e.World.BoardCount)
 	}

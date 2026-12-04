@@ -7,7 +7,7 @@
 package zztgo
 
 // cp437HighRunes is the Unicode character each CP437 byte 0x80-0xFF draws as
-// (M37.5), indexed by byte-0x80. The low half needs no table: printable ASCII
+// indexed by byte-0x80. The low half needs no table: printable ASCII
 // is its own CP437 byte, and 0x00-0x1F and 0x7F are never admitted from typed
 // text.
 var cp437HighRunes = [128]rune{

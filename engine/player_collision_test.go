@@ -2,7 +2,7 @@ package zztgo
 
 import "testing"
 
-// M4.3b - player-on-player collision and push-out.
+// Player-on-player collision and push-out.
 //
 // The board holds one tile per square, and GameStepWithInputs dispatches a
 // stat's tick proc by reading the element of the tile that stat stands on
@@ -59,10 +59,9 @@ func TestTwoPlayersReenterSameSquare(t *testing.T) {
 		t.Errorf("p1 at (%d,%d), want the shared entry square (%d,%d): the first "+
 			"arrival keeps it", e.Board.Stats[p1].X, e.Board.Stats[p1].Y, reX, reY)
 	}
-	// M42.2 (owner rule): the search tries north, east, south, west before
-	// anything further, so the second arrival goes one square north. The ring
-	// search this replaced took the up-left diagonal. Asserted exactly, to pin
-	// the policy.
+	// The search tries north, east, south, west before anything further, so
+	// the second arrival goes one square north (a plain ring search would take
+	// the up-left diagonal). Asserted exactly, to pin the policy.
 	if int16(e.Board.Stats[p2].X) != reX || int16(e.Board.Stats[p2].Y) != reY-1 {
 		t.Errorf("p2 pushed to (%d,%d), want (%d,%d): one square north",
 			e.Board.Stats[p2].X, e.Board.Stats[p2].Y, reX, reY-1)
@@ -88,9 +87,9 @@ func TestTwoPlayersReenterSameSquare(t *testing.T) {
 	assertNoStatOverlap(t, e)
 }
 
-// TestTwoPlayersRespawnSameSquare: the death-respawn path (a fork invention,
-// M2.4) had no occupancy check at all - it assigned the destination tile
-// wholesale. Two players dying with a shared entry square must not stack.
+// TestTwoPlayersRespawnSameSquare: the death-respawn path (a fork invention)
+// must check occupancy rather than assign the destination tile wholesale. Two
+// players dying with a shared entry square must not stack.
 func TestTwoPlayersRespawnSameSquare(t *testing.T) {
 	e, p1, p2 := twoPlayerBoard(t)
 
@@ -126,10 +125,10 @@ func TestTwoPlayersRespawnSameSquare(t *testing.T) {
 	assertStatTile(t, e, p2, E_PLAYER, "p2")
 }
 
-// TestPlayerCollisionReenterOntoMonsterKeepsMonster: DamageStat used to stamp E_PLAYER over
-// the entry square and save only the *tile* into stat.Under. A lion standing
-// there kept its stat but lost its tile, so it began dispatching through
-// ElementPlayerTick - it stopped being a lion.
+// TestPlayerCollisionReenterOntoMonsterKeepsMonster: if DamageStat stamped
+// E_PLAYER over the entry square and saved only the *tile* into stat.Under, a
+// lion standing there would keep its stat but lose its tile, and begin
+// dispatching through ElementPlayerTick - it would stop being a lion.
 func TestPlayerCollisionReenterOntoMonsterKeepsMonster(t *testing.T) {
 	e, p1, _ := twoPlayerBoard(t)
 	e.Board.Info.ReenterWhenZapped = true
@@ -165,8 +164,8 @@ func TestPlayerCollisionReenterOntoMonsterKeepsMonster(t *testing.T) {
 	assertStatTile(t, e, p1, E_PLAYER, "p1")
 	assertStatTile(t, e, lion, E_LION, "lion")
 
-	// And the lion still ticks as a lion, rather than as a player. Since M42.2
-	// the player re-enters one square north, beside the lion, so the lion's
+	// And the lion still ticks as a lion, rather than as a player.
+	// The player re-enters one square north, beside the lion, so the lion's
 	// tick may be a lion's attack: it hits the player and is used up, as a
 	// lion is (BoardAttack). Either the lion is still a lion, or it attacked.
 	before := e.PlayerFor(p1).Health

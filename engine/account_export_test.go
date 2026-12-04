@@ -1,6 +1,6 @@
 package zztgo
 
-// M37.3: a signed-in player can download everything the server keeps about
+// A signed-in player can download everything the server keeps about
 // their account, and nothing of anyone else's.
 
 import (

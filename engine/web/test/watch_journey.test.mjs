@@ -1,4 +1,4 @@
-// M22.2 - /watch/<world> is a shareable read-only link, in a real browser.
+// /watch/<world> is a shareable read-only link, in a real browser.
 
 import assert from "node:assert/strict";
 import { chromium } from "playwright";

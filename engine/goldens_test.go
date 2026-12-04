@@ -1,6 +1,6 @@
 package zztgo
 
-// M16.9 - the real-browser visual parity harness.
+// The real-browser visual parity harness.
 //
 // WHAT THIS IS. A pinned Playwright Chromium drives the *built* client against
 // the production server objects, and every golden is read back out of the
@@ -19,12 +19,13 @@ package zztgo
 // start the ticker. Ticks come from a control listener on a second port that
 // only this test binary serves; the browser cannot see it and no production
 // file learns it exists. What is deliberately NOT covered here is main()'s flag
-// parsing and process lifecycle; M16.11 and M16.19 drive the real binary.
+// parsing and process lifecycle; the end-to-end journeys and the
+// production-boundary tests drive the real binary.
 //
-// WHY THAT ALSO SETTLES M16.11's CARRIED-OVER DoD CLAUSE. "The acceptance-world
-// run is deterministic and catches a client/server tick-order change" was left
-// unmet by M16.11 because real key-hold timing decides how many ticks a held
-// arrow spans (NOTES.md M18.0b). Here the browser still produces every input -
+// WHY THAT ALSO MAKES THE ACCEPTANCE-WORLD RUN DETERMINISTIC. A journey against
+// the real binary cannot promise a run that catches a client/server tick-order
+// change, because real key-hold timing decides how many ticks a held arrow
+// spans. Here the browser still produces every input -
 // nothing is injected server-side - but a tick is only taken once the input
 // frame the browser sent for it has arrived (`await` on /control/step), and the
 // page clock is a fake one, so the 55ms sampler fires only when the script says
@@ -112,8 +113,8 @@ func goldensGoldenWorld(t *testing.T) TWorld {
 type goldensHarness struct {
 	t *testing.T
 	// worldName is the picker/instance name of the world being hosted. It is a
-	// field rather than the goldensWorld constant because M16.10 hosts CONTROL on
-	// this same harness (engine/browser_controls_test.go).
+	// field rather than the goldensWorld constant because the browser-controls
+	// suite hosts CONTROL on this same harness (engine/browser_controls_test.go).
 	worldName  string
 	server     *WebSocketServer
 	ctx        context.Context
@@ -121,14 +122,14 @@ type goldensHarness struct {
 	baseURL    string
 	controlURL string
 
-	// The directories the server was given. M16.14 reads the published .ZZT and
-	// its access sidecar straight off disk, which is where the ownership rules
-	// it certifies actually live.
+	// The directories the server was given. The collaboration suite reads the
+	// published .ZZT and its access sidecar straight off disk, which is where
+	// the ownership rules it certifies actually live.
 	rootDir   string
 	savesDir  string
 	worldsDir string
-	// auth is set by the M16.14 option below; nil keeps the server anonymous,
-	// which is what M16.9/M16.10/M16.13 want.
+	// auth is set by the collaboration suite's option; nil keeps the server
+	// anonymous, which is what the golden, controls and solo-editor suites want.
 	auth *AuthService
 	// idp is this harness's fake identity provider, served on the control
 	// listener (collabControlRoutes).
@@ -143,13 +144,13 @@ func goldensNewHarness(t *testing.T) *goldensHarness {
 	return goldensNewHarnessFor(t, goldensWorld, goldensGoldenWorld(t))
 }
 
-// goldensHarnessOption customizes the production objects after they are built and
-// before either listener starts serving. M16.14 uses it to give the same
-// WebSocketServer and WebAPI an AuthService, so a browser can sign in the way
-// the product does; nothing else about the harness changes. h.baseURL and
-// h.controlURL are already filled in when an option runs - both ports are bound
-// first - so an option may use them, and it is the ONLY safe place to write
-// anything a handler goroutine will read (M16.14c).
+// goldensHarnessOption customizes the production objects after they are built
+// and before either listener starts serving. The collaboration suite uses it to
+// give the same WebSocketServer and WebAPI an AuthService, so a browser can
+// sign in the way the product does; nothing else about the harness changes.
+// h.baseURL and h.controlURL are already filled in when an option runs - both
+// ports are bound first - so an option may use them, and it is the ONLY safe
+// place to write anything a handler goroutine will read.
 type goldensHarnessOption func(h *goldensHarness, server *WebSocketServer, api *WebAPI)
 
 // goldensNewHarnessFor hosts one world on the production server objects with the
@@ -174,9 +175,9 @@ func goldensNewHarnessFor(t *testing.T, worldName string, world TWorld, options 
 	goldensWriteWorldFile(t, world, filepath.Join(worldsDir, worldName+".ZZT"))
 	// The client's very first /api/title call asks for its default world, TOWN,
 	// before the player has chosen anything. Without it the browser console
-	// carries a 500 the suite would either have to whitelist or ignore - which
-	// is what a clean clone got, because this used to read the gitignored
-	// engine/TOWN.ZZT and copy it only when it happened to be there (M16.20).
+	// carries a 500 the suite would either have to whitelist or ignore. The
+	// bytes are the committed TOWN, not the gitignored engine/TOWN.ZZT, so a
+	// clean clone gets the same server.
 	if err := os.WriteFile(filepath.Join(worldsDir, "TOWN.ZZT"), committedTownBytes(t), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -200,9 +201,10 @@ func goldensNewHarnessFor(t *testing.T, worldName string, world TWorld, options 
 		idp: &collabIdP{challenges: map[string]string{}},
 	}
 	// Bind both ports before anything is served, so an option that needs the
-	// harness's own URLs (M16.14 hands the AuthService absolute IdP endpoints)
-	// can write them while this goroutine is still the only one running. Filling
-	// them in after the accept loops had started was a data race (M16.14c).
+	// harness's own URLs (the collaboration suite hands the AuthService absolute
+	// IdP endpoints) can write them while this goroutine is still the only one
+	// running. Filling them in after the accept loops have started is a data
+	// race.
 	baseListener := goldensListen(t)
 	controlListener := goldensListen(t)
 	h.baseURL = goldensURL(baseListener)
@@ -215,11 +217,9 @@ func goldensNewHarnessFor(t *testing.T, worldName string, world TWorld, options 
 	mux := http.NewServeMux()
 	mux.Handle("/ws", server)
 	mux.Handle("/api/", api.Handler())
-	// The SAME file server production mounts, not a plain one: the client now
-	// writes /play/<world> into the address bar (M20.1), so a harness without the
-	// SPA fallback cannot reload the page the browser is actually on - which is
-	// how six suites went red the moment the address bar started tracking the
-	// world.
+	// The SAME file server production mounts, not a plain one: the client
+	// writes /play/<world> into the address bar, so a harness without the SPA
+	// fallback cannot reload the page the browser is actually on.
 	mux.Handle("/", SPAFileServer(http.Dir(goldensClientDir())))
 
 	goldensServeOn(t, baseListener, mux)
@@ -234,7 +234,7 @@ func goldensNewHarnessFor(t *testing.T, worldName string, world TWorld, options 
 
 // goldensListen binds a loopback port without accepting on it yet. Splitting bind
 // from serve is what lets the harness know its own URLs before any handler
-// goroutine exists (M16.14c).
+// goroutine exists.
 func goldensListen(t *testing.T) net.Listener {
 	t.Helper()
 	l, err := net.Listen("tcp", "127.0.0.1:0")
@@ -286,19 +286,19 @@ var goldensClientBuildMu sync.Mutex
 func goldensClientDir() string { return filepath.Join("web", "dist") }
 
 // The two environment variables that decide whether the real-browser suites
-// run (owner decision 2026-08-01).
+// run.
 //
-// The fourteen Playwright suites live inside `go test ./...`, so before this every
-// one-line engine change paid 7-10 minutes of real browsers, and the race gate
-// paid them a second time for no finding - the races that matter are in the
-// server, and the wire-level tests cover those. They are now OPT-IN for everyday
-// work and MANDATORY for certification:
+// The Playwright suites live inside `go test ./...`, where running them
+// unconditionally would cost every one-line engine change 7-10 minutes of real
+// browsers, and the race gate would pay them a second time for no finding - the
+// races that matter are in the server, and the wire-level tests cover those. So
+// they are OPT-IN for everyday work and MANDATORY for certification:
 //
 //	(neither set)                      declared skip - the fast everyday run
 //	ZZT_BROWSER=1                      run them; an absent harness still skips
 //	ZZT_PARITY_REQUIRE_BROWSER=1       run them; an absent harness is a FAILURE
 //
-// This is not the silent-skip hole M16.20 closed. The certification run sets the
+// This is not a silent skip. The certification run sets the
 // second variable, `cmd/zzt-parity` records every skipped test by name with the
 // reason it printed, and a skip that does not declare itself blocks
 // certification - so a run that did not execute these suites cannot certify, and
@@ -330,8 +330,8 @@ func goldensRequireBrowserHarness(t *testing.T) {
 	}
 }
 
-// browserParallelEnv names the cap `make browser` runs the family under (task
-// M41.1). Set, it is also what go test's -parallel is given.
+// browserParallelEnv names the cap `make browser` runs the family under. Set,
+// it is also what go test's -parallel is given.
 const browserParallelEnv = "BROWSER_PARALLEL"
 
 // goldensParallel marks a browser test parallel, but only when the family was asked
@@ -352,11 +352,10 @@ func goldensParallel(t *testing.T) {
 
 // goldensBrowserAbsent decides what an absent browser harness means. Ordinarily it
 // is an environment fact and the suite skips: a checkout that never asked for a
-// browser should not go red. Under the certification run (task M16.20) it is a
-// hole in the claim - `make parity` installs the pinned engines before the Go
-// gates precisely so these suites run, and a clean clone that certified itself
-// with every browser suite silently skipped is the failure M16.20 exists to
-// prevent - so it fails instead.
+// browser should not go red. Under the certification run it is a hole in the
+// claim - `make parity` installs the pinned engines before the Go gates
+// precisely so these suites run, and a clean clone must not certify itself with
+// every browser suite silently skipped - so it fails instead.
 func goldensBrowserAbsent(t *testing.T, reason string) {
 	t.Helper()
 	if browserSuitesRequired() {
@@ -367,8 +366,7 @@ func goldensBrowserAbsent(t *testing.T, reason string) {
 
 // goldensRequireClientBuild builds web/dist when it is missing. Keyed on
 // index.html, the file the server actually serves: an empty or partial dist
-// makes every page 404, which a browser test can mistake for a working client
-// (M18.0a's failure).
+// makes every page 404, which a browser test can mistake for a working client.
 func goldensRequireClientBuild(t *testing.T) {
 	t.Helper()
 	// Parallel browser tests must not run two builds into one web/dist; the
@@ -414,7 +412,7 @@ type goldensPlayerState struct {
 	// Ammo is the server's own count of shots left. The sidebar carries the same
 	// number, but the sidebar is a picture of a diff that has landed - so a script
 	// that wants to know whether a shot FIRED, as distinct from whether its frame
-	// has been painted yet, has to ask here (M16.10a).
+	// has been painted yet, has to ask here.
 	Ammo int16 `json:"ammo"`
 	// ScrollOpen is the room-level read freeze: a player with a scroll open
 	// cannot move until the client's reply lands (RoomManager.SubmitScrollReply).
@@ -440,17 +438,17 @@ func (h *goldensHarness) controlMux() http.Handler {
 		writeJSON(w, h.state())
 	})
 	mux.HandleFunc("/control/step", h.handleStep)
-	// M16.13 adds its editor-session routes here rather than standing up a
-	// second listener; they are defined in engine/solo_editor_test.go. M16.14 adds
-	// the collaboration routes and its hermetic identity provider the same way
-	// (engine/collab_test.go).
+	// The solo-editor suite adds its editor-session routes here rather than
+	// standing up a second listener; they are defined in
+	// engine/solo_editor_test.go. The collaboration routes and their hermetic
+	// identity provider are added the same way (engine/collab_test.go).
 	h.editorControlRoutes(mux)
 	h.collabControlRoutes(mux)
-	// M16.14f adds the routes its reconnect suite needs: who the session thinks
+	// The routes the reconnect suite needs: who the session thinks
 	// is editing, a real socket close, and a change made while the browser is
 	// away (engine/editor_reconnect_test.go).
 	h.reconnectControlRoutes(mux)
-	// M16.16 adds the chat-record route its auth/Museum journey reads
+	// The chat-record route the auth/Museum journey reads
 	// (engine/services_test.go).
 	h.museumControlRoutes(mux)
 	return mux
@@ -650,10 +648,11 @@ func TestBrowserCanvasGoldens(t *testing.T) {
 	t.Logf("browser golden suite:\n%s", out)
 }
 
-// TestGoldensTickLockedAcceptanceRun is M16.11's carried-over DoD clause: a browser
-// journey whose every input lands on a named tick, so the run has one StateHash
-// rather than one per timing accident. The route and its expected per-room
-// hashes are committed in fixtures/browser-goldens/tick-locked-run.json.
+// TestGoldensTickLockedAcceptanceRun is the deterministic acceptance run: a
+// browser journey whose every input lands on a named tick, so the run has one
+// StateHash rather than one per timing accident. The route and its expected
+// per-room hashes are committed in
+// fixtures/browser-goldens/tick-locked-run.json.
 //
 // A client/server tick-order change reddens this: move input application to
 // after the step, change what the client puts on the wire for a held arrow, or

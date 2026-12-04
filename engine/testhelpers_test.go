@@ -11,7 +11,7 @@ import (
 // required fixture is a hard failure, never a silent t.Skip or an auto-write
 // that would dirty a clean tree. Set ZZT_PARITY_REGEN=1 (the maintainer
 // command) to deliberately rewrite a fixture. This mirrors the PARITY_SCAFFOLD
-// convention the manifest validator uses (task M16.1).
+// convention the manifest validator uses.
 const parityRegenEnv = "ZZT_PARITY_REGEN"
 
 func parityRegen() bool { return os.Getenv(parityRegenEnv) != "" }
@@ -19,7 +19,7 @@ func parityRegen() bool { return os.Getenv(parityRegenEnv) != "" }
 // requireFixture fails the test when a committed fixture required for
 // certification is absent. Required parity fixtures must fail closed: a clean
 // clone has them, so their absence is a real defect, not a reason to pass
-// silently by skipping (task M16.1).
+// silently by skipping.
 func requireFixture(t *testing.T, path string) {
 	t.Helper()
 	if _, err := os.Stat(path); err != nil {
@@ -45,15 +45,15 @@ func townRoomManager(t *testing.T) *RoomManager {
 }
 
 // committedTownBytes returns the vanilla TOWN world every harness seeds its
-// worlds directory with, read from the COMMITTED fixture (task M16.20).
+// worlds directory with, read from the COMMITTED fixture.
 //
-// The harnesses used to read `engine/TOWN.ZZT` and copy it only `if err == nil`.
-// That file is gitignored like every other world, so on a clean clone there was
-// no TOWN: the client's first `/api/title` asked for its default world, the
-// server answered 500, and every browser suite failed on "the console must
-// carry no errors" - a dependency on the developer's own working tree, invisible
-// on the machine that wrote it. The bytes are committed at fixtures/TOWN.ZZT,
-// so read those and fail closed if they are gone.
+// `engine/TOWN.ZZT` is gitignored like every other world, so a harness that
+// read it would have no TOWN on a clean clone: the client's first `/api/title`
+// asks for its default world, the server answers with an error, and every
+// browser suite fails on "the console must carry no errors" - a dependency on
+// the developer's own working tree, invisible on the machine that wrote it.
+// The bytes are committed at fixtures/TOWN.ZZT, so read those and fail closed
+// if they are gone.
 func committedTownBytes(t *testing.T) []byte {
 	t.Helper()
 	path := filepath.Join("..", "fixtures", "TOWN.ZZT")

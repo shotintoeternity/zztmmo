@@ -1,11 +1,11 @@
 package zztgo // unit: Placement
 
-// M4.3b. One policy for every site that puts a player on a square: join
+// One policy for every site that puts a player on a square: join
 // (RoomManager.roomSpawn), re-enter after a ReenterWhenZapped hit (DamageStat),
 // and respawn after death (ElementPlayerTick).
 //
-// Only join used to check the destination. Re-enter and respawn wrote E_PLAYER
-// over whatever stood there. That is not cosmetic: GameStepWithInputs dispatches
+// All three check the destination. Writing E_PLAYER
+// over whatever stood there would not be cosmetic: GameStepWithInputs dispatches
 // a stat's tick proc by reading the element of the tile the stat stands on
 // (game.go:1632), so a stat whose square is overwritten by E_PLAYER starts
 // ticking as a player. A lion re-entered upon stops being a lion, and the tile
@@ -38,7 +38,7 @@ func (e *Engine) StatAt(x, y int16, exceptStatId int16) (int16, bool) {
 // Everything else is a square the player would be standing *inside*. That is
 // not a cosmetic complaint: E_PLAYER written over E_NORMAL leaves a player in
 // the middle of a wall with all four neighbours wall and no key that moves
-// them, which is what a player reported on 2026-09-08.
+// them.
 func PlayerCanStandOn(element byte) bool {
 	return ElementDefs[element].Walkable || element == E_PASSAGE
 }
@@ -124,16 +124,16 @@ func (e *Engine) PlacementOpen(x, y int16, exceptStatId int16) bool {
 //
 // It runs the same ring twice: once taking only squares a player could walk off
 // again, and if the board offers none, once taking any open square at all. An
-// empty square sealed inside a wall satisfied the old single pass, which is how
-// a search whose whole job is to find somewhere to stand could answer with
-// somewhere you cannot leave. The second pass keeps the old answer for a board
+// empty square sealed inside a wall would satisfy a single pass, and a search
+// whose whole job is to find somewhere to stand would answer with
+// somewhere you cannot leave. The second pass accepts such a square on a board
 // that has nothing better - a bad square still beats overlapping another stat.
 //
-// M42.2 (owner rule, 2026-11-26): the search is first a walk outward from
+// Before the rings, the search is a walk outward from
 // (x, y) one orthogonal step at a time, in the order north, east, south,
 // west: the start itself, then the four squares beside it, then the squares
-// beside those, nearest first. The square rings came second because their row
-// scan tried the north-west diagonal before north, so a second player could
+// beside those, nearest first. The square rings come second because their row
+// scan tries the north-west diagonal before north, so a second player could
 // arrive diagonally. The walk only crosses squares a player could stand on or
 // that something stands on (a crowd of players, an object), never a wall, so
 // it never answers with a square on the far side of one. The ring passes stay
@@ -148,7 +148,7 @@ func (e *Engine) FindPlacement(x, y int16, exceptStatId int16) (int16, int16, bo
 	return e.findPlacement(x, y, exceptStatId, false)
 }
 
-// placementSearchDX/DY is M42.2's order: north, east, south, west.
+// placementSearchDX/DY is the outward walk's order: north, east, south, west.
 var (
 	placementSearchDX = [4]int16{0, 1, 0, -1}
 	placementSearchDY = [4]int16{-1, 0, 1, 0}

@@ -6,7 +6,7 @@ import (
 	"sync"
 )
 
-// WorldActivityStore is M27.1's deliberately narrow popularity store. It keeps
+// WorldActivityStore is a deliberately narrow popularity store. It keeps
 // only aggregate play counts by canonical world identity: no account, no IP, no
 // connection id, and no timestamped player log.
 type WorldActivityStore struct {

@@ -46,11 +46,11 @@ func (s *WebSocketServer) serveEditor(ctx context.Context, conn *websocket.Conn,
 	// A reconnect that arrived before the server noticed the drop takes the
 	// membership over; the socket it took it from is closed here rather than
 	// left to be discovered, so the session never fans out to a connection
-	// nobody is reading (M16.14f).
+	// nobody is reading.
 	//
 	// CloseNow, not Close: this is the RESUMING collaborator's own entry path,
 	// and a graceful close waits up to five seconds for a close frame from the
-	// peer least likely to send one (M18.17). Nothing is lost by dropping it -
+	// peer least likely to send one. Nothing is lost by dropping it -
 	// the browser's close listener takes no event, so neither the code nor the
 	// reason was ever read (web/src/main.ts).
 	if displaced != nil && displaced != client {
@@ -82,9 +82,9 @@ func (s *WebSocketServer) serveEditor(ctx context.Context, conn *websocket.Conn,
 		return
 	}
 	// The F1/F2/F3 element menus are static, so they ride the entry snapshot
-	// once rather than a request per keypress (M5.8).
+	// once rather than a request per keypress.
 	snapshot.Menus = editorElementMenus()
-	// The token this connection must present if it has to come back (M16.14f).
+	// The token this connection must present if it has to come back.
 	snapshot.ResumeToken = memberToken
 	if client.write(ctx, snapshot) != nil {
 		return
@@ -122,18 +122,18 @@ func (s *WebSocketServer) serveEditor(ctx context.Context, conn *websocket.Conn,
 				continue
 			}
 			// The diff goes out through the session's fan-out gate, in the order
-			// the session applied the edits (M16.14b). Broadcasting after the
-			// session lock was released left the two orders independent, so two
+			// the session applied the edits. A broadcast made after the session
+			// lock was released would leave the two orders independent, so two
 			// members writing one cell could leave a third screen holding the
 			// tile the session threw away. The gate holds no session lock while
-			// it writes, and since M16.14e each write only queues the message
+			// it writes, and each write only queues the message
 			// for that member's own writer, so a stalled browser delays nobody.
 			reply, err := session.EditAndFanOut(client, edit, func(diff EditorDiffMessage) {
 				if diff.Type == "" {
 					return
 				}
 				session.UpdatePresence(client, edit.X, edit.Y)
-				// Only members viewing the edited board get its cells (M17.12).
+				// Only members viewing the edited board get its cells.
 				s.broadcastEditorBoard(ctx, session, diff.BoardID, diff)
 				s.broadcastEditorPresence(ctx, session)
 			})
@@ -173,7 +173,7 @@ func (s *WebSocketServer) serveEditor(ctx context.Context, conn *websocket.Conn,
 				continue
 			}
 			// Board Information and the world name are not the acting member's
-			// private business (M16.14a (a)): the members watching that board get
+			// private business: the members watching that board get
 			// the repaint, and everyone else the world-scoped half, so a rename
 			// reaches every switcher rather than one screen.
 			s.broadcastEditorProperties(ctx, session, reply)
@@ -242,7 +242,7 @@ func (s *WebSocketServer) serveEditor(ctx context.Context, conn *websocket.Conn,
 	}
 }
 
-// EditorCounts reports how many people are editing each world (M17.11), the
+// EditorCounts reports how many people are editing each world, the
 // editor-side counterpart to the per-instance client counts handleWorlds
 // gathers for Players. Takes the server lock to walk the session map, then each
 // session's own lock via MemberCount - never reads EditorSession.Members
@@ -288,9 +288,9 @@ func (s *WebSocketServer) broadcastEditor(ctx context.Context, session *EditorSe
 }
 
 // broadcastEditorBoard sends a board-shaped message only to the members viewing
-// that board (M17.12). An edit diff carries the dirty cells of one board; a
+// that board. An edit diff carries the dirty cells of one board; a
 // member editing another board would paint them onto the screen they are
-// actually looking at, which is the corruption half of the owner's report.
+// actually looking at and corrupt it.
 // Session-wide messages (presence, test play) keep using broadcastEditor.
 func (s *WebSocketServer) broadcastEditorBoard(ctx context.Context, session *EditorSession, boardID int16, message interface{}) {
 	for _, member := range session.MemberClientsOnBoard(boardID) {
@@ -298,15 +298,15 @@ func (s *WebSocketServer) broadcastEditorBoard(ctx context.Context, session *Edi
 	}
 }
 
-// broadcastEditorSnapshot fans a board-scoped repaint out to the whole session
-// (M16.14a (a)). Clear board, Add board, Import board and New world used to
-// reply to the acting client alone, so a collaborator watching a board somebody
-// else cleared kept every tile that was no longer there.
+// broadcastEditorSnapshot fans a board-scoped repaint out to the whole session.
+// Clear board, Add board, Import board and New world change what every member
+// sees: a reply to the acting client alone would leave a collaborator watching
+// a cleared board with every tile that is gone.
 //
 // A snapshot carries the ACTING member's id, cursor, inspect and read-only flag
 // alongside the shared board frame, so it only goes to the members viewing that
 // board - the client takes the board half of it and leaves the cursor half
-// alone (applyEditorSnapshot's forMe, M17.9). Everybody else gets the
+// alone (applyEditorSnapshot's forMe). Everybody else gets the
 // world-scoped half on its own: the switcher's board list and the world name,
 // which change when a board is added or renamed no matter who is looking where.
 func (s *WebSocketServer) broadcastEditorSnapshot(ctx context.Context, session *EditorSession, snapshot EditorSnapshotMessage) {
@@ -315,7 +315,7 @@ func (s *WebSocketServer) broadcastEditorSnapshot(ctx context.Context, session *
 }
 
 // broadcastEditorProperties is the same fan-out for an accepted Board
-// Information or world-name change (M16.14a (a)). The frame rides only the copy
+// Information or world-name change. The frame rides only the copy
 // sent to the members viewing that board; the rest get the properties alone, of
 // which the client takes only what is world-scoped.
 func (s *WebSocketServer) broadcastEditorProperties(ctx context.Context, session *EditorSession, reply EditorPropertiesMessage) {
@@ -362,9 +362,9 @@ func (s *WebSocketServer) editorCanEdit(worldName, accountID string) bool {
 	return access.CanEdit(accountID)
 }
 
-// serveEditorWorld routes an editorWorld operation (M5.6). save publishes the
-// session world and hosts it; download replies with the world's .ZZT bytes;
-// upload replaces the session world with client bytes after the M7.5 gate. A
+// serveEditorWorld routes an editorWorld operation. save publishes the session
+// world and hosts it; download replies with the world's .ZZT bytes; upload
+// replaces the session world with client bytes that pass UploadWorld's gate. A
 // malformed base64 payload or unknown op is ignored, not fatal. It returns the
 // write error only.
 func (s *WebSocketServer) serveEditorWorld(ctx context.Context, client *webSocketClient, session *EditorSession, world EditorWorldMessage) error {
@@ -424,7 +424,7 @@ func (s *WebSocketServer) serveEditorWorld(ctx context.Context, client *webSocke
 	return nil
 }
 
-// serveEditorBoard routes an editorBoard operation (M5.5). add/switch/import
+// serveEditorBoard routes an editorBoard operation. add/switch/import
 // reply with a full editor snapshot; export replies with the board's .BRD bytes.
 // A malformed base64 payload or unknown op is ignored, not fatal, so a bad
 // message never drops the editor connection. It returns the write error only.
@@ -452,7 +452,7 @@ func (s *WebSocketServer) serveEditorBoard(ctx context.Context, client *webSocke
 		}
 		// A switch changes nothing but where this member is looking, so it stays
 		// a private repaint - but every other screen filters cursors by board and
-		// the legend says who is elsewhere (M17.10, M17.12), so they are told.
+		// the legend says who is elsewhere, so they are told.
 		if err := client.write(ctx, reply); err != nil {
 			return err
 		}
@@ -506,7 +506,7 @@ func (s *WebSocketServer) serveEditorBoard(ctx context.Context, client *webSocke
 }
 
 // saveEditorWorld publishes an editor session's world as dir/<NAME>.ZZT and hosts
-// it so the world picker lists it and a second client can join and play it (M5.6).
+// it so the world picker lists it and a second client can join and play it.
 // The name comes from a client, so SanitizeSaveName is the whole defense: path
 // separators, '.', '..' and absolute paths all fail its charset. A world of the
 // same name that anyone is currently playing is never overwritten - the same
@@ -535,10 +535,10 @@ func (s *WebSocketServer) saveEditorWorld(client *webSocketClient, session *Edit
 	if dir == "" {
 		return "", ErrSavesDisabled
 	}
-	// M18.11: the canonical Museum worlds are the main world and player-authored
+	// The canonical Museum worlds are the main world and player-authored
 	// content never overwrites one. They carry no .access.json - to the check
-	// below they are unowned and open, which is the population M16.17b meant to
-	// keep open - so the carve-out has to be asked first and separately.
+	// below they are unowned and open, like any world with no access file -
+	// so the carve-out has to be asked first and separately.
 	if WorldIsCanonical(safe) {
 		return "", fmt.Errorf("world %q is a Museum of ZZT classic and cannot be replaced", safe)
 	}
@@ -557,10 +557,9 @@ func (s *WebSocketServer) saveEditorWorld(client *webSocketClient, session *Edit
 		hasAccess = true
 	}
 
-	// M14.4: read the authored title before WorldBytes writes the save stem over
-	// it. The dialog lets an author call a world "The Salt Cellar"; publishing it
-	// as SALTCELL used to throw that away, because the stem was the only name a
-	// world had.
+	// Read the authored title before WorldBytes writes the save stem over
+	// it. The dialog lets an author call a world "The Salt Cellar"; the stem
+	// SALTCELL alone would throw that away.
 	title := session.WorldTitle()
 
 	data, err := session.WorldBytes(client, safe)
@@ -575,8 +574,8 @@ func (s *WebSocketServer) saveEditorWorld(client *webSocketClient, session *Edit
 	if err != nil {
 		return "", err
 	}
-	// M36.21: temp + rename, so a failed or interrupted write leaves the
-	// previously published world loadable instead of truncated.
+	// Temp + rename, so a failed or interrupted write leaves the world
+	// already published loadable instead of truncated.
 	if err := writeFileAtomic(path, data, 0o644); err != nil {
 		return "", err
 	}
@@ -633,7 +632,7 @@ func (s *WebSocketServer) inviteEditorCollaborator(ctx context.Context, client *
 	if err := writeWorldAccess(dir, worldName, access); err != nil {
 		return err
 	}
-	// M16.14a (b): tell the invitee, if they are sitting in the session. Their
+	// Tell the invitee, if they are sitting in the session. Their
 	// browser's editorReadOnly comes from a snapshot and from nowhere else, and
 	// every editor key consults it before it sends anything, so an invite the
 	// client never hears about leaves the new collaborator refused by their own
@@ -668,7 +667,7 @@ func (s *WebSocketServer) startEditorTestPlay(client *webSocketClient, session *
 		if err != nil {
 			return "", err
 		}
-		// Private: a test-play copy is nobody's business but the session's (M34.1).
+		// Private: a test-play copy is nobody's business but the session's.
 		if err := s.hostGeneratedWorld(name, world, true); err != nil {
 			if strings.Contains(err.Error(), "occupied") {
 				continue

@@ -1,14 +1,14 @@
 package zztgo
 
-// M16.14 - collaborative editor invariants in real browsers.
+// Collaborative editor invariants in real browsers.
 //
 // WHAT THIS IS. Three real browsers open ONE editor session on one world: two
-// signed-in accounts and a signed-out guest. Everything the DoD names - live
-// diffs and cursors, local echo, out-of-order replies, per-board and per-stat
-// leases, release on an abrupt disconnect, ownership/invite/read-only refusal,
-// simultaneous cell edits, the publish occupancy rule, and co-op test play - is
-// driven through those browsers against the production server objects, on the
-// harness M16.9 stood up and M16.13 extended.
+// signed-in accounts and a signed-out guest. Live diffs and cursors, local
+// echo, out-of-order replies, per-board and per-stat leases, release on an
+// abrupt disconnect, ownership/invite/read-only refusal, simultaneous cell
+// edits, the publish occupancy rule, and co-op test play are all driven
+// through those browsers against the production server objects, on the shared
+// browser harness.
 //
 // THREE AUTHORITIES, DELIBERATELY. A collaborative claim is not provable from
 // one place:
@@ -22,7 +22,7 @@ package zztgo
 //      server's own maps, so "the lease was released" is not inferred from a
 //      dialog.
 //   3. THE SERIALIZED WORLD, parsed by soloEditorReadVanillaWorld - the independent
-//      vanilla-format reader M16.13 wrote, which shares no code with this fork's
+//      vanilla-format reader, which shares no code with this fork's
 //      loader. "Both browsers converged on one serialized world" is checked
 //      against that parse at every schedule checkpoint, and "an unauthorized
 //      operation left the bytes unchanged" is checked as bytes.
@@ -34,31 +34,28 @@ package zztgo
 // the token endpoint refuses a verifier that does not hash to it. No cookie is
 // injected into the browser - the session cookie is the one HandleCallback set.
 //
-// WHAT THIS SWEEP FOUND, AND WHAT M16.14a DID ABOUT IT. Three divergences, all
-// filed as a gap task that has since closed them. The tests at the foot of this
-// file were the pins; each now asserts the fix from the side it recorded the
-// break on.
+// THREE INVARIANTS THE TESTS AT THE FOOT OF THIS FILE HOLD.
 //
-//   a. Board- and world-scoped changes reached only the member who made them.
-//      editorDiff was broadcast to everyone viewing the board (M10.1/M17.12),
-//      but Clear board, Board Information, Add board, Import board and New world
-//      replied to the acting client alone, so a collaborator watching the same
-//      board kept the old tiles. They now fan out: the frame to the members
-//      watching that board, and the world-scoped half - the switcher's board
-//      list and the world name - to everyone else, with no frame that would
-//      paint another board over theirs.
-//   b. An invited collaborator stayed read-only until they re-entered the
-//      editor, because inviteEditorCollaborator cleared the server-side flag
-//      (EditorSession.SetAccountReadOnly) and sent the invitee nothing, while
-//      the client's own editor.readOnly - consulted by every editor key before it
-//      sends anything - is only ever set from a snapshot. The invite now sends
-//      them one, addressed to them and carrying the cursor they last reported.
-//   c. A stat lease was stranded when another member switched boards first: its
-//      key was resolved against the ONE shared engine's current board, which
-//      follows whoever acted last, so the holder's release resolved to no key
-//      and was dropped. The key is now the board that was asked for, as the
-//      board lease's always was. The three-browser arrangement is what made this
-//      reachable at all.
+//   a. Board- and world-scoped changes reach every member. A per-cell
+//      editorDiff is broadcast to everyone viewing the board, and so are Clear
+//      board, Board Information, Add board, Import board and New world: the
+//      frame goes to the members watching that board, and the world-scoped
+//      half - the switcher's board list and the world name - to everyone else,
+//      with no frame that would paint another board over theirs. Replying to
+//      the acting client alone would leave a collaborator watching the same
+//      board with the old tiles.
+//   b. An invited collaborator can edit without re-entering the editor.
+//      inviteEditorCollaborator clears the server-side flag
+//      (EditorSession.SetAccountReadOnly), but the client's own
+//      editor.readOnly - consulted by every editor key before it sends
+//      anything - is only ever set from a snapshot, so the invite sends the
+//      invitee one, addressed to them and carrying the cursor they last
+//      reported.
+//   c. A stat lease survives another member switching boards. Its key is the
+//      board that was asked for, as the board lease's is. Resolved against the
+//      ONE shared engine's current board, which follows whoever acted last,
+//      the holder's release would resolve to no key and be dropped. It takes
+//      the three-browser arrangement to reach this at all.
 
 import (
 	"bytes"
@@ -85,7 +82,7 @@ import (
 	"nhooyr.io/websocket/wsjson"
 )
 
-// The world the three browsers share. It is M16.13's fixture: one authored
+// The world the three browsers share. It is the solo editor suite's fixture: one authored
 // board with an object, a lion, a spinning gun, a passage and a duplicator, plus
 // a second board - which is exactly the shape the per-stat and per-board lease
 // claims need.
@@ -158,7 +155,7 @@ type collabIdP struct {
 	logins     []string
 }
 
-// collabControlRoutes adds M16.14's endpoints to the harness control listener.
+// collabControlRoutes adds this suite's endpoints to the harness control listener.
 // The /idp routes are the fake Google; the /control routes read the editor
 // session, the worlds directory and the hosted instances from outside the
 // browser, so no claim in the browser script rests on the browser's own word.
@@ -463,7 +460,7 @@ func collabNewHarness(t *testing.T, extra ...goldensHarnessOption) *goldensHarne
 			// them - so they need the control listener's port. The harness binds
 			// both ports before it runs this option and only serves afterwards,
 			// so these writes happen before any handler goroutine can read them
-			// (M16.14c: filling them in after the harness was built raced).
+			// (filling them in after the harness is built would race).
 			auth.AuthEndpoint = h.controlURL + "/idp/authorize"
 			auth.TokenEndpoint = h.controlURL + "/idp/token"
 		}}, extra...)...)
@@ -645,8 +642,8 @@ func TestCollaborativeEditorInBrowsers(t *testing.T) {
 		}
 	})
 
-	// M16.14a closed everything this sweep filed. A finding now is a NEW one, and
-	// it belongs in a new gap task rather than in a passing run.
+	// Every divergence this sweep has recorded is covered by a test below. A
+	// finding here is a NEW one and fails the run.
 	if len(report.Findings) > 0 {
 		t.Errorf("the run recorded %d divergence(s) M16.14a does not cover:\n  %s",
 			len(report.Findings), strings.Join(report.Findings, "\n  "))
@@ -657,7 +654,7 @@ func TestCollaborativeEditorInBrowsers(t *testing.T) {
 // The server-side half: a client that does not censor itself
 // ---------------------------------------------------------------------------
 
-// TestCollabReadOnlyMemberCannotMoveAByte is the other half of the DoD's
+// TestCollabReadOnlyMemberCannotMoveAByte is the other half of
 // "unauthorized operations leave bytes unchanged". The browser proves the
 // CLIENT refuses: every editor key consults editor.readOnly before it sends
 // anything, so a real browser never puts an unauthorized operation on the wire.
@@ -859,14 +856,11 @@ func TestCollabPublishOverAnOccupiedWorldMovesNoBytes(t *testing.T) {
 }
 
 // ---------------------------------------------------------------------------
-// What this sweep found, and gap task M16.14a closed
-//
-// The three tests below replace the pins M16.14 left behind. Each one now
-// asserts the fixed behaviour from the same side the pin recorded the break on.
+// Invariants (a), (b) and (c) from the head of this file, asserted on the wire
 // ---------------------------------------------------------------------------
 
 // collabEditorConn is one editor WebSocket, read the way a browser reads it.
-// Which member is handed which message is the whole claim of M16.14a (a), so
+// Which member is handed which message is the whole claim of invariant (a), so
 // these tests are written against the wire rather than against the session.
 type collabEditorConn struct {
 	t     *testing.T
@@ -964,14 +958,13 @@ func collabBoardOption(properties EditorProperties, boardID int16) (EditorBoardO
 	return EditorBoardOption{}, false
 }
 
-// TestCollabBoardScopedChangesReachEveryMemberWatching is M16.14a (a), inverted.
+// TestCollabBoardScopedChangesReachEveryMemberWatching is invariant (a).
 //
-// The pin it replaces recorded that a per-cell edit was broadcast to every
-// member viewing its board (M10.1, M17.12) and that nothing else was: Clear
-// board, Board Information, Add board, Import board and New world all replied to
-// the acting client alone, so a collaborator watching a board somebody else
-// cleared kept every tile that was no longer there, and one who was on the board
-// when it was renamed kept the old name in their switcher.
+// A per-cell edit is broadcast to every member viewing its board, and so are
+// Clear board, Board Information, Add board, Import board and New world. If
+// they replied to the acting client alone, a collaborator watching a board
+// somebody else cleared would keep every tile that is gone, and one who was on
+// the board when it was renamed would keep the old name in their switcher.
 //
 // Three connections share one session: two watching board 0 and one who has gone
 // to the annex. The claim is about ROUTING, so it is made on what each socket is
@@ -1078,7 +1071,7 @@ func TestCollabBoardScopedChangesReachEveryMemberWatching(t *testing.T) {
 	}
 	// The frame Bob is sent is ADDRESSED TO ADA - it carries her id, her cursor
 	// and her read-only flag. That is why the client takes only the board half of
-	// a snapshot that is not its own (applyEditorSnapshot's forMe, M17.9): a
+	// a snapshot that is not its own (applyEditorSnapshot's forMe): a
 	// broadcast repaint must not drag a collaborator's cursor.
 	if bobClear.MemberID != adaClear.MemberID {
 		t.Errorf("the broadcast frame reached Bob as %q and Ada as %q; it is one message",
@@ -1130,13 +1123,13 @@ func TestCollabBoardScopedChangesReachEveryMemberWatching(t *testing.T) {
 	}
 }
 
-// TestInvitedCollaboratorEditsWithoutReentering is M16.14a (b), inverted.
+// TestInvitedCollaboratorEditsWithoutReentering is invariant (b).
 //
-// The pin it replaces recorded that inviteEditorCollaborator cleared the
-// invitee's server-side flag while they sat in the session and told them
-// nothing, so their own browser - whose editor.readOnly is set from a snapshot
-// and from nowhere else, and which every editor key consults before it sends -
-// kept refusing them with a "Read-only" window until they left and came back.
+// inviteEditorCollaborator clears the invitee's server-side flag while they
+// sit in the session. Their own browser's editor.readOnly is set from a
+// snapshot and from nowhere else, and every editor key consults it before it
+// sends, so unless the invite also sends them a snapshot the browser keeps
+// refusing them with a "Read-only" window until they leave and come back.
 func TestInvitedCollaboratorEditsWithoutReentering(t *testing.T) {
 	dir := t.TempDir()
 	world := soloEditorEditorWorld(t)
@@ -1208,8 +1201,8 @@ func TestInvitedCollaboratorEditsWithoutReentering(t *testing.T) {
 		t.Errorf("the cell the invitee drew on is %q, want %q", diff.Inspect.Element, ElementDefs[E_NORMAL].Name)
 	}
 
-	// The client half of the same claim. A snapshot is now broadcast to everyone
-	// watching a board (M16.14a (a)), and it carries the ACTING member's
+	// The client half of the same claim. A snapshot is broadcast to everyone
+	// watching a board, and it carries the ACTING member's
 	// read-only flag - so the assignment has to be inside the branch that runs
 	// only for a snapshot addressed to us. Without that, a collaborator's edit
 	// would hand a read-only guest edit rights in their own UI.
@@ -1226,18 +1219,18 @@ func TestInvitedCollaboratorEditsWithoutReentering(t *testing.T) {
 	}
 }
 
-// TestCollabStatLeaseSurvivesAnotherMembersBoardSwitch is M16.14a (c), inverted.
+// TestCollabStatLeaseSurvivesAnotherMembersBoardSwitch is invariant (c).
 //
-// The pin it replaces recorded that a "stat" lease key was resolved against
-// s.engine.World.Info.CurrentBoard - the board the ONE shared engine happened to
-// be focused on, which is whichever member acted last (Apply →
-// focusMemberBoardLocked, M17.12) - rather than against the board that was asked
-// for. A collaborator switching boards therefore moved the key out from under a
-// lease that was already held: the holder's release resolved to no key and was
-// dropped, and a fresh request replied with nothing at all, which the client,
-// reacting only to "granted" and "refused", answered with silence.
+// A "stat" lease key is resolved against the board that was asked for, not
+// against s.engine.World.Info.CurrentBoard - the board the ONE shared engine
+// happens to be focused on, which is whichever member acted last (Apply →
+// focusMemberBoardLocked). Otherwise a collaborator switching boards would
+// move the key out from under a lease that is already held: the holder's
+// release would resolve to no key and be dropped, and a fresh request would be
+// answered with nothing at all, which the client, reacting only to "granted"
+// and "refused", would meet with silence.
 //
-// The board lease never had that dependency. This is the stat lease matching it.
+// The board lease has no such dependency. The stat lease matches it.
 func TestCollabStatLeaseSurvivesAnotherMembersBoardSwitch(t *testing.T) {
 	session := NewEditorSession(collabWorld, soloEditorEditorWorld(t))
 	ada := &webSocketClient{name: "Ada"}
@@ -1330,7 +1323,7 @@ func collabTileAt(board soloEditorVanillaBoard, x, y int) ([2]int, bool) {
 }
 
 // ---------------------------------------------------------------------------
-// M16.14d - the golden library's own clock pause
+// The golden library's own clock pause
 // ---------------------------------------------------------------------------
 
 // TestCollabPauseClockCannotLoseItsRace covers the browser harness itself rather
@@ -1339,13 +1332,12 @@ func collabTileAt(board soloEditorVanillaBoard, x, y int) ([2]int, bool) {
 //
 // Freezing the page clock takes two round trips - read it, then pause one
 // millisecond later - and Playwright's fake clock re-syncs to real time on a
-// timer of at most 100ms, so a slow round trip carried it past the requested
-// instant and pauseAt threw "Cannot fast-forward to the past". It reddened
-// whichever suite was unlucky whenever the machine was loaded (NOTES.md
-// 2026-07-31).
+// timer of at most 100ms, so a slow round trip carries it past the requested
+// instant and a one-shot pauseAt throws "Cannot fast-forward to the past",
+// failing whichever suite is unlucky whenever the machine is loaded.
 //
 // The script FORCES the losing case rather than hoping for it: it stalls every
-// clock read by 300ms of real time, requires the old one-shot pause to fail
+// clock read by 300ms of real time, requires a one-shot pause to fail
 // under that harness (a test that cannot fail proves nothing about a race), and
 // then requires pauseClock to survive it and leave a genuinely stopped clock.
 //
@@ -1365,25 +1357,25 @@ func TestCollabPauseClockCannotLoseItsRace(t *testing.T) {
 }
 
 // ---------------------------------------------------------------------------
-// M16.14b - the diff fan-out, ordered with the edits it reports
+// The diff fan-out, ordered with the edits it reports
 // ---------------------------------------------------------------------------
 
-// TestCollabContestedCellSettlesTheSameOnEveryScreen is M16.14b, inverted.
+// TestCollabContestedCellSettlesTheSameOnEveryScreen covers that ordering.
 //
-// The session applied two edits to one cell under its own lock, in some order,
-// and then each connection's own goroutine broadcast its diff AFTER releasing
-// that lock. Two connections are two goroutines, so those two orders were
-// independent: a third member could be handed the later edit's diff first and
-// the earlier one second, and would then be left painting the tile the session
-// had already thrown away - permanently, until something asked for a repaint.
-// M16.14's act 8 saw exactly that under full-suite load (NOTES.md 2026-07-31).
+// The session applies two edits to one cell under its own lock, in some order.
+// If each connection's own goroutine broadcast its diff AFTER releasing that
+// lock, the two broadcast orders would be independent of it: a third member
+// could be handed the later edit's diff first and the earlier one second, and
+// would then be left painting the tile the session had already thrown away -
+// permanently, until something asked for a repaint. Full-suite load is enough
+// to produce it.
 //
 // The wrong order is FORCED here rather than waited for. A test hook holds the
 // first fan-out inside the session's ordering gate, after the tile is written
 // and before a byte goes out; the second edit is sent while it is held, so the
-// only thing that can stop it overtaking is the gate. Before the fix there was
-// no gate: the second diff reached the third socket while the first was still
-// held, which is the assertion below that would fail.
+// only thing that can stop it overtaking is the gate. Without the gate the
+// second diff reaches the third socket while the first is still held, which is
+// the assertion below that would fail.
 func TestCollabContestedCellSettlesTheSameOnEveryScreen(t *testing.T) {
 	world := soloEditorEditorWorld(t)
 	world.Info.Name = collabWorld

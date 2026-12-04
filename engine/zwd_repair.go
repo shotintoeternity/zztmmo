@@ -6,14 +6,13 @@ import (
 	"strings"
 )
 
-// Error-driven procedural repair layer (M12.16). The compiler self-heals the
+// Error-driven procedural repair layer. The compiler self-heals the
 // dominant "bucket 1" bookkeeping/syntactic failures before a board is ever
 // resent to the LLM: LLM repair rounds are slow, cost tokens, and do not always
 // converge. A fixpoint loop parses the source, dispatches a fixer on the error's
 // typed code, applies it to the source, and retries - until success, an
 // unfixable error (bucket 2 / unknown, which has no fixer and so is handed back
-// to the LLM path unchanged), or no progress. See NOTES.md 2026-07-11 for the
-// bucket boundary and 2026-07-12 for this implementation's decisions.
+// to the LLM path unchanged), or no progress.
 
 // zwdFixer repairs one class of ZWD error. It returns the repaired source, a
 // human diagnostic naming what it changed (for auditability), and whether it
@@ -98,7 +97,7 @@ func compileZWDWorldWithRepair(src string) (TWorld, string, []string, error) {
 }
 
 // fixZWDMissingEnd structurally closes an unterminated board/section, reusing
-// the M12.14 auto-closer.
+// the preprocessor's auto-closer.
 func fixZWDMissingEnd(src string, _ *zwdError) (string, string, bool) {
 	fixed, warnings := autoCloseZWDSections(src, nil)
 	if fixed == src {
@@ -108,7 +107,7 @@ func fixZWDMissingEnd(src string, _ *zwdError) (string, string, bool) {
 }
 
 // fixZWDDuplicateLegendKey keeps the first legend entry for a key and drops the
-// rest, reusing the M12.14 deduplicator.
+// rest, reusing the preprocessor's deduplicator.
 func fixZWDDuplicateLegendKey(src string, _ *zwdError) (string, string, bool) {
 	var warnings []string
 	fixed := strings.Join(deduplicateZWDLegendEntries(strings.Split(src, "\n"), &warnings), "\n")
@@ -118,8 +117,8 @@ func fixZWDDuplicateLegendKey(src string, _ *zwdError) (string, string, bool) {
 	return fixed, "dropped duplicate legend key" + diagDetail(warnings), true
 }
 
-// fixZWDUnknownStatField drops an unrecognized stat field, reusing the M12.14
-// field dropper.
+// fixZWDUnknownStatField drops an unrecognized stat field, reusing the
+// preprocessor's field dropper.
 func fixZWDUnknownStatField(src string, _ *zwdError) (string, string, bool) {
 	var warnings []string
 	fixed := strings.Join(dropUnknownZWDStatFields(strings.Split(src, "\n"), &warnings), "\n")
@@ -187,7 +186,7 @@ func fixZWDColorRange(src string, e *zwdError) (string, string, bool) {
 // fixZWDDoorNibble gives a Door whose color has no valid key background nibble
 // (0 or 8) a valid one, preserving the foreground nibble. Which specific key is
 // intent, but a door needs *some* valid key to compile and to be touchable
-// without the M12.12 crash; blue (nibble 1) is the deterministic default.
+// without a crash; blue (nibble 1) is the deterministic default.
 func fixZWDDoorNibble(src string, e *zwdError) (string, string, bool) {
 	return rewriteColorToken(src, e, func(old byte) byte { return 0x10 | (old & 0x0F) }, "gave door a valid key color")
 }
@@ -218,7 +217,7 @@ func rewriteColorToken(src string, e *zwdError, remap func(byte) byte, what stri
 }
 
 // fixZWDBoardSection reprocesses the board containing the error through the
-// pass-1 preprocessor (M12.11 undefined-char injection, M12.13 stat synthesis),
+// pass-1 preprocessor (undefined-char injection, stat synthesis),
 // then splices it back. Used for undefined grid keys.
 func fixZWDBoardSection(src string, e *zwdError) (string, string, bool) {
 	fixed, diag, applied := reprocessEnclosingBoard(src, e.line)
@@ -229,8 +228,8 @@ func fixZWDBoardSection(src string, e *zwdError) (string, string, bool) {
 }
 
 // fixZWDOrphanGlyphs synthesizes a stat for every stat-backed glyph with no
-// declaration (aggregate - one pass repairs them all, M12.16 folded bullet 2),
-// then derives passage targets from the legend's `to` clause (folded bullet 1).
+// declaration (aggregate - one pass repairs them all), then derives passage
+// targets from the legend's `to` clause.
 func fixZWDOrphanGlyphs(src string, e *zwdError) (string, string, bool) {
 	fixed, _, applied := reprocessEnclosingBoard(src, e.line)
 	if !applied {
@@ -349,7 +348,7 @@ func diagDetail(warnings []string) string {
 }
 
 // CheckZWDPassageReciprocity detects (never fixes) passages whose destination
-// board has no matching-color return passage (M12.16 folded bullet 3, bucket 2).
+// board has no matching-color return passage (bucket 2).
 // Vanilla BoardPassageTeleport lands the traveller on the first color-matched
 // passage in the destination, else the start square; a one-way color leaves the
 // player somewhere the author likely did not intend. The warnings are routed to

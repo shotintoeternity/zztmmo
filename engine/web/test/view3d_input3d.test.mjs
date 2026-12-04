@@ -4,11 +4,11 @@
 //
 // Pulled back, WASD is the camera: A and D swing it, W and S tilt it, and none
 // of them produces a direction or a key byte. The certified row
-// `input.play-wasd-removed` (M16.10) says W/A/D must reach the server as
+// `input.play-wasd-removed` says W/A/D must reach the server as
 // nothing at all on the text screen, and control_keys.test.mjs proves that with
 // a real browser.
 //
-// At eye level W and S walk instead (owner decision 2026-11-02): they stand in
+// At eye level W and S walk instead: they stand in
 // for the up and down arrows, so facingMask reads them in the body frame like
 // any arrow. eyeLevelWalkMask says which arrow each one is; A and D still only
 // turn.
@@ -19,11 +19,11 @@
 // is the property that keeps the text screen and the world speaking the same
 // vocabulary.
 //
-// A NOTE ON THE NAME. An earlier scheme had a facingMask too, and it resolved
-// WASD -- it put walking on WASD and turning on the arrows, which took the
-// game's oldest control away and walked back into the S/Save collision that
-// M4.2 removed WASD for. This is not that. Walking stays on the arrows, turning
-// stays with the camera, and only the frame moves.
+// A NOTE ON THE NAME. facingMask does not resolve WASD into walking with
+// turning on the arrows: that would take the game's oldest control away and
+// walk into the S/Save collision the text screen avoids by having no WASD.
+// Walking stays on the arrows, turning stays with the camera, and only the
+// frame moves.
 
 import assert from "node:assert/strict";
 import { build } from "esbuild";

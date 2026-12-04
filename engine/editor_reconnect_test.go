@@ -1,27 +1,27 @@
 package zztgo
 
-// M16.14f - the editor socket reconnects.
+// The editor socket reconnects.
 //
-// Before this, `connectEditor`'s close listener called showTitle() and stopped:
-// any close at all - a blip, a server restart, a laptop lid - dropped a
-// collaborator to the title screen of the world they were editing, while the
-// game socket had had backoff and a resume token since M13.2. The reconnect is
+// Without a reconnect, any close at all - a blip, a server restart, a laptop
+// lid - would drop a collaborator to the title screen of the world they were
+// editing. Like the game socket, the editor socket has backoff and a resume
+// token. The reconnect is
 // a re-enter, because the session's world lives on the server and editorEnter
 // answers with a full snapshot.
 //
-// These are the wire-level halves of the change. The browser half - a socket
+// These are the wire-level halves. The browser half - a socket
 // closed under a real browser, which repaints without anybody touching a key -
 // is web/test/editor_reconnect.test.mjs, reached from
 // TestBrowserEditorReconnectsAfterItsSocketIsClosed.
 //
-// The two decisions the task left open are pinned here, not just implemented:
+// Two design decisions are pinned here, not just implemented:
 //
 //	The token is continuity, not authority. It carries id, colour, board,
 //	cursor and leases across a reconnect the server has not noticed yet, and it
 //	is honoured only for the account it was issued to.
 //
 //	Leases are handed back when the membership ends, exactly as an abrupt
-//	disconnect leaves them today. They move to the resuming connection ONLY on a
+//	disconnect leaves them. They move to the resuming connection ONLY on a
 //	takeover, where the alternative is a member locked out by its own ghost.
 
 import (
@@ -215,7 +215,7 @@ func TestReconnectTakesOverTheMembershipItLeft(t *testing.T) {
 	}
 
 	// The displaced socket is closed by the server rather than left to be
-	// discovered: a connection nobody reads is what M16.14e's queue fills up.
+	// discovered: a connection nobody reads is what fills up the send queue.
 	readCtx, readCancel := context.WithTimeout(ctx, 10*time.Second)
 	defer readCancel()
 	for {
@@ -335,8 +335,8 @@ func TestEditorReconnectAMembershipTokenDoesNotCrossAccounts(t *testing.T) {
 // The browser half
 // ---------------------------------------------------------------------------
 
-// reconnectControlRoutes adds M16.14f's endpoints to the harness control
-// listener (goldensHarness.controlMux), beside M16.13's and M16.14's. They exist so
+// reconnectControlRoutes adds the reconnect endpoints to the harness control
+// listener (goldensHarness.controlMux), beside the editor's. They exist so
 // the browser script can make the drop REAL - the server closes the socket under
 // the page, which is the failure being recovered from - and can then read what
 // the session says about who is in it, rather than believing the screen it is
@@ -428,14 +428,14 @@ type editorReconnectReport struct {
 	// MembersAfter is how many members the session held once the browser was
 	// back - one person is one member.
 	MembersAfter int `json:"membersAfter"`
-	// KeysPressedDuringRecovery must be zero: the DoD is a browser that comes
+	// KeysPressedDuringRecovery must be zero: the claim is a browser that comes
 	// back without the player touching anything.
 	KeysPressedDuringRecovery int      `json:"keysPressedDuringRecovery"`
 	Notes                     []string `json:"notes"`
 }
 
-// TestBrowserEditorReconnectsAfterItsSocketIsClosed is the DoD's browser
-// clause. A real Chromium edits a world, the server closes its editor socket
+// TestBrowserEditorReconnectsAfterItsSocketIsClosed is the browser
+// half. A real Chromium edits a world, the server closes its editor socket
 // underneath it, and the page must come back - repainted from a snapshot it
 // could not have had before, on the board its author was on, with its cursor
 // where they left it - without a keystroke.

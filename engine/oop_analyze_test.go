@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-// M5.7 - ZZT-OOP authoring aids (OopAnalyze).
+// ZZT-OOP authoring aids (OopAnalyze).
 
 // analyzeProgram builds a one-object board carrying program and returns the
 // authoring analysis for that object.
@@ -40,7 +40,7 @@ func warningText(warnings []OopWarning) string {
 	return strings.Join(parts, " | ")
 }
 
-// The TOWN vendor script from the M5.7 spec: three menu hyperlinks pointing at
+// The TOWN vendor script: three menu hyperlinks pointing at
 // three labels the object defines. Every send resolves, so it is warning-free,
 // and its :labels are listed.
 func TestOopAnalyzeVendorScript(t *testing.T) {

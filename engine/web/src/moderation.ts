@@ -1,6 +1,6 @@
-// moderation.ts - the operator's half of the Players window (M21.2).
+// moderation.ts - the operator's half of the Players window.
 //
-// M21.1's window offers one thing: block, which changes what YOU hear. An
+// Every player is offered block, which changes what YOU hear. An
 // operator gets three more, which change what everybody hears - mute, kick and
 // refuse - so picking a person opens a menu of actions instead of a single
 // yes/no question.
@@ -45,7 +45,7 @@ const ROW_WIDTH = 40;
  * both directions are always offered anyway - an operator who has just arrived
  * knows nothing about who is muted, and a toggle computed from that nothing
  * would invert the wrong way. Stating the action rather than toggling one is the
- * same choice M21.1 made for block.
+ * same choice made for block.
  */
 export function moderationChoices(
   target: { name: string; id: number; blocked: boolean; muted?: boolean },

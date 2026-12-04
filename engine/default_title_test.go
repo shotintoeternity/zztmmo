@@ -9,12 +9,12 @@ import (
 	"testing"
 )
 
-// M34.3a: an unnamed title fetch used to be answered from a hardcoded "TOWN".
-// M29.1 made LOBBY the server's default world and left that name behind, so the
-// client's first paint - main.ts sends a bare /api/title while its world is
-// still "Untitled" - asked for a world the deployment may not host, and took a
-// 500 where a title board belongs. These tests host NO TOWN anywhere, so the
-// old default cannot resolve by accident.
+// An unnamed title fetch is answered with the server's default world, not a
+// hardcoded "TOWN". The client's first paint - main.ts sends a bare /api/title
+// while its world is still "Untitled" - would otherwise ask for a world the
+// deployment may not host, and take an error where a title board belongs.
+// These tests host NO TOWN anywhere, so a hardcoded name cannot resolve by
+// accident.
 
 type defaultTitleTitleResponse struct {
 	World    string       `json:"world"`
@@ -112,7 +112,7 @@ func TestDefaultTitleAbsentWorldIsANotFoundWithAMessage(t *testing.T) {
 	}
 }
 
-// The literal DoD case: a deployment that does not host the world it was
+// The literal case: a deployment that does not host the world it was
 // started with. The boot instance is seeded into Instances, so the only way to
 // reach it is to take that instance away - which is what a host missing the
 // file would look like to every later request.

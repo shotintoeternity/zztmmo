@@ -1,14 +1,14 @@
 package zztgo
 
-// The co-op product cutline (TASKS.md, "Set and protect the co-op product
-// cutline"). CUTLINE.md is the manual form of this journey and the policy that
-// rests on it; engine/web/test/coop_journey.test.mjs is the script.
+// The co-op product cutline. CUTLINE.md is the manual form of this journey and
+// the policy that rests on it; engine/web/test/coop_journey.test.mjs is the
+// script.
 //
-// This driver is deliberately the same shape as M16.11's: the PRODUCTION
-// zzt-server binary, a temp worlds/saves directory, and the real Vite-built
-// client - no harness, no control listener, no staged state. The cutline claims
-// that a small group can play together on the software we ship, so anything
-// that only exists for tests would weaken it.
+// This driver is deliberately the same shape as the end-to-end journey's: the
+// PRODUCTION zzt-server binary, a temp worlds/saves directory, and the real
+// Vite-built client - no harness, no control listener, no staged state. The
+// cutline claims that a small group can play together on the software we ship,
+// so anything that only exists for tests would weaken it.
 //
 // Two worlds are hosted because the journey needs both halves of the claim:
 // ACCEPT (fixtures/accept.zwd) has the pickups, the locked door and the passage
@@ -30,8 +30,9 @@ import (
 
 func TestCoopCutlineThreePlayerAcceptanceJourney(t *testing.T) {
 	goldensParallel(t)
-	// Like M16.11 this suite stands up its own server, so it asks for the
-	// browser gate itself: opt-in for everyday runs, mandatory for certification.
+	// Like the end-to-end journey this suite stands up its own server, so it
+	// asks for the browser gate itself: opt-in for everyday runs, mandatory for
+	// certification.
 	goldensRequireBrowserHarness(t)
 
 	zwdBytes, err := os.ReadFile(filepath.Join("..", "fixtures", "accept.zwd"))
@@ -83,11 +84,10 @@ func TestCoopCutlineThreePlayerAcceptanceJourney(t *testing.T) {
 	_ = l.Close()
 
 	cmd := exec.Command(binPath,
-		// -world names the suite's own world (M33.1). It used to be omitted, which
-		// meant the server's DEFAULT world - and M29.1 changed that default to
-		// LOBBY, a world this harness does not ship, so the server exited before
-		// its first request. A suite should name the world it is about rather
-		// than inherit whichever one the product currently starts with.
+		// -world names the suite's own world. A suite should name the world it
+		// is about rather than inherit whichever one the product currently
+		// starts with: a default this harness does not ship makes the server
+		// exit before its first request.
 		"-world", "TOWN",
 		"-addr", addr,
 		"-web", webDir,

@@ -6,7 +6,7 @@ import (
 )
 
 // A player may write at most saveRateLimitMax saves in any rolling
-// saveRateLimitWindow (M36.17). Each save serializes the whole world and puts a
+// saveRateLimitWindow. Each save serializes the whole world and puts a
 // file on disk, so without a bound a client answering prompt after prompt
 // fills the disk. Three a minute is more than a person saving by hand needs.
 const (

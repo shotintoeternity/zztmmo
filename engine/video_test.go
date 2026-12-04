@@ -2,7 +2,7 @@ package zztgo
 
 import "testing"
 
-// TestBoardDrawTileHeadless is the M0.2 definition of done: with E.Headless set,
+// TestBoardDrawTileHeadless asserts the headless guard: with E.Headless set,
 // a sim draw call (BoardDrawTile → VideoWriteText) lands in the E.Screen buffer
 // and never touches tcell. The presenter's `screen` is nil here; if any tcell
 // path were reached it would panic, so a clean pass proves the guard holds.

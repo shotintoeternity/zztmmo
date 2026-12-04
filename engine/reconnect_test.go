@@ -12,7 +12,7 @@ import (
 )
 
 // reconnectServer builds a server whose tick is NOT running, so tests drive
-// grace expiry deterministically with explicit server.Tick calls (M13.2).
+// grace expiry deterministically with explicit server.Tick calls.
 func reconnectServer(t *testing.T) (*WebSocketServer, string, context.Context, context.CancelFunc) {
 	t.Helper()
 	server := NewWebSocketServer(testEmptyWorld(t), 1)

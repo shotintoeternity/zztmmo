@@ -1,23 +1,23 @@
 package zztgo
 
-// M16.10 - real-browser control, modal, and audio parity.
+// Real-browser control, modal, and audio parity.
 //
-// WHAT THIS ADDS TO M16.9. M16.9 proved what the client DRAWS. This proves what
-// it DOES with input, and what it does with sound. The existing
-// engine/web/test/{keys,modal,title,sound,mobile_text_input}.test.mjs bundle one
-// client module under Node and call its exports; that is a useful unit net and
-// it is not evidence that a key works, because it cannot see a handler that
+// WHAT THIS ADDS. The canvas goldens prove what the client DRAWS. This proves
+// what it DOES with input, and what it does with sound. The existing
+// engine/web/test/{keys,modal,title,sound,mobile_text_input}.test.mjs bundle
+// one client module under Node and call its exports; that is a useful unit net
+// and it is not evidence that a key works, because it cannot see a handler that
 // never registered, a modal that swallowed the key first, a keymask the server
-// decodes differently from the client that built it, or an AudioContext that was
-// never unlocked. Everything here is a real KeyboardEvent (or a real
+// decodes differently from the client that built it, or an AudioContext that
+// was never unlocked. Everything here is a real KeyboardEvent (or a real
 // composition, or a real socket drop) delivered to the built application, with
 // every assertion made on the decoded canvas or on the server's own view.
 //
-// The world is fixtures/control.zwd rather than GOLDEN: the sweeps M16.9 needs
-// are scenery, and what this task needs instead is one row of things to walk
-// into, shoot, read, and listen to. It is hosted on the same harness M16.9 built
-// (goldensNewHarnessFor), so the server objects, the tick lock, and the artifact
-// handling are shared rather than reimplemented.
+// The world is fixtures/control.zwd rather than GOLDEN: the goldens' sweeps are
+// scenery, and what this file needs instead is one row of things to walk into,
+// shoot, read, and listen to. It is hosted on the goldens' harness
+// (goldensNewHarnessFor), so the server objects, the tick lock, and the
+// artifact handling are shared rather than reimplemented.
 
 import (
 	"os"
@@ -27,9 +27,10 @@ import (
 
 const browserControlsWorld = "CONTROL"
 
-// browserControlsControlWorld compiles fixtures/control.zwd. Unlike M16.9's world it is
-// authored end to end - nothing is painted in by the harness, so what a reader
-// of the .zwd sees is exactly what the browser drives.
+// browserControlsControlWorld compiles fixtures/control.zwd. Unlike the
+// goldens' world it is authored end to end - nothing is painted in by the
+// harness, so what a reader of the .zwd sees is exactly what the browser
+// drives.
 func browserControlsControlWorld(t *testing.T) TWorld {
 	t.Helper()
 
@@ -68,7 +69,7 @@ func browserControlsNewHarness(t *testing.T) *goldensHarness {
 // through real KeyboardEvents on the built client: arrows and the numeric
 // keypad, the removed WASD bindings, Shift+direction and Space shooting,
 // torch/pause/sound/help/debug/save/quit, text-window navigation and a scroll
-// link reply, and modal freeze. It closes on the DoD's snapshot/diff clause: the
+// link reply, and modal freeze. It closes on the snapshot/diff check: the
 // board region rendered from accumulated diffs must equal the same board
 // rebuilt from a full snapshot after a passage round trip.
 func TestBrowserControlVocabulary(t *testing.T) {
@@ -82,20 +83,19 @@ func TestBrowserControlVocabulary(t *testing.T) {
 // are parked before the client can apply them, and released one per subsequent
 // canvas read.
 //
-// That is the mechanism M16.10a was filed for. A diff reaches the canvas when
-// the socket delivers it, and nothing in this harness makes that happen before
-// the next CDP round trip - Chromium alone routes the frame through the network
-// service and an IPC hop to the renderer, while /control/step's reply goes
-// straight back to Node. Measured under load on an unmodified checkout, the read
-// after the shot caught the previous frame in three runs out of eight; two
-// frames behind is the same thing one step further, and produces exactly what
-// M16.18a saw - "bullets found on rows []" over a sidebar still reading Ammo:4,
-// for a shot the server had already fired.
+// That is how a stale canvas happens. A diff reaches the canvas when the socket
+// delivers it, and nothing in this harness makes that happen before the next
+// CDP round trip - Chromium alone routes the frame through the network service
+// and an IPC hop to the renderer, while /control/step's reply goes straight
+// back to Node. Measured under load, the read after the shot caught the
+// previous frame in three runs out of eight; two frames behind is the same
+// thing one step further, and produces "bullets found on rows []" over a
+// sidebar still reading Ammo:4, for a shot the server had already fired.
 //
-// Forcing it here is what keeps the fix from being the kind of vacuous pass
-// M16.18a found in `modal-help`: the script must now wait for the frame that
-// carries the shot, and a wait that could be satisfied by the frame before it
-// fails this test rather than waiting for a loaded machine to say so.
+// Forcing it here keeps the script's wait from being a vacuous pass: the script
+// must wait for the frame that carries the shot, and a wait that could be
+// satisfied by the frame before it fails this test rather than waiting for a
+// loaded machine to say so.
 func TestBrowserControlsStaleCanvasCannotPassTheShotAssertion(t *testing.T) {
 	h := browserControlsNewHarness(t)
 	out := h.runBrowserScript("control_keys.test.mjs", "ZZT_HOLD_DIFFS=1")

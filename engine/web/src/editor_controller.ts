@@ -4,7 +4,7 @@
 import type { EditorInspect } from "./editor";
 
 // EditorElementItem / EditorElementMenu are the F1/F2/F3 category tables the
-// server derives from ElementDefs (M5.8). They ride the entry snapshot once.
+// server derives from ElementDefs. They ride the entry snapshot once.
 export type EditorElementItem = {
   elementId: number;
   name: string;
@@ -54,7 +54,7 @@ export type EditorPresence = {
   id: string;
   name: string;
   color: number;
-  // M17.12: which board this member is editing; cursors are only drawn for
+  // Which board this member is editing; cursors are only drawn for
   // members on the board the viewer is looking at.
   boardId?: number;
   x: number;
@@ -149,7 +149,7 @@ export const editor: {
   brush: { element: 21, character: 0xdb, color: 0x0e, copied: false },
   drawing: false,
   pointerDrawing: false,
-  // F4 text-entry mode (M5.8): while on, printable keys paint text tiles and the
+  // F4 text-entry mode: while on, printable keys paint text tiles and the
   // cursor advances, exactly as EditorLoop's TextEntry draw mode does.
   textMode: false,
   // Tracks whether the session world has unedited changes since the last save, so
@@ -164,7 +164,7 @@ export const editor: {
   pendingLease: null,
   activeLease: null,
   retainLeaseOnClose: false,
-  // What the browser puts back around a reconnect's fresh snapshot (M16.14f), or
+  // What the browser puts back around a reconnect's fresh snapshot, or
   // null when no reconnect is in flight. The session owns the world; these are
   // the things it does not own - the board this browser was looking at and where
   // its cursor was - captured when the socket closed. The brush, text mode and
@@ -176,7 +176,7 @@ export const editor: {
   // next keystroke selects an element by its shortcut instead of driving the board
   // (EDITOR.PAS:808-842).
   categoryMenu: null,
-  // M17.10: the W collaborator legend. It overlays the same sidebar rows as the
+  // The W collaborator legend. It overlays the same sidebar rows as the
   // category picker but is not modal - the cursor keeps moving and editing while
   // it is up, so you can watch a coloured cursor and read its name at once.
   presencePanel: false,
@@ -189,7 +189,7 @@ export const editor: {
 };
 
 // The editor keys that change the board directly. A read-only member is told
-// so instead (M16.14). Z (clear) and N (new world) are not here: they ask the
+// so instead. Z (clear) and N (new world) are not here: they ask the
 // server for a board lease first, and the server refuses a read-only member.
 const MUTATING_KEYS: ReadonlySet<string> = new Set(["Space", "Delete", "Backspace", "KeyX"]);
 

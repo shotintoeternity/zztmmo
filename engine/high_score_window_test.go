@@ -5,13 +5,14 @@ import (
 	"testing"
 )
 
-// M16.9a. The browser's "New high score for <world>" window is drawn from
+// The browser's "New high score for <world>" window is drawn from
 // RoomManager.HighScoreLines. The terminal path (game.go's HighScoreEntryEvent,
 // EDITOR.PAS HighScoresAdd) shifts the list down from the earned slot and
 // writes the player's score into it *before* HighScoresInitTextWindow renders,
 // so the "-- You! --" row shows the score just earned and the rows under it are
-// the ones the entry displaces. HighScoreLines used to only rename a slot,
-// which printed the slot's own score beside the marker - -1 for an empty one.
+// the ones the entry displaces. HighScoreLines must do the same: only renaming
+// a slot would print the slot's own score beside the marker - -1 for an empty
+// one.
 //
 // terminalPlacementLines is that terminal path, run for its lines only: the
 // same mutation and the same HighScoresInitTextWindow the interactive client
@@ -36,8 +37,8 @@ func terminalPlacementLines(list THighScoreList, listPos, score int16) []string 
 
 func TestPlacementWindowMatchesTerminalPath(t *testing.T) {
 	// An empty list is HighScoresLoad's failure state: every slot -1, which is
-	// what NewRoomManager installs. It is also the case the M16.9 golden caught,
-	// where the marked row printed "-1".
+	// what NewRoomManager installs. It is also the case where a marked row that
+	// kept the slot's own score would print "-1".
 	empty := THighScoreList{}
 	for i := range empty {
 		empty[i] = THighScoreEntry{Name: "", Score: -1}

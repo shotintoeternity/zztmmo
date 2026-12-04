@@ -25,7 +25,7 @@ func sampleManifest() *manifest {
 	}
 }
 
-// sampleDeviceMatrix is a minimal well-formed M16.18 matrix: one covered
+// sampleDeviceMatrix is a minimal well-formed device matrix: one covered
 // profile with evidence, one skipped profile that says why.
 func sampleDeviceMatrix() *deviceMatrix {
 	return &deviceMatrix{
@@ -174,7 +174,7 @@ func TestReportDeterminism(t *testing.T) {
 }
 
 // ---------------------------------------------------------------------------
-// Device/browser matrix (task M16.18)
+// Device/browser matrix
 // ---------------------------------------------------------------------------
 
 func certifiableManifest() *manifest {
@@ -183,7 +183,7 @@ func certifiableManifest() *manifest {
 	}}
 }
 
-// The DoD's central rule: a skip with no reason is a certification blocker, and
+// The central rule: a skip with no reason is a certification blocker, and
 // the same matrix with a reason is not.
 func TestUnexplainedDeviceSkipBlocksCertification(t *testing.T) {
 	devices := sampleDeviceMatrix()
@@ -223,8 +223,8 @@ func TestMissingDeviceMatrixBlocksCertification(t *testing.T) {
 	}
 }
 
-// The matrix has to be IN the report, not merely consulted by it: the DoD asks
-// for a device/browser matrix a reader can see.
+// The matrix has to be IN the report, not merely consulted by it: a reader
+// has to be able to see the device/browser matrix.
 func TestMarkdownRendersTheDeviceMatrix(t *testing.T) {
 	var md bytes.Buffer
 	r := buildReport(sampleManifest(), "m", passingGates(), sampleDeviceMatrix(), nil)
@@ -270,8 +270,8 @@ func TestSplitCommand(t *testing.T) {
 }
 
 // goTestGateIndex finds the `go test` gate rather than assuming its position:
-// M16.20 reordered the gate list so the browser track installs first, and a
-// test that hard-codes an index silently starts asserting about another gate.
+// the browser track installs first, and a test that hard-codes an index
+// silently starts asserting about another gate when the list is reordered.
 func goTestGateIndex(t *testing.T, gates []gateResult) int {
 	t.Helper()
 	for i, g := range gates {
@@ -284,11 +284,11 @@ func goTestGateIndex(t *testing.T, gates []gateResult) int {
 }
 
 // ---------------------------------------------------------------------------
-// M16.20 - silent skips
+// Silent skips
 // ---------------------------------------------------------------------------
 
-// TestUndeclaredSkipBlocksCertification is the mechanised half of M16.20's "no
-// silent skips": a real-browser suite that skipped itself because the harness
+// TestUndeclaredSkipBlocksCertification is the mechanised half of "no silent
+// skips": a real-browser suite that skipped itself because the harness
 // was absent must fail the certification, not ride along inside an "ok".
 func TestUndeclaredSkipBlocksCertification(t *testing.T) {
 	skips := []skipRecord{{
@@ -305,7 +305,7 @@ func TestUndeclaredSkipBlocksCertification(t *testing.T) {
 	}
 }
 
-// A skip that declares itself is evidence, not a hole: M16.18's Firefox touch
+// A skip that declares itself is evidence, not a hole: the Firefox touch
 // profile skips with the reason the device matrix carries, and the report says
 // so rather than pretending the run was complete.
 func TestDeclaredSkipDoesNotBlockButIsReported(t *testing.T) {
@@ -349,7 +349,7 @@ func TestSkipsAreSortedForDeterminism(t *testing.T) {
 
 // The browser track must be in the gate list and must run BEFORE the go gates:
 // the real-browser suites live inside `go test ./...` and skip themselves when
-// the harness is absent, so installing it afterwards certifies nothing (M16.20).
+// the harness is absent, so installing it afterwards certifies nothing.
 func TestBrowserTrackRunsBeforeTheGoGates(t *testing.T) {
 	gates := plannedGates(true, true)
 	pos := map[string]int{}
@@ -387,9 +387,9 @@ func TestSkipReasonIsExtractedFromTestOutput(t *testing.T) {
 }
 
 // The go gates are driven under `go test -json`, and `-json` is a flag of the
-// `test` subcommand: `go -json test …` is not a command, which is how the first
-// M16.20 certification run failed (NOTES.md 2026-08-01). Assert the assembled
-// argument list rather than trusting the splice.
+// `test` subcommand: `go -json test …` is not a command, and a gate spliced
+// that way fails before running a test. Assert the assembled argument list
+// rather than trusting the splice.
 func TestGoTestJSONArgsPutTheFlagAfterTheSubcommand(t *testing.T) {
 	for _, g := range plannedGates(true, true) {
 		if !g.goTest {
@@ -407,10 +407,10 @@ func TestGoTestJSONArgsPutTheFlagAfterTheSubcommand(t *testing.T) {
 }
 
 // Every go gate carries an explicit -timeout, and it beats `go test`'s default
-// ten minutes by a margin (task M33.3). The default is the whole bug: the
-// engine package runs the real-browser family inside the `go test` gate, which
-// M33.1 measured at 592s of that 600s budget, so the certification run was one
-// added suite away from reporting a wall clock as a gate failure.
+// ten minutes by a margin. The engine package runs the real-browser family
+// inside the `go test` gate, which takes about 592s of that 600s budget, so
+// under the default a certification run is one added suite away from
+// reporting a wall clock as a gate failure.
 func TestGoGatesCarryATimeoutBeyondTheDefault(t *testing.T) {
 	const goDefaultTimeout = 10 * time.Minute
 	seen := 0
@@ -444,7 +444,7 @@ func TestGoGatesCarryATimeoutBeyondTheDefault(t *testing.T) {
 
 // The panic `go test` prints when a package outlives its -timeout is recognised
 // as a timeout, and ordinary output - including a test named "timed out" and a
-// panic of any other kind - is not (task M33.3).
+// panic of any other kind - is not.
 func TestTimeoutPanicIsRecognised(t *testing.T) {
 	yes := []string{
 		"panic: test timed out after 10m0s\n",
@@ -471,7 +471,7 @@ func TestTimeoutPanicIsRecognised(t *testing.T) {
 
 // A gate that ran out of wall clock blocks certification, but says so as a
 // clock rather than as a verdict on the tree: the report must not read as a red
-// suite when nothing was proved either way (task M33.3).
+// suite when nothing was proved either way.
 func TestTimedOutGateIsDistinguishableFromAFailure(t *testing.T) {
 	timedOut := passingGates()
 	failed := passingGates()
@@ -508,8 +508,7 @@ func TestTimedOutGateIsDistinguishableFromAFailure(t *testing.T) {
 }
 
 // The timeout is recorded with the run the way the tool versions are: a reader
-// comparing two runs' gate timings needs the clock they were measured against
-// (task M33.3).
+// comparing two runs' gate timings needs the clock they were measured against.
 func TestRunRecordCarriesTheGoTestTimeout(t *testing.T) {
 	dir := t.TempDir()
 	rep := buildReport(sampleManifest(), "m.json", passingGates(), sampleDeviceMatrix(), nil)
@@ -529,7 +528,7 @@ func TestRunRecordCarriesTheGoTestTimeout(t *testing.T) {
 	}
 }
 
-// M36.27a: a run that leaves out the race gate or the real-browser
+// A run that leaves out the race gate or the real-browser
 // requirement is not a certification run, however green it is.
 func TestOmittedRaceOrBrowserGateBlocksCertification(t *testing.T) {
 	m := &manifest{Rows: []manifestRow{{ID: "a", Dimension: "element", Status: "pass", Test: "TestA"}}}

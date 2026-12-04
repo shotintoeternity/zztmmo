@@ -107,7 +107,7 @@ assert.equal(classify(0x20, 0x0f, 0).kind, "empty");
 
 console.log("classify ok");
 
-// The 1.75-glyph face rule (owner report, 2026-09-08). A tile is 1 wide and
+// The 1.75-glyph face rule. A tile is 1 wide and
 // 1.75 deep, so a block's east and west faces cannot show a glyph exactly once.
 // Only ZZT's four dither characters may repeat to fill them; everything else is
 // a symbol and is drawn once, centred. A door repeated is one door and three

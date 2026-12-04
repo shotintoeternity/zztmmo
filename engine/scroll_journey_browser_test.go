@@ -15,7 +15,7 @@ import (
 // TestScrollBrowserJourney runs web/test/scroll_journey.test.mjs against
 // fixtures/scrolls.zwd, whose object talks to the whole board every few
 // seconds: a scroll that arrives while chat is open waits for it instead of
-// replacing it and losing the draft (M36.25).
+// replacing it and losing the draft.
 func TestScrollBrowserJourney(t *testing.T) {
 	goldensParallel(t)
 	goldensRequireBrowserHarness(t)

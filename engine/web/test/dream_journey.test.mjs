@@ -1,4 +1,4 @@
-// M16.17 - the Dream journey, in a real browser.
+// The Dream journey, in a real browser.
 //
 // Drives the Vite-built client in headless Chromium against a real zzt-server
 // subprocess whose model is a scripted fake (engine/dream_test.go): D on the
@@ -14,18 +14,18 @@
 //   service.dream - the browser half of the journey: a premise becomes a
 //                       world this same browser plays
 //
-// AND FOR THE SALVAGED DREAM'S REPAINT OFFER (M16.17c, landed). The scripted
+// AND FOR THE SALVAGED DREAM'S REPAINT OFFER. The scripted
 // model refuses to paint the START board on its first call, so the server
 // salvages it into a stub room and marks the job `complete` AND `retryable`
-// with `stubbedBoards: ["Start"]` - M17.13's contract, whose stated purpose is
-// "so the client can repaint the missing rooms". Acts 4 and 4b are the browser
-// half that was missing: the world arrives, the offer arrives with it, the
-// offer is accepted, and act 5 plays the room the repaint gave back.
+// with `stubbedBoards: ["Start"]`, so the client can repaint the missing
+// rooms. Acts 4 and 4b are the browser half of that: the world arrives, the
+// offer arrives with it, the offer is accepted, and act 5 plays the room the
+// repaint gave back.
 //
 // The offer is made at the world's title screen, BEFORE the player joins, and
-// that ordering is the fix rather than an accident of the script: a repaint
+// that ordering is required rather than an accident of the script: a repaint
 // rewrites the world's file, and the server refuses to overwrite a world
-// anybody is playing (M16.17b's refuseIfOccupied, which RetryBoard re-enters).
+// anybody is playing (refuseIfOccupied, which RetryBoard re-enters).
 // A player who took the offer from inside the stub room would be the one
 // occupant blocking it.
 //
@@ -250,7 +250,7 @@ assert.ok(
 );
 assert.ok(!onBoard(arrived, "Dream failed"), "the dream reported a failure");
 
-// M16.17c. The job that produced this world is `complete` and `retryable` with
+// The job that produced this world is `complete` and `retryable` with
 // one stubbed board (the Go test asserts that against the server). The world is
 // here AND so is the offer to repaint the room it lost.
 const offer = await waitForBoard(

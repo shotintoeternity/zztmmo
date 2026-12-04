@@ -1,6 +1,6 @@
 package zztgo
 
-// M16.16 - the auth, chat, and Museum service journey.
+// The auth, chat, and Museum service journey.
 //
 // WHAT THIS IS. Everything a stranger touches on their way in - Google sign-in,
 // the identity their chat carries, the world picker, and the Museum of ZZT
@@ -27,12 +27,13 @@ package zztgo
 // from the server's own maps and from the filesystem, never from the response
 // body alone.
 //
-// WHAT IS DELIBERATELY NOT REPEATED HERE. M16.16a already pins the chat
-// admission boundary (120 printable CP437 bytes, the rolling 5-per-10s window)
-// and the Museum post-validation cache commit at the service level, with the
-// clock injected. This file certifies the halves those tests do not reach: the
-// identity a chat line is attributed to, the routes in front of the service,
-// and the browser journey (TestServicesBrowserAuthAndMuseumJourney).
+// WHAT IS DELIBERATELY NOT REPEATED HERE. The chat admission boundary (120
+// printable CP437 bytes, the rolling 5-per-10s window) and the Museum
+// post-validation cache commit are pinned at the service level, with the clock
+// injected, by their own tests. This file certifies the halves those tests do
+// not reach: the identity a chat line is attributed to, the routes in front of
+// the service, and the browser journey
+// (TestServicesBrowserAuthAndMuseumJourney).
 
 import (
 	"bufio"
@@ -498,7 +499,7 @@ func (s *servicesService) joinIdentity(ctx context.Context, name string, cookie 
 	conn, snapshot := dialJoinWithCookie(s.t, ctx, s.wsURL(), JoinMessage{Type: MessageTypeJoin, Name: name, Board: 1}, cookie)
 	inst := s.server.DefaultInstance
 	// Every subtest joins this one board and its player lingers for the
-	// reconnect grace, so step each aside to keep the start free (M42.4).
+	// reconnect grace, so step each aside to keep the start free.
 	joinFallbackStepAside(s.t, inst, snapshot.You.ID)
 	inst.mu.Lock()
 	accountID, playerName, _ = inst.RoomManager.PlayerIdentity(snapshot.You.ID)
@@ -1016,12 +1017,12 @@ func TestServicesGuestOnlyServerOffersNoSignIn(t *testing.T) {
 // Chat: the identity a message carries
 // ---------------------------------------------------------------------------
 
-// TestServicesChatIdentityIsTheAccountAndSurvivesRestart ties the two halves of the
-// chat contract together on the real socket: WHO a message is from (M16.16a
-// pinned WHAT may be said), and that the record with that attribution is what a
-// restarted server replays. A signed-in player's line is attributed to their
-// Google display name even though their client asked for another; a guest's is
-// the name they typed.
+// TestServicesChatIdentityIsTheAccountAndSurvivesRestart ties the two halves of
+// the chat contract together on the real socket: WHO a message is from (WHAT
+// may be said is pinned by the admission tests), and that the record with that
+// attribution is what a restarted server replays. A signed-in player's line is
+// attributed to their Google display name even though their client asked for
+// another; a guest's is the name they typed.
 func TestServicesChatIdentityIsTheAccountAndSurvivesRestart(t *testing.T) {
 	svc := servicesNewService(t, true)
 	ada := servicesAccountByKey(t, "ada")
@@ -1271,8 +1272,8 @@ func servicesPlay(t *testing.T, svc *servicesService, req MuseumPlayRequest) ser
 }
 
 // TestServicesMuseumRefusalsThroughTheRouteMutateNothing is the security half of
-// the DoD, driven through /api/museum/play rather than through the service
-// (which is where M16.16a pinned it). Each row states what it refuses AND that
+// the journey, driven through /api/museum/play rather than through the service
+// (which has its own tests). Each row states what it refuses AND that
 // the refusal left no cache entry, no hosted .ZZT, no instance, and - where the
 // name itself is the problem - that the Museum was never contacted at all.
 func TestServicesMuseumRefusalsThroughTheRouteMutateNothing(t *testing.T) {
@@ -1352,7 +1353,7 @@ func TestServicesMuseumRefusalsThroughTheRouteMutateNothing(t *testing.T) {
 	}
 }
 
-// TestServicesMuseumSearchSelectHostJoin is the service half of the DoD's browser
+// TestServicesMuseumSearchSelectHostJoin is the service half of the browser
 // journey, asserted where the browser cannot see: search finds a multi-world
 // archive, the first Play answers with the choice list, the selection hosts one
 // world from the CACHED archive, the world picker lists it, and a real
@@ -1618,10 +1619,10 @@ func TestServicesTitleScreenRoutesServeAndRefuse(t *testing.T) {
 // The browser journey
 // ---------------------------------------------------------------------------
 
-// museumControlRoutes adds M16.16's endpoint to the harness control listener
-// (engine/goldens_test.go's controlMux calls it). The browser can see the chat
-// line it was sent; only the server can say what it PERSISTED under which name,
-// and that is the half the DoD's "correct chat identity" turns on.
+// museumControlRoutes adds this journey's endpoint to the harness control
+// listener (engine/goldens_test.go's controlMux calls it). The browser can see
+// the chat line it was sent; only the server can say what it PERSISTED under
+// which name, and that is the half "correct chat identity" turns on.
 func (h *goldensHarness) museumControlRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("/control/chat", func(w http.ResponseWriter, r *http.Request) {
 		records := []ChatRecord{}
@@ -1646,9 +1647,10 @@ const (
 	servicesHostedWorld  = "CAVERN1"
 )
 
-// servicesNewBrowserHarness is M16.9's harness with M16.16's two fakes wired into
-// the same production objects: M16.14's hermetic identity provider (already
-// served by the control listener) and a Museum of ZZT served by this test.
+// servicesNewBrowserHarness is the golden harness with this journey's two fakes
+// wired into the same production objects: the hermetic identity provider
+// (already served by the control listener) and a Museum of ZZT served by this
+// test.
 func servicesNewBrowserHarness(t *testing.T) (*goldensHarness, *servicesMuseumFake) {
 	t.Helper()
 	auth := NewAuthService(collabClientID, collabClientSecret, "", []byte("m16-16-cookie-secret"))
@@ -1673,7 +1675,7 @@ func servicesNewBrowserHarness(t *testing.T) (*goldensHarness, *servicesMuseumFa
 			h.auth = auth
 			// Absolute, because the browser is redirected to them; the harness
 			// binds both ports before running this option, so writing them here
-			// happens before any handler goroutine exists (M16.14c).
+			// happens before any handler goroutine exists.
 			auth.AuthEndpoint = h.controlURL + "/idp/authorize"
 			auth.TokenEndpoint = h.controlURL + "/idp/token"
 
@@ -1688,7 +1690,7 @@ func servicesNewBrowserHarness(t *testing.T) (*goldensHarness, *servicesMuseumFa
 	return h, fake
 }
 
-// TestServicesBrowserAuthAndMuseumJourney is the DoD's browser clause: one real
+// TestServicesBrowserAuthAndMuseumJourney is the browser journey: one real
 // Chromium signs in through the identity provider, searches the Museum from the
 // world picker, sees the archive's metadata, selects a world out of it, and is
 // hosted into that world - where its chat carries the Google display name.

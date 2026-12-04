@@ -1,12 +1,12 @@
 package zztgo
 
-// M38.6's real-browser clause: a signed-in Chromium makes a live Gem Dash run,
-// opens the TAS workbench from the challenge screen, imports that run, changes
-// one tick's input, sees the board change at that tick, submits, and sees the
-// assisted row - through the production server binary, set up as M32.1's
-// journey is (a minted cookie, the catalogue as a -challenges file). M38.7's
-// clause rides on the same run: from the landing, the assisted table, its
-// row, and that row's replay saying "Assisted run".
+// The TAS workbench in a real browser: a signed-in Chromium makes a live Gem
+// Dash run, opens the TAS workbench from the challenge screen, imports that
+// run, changes one tick's input, sees the board change at that tick, submits,
+// and sees the assisted row - through the production server binary, set up as
+// the challenge journey is (a minted cookie, the catalogue as a -challenges
+// file). The assisted division rides on the same run: from the landing, the
+// assisted table, its row, and that row's replay saying "Assisted run".
 
 import (
 	"bytes"
@@ -122,7 +122,7 @@ func TestWorkbenchBrowserJourney(t *testing.T) {
 
 	auth := NewAuthService("test-client", "test-secret", "", []byte(cookieSecret))
 	cookie := signedAuthCookie(t, auth, AuthenticatedAccount{ID: "google:ada", Email: "ada@example.test", Name: "Ada"})
-	// M37.10: zzt-server requires a username with sign-in on, so Ada claims
+	// zzt-server requires a username with sign-in on, so Ada claims
 	// one the way the launch box does before she plays.
 	claimTestUsername(t, baseURL, cookie, "ada")
 

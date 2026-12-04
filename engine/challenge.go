@@ -72,8 +72,8 @@ type ChallengeDefinition struct {
 
 // challengeCatalogue is what this server offers, and it SHIPS EMPTY.
 //
-// Emptying it rather than deleting the feature is an owner decision
-// (2026-09-08): the machinery and the leaderboard stay, ready for rows.
+// It is empty rather than deleted on purpose: the machinery and the
+// leaderboard stay, ready for rows.
 //
 // Every path below already handles an empty catalogue: ChallengeForDate reports
 // "no challenge today", ChallengeByID finds nothing, and /api/challenge answers

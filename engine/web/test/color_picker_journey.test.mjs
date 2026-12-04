@@ -1,19 +1,19 @@
-// M19.2 - the color picker, in a real browser.
+// The color picker, in a real browser.
 //
 // Driven by engine/color_picker_browser_test.go, which hosts ACCEPT on the PRODUCTION
-// zzt-server binary and runs this script against it (the M19.1 shape: no control
-// listener, no test hooks - the claim is about the software we ship).
+// zzt-server binary and runs this script against it (no control listener, no
+// test hooks - the claim is about the software we ship).
 //
 // WHAT THIS PROVES THAT color_picker.test.mjs CANNOT. The unit test owns the
 // rules; only a browser can show that the window is on the screen, that its keys
 // go to it and not to the title menu underneath, that the pick reaches
 // localStorage and survives a reload, and that the join the server reads carries
-// the color the player chose. The 24-bit swatch is read as RAW PIXELS for the
-// M19.1 reason: the M16.9 decoder maps a background to the nearest EGA index,
-// which is exactly what an arbitrary color is not.
+// the color the player chose. The 24-bit swatch is read as RAW PIXELS because
+// the screen decoder maps a background to the nearest EGA index, which is
+// exactly what an arbitrary color is not.
 //
-// THE TOUCH LEG is the DoD's "reachable on a touch profile". A phone reaches the
-// title menu's ' C ' through the on-screen bar (M16.18a) and then drives the
+// THE TOUCH LEG shows the picker is reachable on a touch profile. A phone
+// reaches the title menu's ' C ' through the on-screen bar and then drives the
 // window with the pad and Enter, which is why the picker's whole vocabulary is
 // arrows plus Enter plus Escape - and why the hex field is typed rather than
 // dragged.
@@ -101,7 +101,7 @@ const settle = (c) => sleep(c, 700);
 
 /** The launch flow up to the title menu of `world` - name, then world, no play. */
 async function reachTitle(c, name, world) {
-  // M20.1: the two reloads below start at /play/<world> (enterWorld leaves the
+  // The two reloads below start at /play/<world> (enterWorld leaves the
   // world in the address bar), so those loads select it in the launch flow and no
   // picker opens. Typing the world name blind would then land on the title MENU -
   // 'A' opens About over the swatch this suite reads - so the leg is conditional.
@@ -145,8 +145,7 @@ const wireOf = (c) =>
 /**
  * The screen as cells, TOLERATING cells the EGA decoder cannot express.
  *
- * This is the M19.1 observation used deliberately rather than worked around: a
- * 24-bit tint is exactly what the M16.9 decoder maps no index onto, so the
+ * A 24-bit tint is exactly what the EGA decoder maps no index onto, so the
  * library's readGrid throws on the very cells this feature exists to paint. The
  * cells it cannot read come back as '?' and are read as pixels instead - every
  * text assertion below is about ordinary text, and every color assertion is
@@ -170,7 +169,7 @@ async function waitForCells(page, pred, describe, timeoutMs = 15000) {
   }
 }
 
-/** The color of one cell's corners, which the ☻ glyph never inks (M19.1). */
+/** The color of one cell's corners, which the ☻ glyph never inks. */
 async function cellCorners(c, col, row) {
   return c.page.evaluate(
     ([col, row, cellW, cellH]) => {
@@ -262,15 +261,14 @@ try {
   // -------------------------------------------------------------------------
   await openPicker(ada);
   cells = await readCells(ada.page);
-  // "Default (white on blue)" is the vanilla row's label as e518478 renamed it -
-  // that commit moved the row to the top and updated this suite's navigation but
-  // not this needle, which is the whole of M19.2a.
+  // "Default (white on blue)" is the vanilla row's label; the row sits at the
+  // top of the window.
   for (const needle of ["Dark Blue", "Yellow", "Any color:", "Default (white on blue)", "Esc cancels"]) {
     assert.ok(hasText(cells, needle), `the picker must show "${needle}"`);
   }
 
   // -------------------------------------------------------------------------
-  // 3. No keystroke leaks to the menu underneath (the M16.18a Fire lesson).
+  // 3. No keystroke leaks to the menu underneath.
   //    'P' would start the game and 'W' would open the world picker.
   // -------------------------------------------------------------------------
   for (const code of ["KeyP", "KeyW", "KeyD", "KeyE"]) {
@@ -305,10 +303,9 @@ try {
     await sleep(ada, 60);
   }
   cells = await readCells(ada.page);
-  // Every row previews itself now, so the preview is found by following the
-  // CURSOR rather than a label or a row number: the window's interior has been
-  // re-laid-out three times (M19.2's own follow-ups), and a hardcoded row makes
-  // a moved line look like a missing preview (M19.2a).
+  // Every row previews itself, so the preview is found by following the
+  // CURSOR rather than a label or a row number: a hardcoded row makes a moved
+  // line look like a missing preview.
   const cursor = findCursor(cells);
   assert.ok(cursor, "the picker must point at the row it has selected");
   const swatch = cellAt(cells, cursor.x + 2, cursor.y);
@@ -346,7 +343,7 @@ try {
   assert.ok(field, "the typed color is shown in the field, in lower case");
   // The one row a DOS attribute cannot draw: its ☻ is painted by the same
   // per-cell override the board uses, so this is the color the room would give
-  // you - not a second drawing path. Read as pixels, since the M16.9 decoder
+  // you - not a second drawing path. Read as pixels, since the screen decoder
   // maps a 24-bit background onto no EGA index at all.
   const typedPreviewX = field.x + "#7f3fbf".length + 1;
   assert.ok(
@@ -406,7 +403,7 @@ try {
 
   // -------------------------------------------------------------------------
   // 11. The touch profile: reachable, and drivable, with no keyboard at all
-  //     once the name is in (M16.18a's bar sends the same key bytes).
+  //     once the name is in (the touch bar sends the same key bytes).
   // -------------------------------------------------------------------------
   const pip = await openClient("Pip", { hasTouch: true });
   await reachTitle(pip, "Pip", WORLD);
@@ -417,15 +414,13 @@ try {
   await waitForCells(pip.page, pickerIsOpen, "Pip's color picker, opened by tapping the bar");
 
   // A gameplay control must not be on screen over the window - a Fire tap is a
-  // space, and this window has a text field (M16.18a).
+  // space, and this window has a text field.
   assert.equal(await pip.page.locator('[data-touch="fire"]').isVisible(), false, "no Fire button over the picker");
   assert.equal(await colorButton.isVisible(), false, "and the title-only controls step aside too");
 
-  // The window opens on the default row at the TOP (e518478), so the pad route
-  // to Grey - the foot of the dark column, #aaaaaa - is one Down into the grid's
-  // top-left and seven more down the column. Up from the top row is a no-op,
-  // which is what this leg used to rely on when the default sat at the bottom
-  // (M19.2a).
+  // The window opens on the default row at the TOP, so the pad route to Grey -
+  // the foot of the dark column, #aaaaaa - is one Down into the grid's top-left
+  // and seven more down the column. Up from the top row is a no-op.
   for (let i = 0; i < 8; i += 1) {
     await pip.page.locator('[data-touch="down"]').tap();
     await sleep(pip, 80);

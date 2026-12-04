@@ -1,8 +1,9 @@
-// A join the server refuses (a full board, or a crowded start: M42.4) is
-// answered with one ownerless scroll, before any snapshot, and then the socket
-// is closed. Read as an ordinary close, that looked like a dropped connection:
-// the scroll never showed, the sidebar said "Connection error", and the
-// reconnect asked again about twice a second. joinRefusalFrom recognises the
+// A join the server refuses (a full board, or a crowded start) is answered
+// with one ownerless scroll, before any snapshot, and then the socket is
+// closed. Read as an ordinary close, that would look like a dropped
+// connection: the scroll never shown, the sidebar saying "Connection error",
+// and the reconnect asking again about twice a second. joinRefusalFrom
+// recognises the
 // refusal so the client can show it and stop.
 
 export type JoinRefusal = { title: string; lines: string[] };

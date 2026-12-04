@@ -1,6 +1,6 @@
 package zztgo
 
-// M38.2: the judge re-simulates a script and measures it with the live run's
+// The judge re-simulates a script and measures it with the live run's
 // own rule. The load-bearing test: a live run, projected to a script and
 // judged, measures exactly what the live row says.
 
@@ -131,7 +131,7 @@ func TestTheJudgeStopsAtTheCeiling(t *testing.T) {
 	if judgment.Met || judgment.StoppedAt != TASTickCeiling {
 		t.Fatalf("an idle full-ceiling script: %+v", judgment)
 	}
-	// The measurement M38.0's budget and M38.5's seek are sized by.
+	// The measurement the judging budget and the workbench's seek are sized by.
 	t.Logf("judging one full-ceiling (%d-tick) script took %v", TASTickCeiling, elapsed)
 
 	// One tick past the ceiling is not judged at all.

@@ -12,7 +12,7 @@ import (
 )
 
 // The ZWD preprocessor repairs model output before the compiler sees it, and
-// what it does to a given input is the contract (M40.3). This pins that
+// what it does to a given input is the contract. This pins that
 // contract, as an output hash plus the warnings, over two corpora:
 //
 //   - fixtures/zwd_preprocess/inputs: board sections the generation and repair

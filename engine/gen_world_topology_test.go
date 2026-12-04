@@ -1,7 +1,7 @@
 //go:build canary
 
-// Whole-world topology extractor (task M12.15d, phase "world-architecture
-// norms"). TestGenWorldTopology walks every untracked .ZZT world in the engine
+// Whole-world topology extractor, the source of the world-architecture
+// norms. TestGenWorldTopology walks every untracked .ZZT world in the engine
 // directory and writes ../llmworld/topology.json: one compact record per world
 // holding only architecture facts (board counts, edge-exit degrees, exit
 // reciprocity, passage and object density, connectivity).

@@ -1,17 +1,17 @@
 package zztgo
 
-// M38.4: submitting a TAS script. POST /api/challenge/<id>/assisted takes an
-// M38.1 script as its body. The gates run in this order:
+// Submitting a TAS script. POST /api/challenge/<id>/assisted takes a
+// TAS script as its body. The gates run in this order:
 //
-//  1. who: anyone may submit (M38.0.2). A signed-in account's pass is a durable
+//  1. who: anyone may submit. A signed-in account's pass is a durable
 //     assisted row; a guest's is a judged result and a replay link, no row.
 //  2. the byte ceiling, before the body is read whole.
 //  3. a per-submitter rate: the account, or for a guest the client address.
-//  4. the concurrent-judge semaphore (M38.0.3: two at once). A full one is a
+//  4. the concurrent-judge semaphore (two at once). A full one is a
 //     503 to try again, never a queue that grows without bound.
-//  5. admission (M38.1), then the judge (M38.2), off the request goroutine.
+//  5. admission, then the judge, off the request goroutine.
 //
-// A pass writes the server-authored recording, then the M38.3 row, and answers
+// A pass writes the server-authored recording, then the assisted row, and answers
 // with the rank and the replay id. A goal not met is a 422 naming the tick the
 // judge stopped at.
 
@@ -28,13 +28,13 @@ import (
 )
 
 const (
-	// tasJudgeLimit is M38.0's concurrent-judge budget.
+	// tasJudgeLimit is the concurrent-judge budget.
 	tasJudgeLimit = 2
 	// tasSubmitWindow and tasSubmitsPerWindow pace one submitter.
 	tasSubmitWindow     = time.Minute
 	tasSubmitsPerWindow = 6
 	// tasJudgeTimeout bounds one judgment. A full-ceiling script on Gem Dash
-	// takes about 80 ms (M38.2), so this is generous.
+	// takes about 80 ms, so this is generous.
 	tasJudgeTimeout = 30 * time.Second
 )
 
@@ -125,7 +125,7 @@ func (a *WebAPI) handleAssistedSubmit(w http.ResponseWriter, r *http.Request, ch
 }
 
 // assistedSubmitter is who is submitting (gate 1), as the rate keys them and
-// as the judged recording names them. The route and the workbench (M38.5)
+// as the judged recording names them. The route and the workbench
 // derive it the same way, from the request that opened them.
 type assistedSubmitter struct {
 	key      string
@@ -156,8 +156,8 @@ func assistedRefusal(status int, class, detail string) assistedOutcome {
 	return assistedOutcome{status: status, resp: AssistedSubmitResponse{Refusal: class, Reason: detail}}
 }
 
-// submitAssisted runs gates 2 to 5 and writes the result: M38.4's path, which
-// the route and the workbench's submit (M38.5) both take.
+// submitAssisted runs gates 2 to 5 and writes the result: the path
+// the route and the workbench's submit both take.
 func (s *WebSocketServer) submitAssisted(ctx context.Context, def ChallengeDefinition, who assistedSubmitter, body []byte) assistedOutcome {
 	// 2. The byte ceiling.
 	if len(body) > TASByteCeiling {

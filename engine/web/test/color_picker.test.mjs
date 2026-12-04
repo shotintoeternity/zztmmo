@@ -1,4 +1,4 @@
-// M19.2 - the color picker's rules, without a browser.
+// The color picker's rules, without a browser.
 //
 // The picker is pure (src/color_picker.ts), so everything that decides what a
 // player ends up wearing is testable here: what each row means, what the arrows
@@ -106,7 +106,7 @@ assert.equal(DOS_PICKS[1].name, "Dark Blue");
 
 // ---------------------------------------------------------------------------
 // The arrows reach every row, which is what makes the window work on a phone:
-// M16.18a's d-pad sends exactly these codes and nothing else.
+// the touch d-pad sends exactly these codes and nothing else.
 // ---------------------------------------------------------------------------
 {
   // Top to bottom: the vanilla default, the grid, the hex field.
@@ -251,7 +251,7 @@ assert.equal(DOS_PICKS[1].name, "Dark Blue");
 // and only the typed hex - the one color no attribute can express - needs the
 // tint. That cell is the real paint path: char 2 in 0x1F with a 24-bit
 // background over it, which is exactly what the board draws and exactly what
-// M19.1's tint gate accepts. A preview that could not be tinted would be a
+// the tint gate accepts. A preview that could not be tinted would be a
 // promise the game does not keep.
 // ---------------------------------------------------------------------------
 {
@@ -293,8 +293,8 @@ assert.equal(DOS_PICKS[1].name, "Dark Blue");
 }
 
 // ---------------------------------------------------------------------------
-// The window on screen: the M4.1 furniture, inside its own frame, naming every
-// color it offers.
+// The window on screen: the standard window furniture, inside its own frame,
+// naming every color it offers.
 // ---------------------------------------------------------------------------
 {
   const m = picker("#00aaaa");
@@ -309,7 +309,7 @@ assert.equal(DOS_PICKS[1].name, "Dark Blue");
   assert.match(text, /Default \(white on blue\)/, "so is the way back to the vanilla player");
   assert.match(text, /Esc cancels/, "and the window says how to leave it");
 
-  // Nothing may leave the window: the board keeps running underneath (the M1.3
+  // Nothing may leave the window: the board keeps running underneath (the
   // de-modal deviation), so a stray write is a hole punched in a live screen.
   for (const cell of cells) {
     assert.ok(cell.x >= 5, `"${cell.text}" starts left of the window frame`);

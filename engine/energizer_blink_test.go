@@ -12,15 +12,13 @@ import (
 	"nhooyr.io/websocket/wsjson"
 )
 
-// M16.8a, gap 1 - filed by M16.8's side-by-side harness (NOTES.md 2026-07-30):
-// ElementDefs[E_PLAYER].Character (elements.go ElementPlayerTick's
-// energizer-flash/steady-state toggle) was a package-level global, not
-// Engine-scoped, despite gamevars.go documenting ElementDefs as "immutable
-// after init" (M1.1) and M1.2's own DoD claiming interleaved Engines have "no
-// cross-talk". Two Engines ticking a player in the same process could stomp
-// each other's rendered glyph. Fixed by moving the toggle onto
-// Engine.PlayerCharacter (gamevars.go) and reading it from
-// TileToColorAndChar's E_PLAYER case (game.go) instead of the shared table.
+// ElementDefs is a package-level table shared by every Engine and immutable
+// after init, so the player's energizer-flash/steady-state glyph toggle
+// (elements.go ElementPlayerTick) cannot live in ElementDefs[E_PLAYER].Character
+// as it does in vanilla: two Engines ticking a player in the same process
+// would stomp each other's rendered glyph. The toggle is PlayerCharacter
+// (gamevars.go), which TileToColorAndChar's E_PLAYER case reads through
+// PlayerGlyph instead of the shared table.
 //
 // This interleaves two Engines - one with an energized player (glyph
 // alternates '\x01'/'\x02' every tick), one without (glyph must stay the
@@ -63,21 +61,19 @@ func TestEnergizerBlinkIsPerEngineNotSharedGlobal(t *testing.T) {
 	}
 }
 
-// M16.8a, gap 2 - filed by M16.8 while inventorying the protocol surface
-// (NOTES.md 2026-07-30): RoomManager.StepDiffs's TransferEvent case resolved
-// the traveler and queued the board transfer itself, but - unlike every
-// sibling case (SoundEvent, WalkClickEvent, ScrollEvent, the default branch) -
-// never appended anything to pendingPlayerEvents. So the wire "transfer"
-// ProtocolEvent (protocol.go's ProtocolEvents already converts a
-// TransferEvent; main.ts already has a `case "transfer":` waiting for it) was
-// dead code: never delivered to any client. Fixed by queuing the traveler's
-// own TransferEvent alongside the sound it already queues.
+// RoomManager.StepDiffs's TransferEvent case resolves the traveler and queues
+// the board transfer itself, and - like every sibling case (SoundEvent,
+// WalkClickEvent, ScrollEvent, the default branch) - must also append to
+// pendingPlayerEvents: it queues the traveler's own TransferEvent alongside
+// the sound. Without that the wire "transfer" ProtocolEvent (protocol.go's
+// ProtocolEvents converts a TransferEvent; main.ts has a `case "transfer":`
+// for it) would never be delivered to any client.
 //
 // Two players start on testEdgeWorld's board 1 ("West"); only "mover" walks
 // into the east edge. Asserts mover's arriving BoardChangeMessage carries a
 // "transfer" event naming board 2, and "stayer" - who never crosses - sees no
 // "transfer" event at all during the same window: traveler-only, not
-// room-wide, the same shape M7.4 already established for per-player sound.
+// room-wide, the same shape as per-player sound.
 func TestEnergizerBlinkTransferEventReachesOnlyTheTraveler(t *testing.T) {
 	world := testEdgeWorld(t)
 	server := NewWebSocketServer(world, 1)

@@ -165,13 +165,13 @@ type (
 		CurrentTick            int16
 		CurrentStatTicked      int16
 		TickTimeCounter        int16
-		// TimerTicks is the engine's virtual 18.2 Hz PIT counter (M16.3).
+		// TimerTicks is the engine's virtual 18.2 Hz PIT counter.
 		// Vanilla paces the per-board time limit through SoundHasTimeElapsed
 		// over the BIOS day clock (SOUNDS.PAS:167 - UseSystemTimeForElapsed
 		// is true on any machine with a working clock, and under the pinned
 		// Zeta oracle); headless there is no ISR, so GameStepWithInputs
 		// advances this by the ticks one game cycle consumes (2 at the
-		// pinned speed 4 - M16.2 timing model) and BoardTimeElapsed converts
+		// pinned speed 4) and BoardTimeElapsed converts
 		// ticks to clock hundredths. uint32, not vanilla's word: the word
 		// counter only feeds the no-clock fallback path, while the day clock
 		// this models does not wrap hourly (its minute wrap is the mod 6000
@@ -180,8 +180,8 @@ type (
 		TimerTicks       uint32
 		ForceDarknessOff bool
 		// EditorElements is InitElementsEditor's element-table override,
-		// relocated off the shared ElementDefs table and onto the Engine
-		// (M16.13a). Vanilla has one table per process, so ELEMENTS.PAS's
+		// held on the Engine rather than in the shared ElementDefs table.
+		// Vanilla has one table per process, so ELEMENTS.PAS's
 		// InitElementsEditor simply writes E_INVISIBLE's editing glyph into it;
 		// here ElementDefs is shared by every live room, and a room must keep
 		// drawing invisible walls the game way while somebody edits beside it.
@@ -203,7 +203,7 @@ type (
 		Screen              [80][25]struct{ Ch, Color byte }
 		Headless            bool
 		// LastIOError is where DisplayIOError puts the error it cannot show
-		// when Headless is set (M18.14): its text window ends in
+		// when Headless is set: its text window ends in
 		// TextWindowSelect, which waits on a keypress no headless process
 		// feeds. Observability, not simulation state - never serialized,
 		// hashed or snapshotted, and the interactive path never sets it.
@@ -286,7 +286,7 @@ type (
 	//
 	// StatId is the player who asked. Room events are broadcast to everyone on
 	// the board, so without it a quit prompt belongs to nobody: the client
-	// cannot tell whose modal to open (TASKS.md M4.3).
+	// cannot tell whose modal to open.
 	QuitPromptEvent struct {
 		StatId int16
 	}
@@ -324,8 +324,8 @@ type (
 	// SavePromptEvent is emitted when a player presses 'S'. The sim never
 	// blocks: it emits and returns. The caller shows the save prompt and feeds
 	// the filename back via Engine.SubmitSaveFilename. The terminal answers
-	// with a real modal prompt; the server currently refuses (empty name), see
-	// NOTES.md 2026-07-09 "save policy for a shared world" and TASKS.md M4.3a.
+	// with a real modal prompt; the server refuses (empty name), because a
+	// shared world is not saved to a name one player types.
 	SavePromptEvent struct {
 		StatId int16
 	}
@@ -361,7 +361,7 @@ type (
 	// frequency rather than a note index into SoundFreqTable. Its audibility is
 	// gated purely by whatever is already sounding (SoundIsPlaying), never by
 	// priority; the client models that the same way it already models a queued
-	// melody's own priority arbitration (M4.4's ZztSound).
+	// melody's own priority arbitration (ZztSound).
 	WalkClickEvent struct {
 		StatId int16
 		FreqHz uint16
@@ -408,14 +408,13 @@ type (
 		// ElementPlayerTick's flash between '\x01' and '\x02' while energized,
 		// and the steady '\x02' it settles back to otherwise.
 		//
-		// Vanilla kept one byte for it - ElementDefs[E_PLAYER].Character, which
-		// M1.1 documented as "immutable after init" and M16.8a corrected to
-		// Engine.PlayerCharacter after two Engines in one process stomped each
-		// other's glyph. One byte per Engine is still one byte too few: with two
-		// players in a room, ElementPlayerTick runs for both, and the
-		// unenergized player's branch forces the byte back to '\x02' every tick,
-		// so the energized player's square never shows '\x01' and the blink that
-		// announces invincibility silently disappears (M16.12a). It is
+		// Vanilla kept one byte for it - ElementDefs[E_PLAYER].Character. One
+		// byte per process is too few: two Engines in one process would stomp
+		// each other's glyph. One byte per Engine is still one byte too few: with
+		// two players in a room, ElementPlayerTick runs for both, and the
+		// unenergized player's branch would force the byte back to '\x02' every
+		// tick, so the energized player's square would never show '\x01' and the
+		// blink that announces invincibility would silently disappear. It is
 		// presentation state owned by one player, so it lives here beside
 		// TorchTicks and EnergizerTicks. Read it through PlayerGlyph(), which
 		// supplies the steady '\x02' for a state that has not ticked yet.
@@ -441,7 +440,7 @@ type (
 		MessageEnergizerNotShown    bool
 		// Paused replaces vanilla's Engine-wide GamePaused. Pausing must never
 		// freeze the room: a paused player's stat tick and input are skipped
-		// while everyone else keeps running (ANALYSIS.md §3i).
+		// while everyone else keeps running.
 		Paused bool
 		// SoundEnabled replaces the process-global sounds.go SoundEnabled, so
 		// one player muting does not silence every player in every room.
@@ -481,11 +480,12 @@ var (
 	// indexes it with a tile's raw element byte unchecked, so a world tile above
 	// 53 reads whatever memory follows the table. Community worlds carry such
 	// tiles: DOG! uses 61 and 69 as extra-colour text, and six others carry one
-	// stray 246 (M36.28). Here they panicked and dropped the room. Entries
+	// stray 246. With a table of only MAX_ELEMENT+1 entries they would panic
+	// and drop the room. Entries
 	// MAX_ELEMENT+1..255 keep InitElementDefs' blank defaults, which is the
 	// fork's choice, and what each default means against vanilla is:
-	//   - draw, observed: the real ZZT.EXE under the oracle (NOTES.md
-	//     2026-11-02, M36.28) read HasDrawProc as false and drew 246 and 61
+	//   - draw, observed: the real ZZT.EXE under the oracle
+	//     read HasDrawProc as false and drew 246 and 61
 	//     through BoardDrawTile's text branch, char = the tile's colour, attr =
 	//     byte(((e-E_TEXT_MIN)+1)*16+$F) (0x8F and 0xFF), steady across frames,
 	//     and played on normally beside them. The blank default reaches the
@@ -500,15 +500,15 @@ var (
 	ElementDefs [256]TElementDef
 )
 
-// elementDefsOnce builds ElementDefs exactly once per process (M16.17a).
+// elementDefsOnce builds ElementDefs exactly once per process.
 //
 // ElementDefs is one table shared by every live room and by every ZWD compile.
 // Vanilla's InitElementDefs BLANKS entries 0..MAX_ELEMENT - Name "", Cycle -1,
-// TickProc ElementDefaultTick - before repopulating them, and this fork used to
-// run that from a throwaway engine on each compile: a second compile reading
-// the table mid-rewrite failed with a nonsense `unknown element name "Empty"`
-// or panicked on a torn string, and a room ticking beside it read elements that
-// were momentarily not there. The table is a pure function of constants, so the
+// TickProc ElementDefaultTick - before repopulating them. If that ran again
+// on each compile, a second compile reading
+// the table mid-rewrite would fail with a nonsense `unknown element name "Empty"`
+// or panic on a torn string, and a room ticking beside it would read elements
+// that were momentarily not there. The table is a pure function of constants, so the
 // bytes are identical every time it is built; building it once makes every
 // later read a read of a table nobody writes.
 var elementDefsOnce sync.Once
@@ -521,7 +521,7 @@ func ensureElementDefs() { elementDefsOnce.Do(initElementDefsTable) }
 
 // The table is built at boot rather than by whoever happens to need it first,
 // so a process whose first act is to load a world from bytes and step it finds
-// tick procs rather than nils (M16.17a).
+// tick procs rather than nils.
 func init() { ensureElementDefs() }
 
 func NewEngine() *Engine {
@@ -529,8 +529,8 @@ func NewEngine() *Engine {
 		ActiveInput:        TcellInput{},
 		Players:            make(map[int16]*PlayerState),
 		ActingPlayerStatId: -1,
-		// Friendly fire is the default everywhere, engine template included
-		// (owner 2026-08-19). A deployment opts out with -friendly-fire=false;
+		// Friendly fire is the default everywhere, engine template included.
+		// A deployment opts out with -friendly-fire=false;
 		// nothing else, and no world file, gets a say.
 		FriendlyFire: true,
 	}
@@ -553,7 +553,7 @@ func (e *Engine) PlayerFor(statId int16) *PlayerState {
 }
 
 // PlayerGlyph is the character the player at statId is currently drawn with:
-// their own energizer-blink phase (M16.12a). A PlayerState that has not ticked
+// their own energizer-blink phase. A PlayerState that has not ticked
 // yet - or one restored from an account sidecar, which carries inventory rather
 // than presentation state - has a zero byte here and renders as the steady
 // '\x02' until ElementPlayerTick sets the phase.
@@ -595,10 +595,10 @@ func (e *Engine) SetReenterPoint(statId int16, x, y int16) {
 }
 
 // SpawnPlayer adds a player stat at the board's start square and returns its
-// id, or -1 if the board already holds MAX_STAT stats (M36.23). AddStat is a
-// silent no-op on a full board, so returning Board.StatCount regardless handed
-// the caller the board's last stat, usually an object, and the E_PLAYER tile
-// painted below then had no stat of its own.
+// id, or -1 if the board already holds MAX_STAT stats. AddStat is a
+// silent no-op on a full board, so returning Board.StatCount regardless would
+// hand the caller the board's last stat, usually an object, and the E_PLAYER
+// tile painted below would have no stat of its own.
 func (e *Engine) SpawnPlayer() int16 {
 	if e.Board.StatCount >= MAX_STAT {
 		return -1
@@ -775,13 +775,13 @@ const (
 	// Owner statId = stat.P1 - SHOT_SOURCE_PLAYER_BASE, valid when stat.P1 >= SHOT_SOURCE_PLAYER_BASE.
 	SHOT_SOURCE_PLAYER_BASE = 2
 	// SHOT_SOURCE_PLAYER_ORPHAN is the P1 of a player bullet whose owner has
-	// left the board (M36.10). It is still >= SHOT_SOURCE_PLAYER_BASE, so the
+	// left the board. It is still >= SHOT_SOURCE_PLAYER_BASE, so the
 	// bullet keeps behaving as a player's shot, but its owner id (253) is above
 	// any stat index (MAX_STAT is 150): it credits nobody, is nobody's
 	// self-shot, and counts against nobody's MaxShots.
 	SHOT_SOURCE_PLAYER_ORPHAN = 255
 
-	// Respawn timing and penalty constants (M2.4).
+	// Respawn timing and penalty constants.
 	RESPAWN_TICKS         = 30  // ticks before a dead player reappears (~3.3s at 110ms/tick)
 	RESPAWN_INVULN_TICKS  = 50  // post-respawn invulnerability ticks (reuses EnergizerTicks)
 	RESPAWN_SCORE_PENALTY = 100 // score lost on death (floored at 0)

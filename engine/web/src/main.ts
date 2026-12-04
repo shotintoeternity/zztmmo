@@ -399,7 +399,7 @@ type SnapshotMessage = {
    */
   challenge?: string;
   challengeRun?: string;
-  /** M38.7: on a replay's arrival snapshots, "assisted" for a judged TAS run. */
+  /** On a replay's arrival snapshots, "assisted" for a judged TAS run. */
   replayDivision?: string;
   /**
    * This frame is addressed to a WATCHER, not a player. It carries no
@@ -535,7 +535,7 @@ type AuthStatus = {
   id?: string;
   name?: string;
   email?: string;
-  // M37.10: the claimed username, and whether this server requires one.
+  // The claimed username, and whether this server requires one.
   username?: string;
   requireUsername?: boolean;
 };
@@ -777,7 +777,7 @@ let mode: Mode = "title";
 // into the room as a player.
 let watching = false;
 let replaying = false;
-// `workbench` is the TAS workbench intent (M38.6): a watcher's screen over a
+// `workbench` is the TAS workbench intent: a watcher's screen over a
 // session the server simulates, steered by ops rather than by input. Reset
 // wherever `replaying` is, so the next socket never opens as ?workbench=.
 let workbench = false;
@@ -788,7 +788,7 @@ let replayID = "";
 let replayTick = 0;
 let replayStartTick = 0;
 // The division the replay's run was measured for, from its arrival snapshot:
-// "assisted" for a judged TAS script, which the sidebar then says (M38.7).
+// "assisted" for a judged TAS script, which the sidebar then says.
 let replayDivision = "";
 let watchLive = false;
 let watchLiveEntries: WatchLiveLineupEntry[] = [];
@@ -1000,7 +1000,7 @@ function feedView3D() {
 // the roster or the screen changes; consulted by drawScreen after the overlay.
 const playerTints = new Map<number, string>();
 let authStatus: AuthStatus = { enabled: false, authenticated: false };
-// M37.8: the latest /api/auth/me read, so the launch prompt can wait for it
+// The latest /api/auth/me read, so the launch prompt can wait for it
 // without starting a second one.
 let authStatusReady: Promise<void> = Promise.resolve();
 // The signed-in player's account-wide preferences, or null for a guest,
@@ -1020,9 +1020,9 @@ let worldPickerShelves: WorldShelf[] = [];
 let occupancyTimer = 0;
 
 // While a modal is up, gameplay keys are swallowed (handleModalKey is the only
-// consumer). The simulation does NOT pause behind it (M1.3 deviation), so
-// the board keeps updating underneath and the modal is painted as an overlay
-// rather than by saving/restoring cells.
+// consumer). The simulation does NOT pause behind it (a deviation from
+// vanilla), so the board keeps updating underneath and the modal is painted as
+// an overlay rather than by saving/restoring cells.
 let modal: Modal | null = null;
 let bindingCaptureAction: KeyAction | "" = "";
 const mobileTextInput = new MobileTextInputBridge(document);
@@ -1084,13 +1084,13 @@ function promptNicknameOnLaunch() {
     return;
   }
   hasPromptedNameOnLaunch = true;
-  // M37.10: a signed-in player who already has a username is never shown the
+  // A signed-in player who already has a username is never shown the
   // box, not even for a frame. /api/auth/me is a local read, so it is waited
   // for, but only briefly: a slow answer still gets the box at once.
   void Promise.race([authStatusReady, new Promise((resolve) => window.setTimeout(resolve, 1500))]).then(() => openLaunchBox());
 }
 
-// problem is the line a second try shows: M37.11's "that name is taken".
+// problem is the line a second try shows: "that name is taken".
 function openLaunchBox(buffer = "", problem = "") {
   if (authStatus.authenticated && authStatus.requireUsername && authStatus.username) {
     nickname = authStatus.username;
@@ -1121,7 +1121,7 @@ function openLaunchBox(buffer = "", problem = "") {
     y: POPUP_Y_CENTERED,
   };
   openModal(prompt);
-  // M37.8: sign-in is offered in the same box, never in front of it. Typing a
+  // Sign-in is offered in the same box, never in front of it. Typing a
   // name and pressing Enter is the whole path for a guest; a server with sign-in
   // adds one quiet line under the field, and Tab (or the phone bar's Google
   // button) takes it. If /api/auth/me was slow the box opened without it, and
@@ -1129,7 +1129,7 @@ function openLaunchBox(buffer = "", problem = "") {
   void authStatusReady.then(() => offerLaunchSignIn(prompt));
 }
 
-// M37.11: a guest may not take a signed-in player's username. The server
+// A guest may not take a signed-in player's username. The server
 // refuses such a join anyway; asking first lets the box say so and stay open.
 const RESERVED_NAME_TEXT = "That name belongs to a signed-in player. Try another.";
 
@@ -1154,7 +1154,7 @@ function offerLaunchSignIn(prompt: Modal) {
     return;
   }
   if (authStatus.authenticated && authStatus.requireUsername) {
-    // M37.10: a signed-in player is known by their username. With one, the
+    // A signed-in player is known by their username. With one, the
     // box has nothing to ask; without one, it asks for one.
     if (authStatus.username) {
       closeModal();
@@ -1179,7 +1179,7 @@ function offerLaunchSignIn(prompt: Modal) {
 const USERNAME_PROMPT = "Choose a username and press Enter.";
 const USERNAME_RULE = "3 to 16 letters, digits or _. Everyone sees it.";
 
-// askForUsername turns the launch box into the username box (M37.10). Enter
+// askForUsername turns the launch box into the username box. Enter
 // claims the name; the server says whether it is free. Escape signs out and
 // puts the guest box back, so nobody is stuck here.
 function askForUsername(prompt: Modal, hint: string) {
@@ -1608,7 +1608,7 @@ function authDisplayName(): string {
   if (!authStatus.authenticated) {
     return "";
   }
-  // M37.10: the username first, as everyone else sees this player.
+  // The username first, as everyone else sees this player.
   return authStatus.username || authStatus.name || authStatus.email || "";
 }
 
@@ -1986,7 +1986,7 @@ function showWorldEntries(worlds: WorldSearchEntry[]) {
     shelves: worldPickerShelves,
     onSelect: (entry) => void selectWorldEntry(entry),
     onQuery: (query) => scheduleMuseumSearch(query, worlds),
-    // M37.7: favorites live on an account, so a server without sign-in does not
+    // Favorites live on an account, so a server without sign-in does not
     // offer the key at all (Tab is then ignored, as on an empty list).
     onFavorite: authStatus.enabled || authStatus.authenticated ? (entry, favorite) => toggleWorldFavorite(entry, favorite) : undefined,
   });
@@ -2449,14 +2449,13 @@ function refuseJoin(refused: JoinRefusal) {
   openWindow(refused.title, refused.lines, false);
 }
 
-// The play socket is opened while the title screen shows (M42.8), so pressing
+// The play socket is opened while the title screen shows, so pressing
 // P costs one network round trip, the join, rather than four: TCP, TLS and the
-// upgrade took about 0.8 s for a player far from the server. The server waits
+// upgrade take about 0.8 s for a player far from the server. The server waits
 // for a socket's first message without a deadline, and a socket that has sent
 // nothing is nobody: no player, no stat, nothing in a room's count. connect()
 // adopts it only if it is for the address connect() would open itself and is
-// still connecting or open; otherwise it is closed and a fresh one opened, as
-// before.
+// still connecting or open; otherwise it is closed and a fresh one opened.
 let prewarmedSocket: WebSocket | null = null;
 let prewarmedURL = "";
 
@@ -3274,7 +3273,7 @@ function syncTouchControls() {
   // The 3D state rides along so the ☰ menu offers the 3D rows only
   // while the 3D view is on, labelled for what a tap does now.
   const board3d = view3dOn() && view3d !== null;
-  // M39.2: the editor's state rides along too. Its sidebar pickers are not
+  // The editor's state rides along too. Its sidebar pickers are not
   // windows, so the menu needs to know when one is reading keys of its own.
   touchControls?.setMode(modal ? (modal.kind === "yesno" ? "prompt" : "modal") : mode, {
     view3d: board3d,
@@ -3635,7 +3634,7 @@ function openBlockWindow() {
       const choices = [
         { label: "View profile", action: "profile", confirm: "" },
         { label: "Private message", action: "pm", confirm: "" },
-        // M37.7: following lives on an account, so it is not offered on a
+        // Following lives on an account, so it is not offered on a
         // server without sign-in.
         ...(candidate.here && (authStatus.enabled || authStatus.authenticated) ? [{ label: followVerb, action: candidate.followed ? "unfollow" : "follow", confirm: `${followVerb} ${candidate.name}? ` }] : []),
         ...(isOperator ? [] : [{ label: blockVerb, action: candidate.blocked ? "unblock" : "block", confirm: `${blockVerb} ${candidate.name}? ` }]),
@@ -3978,7 +3977,7 @@ function startChallengeRun() {
 }
 
 // ---------------------------------------------------------------------------
-// The TAS workbench (M38.6)
+// The TAS workbench
 //
 // A watcher's screen over a session the server simulates. The landing is
 // fetched again on the way in, because "Import my run" offers the signed-in
@@ -4284,7 +4283,7 @@ function openAccountMenu() {
   const favorite = accountPrefs?.favoriteWorlds.includes(worldName) === true;
   const entries = [favorite ? "Unfavorite this world" : "Favorite this world", "Edit profile", "Comfort settings", sharing ? "Hide my location" : "Share my location", "Export my data", "Delete my account", "Sign out"];
   openSelectList("Account", entries, (entry) => {
-    // M37.3: the server answers with an attachment, so the browser saves the
+    // The server answers with an attachment, so the browser saves the
     // file and this page stays where it is.
     if (entry === "Export my data") {
       window.location.href = "/api/account/export";
@@ -4385,7 +4384,7 @@ function openComfortMenu() {
   }, authStatus.authenticated ? [] : ["  Guest settings stay in this browser."]);
 }
 
-// M37.3a: deleting the account, confirmed by typing its username, which the
+// Deleting the account, confirmed by typing its username, which the
 // server checks. Done, the page starts again as a guest's first screen.
 function openDeleteAccount() {
   openPopupEntry("Type your username to delete your account:", (typed) => {
@@ -5408,11 +5407,11 @@ function handleKeyDown(event: KeyboardEvent) {
     return;
   }
 
-  // 'L' lists the people you could stop hearing. Handled here, like 'C',
-  // so it never reaches the engine's key switch - and 'L' specifically because
-  // it is the one letter this decision could take: W/A/D are inert by an
-  // explicit decision the M16.10 vocabulary asserts (input.play-wasd-removed),
-  // and every other letter on the sidebar is vanilla's.
+  // 'L' lists the people you could stop hearing. Handled here, like 'C', so it
+  // never reaches the engine's key switch - and 'L' specifically because it is
+  // the one letter this decision could take: W/A/D are inert by an explicit
+  // decision the browser-controls suite asserts (input.play-wasd-removed), and
+  // every other letter on the sidebar is vanilla's.
   if (event.code === "KeyL") {
     event.preventDefault();
     stopHeldInput();

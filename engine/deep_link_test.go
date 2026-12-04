@@ -1,16 +1,16 @@
 package zztgo
 
-// M20.1 - the one server-side claim the deep link makes.
+// The one server-side claim the deep link makes.
 //
 // The client round-trips window.location.pathname through the OAuth start
 // endpoint (main.ts handleTitleKey's "login" case), so signing in from a
-// deep-linked title screen now sends a `/play/<world>` return path where it used
-// to send `/`. That path travels inside the signed state cookie and comes back
+// deep-linked title screen sends a `/play/<world>` return path rather than
+// `/`. That path travels inside the signed state cookie and comes back
 // out of HandleCallback's redirect, and nothing else in the tree asserts it
 // survives - TestGoogleOAuthCallbackSetsSignedSession checks the session
 // cookie, not where the callback sends the browser.
 //
-// The rest of M20.1 is client-side and is proved in the browser
+// The rest of the deep link is client-side and is proved in the browser
 // (TestDeepLinkJourney) and under Node (web/test/deep_link.test.mjs).
 
 import (

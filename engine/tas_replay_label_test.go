@@ -1,6 +1,6 @@
 package zztgo
 
-// M38.7: an assisted run says so where it is watched. The judge's recording
+// An assisted run says so where it is watched. The judge's recording
 // carries the division in its header, and a replay of it says so on its
 // arrival snapshot; a live run's says nothing.
 

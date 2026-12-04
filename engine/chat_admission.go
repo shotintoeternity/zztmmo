@@ -1,6 +1,6 @@
 package zztgo
 
-// Chat admission (M16.16a): every chat message is normalized and rate-limited
+// Chat admission: every chat message is normalized and rate-limited
 // before it is persisted or broadcast. Refusals create no chat record and no
 // broadcast. All state here is server-side presentation/service state - it
 // never touches the simulation or the replay hash.
@@ -22,7 +22,7 @@ const (
 
 // admitChatText normalizes raw client text to at most chatMaxTextBytes
 // printable CP437 bytes, or refuses it (ok=false) if nothing printable
-// survives. It is encodeTypedCP437 (M37.5): printable ASCII passes through,
+// survives. It is encodeTypedCP437: printable ASCII passes through,
 // common typographic punctuation folds to its ASCII equivalent, a character
 // with a CP437 form (é, ñ, £...) becomes that byte, and control or unmappable
 // runes are dropped. The client renders chat with charCodeAt()&0xff against

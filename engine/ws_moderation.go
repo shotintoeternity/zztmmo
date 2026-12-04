@@ -72,7 +72,7 @@ func (s *WebSocketServer) locatePlayer(playerID PlayerID) (moderationTarget, boo
 }
 
 // isOperator is the whole of operator status: an account on the allowlist the
-// deployment configured (M21.2). A guest has no account and can never match, and
+// deployment configured. A guest has no account and can never match, and
 // an unset or empty allowlist matches nobody - the check fails closed, so a
 // misconfigured server has no moderators rather than any.
 func (s *WebSocketServer) isOperator(accountID string) bool {
@@ -117,7 +117,7 @@ func (s *WebSocketServer) tellPlayer(ctx context.Context, client *webSocketClien
 // endConnection closes a moderated player's socket after giving the notice a
 // bounded chance to reach them, and does the waiting on its own goroutine: the
 // caller is another player's read loop, and no player's connection may be made to
-// wait on another player's browser (M16.14e).
+// wait on another player's browser.
 //
 // Nothing here removes the player from their room. Closing the socket ends its
 // read loop, which runs handleReadLoopExit - the same teardown a closed tab runs,
@@ -265,7 +265,7 @@ func (s *WebSocketServer) submitModeration(ctx context.Context, client *webSocke
 			// The honest limit, stated where it is felt rather than discovered
 			// later: a guest has no durable identity to refuse, so the strongest
 			// action available against one is a kick, and the operator is told
-			// that in the same breath (M21.2's spec says to ship this and say so).
+			// that in the same breath.
 			s.tellPlayer(ctx, target.client, ModerationActionKick,
 				"A moderator has removed you from the game.", true)
 			s.endConnection(target.client)

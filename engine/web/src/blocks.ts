@@ -1,4 +1,4 @@
-// blocks.ts - who this player can stop hearing, and what the rows say (M21.1).
+// blocks.ts - who this player can stop hearing, and what the rows say.
 //
 // Pure logic, free of the DOM and of module state (the preferences.ts /
 // deep_link.ts shape): main.ts owns the window, the keys and the socket. The
@@ -119,7 +119,7 @@ export function blockRowLabel(candidate: BlockCandidate): string {
 
 /**
  * mergeServerBlocks folds the join snapshot's `blockedPlayers` into this
- * client's mirror (M21.4).
+ * client's mirror.
  *
  * It only ever ADDS. The server's list is scoped to the players this client can
  * currently see, so an id missing from it means "not in your roster", not "not

@@ -7,15 +7,15 @@ import (
 )
 
 // StateHash is the replay safety net: a deterministic FNV-1a digest of the
-// simulation state M0 made headless. TStat's unknown pointer fields are
+// headless simulation state. TStat's unknown pointer fields are
 // deliberately excluded because pointer addresses are runtime artifacts, not
 // serialized game state.
 //
-// It reads the engine and writes nothing (M36.26e). It used to copy
-// Players[0]'s inventory into World.Info before hashing it, which both mutated
-// the world as a side effect of looking at it and left every other player's
-// inventory out of the hash: a regression in player 2's ammo, keys or respawn
-// passed every replay fixture. Every player is now hashed by hashPlayers.
+// It reads the engine and writes nothing. Copying Players[0]'s inventory into
+// World.Info before hashing would both mutate the world as a side effect of
+// looking at it and leave every other player's inventory out of the hash, so
+// a regression in player 2's ammo, keys or respawn would pass every replay
+// fixture. Every player is hashed by hashPlayers.
 func StateHash(e *Engine) uint64 {
 	h := fnv.New64a()
 

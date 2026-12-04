@@ -13,8 +13,8 @@ import (
 )
 
 // TestOneSocketBrowserJourney runs web/test/socket_journey.test.mjs: a
-// double P and a P during the title fetch each leave one socket and one player
-// (M36.24). The stacked-sampler half rides on the challenge journey.
+// double P and a P during the title fetch each leave one socket and one player.
+// The stacked-sampler half rides on the challenge journey.
 func TestOneSocketBrowserJourney(t *testing.T) {
 	goldensParallel(t)
 	goldensRequireBrowserHarness(t)

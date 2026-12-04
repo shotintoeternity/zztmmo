@@ -9,9 +9,9 @@ import (
 	"time"
 )
 
-// M36.27e: a dialogue line that already fits is the author's exact bytes.
-// Reflowing it through strings.Fields collapsed its spaces, so ASCII art in a
-// scroll compiled flat, silently.
+// A dialogue line that already fits is the author's exact bytes.
+// Reflowing it through strings.Fields would collapse its spaces, so ASCII art
+// in a scroll would compile flat, silently.
 func TestZWDKeepsLinesThatAlreadyFit(t *testing.T) {
 	art := []string{
 		"   /\\_/\\",
@@ -88,10 +88,10 @@ func zwdLineWrapFirstProgram(t *testing.T, src string) string {
 	return ""
 }
 
-// M36.27e: decompile -> compile keeps an object's program byte for byte when
-// its lines are indented. The decompiler wrote them at column 0 under an
-// indented `oop`, and the parser strips that indent, so four leading spaces
-// were lost on the way back in, silently.
+// Decompile -> compile keeps an object's program byte for byte when
+// its lines are indented. The parser strips the indent of an indented `oop`,
+// so a decompiler that wrote the lines at column 0 under it would lose four
+// leading spaces on the way back in, silently.
 func TestZwdLineWrapDecompiledProgramKeepsIndentation(t *testing.T) {
 	program := strings.Join([]string{"@cat", "    Indented  dialogue", "  two", "#end", ""}, "\r")
 	world := zwdLineWrapWorldWithProgram(t, program)
@@ -104,9 +104,9 @@ func TestZwdLineWrapDecompiledProgramKeepsIndentation(t *testing.T) {
 	}
 }
 
-// M36.27e: a program line reading "end" closes a ZWD oop block wherever it is
-// indented, so it cannot be written. The decompiler now refuses it by name;
-// it used to emit the source and fail later on an unrelated-looking parse.
+// A program line reading "end" closes a ZWD oop block wherever it is
+// indented, so it cannot be written. The decompiler refuses it by name rather
+// than emit a source that fails later on an unrelated-looking parse.
 func TestDecompileRefusesAProgramLineReadingEnd(t *testing.T) {
 	program := strings.Join([]string{"@cat", "  end", "#end", ""}, "\r")
 	world := zwdLineWrapWorldWithProgram(t, program)
@@ -125,9 +125,9 @@ func TestDecompileRefusesAProgramLineReadingEnd(t *testing.T) {
 	}
 }
 
-// M36.27e: the compiler refuses what it would otherwise drop. A board message
-// over the 58 bytes the board info stores was cut silently by StoreString, and
-// a legend `to "BOARD"` naming no board compiled as if it were fine.
+// The compiler refuses what it would otherwise drop. A board message
+// over the 58 bytes the board info stores would be cut silently by StoreString,
+// and a legend `to "BOARD"` naming no board would compile as if it were fine.
 func TestZwdLineWrapZWDRefusesWhatItWouldTruncateOrIgnore(t *testing.T) {
 	withMessage := func(msg string) string {
 		return strings.Replace(zwdOneRoomExample, "  time-limit 0\n", "  time-limit 0\n  message \""+msg+"\"\n", 1)
@@ -149,9 +149,10 @@ func TestZwdLineWrapZWDRefusesWhatItWouldTruncateOrIgnore(t *testing.T) {
 	}
 }
 
-// M36.27e: decompile keeps a turning conveyor's stat. Conveyors may carry a
-// stat (elementMayHaveStat) and turn only when they do, but the decompiler
-// asked elementNeedsStat and dropped it, so the recompiled conveyor froze.
+// Decompile keeps a turning conveyor's stat. Conveyors may carry a
+// stat (elementMayHaveStat) and turn only when they do. A decompiler that
+// asked elementNeedsStat would drop it, and the recompiled conveyor would
+// freeze.
 func TestZwdLineWrapDecompileKeepsConveyorStats(t *testing.T) {
 	world, err := CompileZWDWorld(zwdOneRoomExample)
 	if err != nil {
@@ -182,9 +183,9 @@ func TestZwdLineWrapDecompileKeepsConveyorStats(t *testing.T) {
 	}
 }
 
-// M36.27e: two boards with one name both stay reachable. The compiler binds a
-// name to its first board, so a link to the second came back pointing at the
-// first after decompile -> compile.
+// Two boards with one name both stay reachable. The compiler binds a
+// name to its first board, so a link to the second written by name alone
+// would come back pointing at the first after decompile -> compile.
 func TestZwdLineWrapDecompileKeepsLinksToDuplicateBoardNames(t *testing.T) {
 	world, err := CompileZWDWorld(zwdTwoRoomsExample)
 	if err != nil {
@@ -224,9 +225,9 @@ func TestZwdLineWrapDecompileKeepsLinksToDuplicateBoardNames(t *testing.T) {
 	}
 }
 
-// M36.27: postcards are paced per player, not per proxy. Behind Caddy every
-// request arrives from 127.0.0.1, so a key taken from RemoteAddr made the
-// per-client limit one global limit any single visitor could exhaust.
+// Postcards are paced per player, not per proxy. Behind Caddy every
+// request arrives from 127.0.0.1, so a key taken from RemoteAddr would make
+// the per-client limit one global limit any single visitor could exhaust.
 func TestZwdLineWrapPostcardLimitIsPerPlayerBehindTheProxy(t *testing.T) {
 	req := func(remote, forwarded string) *http.Request {
 		r := httptest.NewRequest(http.MethodGet, "/api/replay/postcard.gif", nil)
@@ -247,9 +248,9 @@ func TestZwdLineWrapPostcardLimitIsPerPlayerBehindTheProxy(t *testing.T) {
 	}
 }
 
-// M36.27: neither the postcard limiter nor the postcard cache grows without
-// bound. The limiter kept a slice for every client it ever saw; the cache kept
-// a GIF for every distinct (id, start, ticks, board) ever requested.
+// Neither the postcard limiter nor the postcard cache grows without
+// bound: not a slice for every client the limiter ever saw, nor a GIF for
+// every distinct (id, start, ticks, board) ever requested.
 func TestZwdLineWrapPostcardStateIsBounded(t *testing.T) {
 	var l postcardRateLimiter
 	start := time.Unix(0, 0)
@@ -312,10 +313,10 @@ func (db *zwdLineWrapRacingDB) UpdateAccountPreferences(accountID string, change
 	return db.MemChatDatabase.UpdateAccountPreferences(accountID, change)
 }
 
-// M36.27: a preferences write changes its own field of the stored document and
-// nothing else. Persisting a block read the whole document, set
-// BlockedAccounts, and wrote the whole document back, so a colour chosen in
-// between was lost.
+// A preferences write changes its own field of the stored document and
+// nothing else. If persisting a block read the whole document, set
+// BlockedAccounts, and wrote the whole document back, a colour chosen in
+// between would be lost.
 func TestZwdLineWrapPreferenceWritesDoNotLoseAConcurrentChange(t *testing.T) {
 	const account = "google:ada"
 	db := &zwdLineWrapRacingDB{MemChatDatabase: NewMemChatDatabase(), account: account}

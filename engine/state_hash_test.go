@@ -2,7 +2,7 @@ package zztgo
 
 import "testing"
 
-// M36.26e: StateHash, the replay safety net, covers every player in a room,
+// StateHash, the replay safety net, covers every player in a room,
 // not just stat 0's, and hashing reads the engine without writing it.
 
 // stateHashTwoPlayerRoom joins two players to board 1 of a fresh TOWN and returns

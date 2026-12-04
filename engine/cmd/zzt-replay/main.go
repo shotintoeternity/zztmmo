@@ -1,6 +1,6 @@
 // Command zzt-replay reconstructs a recorded multiplayer session and replays it
-// headless through the same RoomManager entry points the live server used
-// (M14.2). Because the simulation is deterministic, the replay reproduces every
+// headless through the same RoomManager entry points the live server used.
+// Because the simulation is deterministic, the replay reproduces every
 // room's state exactly; the tool prints per-room StateHash at checkpoints so a
 // recording can be verified against the run that produced it.
 package main

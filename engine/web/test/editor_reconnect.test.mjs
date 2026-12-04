@@ -1,12 +1,12 @@
-// M16.14f - the editor socket reconnects, in a real browser.
+// The editor socket reconnects, in a real browser.
 //
 // Driven by engine/editor_reconnect_test.go (TestBrowserEditorReconnectsAfterItsSocketIsClosed), which hosts the EDIT world (fixtures/editor.zwd) on the
 // production server objects.
 //
 // The drop is REAL: /control/editor/drop closes the editor socket from the
 // server with no close handshake and no editorExit, which is what a blip, a
-// server restart or a closed lid look like to the page. Before M16.14f that
-// landed the author on the title screen of the world they were editing.
+// server restart or a closed lid look like to the page. Without a reconnect
+// that lands the author on the title screen of the world they were editing.
 //
 // The recovery is asserted in three independent ways, because a page that
 // simply froze would satisfy any one of them alone:
@@ -63,7 +63,7 @@ function note(text) {
   console.log(`  · ${text}`);
 }
 
-// keysPressedDuringRecovery is the DoD's "without the player touching
+// keysPressedDuringRecovery is "without the player touching
 // anything", counted rather than asserted by inspection: every keystroke goes
 // through pressKey, and the window between the drop and the repaint is the one
 // place where the count must not move.
@@ -125,7 +125,7 @@ function sessionTile(board, x, y) {
 }
 
 // ---------------------------------------------------------------------------
-// The editor sidebar, read from the canvas (the same probes M16.13 uses)
+// The editor sidebar, read from the canvas (the same probes editor_solo.test.mjs uses)
 // ---------------------------------------------------------------------------
 
 const isEditorChrome = (cells) => textAt(cells, 62, 1, 15) === "  ZZT Editor   ";
@@ -145,7 +145,7 @@ function cursorAt(cells, x, y) {
 const WINDOW_CURSOR_ROW = 13;
 const windowCursorLine = (cells) => textAt(cells, 14, WINDOW_CURSOR_ROW, 37).trimEnd();
 
-/** Walk a select list to `label` and press Enter (M16.13's helper). */
+/** Walk a select list to `label` and press Enter. */
 async function pickFromList(page, label, describe) {
   let cells = await readGrid(page);
   for (let i = 0; i < 40; i += 1) {

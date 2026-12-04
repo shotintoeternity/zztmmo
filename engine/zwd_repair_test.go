@@ -18,7 +18,7 @@ func zwdRowWith(glyph byte) string {
 // TestZWDBucket1ProceduralRepair feeds one broken single-board world per
 // bucket-1 error class to CompileZWDWithRepair and asserts it compiles and
 // validates after purely procedural repair (no LLM), emitting an audit
-// diagnostic. This is the M12.16 dispatch-table proof.
+// diagnostic. This is the proof of the repair dispatch table.
 func TestZWDBucket1ProceduralRepair(t *testing.T) {
 	base := zwdOneRoomExample
 	cases := []struct {

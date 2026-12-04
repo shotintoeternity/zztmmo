@@ -12,25 +12,19 @@ import (
 
 // The golden is the PICTURE, not the file.
 //
-// This used to hash the PNG's bytes, which made it a test of Go's image/png
-// encoder as much as of this renderer. That encoder's compression choices are
-// not part of Go's compatibility promise, and they changed between 1.26 and
-// 1.27: on 2026-09-08 the same TOWN title screen encoded to
-// 4746ad6f9276c665... under go1.26.7, which CI pins, and to
-// b8c216f1dae48642... under go1.27.1. So CI was green while everyone
-// developing on a current Go saw a red suite -- which is how a team learns to
-// ignore red.
+// Hashing the PNG's bytes would make this a test of Go's image/png encoder as
+// much as of this renderer. That encoder's compression choices are not part of
+// Go's compatibility promise, and they changed between 1.26 and 1.27: the same
+// TOWN title screen encodes to 4746ad6f9276c665... under go1.26.7 and to
+// b8c216f1dae48642... under go1.27.1. A byte hash would be green on one
+// toolchain and red on the other.
 //
-// Both decode to the same 480x350 pixels, checked under both toolchains before
-// this was written down. So the fixture below is the hash of the decoded image
-// rather than of the file, which is what the test was always trying to say:
-// this world, drawn by this renderer, looks like this. Nothing about the
-// rendering changed, and no golden was re-recorded to make a failure go away --
-// the picture is the same picture it has always been.
+// Both decode to the same 480x350 pixels. So the fixture below is the hash of
+// the decoded image rather than of the file, which says what the test means:
+// this world, drawn by this renderer, looks like this.
 func TestTownTitleGolden(t *testing.T) {
 	// Read the committed fixture (byte-identical to any engine-dir copy), not an
-	// untracked world, so the golden runs and fails closed in a clean clone
-	// (task M16.1).
+	// untracked world, so the golden runs and fails closed in a clean clone.
 	world := filepath.Join("..", "..", "..", "fixtures", "TOWN.ZZT")
 	if _, err := os.Stat(world); err != nil {
 		t.Fatalf("required fixture %s is missing: %v (it is committed; do not skip past it)", world, err)
@@ -76,7 +70,7 @@ func TestTownTitleGolden(t *testing.T) {
 	}
 }
 
-// M36.27c: a board the world does not have is an error, not a picture of some
+// A board the world does not have is an error, not a picture of some
 // other board, and int16 wraparound cannot smuggle one in.
 func TestShotRefusesABoardTheWorldDoesNotHave(t *testing.T) {
 	world := filepath.Join("..", "..", "..", "fixtures", "TOWN.ZZT")

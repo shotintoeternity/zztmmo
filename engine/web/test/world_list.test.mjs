@@ -15,8 +15,8 @@ const reply = (body, { ok = true, status = 200 } = {}) => async () => ({ ok, sta
   assert.deepEqual(got.shelves, [{ id: "new", title: "New", worlds: ["CAVES"] }]);
 }
 
-// M40.6: a refusal with a JSON body is not an empty world list. Before, a 503
-// carrying {"error": ...} became "There are no ZZT worlds."
+// A refusal with a JSON body is not an empty world list: a 503
+// carrying {"error": ...} must not become "There are no ZZT worlds."
 await assert.rejects(fetchWorldList(reply({ error: "unavailable" }, { ok: false, status: 503 })), /503/);
 
 // A network failure still rejects, as it always did.

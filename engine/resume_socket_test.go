@@ -1,22 +1,22 @@
 package zztgo
 
-// M18.17 - a resume does not wait on the socket it displaces.
+// A resume does not wait on the socket it displaces.
 //
 // Two paths supersede a connection and close the one they took over from: the
-// game resume (M13.2's newest-wins, websocket_server.go) and the editor's
-// re-enter (M16.14f). Both used to close it GRACEFULLY, and a graceful close
+// game resume (newest wins, websocket_server.go) and the editor's
+// re-enter. Neither may close it GRACEFULLY: a graceful close
 // does not return until the peer answers with a close frame of its own or
 // nhooyr's five-second timeout expires. The displaced socket is precisely the
 // one least likely to answer - a browser that has already lost the network, or
 // a tab nobody is reading - and both closes sit on the RESUMING connection's
-// own join path, before its snapshot is written. So a returning player paid up
-// to five seconds of blank screen for the drop that brought them back.
+// own join path, before its snapshot is written. A graceful close there would
+// cost a returning player up to five seconds of blank screen.
 //
 // These tests time the join rather than read the code, which is the point: the
 // stall is invisible in the source (the close is one line and correctly outside
-// inst.mu) and obvious on a stopwatch. Pre-fix both measured ~5.0s; the
-// threshold is two seconds, wide on both sides so nothing here is a load-
-// sensitive assertion.
+// inst.mu) and obvious on a stopwatch. A graceful close measures ~5.0s on both
+// paths; the threshold is two seconds, wide on both sides so nothing here is a
+// load-sensitive assertion.
 //
 // The displaced connection deliberately has no reader. That is what makes it a
 // real displaced socket instead of a cooperative one: nhooyr answers a close
@@ -32,10 +32,11 @@ import (
 	"nhooyr.io/websocket/wsjson"
 )
 
-// resumeSocketResumeBudget is the wall-clock a displacing join is allowed. The failure
-// it guards against costs five seconds, and the fix costs microseconds, so any
-// value in between reads the same; two seconds is far enough from both that
-// neither a slow machine nor a -race run can move the verdict.
+// resumeSocketResumeBudget is the wall-clock a displacing join is allowed. The
+// failure it guards against costs five seconds, and an abrupt close costs
+// microseconds, so any value in between reads the same; two seconds is far
+// enough from both that neither a slow machine nor a -race run can move the
+// verdict.
 const resumeSocketResumeBudget = 2 * time.Second
 
 func TestGameResumeDoesNotWaitOnTheSocketItDisplaces(t *testing.T) {

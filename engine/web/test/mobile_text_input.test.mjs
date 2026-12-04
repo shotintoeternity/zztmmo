@@ -125,7 +125,7 @@ chatInput.dispatch("input", { inputType: "insertText", data: "hello from touch" 
 chatInput.dispatch("input", { inputType: "insertLineBreak", data: "\n" });
 assert.equal(chat.submitted, "hello from touch");
 
-// M17.6: the iOS soft-keyboard Return does not mutate a single-line <input>, so
+// The iOS soft-keyboard Return does not mutate a single-line <input>, so
 // no `input` event fires - only `beforeinput` reports the line break. The bridge
 // must route it to the same submit path desktop Enter uses, or the name popup /
 // editor prompts can never be submitted from the on-screen keyboard.
@@ -146,7 +146,7 @@ const enterEvent = enterInput.dispatch("beforeinput", { inputType: "insertLineBr
 assert.equal(enterEntry.submitted, "Zoe");
 assert.equal(enterEvent.defaultPrevented, true);
 
-// M17.7: other soft keyboards report Return only as a `keydown` (key "Enter").
+// Other soft keyboards report Return only as a `keydown` (key "Enter").
 // That must submit too, and its preventDefault cancels the `beforeinput` a browser
 // would otherwise also fire, so Enter never double-submits.
 const keyEntry = {

@@ -7,16 +7,16 @@ import (
 	"testing"
 )
 
-// M18.13 - one picker entry per world a player can actually join.
+// One picker entry per world a player can actually join.
 //
-// The picker's identity for a world used to be the filename as written on
-// disk; the join path's identity is that name run through SanitizeSaveName.
-// Where those disagreed the picker showed two cards that opened one file, or a
-// card that opened no file at all. These tests state both halves through
+// The join path's identity for a world is its filename run through
+// SanitizeSaveName, and the picker must use the same one. A picker keyed on
+// the filename as written on disk would show two cards that open one file, or
+// a card that opens no file at all. These tests state both halves through
 // synthesized name lists, because a temp-directory test cannot express the
 // collision on a case-insensitive filesystem (macOS APFS): there TOWN.ZZT and
-// town.zzt are the same file, which is why the owner saw this on the Linux
-// host and not on a workstation.
+// town.zzt are the same file, so the collision exists on a Linux host and not
+// on a macOS workstation.
 
 // alwaysJoinable stands in for a filesystem where <NAME>.ZZT opens.
 func alwaysJoinable(string) bool { return true }
@@ -111,7 +111,7 @@ func TestWorldListEntriesCollapsesCaseVariantsOntoOneCard(t *testing.T) {
 }
 
 // The surviving name must be the stem the sidecars use, or a dreamed world
-// reclassifies as `local` and M14.4's title sidecar stops being found.
+// reclassifies as `local` and its title sidecar stops being found.
 func TestWorldListEntriesCollapseKeepsDreamedKindAndSidecarTitle(t *testing.T) {
 	dir := t.TempDir()
 	for _, name := range []string{"GEN12345.ZZT", "GEN12345.zwd"} {

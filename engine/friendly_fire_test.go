@@ -1,7 +1,7 @@
 package zztgo
 
-// The friendly-fire deviation (PARITY.md §4, "friendly-fire-policy") has three
-// live surfaces, and only one of them was ever a world's business:
+// The friendly-fire deviation (PARITY.md §4, "friendly-fire-policy") has these
+// live surfaces:
 //
 //  1. Engine.FriendlyFire gates damage in BoardShoot's point-blank branch -
 //     covered by point_blank_test.go - and in ElementBulletTick's moving-bullet
@@ -11,14 +11,12 @@ package zztgo
 //     built, and a room the player walks into through a passage.
 //  3. A recording has to carry it, because playback rebuilds the manager.
 //  4. The deployment has to be able to SET it. -friendly-fire is the only way
-//     in now, and it has to reach a room that already exists and an instance
+//     in, and it has to reach a room that already exists and an instance
 //     made later, not just the field.
 //
-// M30.1 owned all three through the ARENA world, whose identity implied the
-// policy. That world and its tests were deleted on 2026-08-11; the mechanism
-// was kept on purpose. These tests drive it the way anything drives it now -
-// by setting the flag - so the deviation stays covered without a world to
-// stand in for it.
+// No world implies the policy by its identity. These tests drive the mechanism
+// the way anything drives it - by setting the flag - so the deviation stays
+// covered without a world to stand in for it.
 
 import (
 	"bytes"
@@ -131,8 +129,8 @@ func TestFriendlyFireReachesEveryRoomTheManagerMakes(t *testing.T) {
 	rm.LeavePlayer(rejoined)
 }
 
-// A recording carries the policy. Nothing at playback can re-derive it - the
-// world identity that used to imply it is gone - so an unrecorded flag would
+// A recording carries the policy. Nothing at playback can re-derive it - no
+// world identity implies it - so an unrecorded flag would
 // replay a friendly-fire session with the damage silently switched off.
 func TestFriendlyFireRoundTripsThroughARecording(t *testing.T) {
 	world := twoBoardPassageWorld(t)
@@ -184,17 +182,15 @@ func TestFriendlyFireRoundTripsThroughARecording(t *testing.T) {
 
 // TestSetFriendlyFireReachesLiveRoomsAndLaterInstances covers surface 4.
 //
-// M30.1 set the policy by world identity at construction, so nothing ever had
-// to change it on a running server. -friendly-fire does: it is applied after
-// NewWebSocketServer has already built the default instance, and hosted worlds
-// are created lazily long afterwards. Assigning RoomManager.FriendlyFire alone
+// -friendly-fire changes the policy on a server that is already built: it is
+// applied after NewWebSocketServer has built the default instance, and hosted
+// worlds are created lazily long afterwards. Assigning RoomManager.FriendlyFire alone
 // reaches neither - ensureRoom copies the flag onto each Engine as the room is
 // made, so a room that already exists keeps the old policy forever.
 //
-// Both directions are driven here. Friendly fire is the default (owner
-// 2026-08-19), so the interesting propagation is turning it OFF for a co-op
-// deployment, which is exactly the case a "set the field" implementation gets
-// wrong.
+// Both directions are driven here. Friendly fire is the default, so the
+// interesting propagation is turning it OFF for a co-op deployment, which is
+// exactly the case a "set the field" implementation gets wrong.
 func TestSetFriendlyFireReachesLiveRoomsAndLaterInstances(t *testing.T) {
 	server := NewWebSocketServer(testFightWorld(t), 1)
 	if !server.FriendlyFire {

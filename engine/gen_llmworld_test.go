@@ -1,6 +1,6 @@
 //go:build canary
 
-// LLM few-shot corpus generator (task M16.1): TestGenLLMWorldExamples decompiles
+// LLM few-shot corpus generator: TestGenLLMWorldExamples decompiles
 // boards from the untracked .ZZT worlds in the engine directory and writes the
 // committed ../llmworld/examples/ corpus. It depends on untracked worlds and
 // writes committed files, so it is a maintainer generator kept behind the

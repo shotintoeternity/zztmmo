@@ -1,4 +1,4 @@
-// M21.1 - one player stops hearing another, in two real browsers.
+// One player stops hearing another, in two real browsers.
 //
 // Driven by engine/chat_block_browser_test.go, which hosts ACCEPT on the production
 // zzt-server binary. Two separate Chromium instances rather than two tabs, for
@@ -123,7 +123,7 @@ async function say(c, text) {
 }
 
 /**
- * The Players WINDOW, told apart from the sidebar row that advertises it (M21.3).
+ * The Players WINDOW, told apart from the sidebar row that advertises it.
  * Both carry the word, and columns 0-59 are the board - every CP437 window is
  * drawn inside x=5..55 - so a whole-screen search would find the advertisement
  * and report the window open before a key was ever pressed.
@@ -167,9 +167,8 @@ try {
   console.log("  - Bo's line reached Ada, carrying Bo's player id");
 
   // -------------------------------------------------------------------------
-  // 2. The sidebar says the window is there, and says which key opens it (M21.3 -
-  //    before this, 'L' worked and nothing on screen mentioned it). The key
-  //    pressed below is READ OFF the sidebar rather than typed in here: a row
+  // 2. The sidebar says the window is there, and says which key opens it. The
+  //    key pressed below is READ OFF the sidebar rather than typed in here: a row
   //    advertising a letter that does not open the window is the same failure as
   //    no row at all, and only deriving it can catch that.
   // -------------------------------------------------------------------------
@@ -199,9 +198,9 @@ try {
   console.log(`  - L listed "Bo #${bo.you.id}"`);
 
   // Take the row, confirm, and read what the server said back. Taking Bo's row
-  // no longer blocks Bo: M24.1, M25.1 and M26.1 put View profile, Private
-  // message and Follow in front of Block, so the pick is walked to the row that
-  // says Block rather than assumed to be the first one (M33.1).
+  // does not itself block Bo: View profile, Private
+  // message and Follow come before Block, so the pick is walked to the row that
+  // says Block rather than assumed to be the first one.
   await ada.page.keyboard.press("Enter");
   await screen(ada, (cells) => hasText(cells, "View profile"), "Bo's action list");
   await pickListRow(ada.page, "Block", "Ada blocking Bo");
@@ -209,7 +208,7 @@ try {
   assert.ok(confirm, "the pick must ask before blocking");
   await ada.page.keyboard.press("KeyY");
   const told = await screen(ada, (cells) => hasText(cells, "Blocked Bo"), "the block result window");
-  // Both players are guests here, so the block CANNOT be durable - and the spec's
+  // Both players are guests here, so the block CANNOT be durable - and the
   // rule is that the UI must say so rather than silently forgetting it.
   assert.ok(
     hasText(told, "session"),
@@ -266,13 +265,12 @@ try {
   console.log("  - unblocking from the same row let Bo through again");
 
   // -------------------------------------------------------------------------
-  // 5. The same list sends a private message (M25.1).
+  // 5. The same list sends a private message.
   // -------------------------------------------------------------------------
   // private_messages_test.go proves the routing at the socket -- that a PM reaches its
   // recipient and nobody else. What it cannot prove is that a player can get to
-  // one: the only way in is the Players list, and until this ran, no journey
-  // walked that row. The beta punch list carried "private message from the
-  // Players list" as work still to do; it is not, and this is what says so.
+  // one: the only way in is the Players list, and this is the journey that
+  // walks that row.
   await ada.page.keyboard.press("KeyL");
   await screen(ada, blockWindowIsOpen, "the Players window, for a PM this time");
   await pickListRow(ada.page, (line) => line.includes(`Bo #${bo.you.id}`), "Bo's row for a PM");

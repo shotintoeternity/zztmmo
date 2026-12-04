@@ -1,4 +1,4 @@
-// M5.0 - browser editor chrome.
+// Browser editor chrome.
 //
 // This is intentionally not the play sidebar: it is transcribed from
 // EditorDrawSidebar (editor.go), row for row.
@@ -36,7 +36,7 @@ export type EditorBrush = {
   copied: boolean;
 };
 
-// SidebarCategoryMenu is the F1/F2/F3 in-sidebar element picker (M5.8 parity gap):
+// SidebarCategoryMenu is the F1/F2/F3 in-sidebar element picker:
 // when a category is open, EditorLoop clears sidebar rows 3-20 and lists that
 // category's elements there, waiting for the element's shortcut key
 // (EDITOR.PAS:808-842). This is the structural subset drawEditorSidebar needs to
@@ -54,7 +54,7 @@ export type SidebarCategoryMenu = {
   items: SidebarCategoryItem[];
 };
 
-// SidebarPresenceList is the M17.10 collaborator legend: the colour↔name map for
+// SidebarPresenceList is the collaborator legend: the colour↔name map for
 // the cursors on the board. editor_cursor.ts builds it (it owns which cursor a
 // viewer actually sees); this module only paints it.
 export type SidebarPresenceEntry = {
@@ -194,11 +194,10 @@ function renderSidebarStatPrompt(write: WriteText, prompt: SidebarStatPrompt) {
 // selector/mode rows below in place.
 const PRESENCE_ROW_LAST = 20;
 
-// renderSidebarPresence paints the M17.10 colour↔name legend over the command
+// renderSidebarPresence paints the colour↔name legend over the command
 // block. Each member is the cursor glyph they draw on the board plus their name,
 // both in that cursor's colour, so a colour on the board is read straight off
-// this list. Names never go back onto the board itself - that is what M17.9
-// removed.
+// this list. Names are never drawn on the board itself.
 function renderSidebarPresence(write: WriteText, list: SidebarPresenceList) {
   const total = list.here.length + list.elsewhere.length;
   let rendered = paintPresenceRows(write, list, PRESENCE_ROW_LAST);
@@ -248,14 +247,14 @@ function paintPresenceRows(write: WriteText, list: SidebarPresenceList, lastRow:
 }
 
 // editorMessageIsForBoard decides whether a board-shaped editor message applies
-// to the board this client is viewing (M17.12). Session members edit different
+// to the board this client is viewing. Session members edit different
 // boards of one world, so an edit diff carries the board its cells belong to;
 // painting another board's cells - or feeding its tile into the sidebar's
-// element row - is how a collaborator's board leaked into a viewer's screen.
+// element row - would leak a collaborator's board into a viewer's screen.
 // The server already addresses diffs to the right members; this is the client
 // re-checking, so a message in flight across a board switch cannot land late on
 // the wrong board. Either side undefined means an older peer that does not
-// carry the board, and the pre-M17.12 behaviour (accept) applies.
+// carry the board, and the message is accepted.
 export function editorMessageIsForBoard(messageBoardId: number | undefined, viewerBoardId: number | undefined): boolean {
   if (messageBoardId === undefined || viewerBoardId === undefined) return true;
   return messageBoardId === viewerBoardId;
@@ -282,8 +281,8 @@ export function drawEditorSidebar(
   // Header and the command block are transcribed from EditorDrawSidebar
   // (editor.go:56-107 / EDITOR.PAS:89-186), row for row. Two rows differ from
   // vanilla by necessity: the browser folds "L Load" into the "S" world menu
-  // (M5.6) and adds "T Transfer board" (M5.5); both are recorded in NOTES.md as
-  // documented deviations rather than DOS-editor keys.
+  // and adds "T Transfer board"; both are deliberate deviations from the
+  // DOS editor's keys.
   write(61, 0, 0x1f, "     - - - -       ");
   write(62, 1, 0x70, "  ZZT Editor   ");
   write(61, 2, 0x1f, "     - - - -       ");
@@ -299,7 +298,7 @@ export function drawEditorSidebar(
   write(65, 7, 0x1f, " Switch boards");
   write(61, 8, 0x30, " I ");
   write(65, 8, 0x1f, " Board Info");
-  // M17.10, a browser-only command: a collaborator's identity is their cursor
+  // A browser-only command: a collaborator's identity is their cursor
   // colour, so the session needs somewhere that maps colour back to a name.
   write(61, 9, 0x70, " W ");
   write(65, 9, 0x1f, " Who's here");

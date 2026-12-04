@@ -1,9 +1,9 @@
-// M32.1 - a signed-in player runs the daily challenge in a real browser.
+// A signed-in player runs the daily challenge in a real browser.
 //
-// The journey the DoD asks for, end to end: /challenge opens the landing inside
-// the playable client, starting a run joins an isolated instance, finishing it
-// produces a server-observed result and a leaderboard row, the row opens the
-// M22 replay, and a second attempt runs against that run's ghost.
+// The journey, end to end: /challenge opens the landing inside the playable
+// client, starting a run joins an isolated instance, finishing it produces a
+// server-observed result and a leaderboard row, the row opens the replay, and a
+// second attempt runs against that run's ghost.
 //
 // What makes this a claim rather than a screenshot: the run's socket is watched,
 // so "the browser started a challenge" means a `challenge=` socket really was
@@ -79,7 +79,7 @@ async function openClient(label, path) {
   });
   page.on("websocket", (ws) => {
     // Counted once it sends its first frame: the client opens its play socket
-    // while the title screen shows (M42.8), and a socket that has sent nothing
+    // while the title screen shows, and a socket that has sent nothing
     // has joined nothing.
     let socketIndex = -1;
     ws.on("framesent", () => {
@@ -120,7 +120,7 @@ async function openClient(label, path) {
   assert.equal(response?.status(), 200, `${label}: ${path} must serve the client`);
   await page.waitForSelector("canvas[data-screen]", { timeout: 20000 });
   await installDecoder(page);
-  // M37.10: a signed-in browser whose account has a username (the Go driver
+  // A signed-in browser whose account has a username (the Go driver
   // claimed "ada") is not asked for a name at all.
   if (!authCookie) {
     await waitForPage(c, (cells) => hasText(cells, "Type your name"), "the launch name prompt");
@@ -180,7 +180,7 @@ try {
   await waitForPage(ada, (cells) => hasText(cells, "Challenge Result") && hasText(cells, `${result.ticks} ticks`), "the result window");
   console.log(`  - finished in ${result.ticks} ticks, rank ${result.rank}, recording ${result.recordingId}`);
 
-  // 4. The leaderboard shows the row, and the row opens the M22 replay viewer.
+  // 4. The leaderboard shows the row, and the row opens the replay viewer.
   await waitForPage(ada, (cells) => hasText(cells, "Leaderboard"), "the leaderboard action");
   await ada.page.keyboard.press("ArrowDown");
   await ada.page.keyboard.press("Enter");
@@ -190,7 +190,7 @@ try {
   await ada.page.keyboard.press("Enter");
   await waitForPage(ada, (cells) => hasText(cells, "Watch the replay") && hasText(cells, "Race this ghost"), "the row's actions");
 
-  // 5. The row opens the M22 replay viewer on the run that was just recorded.
+  // 5. The row opens the replay viewer on the run that was just recorded.
   const socketsBeforeReplay = ada.sockets.length;
   await ada.page.keyboard.press("Enter");
   await waitFor(() => ada.sockets.length > socketsBeforeReplay, "the replay socket");
@@ -247,9 +247,9 @@ try {
   console.log("  - the ghost is drawn as a local overlay cell during the second attempt");
 
   // 8. "Run it again" from the result window starts a third attempt with ONE
-  //    input sampler (M36.24). Before the fix, disconnectSocket left the 55ms
-  //    timer running and the new socket started another beside it, so a held
-  //    key was sent twice per sample. The sampler only re-sends a held mask, so
+  //    input sampler. If disconnectSocket left the 55ms timer running, the
+  //    new socket would start another beside it and a held key would be
+  //    sent twice per sample. The sampler only re-sends a held mask, so
   //    the count is taken with a key held over a fixed window: ~20 frames for
   //    one sampler, ~40 for two.
   const second = await runEast(ada, "the second attempt to finish");

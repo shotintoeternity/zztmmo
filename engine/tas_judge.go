@@ -1,10 +1,9 @@
 package zztgo
 
-// M38.2: the judge. It re-simulates an admitted TAS script against the
+// The judge. It re-simulates an admitted TAS script against the
 // canonical world and measures it with the same rule a live run uses
 // (measureChallengeTick), so a live 300 and an assisted 300 are the same
-// number. It never reads a claimed result: a script carries none (TASKS.md
-// M38, boundary 2).
+// number. It never reads a claimed result: a script carries none.
 //
 // The join is made exactly as a live run's is: in a room manager built by
 // newChallengeRoomManager, the one player joins the challenge's start board

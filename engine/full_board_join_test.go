@@ -1,14 +1,14 @@
 package zztgo
 
-// M36.23 - a full board refuses a join instead of hijacking a stat.
+// A full board refuses a join instead of hijacking a stat.
 //
-// SpawnPlayer ignored AddStat's silent no-op at MAX_STAT and returned
-// Board.StatCount anyway: the last stat on the board, usually an object. The
-// joiner then drove that object, an E_PLAYER tile with no stat was painted at
-// the spawn, and when they left RemovePlayer deleted the object from the world.
-// Every way onto a board (a join, a passage or edge transfer, a world transit)
-// went through the same spawn, so a full board now refuses all of them, says
-// so, and touches nothing.
+// AddStat is a silent no-op at MAX_STAT. A spawn that ignored that and returned
+// Board.StatCount anyway would hand the joiner the last stat on the board,
+// usually an object: the joiner would drive that object, an E_PLAYER tile with
+// no stat would be painted at the spawn, and when they left RemovePlayer would
+// delete the object from the world. Every way onto a board (a join, a passage
+// or edge transfer, a world transit) goes through the same spawn, so a full
+// board refuses all of them, says so, and touches nothing.
 
 import (
 	"bytes"
@@ -144,7 +144,7 @@ func fullBoardJoinFullNotice(t *testing.T, events []Event) bool {
 	return false
 }
 
-// The DoD: join a 150-stat board; no object is harmed.
+// Join a 150-stat board; no object is harmed.
 func TestJoinIntoAFullBoardIsRefused(t *testing.T) {
 	rm := NewRoomManager(fullBoardJoinWorld(t))
 	if got := rm.JoinPlayer(fullBoardJoinFull, 0, 0); got != 0 {

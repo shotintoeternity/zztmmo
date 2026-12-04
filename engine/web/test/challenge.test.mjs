@@ -1,4 +1,4 @@
-// M32.1 - the challenge client's pure half: route precedence, the CP437
+// The challenge client's pure half: route precedence, the CP437
 // windows, and the ghost overlay.
 //
 // The claim worth naming here is the ghost's. Every assertion below asks the
@@ -72,7 +72,7 @@ assert.ok(!guestLanding.some((line) => line.startsWith("!board;")), "an empty le
 assert.ok(!guestLanding.some((line) => line.startsWith("!ghost;")), "a ghost nobody loaded is not offered");
 assert.ok(guestLanding.every((line) => line.length <= 44), "landing lines must fit the CP437 window");
 
-// M37.7: sign-in is optional. On a server without it a guest is told their run
+// Sign-in is optional. On a server without it a guest is told their run
 // is not posted, and is not sent looking for a sign-in that does not exist.
 const noSignInLanding = challenge.challengeLandingLines(
   { challenge: summary, leaderboard: [], canSubmit: false },
@@ -126,7 +126,7 @@ assert.deepEqual(
   ["!watch;Watch the replay", "!ghost;Race this ghost", "!postcard;Share a postcard GIF"],
 );
 
-// --- the assisted board (M38.7) -------------------------------------------
+// --- the assisted board ---------------------------------------------------
 
 const assistedRows = [{ rank: 1, name: "bo", ticks: 25, score: 30, recordingId: "chal-gem-dash-assisted-3" }];
 const both = challenge.challengeLeaderboardLines(rows, assistedRows);
@@ -221,7 +221,7 @@ assert.equal(challenge.ghostOverlayCell(track, -1, 1), null);
 assert.equal(challenge.ghostOverlayCell(null, 0, 1), null);
 
 // The ghost glyph is deliberately not the player's ☻ (0x02) or its blink phase
-// (0x01) - those are what M31.1's reduced-flashing filter rewrites.
+// (0x01) - those are what the reduced-flashing filter rewrites.
 assert.notEqual(challenge.GHOST_CHAR, 0x01);
 assert.notEqual(challenge.GHOST_CHAR, 0x02);
 

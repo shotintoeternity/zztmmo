@@ -1,6 +1,6 @@
 package zztgo
 
-// M38.4: POST /api/challenge/<id>/assisted. Route tests for every refusal, a
+// POST /api/challenge/<id>/assisted. Route tests for every refusal, a
 // pass that serves its replay and its row, and a load test that ten
 // concurrent full-ceiling submissions are never judged more than two at once.
 

@@ -6,10 +6,10 @@ import (
 	"testing"
 )
 
-// M36.22: generation's dry run (simulateGeneratedBoards) steps a scratch
+// Generation's dry run (simulateGeneratedBoards) steps a scratch
 // engine on an HTTP goroutine while the tick loop steps live rooms. Run with
-// -race: before the input state moved onto the Engine, the two shared the
-// package-level Input* globals, so this was a data race and a live player's
+// -race: the input state lives on the Engine. If the two shared
+// package-level Input* globals this would be a data race, and a live player's
 // move could be dropped or replaced.
 func TestGeneratingWhileARoomTicksDoesNotRace(t *testing.T) {
 	data, err := os.ReadFile("../fixtures/TOWN.ZZT")

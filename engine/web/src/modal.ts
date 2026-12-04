@@ -1,4 +1,4 @@
-// M4.1 - the modal text-window layer.
+// The modal text-window layer.
 //
 // One renderer (renderModal) and one input router (handleModalKey) for every
 // modal ZZT puts on screen: read-only text, selectable "!label;text" links,
@@ -26,7 +26,7 @@ import {
   TEXT_WINDOW_Y,
   type TextWindowState,
 } from "./textwindow";
-// M19.2: the color picker keeps its own rules and its own screen in
+// The color picker keeps its own rules and its own screen in
 // color_picker.ts (the player_tint.ts shape) - modal.ts stays the router.
 import { colorPickerKey, renderColorPicker, type ColorPickerModal } from "./color_picker";
 
@@ -74,14 +74,14 @@ export type TextModal = {
    *  rather than dismissing the window. Escape still closes. Scrolls leave this
    *  unset, because there Enter on any line is how you close them. */
   requireSelection?: boolean;
-  /** M5.12 - help/file-viewing windows (vanilla TextWindowSelect viewingFile).
+  /** Help/file-viewing windows (vanilla TextWindowSelect viewingFile).
    *  When set, this window resolves hyperlinks itself instead of replying to the
    *  engine: Enter on a "!-FILE" link calls onOpenFile(FILE) (the caller refetches
    *  and replaces the contents), and Enter on a bare "!label" link jumps to the
    *  ":label" line in the current window. Real object scrolls leave this unset so
-   *  their Enter keeps sending sendScrollReply (M3.10). */
+   *  their Enter keeps sending sendScrollReply. */
   onOpenFile?: (file: string) => void;
-  /** M5.12 - help sub-windows opened via a "!-FILE" link: Escape returns to the
+  /** Help sub-windows opened via a "!-FILE" link: Escape returns to the
    *  previous file instead of tearing the window down. Undefined at the root, so
    *  Escape there closes as usual. */
   onBack?: () => void;
@@ -121,10 +121,10 @@ export type PopupEntryModal = {
   /** Top row of the box. Defaults to vanilla's POPUP_Y; the launch name prompt
    *  centers itself instead, having no board it must avoid covering. */
   y?: number;
-  /** M37.8: one quiet line under the field. The box grows a row for it. It
-   *  says sign-in is on offer (M37.8), or what a username must be (M37.10). */
+  /** One quiet line under the field. The box grows a row for it. It
+   *  says sign-in is on offer, or what a username must be. */
   hint?: string;
-  /** M37.8: the launch prompt's optional sign-in. Set only where sign-in exists
+  /** The launch prompt's optional sign-in. Set only where sign-in exists
    *  and the visitor is a guest: Tab (a key that never types a letter, so a
    *  name can start with any of them) calls it instead of submitting. */
   onSignIn?: () => void;
@@ -150,13 +150,13 @@ export type ChatModal = {
 };
 
 /**
- * ProgramEditorModal is the M5.4 object/scroll code editor: a faithful port of
- * TextWindowEdit (engine/txtwind.go, from TXTWIND.PAS) on top of the M4.1 window
+ * ProgramEditorModal is the object/scroll code editor: a faithful port of
+ * TextWindowEdit (engine/txtwind.go, from TXTWIND.PAS) on top of the window
  * layer. Lines render raw (withoutFormatting), a block cursor tracks charPos, and
  * Escape saves - vanilla's EditorEditStatText always rebuilds Data on exit, so
  * there is no cancel. onSubmit receives the final lines to send as a save.
  */
-// OopLabel / OopWarning mirror the server's M5.7 authoring aids: the object's
+// OopLabel / OopWarning mirror the server's authoring aids: the object's
 // :labels and advisory diagnostics, both tagged with a 0-based program line.
 export type OopLabel = { name: string; line: number };
 export type OopWarning = { line: number; message: string };
@@ -168,7 +168,7 @@ export type ProgramEditorModal = {
   linePos: number; // 1-based, as in the Pascal
   charPos: number; // 1-based
   insertMode: boolean;
-  // M5.7 authoring aids, computed server-side by the real ZZT-OOP tokenizer and
+  // Authoring aids, computed server-side by the real ZZT-OOP tokenizer and
   // shown in the right margin. Advisory only; they never block a save.
   labels: OopLabel[];
   warnings: OopWarning[];
@@ -185,11 +185,11 @@ export type WorldSearchEntry = {
   favorite?: boolean;
   playCount?: number;
   thumbnail?: { key: string; cells: { x: number; y: number; ch: number; color: number }[] };
-  // M17.11: people editing this world, the counterpart to players.
+  // People editing this world, the counterpart to players.
   editors?: number;
   friendsHere?: { name: string; handle?: string }[];
   source?: "local" | "museum";
-  // M18.9: how the server grouped this world - "classic" (the museum manifest
+  // How the server grouped this world - "classic" (the museum manifest
   // knows it), "dreamed" (this server generated it), "local" (neither). Absent
   // on museum search results, which are always catalogued.
   kind?: string;
@@ -206,7 +206,7 @@ export type WorldShelf = {
 
 /**
  * worldOccupancyTotal sums the picker's per-world counts into the server-wide
- * total the title screen shows (M17.11). Museum entries the server does not host
+ * total the title screen shows. Museum entries the server does not host
  * carry no counts, so they contribute nothing.
  */
 export function worldOccupancyTotal(entries: WorldSearchEntry[]): { players: number; editors: number } {
@@ -222,7 +222,7 @@ export function worldOccupancyTotal(entries: WorldSearchEntry[]): { players: num
 /**
  * applyWorldOccupancy refreshes counts in place from a fresh listing, so an open
  * picker tracks people coming and going instead of freezing the numbers it was
- * opened with (M17.11). Only the counts move: title, author, and Museum
+ * opened with. Only the counts move: title, author, and Museum
  * provenance belong to whoever built the entry. A local world absent from the
  * fresh listing is empty; a Museum entry the server does not host is left alone,
  * having never had counts to begin with.
@@ -296,7 +296,7 @@ export type ModalTextInput = {
 export function modalAcceptsTextInput(m: Modal | null): boolean {
   // The color picker is here for its hex field: a phone with no keyboard can
   // still walk the quick picks with the d-pad, but typing a color needs the
-  // soft keyboard the ⌨ button raises (M15.1).
+  // soft keyboard the ⌨ button raises.
   return m !== null && (m.kind === "entry" || m.kind === "popupEntry" || m.kind === "multilineEntry" || m.kind === "chat" || m.kind === "programEditor" || m.kind === "worldSearch" || m.kind === "colorPicker");
 }
 
@@ -344,7 +344,7 @@ export function handleModalTextInput(m: Modal, input: ModalTextInput): KeyResult
 /**
  * hyperlinkOf extracts the bare ZZT-OOP label from a "!label;text" line, or "" if
  * the line is not a bare hyperlink. A "!-FILE;text" cross-file link is not a bare
- * label, so it reports "" here; use fileLinkOf for those (M5.12).
+ * label, so it reports "" here; use fileLinkOf for those.
  */
 export function hyperlinkOf(line: string): string {
   if (!line.startsWith("!")) {
@@ -479,7 +479,7 @@ function worldSearchSections(m: WorldSearchModal): WorldSearchSection[] {
         }))
         .filter((section) => section.entries.length > 0);
     }
-    // M18.9 - the first screen is curated. Empty query lists the worlds the
+    // The first screen is curated. Empty query lists the worlds the
     // museum manifest can title and credit, then this server's own dreams.
     // Worlds with neither (uncatalogued community .ZZT files, editor-published
     // ones) are still hosted and still joinable - they are found by typing,
@@ -506,7 +506,7 @@ function worldSearchLines(m: WorldSearchModal): string[] {
   const sections = worldSearchSections(m);
   const matches = sections.flatMap((section) => section.entries);
   const lines = [
-    // M18.9: the first screen is curated, so the instruction has to say that
+    // The first screen is curated, so the instruction has to say that
     // typing reaches more than what is listed - otherwise the uncatalogued
     // worlds read as missing rather than unlisted. Keep this exactly two lines:
     // renderWorldSearchCount right-aligns its count on the second one, and
@@ -534,7 +534,7 @@ function worldSearchLines(m: WorldSearchModal): string[] {
       // ever traded these things calls it -- TOWN.ZZT, BURGERJ.ZZT -- so a row
       // showing only "Town of ZZT" is missing the name people know it by. It is
       // the world identity plus the extension, which is what the server opens
-      // (SanitizeSaveName(base) + ".ZZT", M18.13).
+      // (SanitizeSaveName(base) + ".ZZT").
       //
       // The title is fitted to whatever the filename leaves rather than to the
       // whole width. Appended to a full line the filename would sit past the
@@ -567,7 +567,7 @@ function worldSearchPlayerText(players: number, editors = 0): string {
   if (players > 0) {
     parts.push(`${players} ${players === 1 ? "player" : "players"} currently online`);
   }
-  // M17.11: editing occupancy reads the same way playing occupancy does.
+  // Editing occupancy reads the same way playing occupancy does.
   if (editors > 0) {
     parts.push(`${editors} ${editors === 1 ? "editor" : "editors"}`);
   }
@@ -687,7 +687,7 @@ function renderProgramEditor(write: WriteText, m: ProgramEditorModal) {
   renderProgramAidsPanel(write, m);
 }
 
-// renderProgramAidsPanel is the M5.7 right-margin panel: the object's :labels
+// renderProgramAidsPanel is the right-margin panel: the object's :labels
 // (with 1-based line numbers, for navigation) over the tokenizer's advisory
 // warnings. It lives in the free columns beside the editor window and is purely
 // informational - the aid never blocks a save.
@@ -826,7 +826,7 @@ function popupBoxRows(inner: number, extraRows = 0): string[] {
   ];
 }
 
-// M37.8: the hint is quieter than the question it sits under (light gray
+// The hint is quieter than the question it sits under (light gray
 // on the box's red, under the white question), so the name field stays the thing the box is asking for.
 const POPUP_HINT_COLOR = 0x47;
 

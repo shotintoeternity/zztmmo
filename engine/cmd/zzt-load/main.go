@@ -47,11 +47,11 @@ func main() {
 	os.Exit(emit(os.Stdout, result, err, *jsonOut))
 }
 
-// emit writes a run's result and returns the exit code (M36.27d). An error
+// emit writes a run's result and returns the exit code. An error
 // from a run that measured something - the final metrics fetch failing, say -
 // still writes those measurements and then fails the command; only a run that
-// never got as far as driving the bots has nothing to write. main used to
-// log.Fatal any error, discarding a whole run's numbers over its last request.
+// never got as far as driving the bots has nothing to write. A log.Fatal on
+// any error would discard a whole run's numbers over its last request.
 func emit(w io.Writer, result loadResult, runErr error, jsonOut bool) int {
 	if runErr != nil && result.ElapsedSeconds == 0 {
 		fmt.Fprintf(os.Stderr, "zzt-load: %v\n", runErr)
@@ -139,9 +139,9 @@ func runLoad(base, world string, clients, ticks int, interval time.Duration) (lo
 
 	metricsCtx, stopMetrics := context.WithCancel(context.Background())
 	var metricsMu sync.Mutex
-	// The sampler is joined, not just cancelled (M36.27d): a sample in flight
-	// when stopMetrics ran used to append to result.MetricsDuring after this
-	// function had read it. Its request carries metricsCtx, so stopping it
+	// The sampler is joined, not just cancelled: otherwise a sample in flight
+	// when stopMetrics runs could append to result.MetricsDuring after this
+	// function has read it. Its request carries metricsCtx, so stopping it
 	// also abandons a fetch that has not answered yet.
 	var samplerWG sync.WaitGroup
 	if interval > 0 {

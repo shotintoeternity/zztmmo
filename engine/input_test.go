@@ -2,7 +2,7 @@ package zztgo
 
 import "testing"
 
-// TestScriptedInput20Ticks is the M0.3 definition of done: drive 20 ticks of
+// TestScriptedInput20Ticks drives 20 ticks of
 // input through InputUpdate with no terminal and no key poller, proving the
 // InputSource seam feeds the engine's input fields.
 func TestScriptedInput20Ticks(t *testing.T) {

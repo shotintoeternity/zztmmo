@@ -1,8 +1,8 @@
 package zztgo
 
-// M16.18 - the mobile and browser-platform contract.
+// The mobile and browser-platform contract.
 //
-// WHAT THIS TASK CERTIFIES. Every other browser sweep drives one Chromium at one
+// WHAT THIS FILE CERTIFIES. Every other browser sweep drives one Chromium at one
 // desktop size with no touch. This one drives the same built client across the
 // declared device/browser matrix - three engines, portrait and landscape phone
 // screens, deviceScaleFactor 3 - and asks the platform's questions rather than
@@ -16,29 +16,21 @@ package zztgo
 // device-matrix.json names each profile, its screen, the surfaces it covers, and -
 // for anything it does not cover - the reason. The parity report renders that
 // file (cmd/zzt-parity/report.go) and refuses to certify while a skip carries no
-// reason, which is the DoD's "no unexplained skip". This test is the other half
+// reason, so no skip goes unexplained. This test is the other half
 // of the pincer: it runs what the file declares and fails if the run covered
 // less (or more) than the claim. Neither half can drift without the other going
 // red.
 //
-// THE M15 SCOPE DECISION (M16.0) WAS RESOLVED BY BUILDING THE CONTROLS, NOT BY
-// THIS TASK. The owner chose on 2026-07-15 to build touch gameplay controls
-// rather than narrow the claim (gap task M16.18a), and on 2026-07-30 to defer
-// that work past the beta with the product copy narrowed to desktop browsers.
-// M16.18 therefore certified mobile TEXT ENTRY (manifest row
-// mode.mobile-textentry) and the layout it happens in, and left
-// mode.mobile-touchplay at `gap`.
-//
-// M16.18a landed on 2026-08-01 and this file grew the other half. A profile that
-// declares `touchplay` now plays the game with no keyboard at all, and
+// TEXT ENTRY AND TOUCH GAMEPLAY ARE SEPARATE CLAIMS (manifest rows
+// mode.mobile-textentry and mode.mobile-touchplay). A profile that
+// declares `touchplay` plays the game with no keyboard at all, and
 // deviceMatrixCheckObservation holds that run to the same claim-versus-evidence rule
-// the text surfaces get. TestDeviceMatrixProductCopyMakesNoTouchGameplayClaim needs no
-// change to follow: it required the desktop-only disclaimer only while the row
-// was `gap`, so the requirement lifted itself when the row did - which is the
-// property it was written for.
+// the text surfaces get. TestDeviceMatrixProductCopyMakesNoTouchGameplayClaim
+// requires the desktop-only disclaimer in the product copy only while the
+// touchplay row is `gap`, so the copy follows the evidence in both directions.
 //
-// M21.5 (2026-08-04) added the acts a MULTIPLAYER phone needs: the same profiles
-// now open and close the Players window and answer a yes/no prompt with taps
+// A MULTIPLAYER phone needs two more acts: the same profiles
+// open and close the Players window and answer a yes/no prompt with taps
 // alone. They are declared here rather than in the surface list because neither
 // is a text surface - the point is which controls exist, not what can be typed
 // into them.
@@ -77,7 +69,7 @@ type deviceMatrixProfile struct {
 	// TouchDetection is how the engine reveals itself as a touch device:
 	// "maxTouchPoints" (the client's own gate, and real iOS Safari) or "gesture"
 	// (an engine that reports zero touch points but delivers touch events, which
-	// is Playwright's WebKit and every hybrid device M15.1's `touchSeen`
+	// is Playwright's WebKit and every hybrid device the client's `touchSeen`
 	// fallback exists for). Empty means "maxTouchPoints".
 	TouchDetection string `json:"touchDetection,omitempty"`
 
@@ -93,7 +85,7 @@ type deviceMatrixProfile struct {
 	Surfaces        []string          `json:"surfaces,omitempty"`
 	SurfacesOmitted map[string]string `json:"surfacesOmitted,omitempty"`
 
-	// TouchPlay declares that this profile certifies touch GAMEPLAY (M16.18a) -
+	// TouchPlay declares that this profile certifies touch GAMEPLAY -
 	// move, shoot, torch, pause through the on-screen bar with no keyboard -
 	// and not only text entry. It can only be true where a bar is built at all,
 	// which is the maxTouchPoints gate; the browser script runs
@@ -101,10 +93,10 @@ type deviceMatrixProfile struct {
 	TouchPlay bool `json:"touchplay,omitempty"`
 
 	// The text rows the on-screen control bar covers, at this profile's shape and
-	// rotated 90 degrees. Declared rather than required-to-be-zero because on a
-	// landscape phone it genuinely covers the bottom of the board: gap task
-	// M16.18b. When that is fixed these go to zero and the browser script's
-	// assertion is what notices.
+	// rotated 90 degrees. Declared rather than assumed to be zero because on a
+	// landscape phone a bar can genuinely cover the bottom of the board; the
+	// browser script's assertion is what notices when the measurement and the
+	// declaration disagree.
 	TouchBarCoveredRows        []int `json:"touchBarCoveredRows"`
 	RotatedTouchBarCoveredRows []int `json:"rotatedTouchBarCoveredRows"`
 
@@ -227,7 +219,7 @@ func TestDeviceMatrixIsWellFormed(t *testing.T) {
 		// Touch gameplay can only be claimed where the controls exist. The bar
 		// is decided once, from navigator.maxTouchPoints; an engine that reports
 		// zero touch points and merely delivers touch events (Playwright's
-		// WebKit, and the hybrid devices M15.1's `touchSeen` fallback exists
+		// WebKit, and the hybrid devices the client's `touchSeen` fallback exists
 		// for) gets no bar, so it has nothing to play with.
 		if p.TouchPlay {
 			if !p.Touch {
@@ -243,10 +235,10 @@ func TestDeviceMatrixIsWellFormed(t *testing.T) {
 		}
 	}
 
-	// M16.18a's row (mode.mobile-touchplay) is `pass` only because some profile
+	// The mode.mobile-touchplay row is `pass` only because some profile
 	// here plays the game with no keyboard. A matrix that stopped declaring one
 	// would leave that claim with nothing behind it, so the absence is named
-	// here rather than discovered at M16.20.
+	// here rather than discovered at certification.
 	if touchPlayProfiles == 0 {
 		t.Error("no profile declares `touchplay`: the mode.mobile-touchplay claim would have no covering run (task M16.18a)")
 	}
@@ -304,7 +296,7 @@ func deviceMatrixContains(list []string, want string) bool {
 
 // TestPlatformMatrix runs the platform suite once per declared profile.
 // Each subtest is a real browser of that engine at that screen, driving the
-// production server objects through the same tick-locked harness M16.9 built.
+// production server objects through the tick-locked browser harness.
 func TestPlatformMatrix(t *testing.T) {
 	goldensParallel(t)
 	matrix := deviceMatrixLoadMatrix(t)
@@ -413,13 +405,13 @@ func deviceMatrixCheckObservation(t *testing.T, matrix deviceMatrixMatrix, profi
 		t.Errorf("%s: the run produced no screenshots — the DoD asks for the layout to be shown, not only asserted", profile.ID)
 	}
 
-	// Touch gameplay (M16.18a): every act the DoD names must have happened, and
+	// Touch gameplay: every required act must have happened, and
 	// a profile that does not claim it must not have quietly done it either -
 	// the matrix is a declaration, and that rule runs in both directions here as
 	// it does for the text surfaces above.
 	if profile.TouchPlay {
-		// windows and prompt are M21.5's: the Players window opened and closed,
-		// and a yes/no prompt answered, entirely by tap.
+		// windows and prompt are the multiplayer acts: the Players window opened
+		// and closed, and a yes/no prompt answered, entirely by tap.
 		for _, act := range []string{"move", "shoot", "torch", "pause", "isolation", "windows", "prompt"} {
 			if strings.TrimSpace(observed.TouchPlay[act]) == "" {
 				t.Errorf("%s: touch gameplay act %q recorded nothing", profile.ID, act)
@@ -453,14 +445,14 @@ func deviceMatrixRequireEngine(t *testing.T, engine string) {
 // The claim
 // ---------------------------------------------------------------------------
 
-// TestDeviceMatrixProductCopyMakesNoTouchGameplayClaim is the DoD's "touch gameplay is
-// neither implied nor marked `pass` without a tested input path", enforced
+// TestDeviceMatrixProductCopyMakesNoTouchGameplayClaim checks that touch
+// gameplay is neither implied nor marked `pass` without a tested input path,
 // against the two places a claim can live: the manifest row and the copy a
 // player reads.
 //
 // While mode.mobile-touchplay is `gap`, the README must say the product is for
-// desktop browsers and must not offer phones as supported. When M16.18a lands
-// and the row stops being `gap`, this test stops requiring the disclaimer - so
+// desktop browsers and must not offer phones as supported. When the row is
+// anything but `gap`, this test stops requiring the disclaimer - so
 // it pins the claim to the evidence in both directions rather than freezing one
 // sentence forever.
 func TestDeviceMatrixProductCopyMakesNoTouchGameplayClaim(t *testing.T) {
@@ -514,21 +506,20 @@ func TestDeviceMatrixProductCopyMakesNoTouchGameplayClaim(t *testing.T) {
 }
 
 // ---------------------------------------------------------------------------
-// M16.18c - the harness's own page error
+// The harness's own page error
 // ---------------------------------------------------------------------------
 
 // TestDeviceMatrixPauseClockAccountsForItsOwnPageError covers the browser harness
-// rather than the product, the way M16.14d's test does - and closes the hole
-// M16.14d left.
+// rather than the product.
 //
-// M16.14d made web/test/lib/canvas.mjs's pauseClock retry the "Cannot
+// web/test/lib/canvas.mjs's pauseClock retries the "Cannot
 // fast-forward to the past" that a slow round trip provokes, and the retry
-// cannot lose. What it did not do is stop the FAILED first attempt reaching
+// cannot lose. The retry alone does not stop the FAILED first attempt reaching
 // page.on("pageerror"), the channel every browser suite ends by asserting is
-// empty - so a loaded machine still reddened runs that had recovered (twice
-// during M16.18a, on firefox-desktop, at 132s and 187s against a stable 60s).
+// empty - so without the accounting tested here a loaded machine reddens runs
+// that have recovered.
 //
-// The mechanism is Firefox-specific and now named. Playwright evaluates the
+// The mechanism is Firefox-specific. Playwright evaluates the
 // pause inside the page; Chromium and WebKit await the returned promise through
 // the protocol, which attaches a handler to it, while Firefox's juggler watches
 // it from outside through the Debugger API (Runtime.js, _awaitPromise /
@@ -539,9 +530,9 @@ func TestDeviceMatrixProductCopyMakesNoTouchGameplayClaim(t *testing.T) {
 // caller and once to the page.
 //
 // The script forces the losing attempt instead of waiting for load to supply
-// one, and holds the fix to all four halves of the claim: the run is green, the
-// error was actually provoked (a green that provoked nothing would prove
-// nothing - M16.18a found exactly that kind of measurement), an unaccounted-for
+// one, and holds pauseClock to all four halves of the claim: the run is green,
+// the error was actually provoked (a green that provoked nothing would prove
+// nothing), an unaccounted-for
 // rewind still lands, and a real page fault raised while the accounting is
 // outstanding still lands.
 //

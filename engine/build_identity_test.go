@@ -11,7 +11,7 @@ import (
 	"testing"
 )
 
-// M18.20 - build identity reaches logs, health, and the title screen.
+// Build identity reaches logs, health, and the title screen.
 
 func TestHealthReportsBuildCommit(t *testing.T) {
 	oldCommit := BuildCommit

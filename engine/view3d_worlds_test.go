@@ -5,12 +5,13 @@ import (
 	"testing"
 )
 
-// M35.3 - a runthrough of the 3D view in worlds nobody authored for it.
+// A runthrough of the 3D view in worlds nobody authored for it.
 //
-// M35.2 drives the vocabulary on a board built to be stood in: one walking row,
-// a sign placed where the script can reach it, nothing that moves. That proves
-// the keys. It cannot prove the thing a player actually does, which is to press
-// 3 in a world written in 1991 for a text screen and see whether it holds up.
+// The features suite drives the vocabulary on a board built to be stood in: one
+// walking row, a sign placed where the script can reach it, nothing that moves.
+// That proves the keys. It cannot prove the thing a player actually does, which
+// is to press 3 in a world written in 1991 for a text screen and see whether it
+// holds up.
 //
 // So this walks three committed worlds. Each gets its own harness -- one server,
 // one world, the tick lock intact -- because the control listener's idle check
@@ -22,14 +23,14 @@ import (
 // the scene is not one flat colour, the page raises no errors, and the text
 // screen comes back pixel-identical. What the world LOOKS like is not something
 // a test can have an opinion about -- the shots are written out for a person to
-// look at, which is the other half of this task.
+// look at, which is the other half of the runthrough.
 // The worlds are the committed ones, and that is a real constraint rather than
 // a preference: engine/*.ZZT is gitignored, so a runthrough of CAVES would be
 // green on the machine that wrote it and red in CI.
 //
 // GEMDASH is deliberately absent. It is the board a challenge run is played on
-// and 5b28c8c took it out of the picker on purpose ("not a world anybody
-// published"), so a script that reached it through the picker would be testing
+// and is kept out of the picker on purpose (it is not a world anybody
+// published), so a script that reached it through the picker would be testing
 // a route the product does not have.
 //
 // The two oracle worlds are here because TOWN and ACCEPT between them have no

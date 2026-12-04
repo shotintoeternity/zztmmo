@@ -4,9 +4,9 @@ import (
 	"testing"
 )
 
-// Pressing '?' used to call GameDebugPrompt, whose PromptString blocks forever
+// Pressing '?' must not call GameDebugPrompt, whose PromptString blocks forever
 // on InputReadWaitKey when headless - one browser client could wedge the whole
-// server tick loop. It must now emit an event and return.
+// server tick loop. It must emit an event and return.
 func TestDebugPromptKeyEmitsEventAndDoesNotBlock(t *testing.T) {
 	rm := townRoomManager(t)
 	playerID := rm.JoinPlayer(1, 30, 12)

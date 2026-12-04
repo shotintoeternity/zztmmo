@@ -4,8 +4,8 @@ import "testing"
 
 // TestServerScopedPlayerIDsAreDisjoint hosts two instances at once and
 // interleaves joins between them, asserting every PlayerID is process-unique.
-// Before M14.1, each RoomManager minted ids from its own counter starting at 1,
-// so the two worlds handed out the same ids (1, 2, 3...) and any server-wide map
+// If each RoomManager minted ids from its own counter starting at 1, the two
+// worlds would hand out the same ids (1, 2, 3...) and any server-wide map
 // keyed by bare PlayerID would collide.
 func TestServerScopedPlayerIDsAreDisjoint(t *testing.T) {
 	server := NewWebSocketServer(testEmptyWorld(t), 1)

@@ -17,7 +17,8 @@ type sessCheckpoint struct {
 }
 
 // recordCheckpoint snapshots the manager's per-room hashes at every 100th tick
-// (the DoD cadence). The caller also records a final checkpoint at the end.
+// (the cadence the replay tests compare at). The caller also records a final
+// checkpoint at the end.
 func recordCheckpoint(cps *[]sessCheckpoint, tick int, rm *RoomManager) {
 	if tick%100 != 0 {
 		return
@@ -90,7 +91,7 @@ func townWorld(t *testing.T) TWorld {
 	return setup.World
 }
 
-// TestSessionRecordReplayVendorQuit is the M14.2 DoD's TOWN half: a two-player
+// TestSessionRecordReplayVendorQuit is the TOWN half of record/replay: a two-player
 // session - join, move, buy from the TOWN vendor via a scroll reply, one quits -
 // recorded and played back headless reproduces per-room StateHash at every 100
 // ticks and at the end. The two players sit on different boards so multiple
@@ -171,7 +172,7 @@ func TestSessionRecordReplayVendorQuit(t *testing.T) {
 	}
 }
 
-// TestSessionRecordReplayTransfer is the M14.2 DoD's transfer half: a player
+// TestSessionRecordReplayTransfer is the transfer half of record/replay: a player
 // crossing a passage from board A to board B is a consequence StepDiffs
 // regenerates from the recorded inputs, never an op the recorder logs. A
 // deterministic two-board world makes the crossing reachable in one tick.
@@ -226,11 +227,11 @@ func TestSessionRecordReplayTransfer(t *testing.T) {
 	}
 }
 
-// TestSessionRecordRefusesAnOlderVersion is the other half of M16.15a. Adding
-// the "state" op made every v1 recording unsafe to play back: a v1 file of a
+// TestSessionRecordRefusesAnOlderVersion checks the version gate. The
+// "state" op makes every v1 recording unsafe to play back: a v1 file of a
 // session with a returning account carries no state op and no way to say one is
 // missing, so a v2 reader would reproduce it as a freshly spawned player and
-// report success - exactly the silent divergence M16.15a was filed for. The
+// report success, a silent divergence. The
 // header version is what stands between the two, so it has to refuse.
 func TestSessionRecordRefusesAnOlderVersion(t *testing.T) {
 	world := twoBoardPassageWorld(t)

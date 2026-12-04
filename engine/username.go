@@ -1,14 +1,14 @@
 package zztgo
 
-// M37.10: a signed-in player picks a unique username and is shown by it.
+// A signed-in player picks a unique username and is shown by it.
 //
-// The username is the M24.1 profile handle (3–16 of a–z 0–9 _), which the
+// The username is the profile handle (3-16 of a-z 0-9 _), which the
 // ChatDatabase already holds unique per account. With RequireUsername on, which
 // zzt-server sets whenever sign-in is, a signed-in account must have one before
 // it plays, edits or runs a challenge, and every name another player sees is
 // the username: the name on the Google account (often a real full name) is
-// shown to nobody else. With it off, the library keeps its pre-M37.10 naming,
-// which is what the older suites that build servers by hand still certify.
+// shown to nobody else. With it off, the library names players without
+// usernames, which is what the suites that build servers by hand certify.
 
 import (
 	"errors"
@@ -58,7 +58,7 @@ func (s *WebSocketServer) needsUsername(account AuthenticatedAccount, authentica
 	}, true
 }
 
-// M37.11: a guest cannot take a claimed username. Only where usernames are
+// A guest cannot take a claimed username. Only where usernames are
 // required (RequireUsername), since that is where they mean who someone is.
 
 const reservedNameText = "That name belongs to a signed-in player."

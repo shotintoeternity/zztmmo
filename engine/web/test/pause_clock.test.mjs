@@ -1,16 +1,16 @@
-// M16.14d - pauseClock must not lose the race it used to lose.
+// pauseClock must not lose the race between reading the clock and pausing it.
 //
 // The golden library freezes the page clock by reading it and then pausing it
 // one millisecond later (lib/canvas.mjs, pauseClock). Those are two round trips,
 // and Playwright's fake clock keeps advancing in between - it re-syncs itself to
 // real time on a timer of at most 100ms - so a slow round trip carries the clock
 // past the requested instant and pauseAt throws "Cannot fast-forward to the
-// past". That is not hypothetical: it took down whichever browser suite was
-// unlucky whenever the machine was loaded (NOTES.md 2026-07-31).
+// past". That is not hypothetical: on a loaded machine it takes down whichever
+// browser suite is unlucky.
 //
 // A suite that happens to pass proves nothing about a race, so this test FORCES
 // the losing case: page.evaluate is wrapped so every read is followed by a real
-// delay long enough for the clock's re-sync to fire. Under that harness the old
+// delay long enough for the clock's re-sync to fire. Under that harness a naive
 // one-shot implementation is required to fail - otherwise the test would be
 // proving nothing - and the real pauseClock is required to survive.
 
@@ -65,7 +65,7 @@ function withSlowRoundTrip(page) {
   const { context, page } = await newTickingPage();
   const slow = withSlowRoundTrip(page);
 
-  // pauseClock as it was written before M16.14d: read once, pause once.
+  // The naive pauseClock: read once, pause once.
   const naive = async (p) => {
     const now = await p.evaluate(() => Date.now());
     await p.clock.pauseAt(now + 1);

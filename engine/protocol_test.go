@@ -117,7 +117,7 @@ func TestProtocolSoundNotesAreBytes(t *testing.T) {
 	}
 }
 
-// TestProtocolWalkClickEvent pins the M16.6b wire shape: a raw-tone event
+// TestProtocolWalkClickEvent pins the walk-click wire shape: a raw-tone event
 // distinct from "sound", carrying its own frequency rather than a note index,
 // since 110 Hz has no close SoundFreqTable entry to encode as one. StatID is
 // informational only here (like "death"/"pause", it shares the wire's

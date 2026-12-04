@@ -57,7 +57,7 @@ export type CellShape = {
    * For a symbol it is wrong, and visibly so. A door drawn that way is one
    * door and three quarters of a second door on the same square, and the same
    * wall reads differently depending on whether you are looking at its narrow
-   * face or its deep one -- reported by the owner, 2026-09-08. A symbol is
+   * face or its deep one. A symbol is
    * drawn once, centred, on a face of its own background colour.
    */
   tiles: boolean;

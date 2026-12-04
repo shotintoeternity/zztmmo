@@ -6,9 +6,9 @@ package zztgo
 // video.go is the headless screen buffer. Every Video* call the simulation
 // makes lands here - in the 80x25 e.Screen array, never in a terminal. The
 // tcell presenter (present_tcell.go) reads e.Screen and draws it, and only when
-// !e.Headless. This is the M0.2 seam swap: thousands of VideoWriteText /
-// BoardDrawTile call sites are unchanged; only where the bytes *go* changed
-// (ANALYSIS.md §1).
+// !e.Headless. This is the seam between simulation and display: the
+// thousands of VideoWriteText / BoardDrawTile call sites are as converted;
+// only where the bytes *go* differs.
 
 // e.Screen is the text-mode buffer: e.Screen[x][y] holds the character byte and
 // DOS attribute byte for column x (0..79), row y (0..24).
@@ -72,15 +72,15 @@ func (e *Engine) VideoWriteText(x, y int16, color byte, text string) {
 }
 
 // VideoCell is a saved character/attribute pair, used by txtwind.go to stash
-// and restore the region under a scroll window. (Formerly held a tcell rune +
-// style; now the raw DOS bytes, so it no longer drags tcell into the sim.)
+// and restore the region under a scroll window. It holds the raw DOS bytes
+// rather than a tcell rune + style, so the sim does not depend on tcell.
 type VideoCell struct {
 	Ch, Color byte
 }
 
 func (e *Engine) VideoMoveToVideo(x, y, width int16, cells []VideoCell) {
 	// ZZT-QUIRK: the loop bound is x+width, not width - a zztgo conversion
-	// oddity preserved verbatim (M0 = no behavior change). Save/restore use
+	// oddity preserved verbatim. Save/restore use
 	// the same bound so it stays symmetric; the extra columns land off the
 	// window and are clipped by videoPut.
 	for i := 0; i < int(x+width); i++ {

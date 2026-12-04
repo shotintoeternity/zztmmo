@@ -1,14 +1,14 @@
 package zztgo
 
-// Task M16.20a - PARITY_SCAFFOLD=1 regeneration must be non-destructive.
+// PARITY_SCAFFOLD=1 regeneration must be non-destructive.
 //
-// The scaffold used to rebuild fixtures/parity/manifest.json from the deriver
-// and keep only a subset of the manifest's own content: rows it could not
-// re-derive were dropped (M16.7a's three service.prompt-* rows vanished on every
-// run), and derived values overwrote landed edits on the rows that survived
-// (M16.6b's elem.player note and proto.event.walkClick authority). M16.20
-// reconciles against this file, so the documented workflow must not be able to
-// corrupt it.
+// The scaffold rebuilds fixtures/parity/manifest.json from the deriver, and the
+// manifest also holds content the deriver cannot produce: hand-added rows (the
+// three service.prompt-* rows) and curated fields on derived rows (the
+// elem.player note, the proto.event.walkClick authority). A regeneration that
+// kept only what it could re-derive would drop the first and overwrite the
+// second. Certification reconciles against this file, so the documented
+// workflow must not be able to corrupt it.
 //
 // These tests pin the merge contract itself; TestParityManifestIsCanonical
 // (parity_manifest_test.go) pins the result for the real manifest.
@@ -86,7 +86,7 @@ func TestScaffoldPreservesHandEdits(t *testing.T) {
 	}
 	byID := manifestScaffoldRowsByID(t, merged)
 
-	// The row the deriver cannot produce survives - the M16.7a failure.
+	// The row the deriver cannot produce survives.
 	hand, ok := byID["service.hand-added"]
 	if !ok {
 		t.Fatal("hand-added row was dropped by regeneration")
@@ -98,8 +98,8 @@ func TestScaffoldPreservesHandEdits(t *testing.T) {
 		t.Errorf("preserved rows misreported: %v", report.preserved)
 	}
 
-	// Every curator-owned field on a derived row keeps its on-disk value - the
-	// M16.6b failure (notes and authority) plus the fields around them.
+	// Every curator-owned field on a derived row keeps its on-disk value:
+	// notes and authority, plus the fields around them.
 	got := byID["elem.demo"]
 	for _, c := range []struct{ field, want, have string }{
 		{"notes", "hand-edited note", got.Notes},
@@ -174,7 +174,7 @@ func TestScaffoldDropRequiresOptIn(t *testing.T) {
 
 	// A row whose code surface really is gone (an element deleted, a task box
 	// unticked) is still kept - TestParityManifest then rejects it as stale,
-	// which is the loud version of the failure this task fixes. The scaffold
+	// which is loud where a silent drop would not be. The scaffold
 	// says so rather than leaving the red gate to explain itself.
 	_, report, err = mergeParityManifest(prev, manifestScaffoldDerived()[:1], nil)
 	if err != nil {
@@ -196,7 +196,7 @@ func TestScaffoldDropRequiresOptIn(t *testing.T) {
 	}
 }
 
-// The specific rows and edits M18.1 found destroyed (NOTES.md 2026-07-30) come
+// The specific rows and edits a destructive regeneration would lose come
 // through a regeneration of the real manifest intact.
 func TestScaffoldKeepsTheRowsItDestroyed(t *testing.T) {
 	onDisk := []byte(mustRead(t, parityManifestPath))
@@ -206,7 +206,7 @@ func TestScaffoldKeepsTheRowsItDestroyed(t *testing.T) {
 	}
 	byID := manifestScaffoldRowsByID(t, merged)
 
-	// M16.7a's oracle-verified quit/debug/help prompt rows.
+	// The oracle-verified quit/debug/help prompt rows.
 	for _, id := range []string{"service.prompt-debug", "service.prompt-help", "service.prompt-quit"} {
 		r, ok := byID[id]
 		if !ok {
@@ -217,7 +217,7 @@ func TestScaffoldKeepsTheRowsItDestroyed(t *testing.T) {
 			t.Errorf("%s came back unverified: status=%q test=%q", id, r.Status, r.Test)
 		}
 	}
-	// M16.6b's two edits on rows the deriver does re-derive.
+	// Two hand edits on rows the deriver does re-derive.
 	if n := byID["elem.player"].Notes; !strings.Contains(n, "walk click") {
 		t.Errorf("elem.player lost M16.6b's note: %q", n)
 	}

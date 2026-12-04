@@ -14,14 +14,14 @@ import (
 	"nhooyr.io/websocket/wsjson"
 )
 
-// M4.3 - title, world, save, and high-score flows.
+// Title, world, save, and high-score flows.
 //
-// Three bugs this task names, all of the same shape: a non-gameplay flow that
+// Three bugs are guarded here, all of the same shape: a non-gameplay flow that
 // vanilla could hard-code to "the player" because there was only ever one.
 //
-//   * QuitPromptEvent carried no StatId, so a room broadcast it to everybody.
-//   * GamePromptEndPlay read PlayerFor(0).Health - the wrong player's.
-//   * HighScoresAdd took a bare score, read from PlayerFor(0).
+//   * QuitPromptEvent must carry a StatId, or a room broadcasts it to everybody.
+//   * GamePromptEndPlay must not read PlayerFor(0).Health - the wrong player's.
+//   * HighScoresAdd must not take a bare score read from PlayerFor(0).
 //
 // The quit prompt is the interesting one, because answering it must remove a
 // player from a shared board without disturbing anyone else.
@@ -89,7 +89,7 @@ func TestTitleFlowsEscapeOpensQuitPrompt(t *testing.T) {
 // GamePromptEndPlay reads the health of the player who asked, not stat 0's.
 //
 // Called directly rather than through a key, because ElementPlayerTick returns
-// before its key switch while a player is dead (elements.go, M2.4's respawn).
+// before its key switch while a player is dead (elements.go, the respawn path).
 // Vanilla instead falls through - that is how "Game over - Press ESCAPE" works
 // (ELEMENTS.PAS:1340-1350) - so the dead branch is latent here, not dead code.
 func TestTitleFlowsEndPlayReadsOwnHealth(t *testing.T) {
@@ -341,7 +341,7 @@ func TestTitleFlowsHighScoreListOrdering(t *testing.T) {
 		t.Errorf("HighScoreLines = %q", lines)
 	}
 	// highlightPos is vanilla's "-- You! --" marker on the entry being written,
-	// carrying the score that earned it (M16.9a).
+	// carrying the score that earned it.
 	if lines := rm.HighScoreLines(2, 250); !strings.Contains(lines[3], "  250  -- You! --") {
 		t.Errorf("HighScoreLines(2, 250) did not mark slot 2 with its score: %q", lines)
 	}
@@ -577,7 +577,7 @@ func readUntilProtocolEvent(ctx context.Context, t *testing.T, conn *websocket.C
 }
 
 // The help filename reaches the server from the client, so it is confined to a
-// bare basename - the same rule M4.3a will need for save filenames.
+// bare basename - the same rule save filenames follow.
 func TestTitleFlowsHelpFilenameRejectsTraversal(t *testing.T) {
 	valid := []string{"GAME.HLP", "ABOUT.HLP"}
 	for _, name := range valid {

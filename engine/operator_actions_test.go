@@ -1,12 +1,12 @@
 package zztgo
 
-// M21.2 - operator actions: mute, kick and refuse.
+// Operator actions: mute, kick and refuse.
 //
 // Every claim here is about what the SERVER does, because that is the whole
 // substance of the feature: an operator action that a client could decline to
 // perform, or perform on its own say-so, would be theatre. The tests speak over
-// real sockets for the same reason M21.1's do - a test that checked a map would
-// pass for a server that still fanned the muted line out.
+// real sockets for the same reason the chat block tests do - a test that
+// checked a map would pass for a server that still fanned the muted line out.
 //
 // The six things these tests exist to stop:
 //   1. a muted player's line reaching the room, or reaching it silently - a
@@ -154,12 +154,11 @@ func operatorActionsAuditFor(t *testing.T, server *WebSocketServer, action strin
 
 // --- the headline claim: a mute is refused chat, and it is announced ---------
 
-// TestOperatorActionsMuteRefusesTheirChatAndTellsThem is the DoD's first sentence, and its
-// second: a muted player's chat is refused and they are told; an unmuted one is
-// not.
+// TestOperatorActionsMuteRefusesTheirChatAndTellsThem is the headline claim:
+// a muted player's chat is refused and they are told; an unmuted one is not.
 //
 // The negative - the room does not receive the muted line - is proved with
-// M21.1's fence rather than a timeout: the fencing line is sent by a player
+// a fence rather than a timeout: the fencing line is sent by a player
 // nobody is filtering, and each client has one writer, so reading the fence
 // first is proof the muted line was dropped and not proof that we did not wait
 // long enough.
@@ -372,7 +371,7 @@ func TestOperatorActionsRefusedAccountCannotRejoinAndARefusedGuestCan(t *testing
 	}
 }
 
-// TestOperatorActionsRefusalSurvivesARestart is the owner's 2026-08-05 decision, asserted:
+// TestOperatorActionsRefusalSurvivesARestart asserts that a refusal is durable:
 // the beta host restarts routinely, so a refusal that only lived in memory would
 // be lifted by the next deploy.
 func TestOperatorActionsRefusalSurvivesARestart(t *testing.T) {

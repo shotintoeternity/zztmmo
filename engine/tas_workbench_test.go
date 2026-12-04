@@ -1,10 +1,11 @@
 package zztgo
 
-// M38.5: the workbench session. Headless websocket tests: an import, an edit,
+// The workbench session. Headless websocket tests: an import, an edit,
 // a seek and a step each land on the frame a fresh replay of the judge's own
 // recording shows at that tick; a seek past the ceiling is refused; an idle
 // session is evicted and its socket closed; editing writes nothing until
-// submit, which takes M38.4's path; and the replay viewer seeks the same way.
+// submit, which takes the assisted route's path; and the replay viewer seeks
+// the same way.
 
 import (
 	"bytes"
@@ -427,7 +428,7 @@ func TestTasWorkbenchSubmitTakesTheAssistedPathAndNothingIsWrittenBefore(t *test
 		t.Fatalf("submit wrote %d files, want the one recording", after-before)
 	}
 
-	// A goal not met is M38.4's 422, carried back unchanged.
+	// A goal not met is the assisted route's 422, carried back unchanged.
 	b.op(WorkbenchOpMessage{Op: "truncate", Tick: 2})
 	b.send(WorkbenchOpMessage{Op: "submit"})
 	for {
@@ -576,7 +577,7 @@ func TestTasWorkbenchReplayViewerSeeksTheSameWay(t *testing.T) {
 	}
 }
 
-// M38.6: a tick set with the play keys is the input live play would have
+// A tick set with the play keys is the input live play would have
 // stepped for the same keymask, and it admits and exports as itself.
 func TestWorkbenchJourneyKeymaskInputIsLivePlaysInput(t *testing.T) {
 	h, _, _ := tasJudgeLiveRun(t)

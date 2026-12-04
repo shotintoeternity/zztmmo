@@ -37,13 +37,11 @@
 // down by hashing engine state after scripted input; a fixture hash changing is
 // a behavior change, and is treated as one.
 //
-// # References in comments to documents that are not here
+// # Documents that are not here
 //
-// Comments throughout this package cite NOTES.md, ANALYSIS.md and
-// similar files. Those are the project's internal working documents - a
-// decision log and a line-by-line analysis of the converted code - and they
-// are kept out of the distribution rather than shipped. A citation is there so a maintainer can
-// find the reasoning behind an unobvious decision; nothing in the build, the
+// The project's internal working documents - a decision log and a
+// line-by-line analysis of the converted code - are kept out of the
+// distribution rather than shipped. Nothing in the build, the
 // tests or the running server depends on those files, with one deliberate
 // exception, TASKS.md, which ships because the certification tests parse it.
 // The claim a comment makes should stand on its own, and if one does not, that

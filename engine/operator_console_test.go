@@ -1,12 +1,11 @@
 package zztgo
 
-// M21.6 - the operator console: list and lift refusals without a restart.
+// The operator console: list and lift refusals without a restart.
 //
-// M21.2 shipped refusals and left one hole in them, which this closes: nothing
-// inside the game can name the account a refusal is addressed to, so lifting one
-// meant editing saves/refused.json and restarting the server. A mis-aimed refusal
-// was therefore permanent until the next restart, which is exactly when an
-// operator most wants it gone.
+// Nothing inside the game can name the account a refusal is addressed to, so
+// without the console lifting one means editing saves/refused.json and
+// restarting the server. A mis-aimed refusal would be permanent until the next
+// restart, which is exactly when an operator most wants it gone.
 //
 // The four things these tests exist to stop:
 //   1. a lift that only changes the process - the refusal has to leave the
@@ -15,7 +14,7 @@ package zztgo
 //   2. a lift that is asserted against the store instead of proved: the claim is
 //      that the account can PLAY again, so the proof is a socket that gets a
 //      snapshot, in the same process, with no restart in between
-//   3. a console that answers anybody - it shows account ids, which M21.1 keeps
+//   3. a console that answers anybody - it shows account ids, which are kept
 //      out of every player's browser, so a guest and a signed-in non-operator
 //      must each get nothing from all three routes
 //   4. a lift nobody can review afterwards: it is the one moderation action that
@@ -38,9 +37,9 @@ import (
 
 // --- helpers ---------------------------------------------------------------
 
-// operatorConsoleConsole stands up M21.2's server and mounts the web API on the same
-// process, so the console reads and writes the very store the socket path uses.
-// Two handlers, one server: that sharing is the feature.
+// operatorConsoleConsole stands up the moderation server and mounts the web API
+// on the same process, so the console reads and writes the very store the
+// socket path uses. Two handlers, one server: that sharing is the feature.
 func operatorConsoleConsole(t *testing.T, refusalPath, auditPath string) (*WebSocketServer, string, *AuthService, http.Handler) {
 	t.Helper()
 	server, wsURL, auth := operatorActionsServer(t, refusalPath, auditPath)
@@ -88,10 +87,11 @@ func operatorConsoleAuditFor(t *testing.T, server *WebSocketServer, action, resu
 
 // --- the headline claim -----------------------------------------------------
 
-// TestOperatorConsoleListAndLiftWithoutARestart is the DoD, end to end and in one process:
-// Ada refuses Bob from the game, sees him on the console with the record of who
-// refused him and where, lifts it, and Bob plays again - over a socket, because
-// "the store no longer contains him" is not the claim being made.
+// TestOperatorConsoleListAndLiftWithoutARestart is the whole claim, end to end
+// and in one process: Ada refuses Bob from the game, sees him on the console
+// with the record of who refused him and where, lifts it, and Bob plays again -
+// over a socket, because "the store no longer contains him" is not the claim
+// being made.
 func TestOperatorConsoleListAndLiftWithoutARestart(t *testing.T) {
 	dir := t.TempDir()
 	refusalPath := filepath.Join(dir, "refused.json")
@@ -118,8 +118,8 @@ func TestOperatorConsoleListAndLiftWithoutARestart(t *testing.T) {
 		t.Fatalf("refuse result = %+v", result)
 	}
 
-	// The state this task exists to get out of: refused, and unreachable from
-	// inside the game.
+	// The state the console exists to get out of: refused, and unreachable
+	// from inside the game.
 	blocked, blockedRaw := operatorActionsDialFirst(t, ctx, wsURL, JoinMessage{Type: MessageTypeJoin, Board: 1}, bobCookie)
 	defer blocked.Close(websocket.StatusNormalClosure, "")
 	if got := operatorActionsMessageType(t, blockedRaw); got != MessageTypeModerationNotice {
@@ -205,7 +205,7 @@ func TestOperatorConsoleLiftingWhatIsNotThereIsNotAnError(t *testing.T) {
 }
 
 // TestConsoleAnswersNobodyButAnOperator - the console shows account ids,
-// which M21.1 keeps out of every player's browser. So a guest, a signed-in
+// which are kept out of every player's browser. So a guest, a signed-in
 // non-operator and a server with no auth at all must each get nothing from every
 // route, and the refusal must still stand afterwards: a 404 that lifted something
 // on the way past would be worse than a 200.

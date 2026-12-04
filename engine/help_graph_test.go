@@ -33,8 +33,8 @@ func crossFileLinks(lines []string) []string {
 	return out
 }
 
-// M5.12 - every editor/title/game help file reachable by a "!-FILE" link must be
-// served. The browser now follows these links (web/src/help.ts), so a target that
+// Every editor/title/game help file reachable by a "!-FILE" link must be
+// served. The browser follows these links (web/src/help.ts), so a target that
 // fails validHelpFile or is missing from HelpDir would be a dead link (a 404 error
 // window) in the editor's help graph.
 func TestEditorHelpGraphResolves(t *testing.T) {
@@ -80,7 +80,7 @@ func TestEditorHelpGraphResolves(t *testing.T) {
 		queue = append(queue, crossFileLinks(lines)...)
 	}
 
-	// The task's named graph must all be reachable and resolvable.
+	// The named graph must all be reachable and resolvable.
 	want := []string{
 		"EDITOR.HLP", "CREATURE.HLP", "TERRAIN.HLP", "ITEM.HLP",
 		"LANG.HLP", "LANGTUT.HLP", "LANGREF.HLP", "INFO.HLP",

@@ -1,16 +1,16 @@
 package zztgo
 
-// M36.19 - session recordings are never truncated, and replays are bounded.
+// Session recordings are never truncated, and replays are bounded.
 //
-// (a) A recording was named <instance>-<boot stamp>.jsonl and opened with
-// os.Create, so the second instance of a world in one process (after an
-// eviction, a republish, or hostGeneratedWorld over it) zeroed the first
-// recording under its live /replay/ links. hostGeneratedWorld also dropped
-// the superseded instance without closing its recorder, leaking the fd.
+// (a) A recording named <instance>-<boot stamp>.jsonl and opened with
+// os.Create would be zeroed, under its live /replay/ links, by the second
+// instance of a world in one process (after an eviction, a republish, or
+// hostGeneratedWorld over it). hostGeneratedWorld also has to close the
+// recorder of the instance it supersedes, or the fd leaks.
 //
-// (b) Replay instances were keyed by id@start, never removed and ticked
-// forever; start was unbounded client input, so one anonymous client could
-// mint unlimited instances, and any watcher could spam op:"restart".
+// (b) Replay instances keyed by id@start, never removed and ticked forever,
+// with start as unbounded client input, would let one anonymous client mint
+// unlimited instances and any watcher spam op:"restart".
 
 import (
 	"bytes"

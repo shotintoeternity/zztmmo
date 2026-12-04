@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { build } from "esbuild";
 
-// Bundle help.ts + modal.ts together so the M5.12 help-navigation flow can be
+// Bundle help.ts + modal.ts together so the help-navigation flow can be
 // driven end to end without a DOM: openHelp builds a text modal, and
 // handleModalKey routes Enter/Escape through it exactly as the browser does.
 const output = await build({
@@ -138,16 +138,16 @@ assert.equal(helpFileFor("langtut"), "LANGTUT.HLP");
 //
 // Vanilla resolves the `-` branch above its hyperlinkAsSelect test, so the same
 // line means the same thing in a scroll as in a help window. TOWN's "Caves of
-// ZZT" scroll ends with `!-register;Order form.`, and it used to offer "Press
-// ENTER to select this" and then close on ENTER: the one link in the default
-// world did nothing.
+// ZZT" scroll ends with `!-register;Order form.`; if that link offered "Press
+// ENTER to select this" and then closed on ENTER, the one link in the default
+// world would do nothing.
 //
-// Two changes make this work and this checks both. main.ts now gives a scroll
+// Two things make this work and this checks both. main.ts gives a scroll
 // window an onOpenFile, which is what lets the link resolve at all; and modal.ts
 // takes the file branch ABOVE the selectable test, which is what stops a scroll
 // that has one from treating its BARE labels as in-window jumps instead of as
-// the object's reply. Without the second, giving a scroll the first would have
-// broken every vendor in the archive.
+// the object's reply. Without the second, giving a scroll the first would
+// break every vendor in the archive.
 {
   const { deps, opened } = makeDeps();
   const replies = [];

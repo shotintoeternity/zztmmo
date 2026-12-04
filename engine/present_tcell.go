@@ -3,9 +3,8 @@ package zztgo
 // present_tcell.go is the ONLY file in the engine that touches a terminal. It
 // reads the E.Screen buffer (video.go) and draws it with tcell. Every entry
 // point here is invoked from video.go behind the E.Headless guard, so the
-// simulation can run with no terminal at all - tests and the future server
-// (ANALYSIS.md §1, the "luckiest structural break": the sim writes a buffer,
-// never the display). M0.2.
+// simulation can run with no terminal at all, as tests and the server do
+// (the sim writes a buffer, never the display).
 
 import (
 	"fmt"
@@ -36,7 +35,7 @@ func presentInstall() {
 	// Input polling starts here, not in input.go, because tcell owns the event
 	// source and this is the only file allowed to hold a tcell.Screen. The
 	// coupling is bounded: presentInstall runs only on the local single-player
-	// path, and the server never reaches it (M0.3).
+	// path, and the server never reaches it.
 	InputStartPoller(screen)
 }
 

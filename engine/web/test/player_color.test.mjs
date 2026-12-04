@@ -1,4 +1,4 @@
-// M19.1 - two browsers in one room, two different smileys.
+// Two browsers in one room, two different smileys.
 //
 // Driven by engine/player_color_browser_test.go, which hosts ACCEPT on the production
 // zzt-server binary and runs this script against it. Two separate Chromium
@@ -11,14 +11,14 @@
 // are that player's color, in BOTH players' browsers, and that they differ. The
 // glyph never changes; the whole feature is the background.
 //
-// READING THE CANVAS. The M16.9 decoder maps a background to the nearest EGA
+// READING THE CANVAS. The golden decoder maps a background to the nearest EGA
 // index, which is exactly what a 24-bit tint is not, so this suite reads raw
 // pixels instead: the corners of a cell, which the ☻ glyph never inks. That is
 // also the honest measurement - "what color is the square that player is
 // standing on" is a question about pixels.
 //
-// THE COLOUR ARRIVES FROM localStorage (the M19.2 picker writes it; until then a
-// hand-set key or a test does). It is set through addInitScript so it is in
+// THE COLOUR ARRIVES FROM localStorage (the color picker writes it; here the
+// test does). It is set through addInitScript so it is in
 // place before the client reads it at socket open.
 
 import assert from "node:assert/strict";
@@ -37,9 +37,8 @@ const WORLD = "ACCEPT";
 const COLOR_KEY = "zzt-color";
 
 const ADA_COLOR = "#ff0000";
-// Deliberately a LIGHT color: the glyph is always white (owner decision
-// 2026-08-03, reversing M19.1's auto-contrast), and a dark pick would pass that
-// assertion whichever rule were in force.
+// Deliberately a LIGHT color: the glyph is always white, and a dark pick
+// would pass that assertion under auto-contrast as well.
 const BO_COLOR = "#ffff55";
 
 const clients = [];
@@ -279,8 +278,8 @@ try {
   await assertSquareIs(ada, ada.you, ADA_COLOR, "Ada can point at her own smiley");
   await assertSquareIs(bo, bo.you, BO_COLOR, "Bo can point at his own smiley");
 
-  // THE GLYPH IS ALWAYS WHITE, whatever it is standing on (owner decision
-  // 2026-08-03, reversing M19.1's auto-contrast). The reason is identification:
+  // THE GLYPH IS ALWAYS WHITE, whatever it is standing on, rather than
+  // auto-contrasted against its background. The reason is identification:
   // a white ☻ is the player and only the player, and a black one reads as some
   // other element on boards full of dark-on-bright tiles. Bo's yellow is the
   // case that tells the two rules apart - auto-contrast inks it black.

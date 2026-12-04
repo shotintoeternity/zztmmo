@@ -665,8 +665,8 @@ func (e *Engine) OopExecute(statId int16, position *int16, name string) {
 					e.OopChar = '\x00'
 				} else if e.OopWord == "ENDGAME" {
 					// Route through the same death/respawn path DamageStat's
-					// health-reaches-zero branch uses (mp-respawn, NOTES.md
-					// M16.6a) instead of leaving Health at 0 with nothing
+					// health-reaches-zero branch uses (mp-respawn)
+					// instead of leaving Health at 0 with nothing
 					// armed to bring the player back. Guard on Health > 0 so
 					// a second #endgame, or one that fires on an already-dying
 					// player, does not restart the countdown or double the
@@ -689,7 +689,7 @@ func (e *Engine) OopExecute(statId int16, position *int16, name string) {
 						// labelDataPos+1 bytes and writes there, which is the
 						// second byte of the "\r:" match - the ':' itself.
 						// Replace indexes 1-based, so the same byte is
-						// labelDataPos+2 (M16.6).
+						// labelDataPos+2.
 						e.Board.Stats[labelStatId].Data = Replace(e.Board.Stats[labelStatId].Data, labelDataPos+2, '\'')
 					}
 				} else if e.OopWord == "RESTORE" {

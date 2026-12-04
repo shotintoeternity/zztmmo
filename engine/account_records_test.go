@@ -1,6 +1,6 @@
 package zztgo
 
-// M37.9: the server keeps a record of every account that signs in with Google:
+// The server keeps a record of every account that signs in with Google:
 // the Google id, the email, the Google name, and the first and last sign-in.
 
 import (

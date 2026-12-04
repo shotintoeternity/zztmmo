@@ -1,4 +1,4 @@
-// M16.14 - the collaborative editor, in three real browsers.
+// The collaborative editor, in three real browsers.
 //
 // Driven by engine/collab_test.go (TestCollaborativeEditorInBrowsers),
 // which hosts COLLAB (fixtures/editor.zwd) on the production server objects with
@@ -15,14 +15,11 @@
 //   * /control/editor/board + world - the tiles and the serialized .ZZT, which
 //     engine/collab_test.go re-reads with an independent vanilla-format parser.
 //
-// WHAT IT FOUND, AND WHAT M16.14a DID ABOUT IT. Three divergences, recorded
-// rather than worked around, and filed as a gap task that has since closed them.
-// The acts that pinned each one in its broken form now require the fix:
+// THREE THINGS A SHARED SESSION MUST GET RIGHT, each required by its own act:
 //   (a) board- and world-scoped changes reach every member they concern - the
 //       frame to those watching that board, the switcher's board list to all;
 //   (b) an invited collaborator edits without re-entering the editor;
 //   (c) a stat lease is given back however the shared engine has moved.
-// A run that records a finding is a run that found something NEW.
 
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -84,7 +81,7 @@ const EDITOR_CURSOR_COLOR = 0x0f;
 const E_EMPTY = 0;
 // The brush every author in this run draws with. The default pattern is Solid,
 // a full block: on a flat background that decodes as a uniform cell, which the
-// canvas decoder cannot tell from empty floor (NOTES.md M16.9) - so a wall drawn
+// canvas decoder cannot tell from empty floor - so a wall drawn
 // with it could only ever be checked in the session, never on a collaborator's
 // screen. One press of P moves the brush to the Normal wall, whose 0xB2 glyph is
 // textured and therefore decodes as itself.
@@ -163,9 +160,9 @@ function memberFor(state, { accountId, name }) {
 // ---------------------------------------------------------------------------
 // The editor sidebar, read from a canvas
 //
-// These probes are the ones engine/web/test/editor_solo.test.mjs established for
-// M16.13; they are repeated rather than shared so that a sidebar move reddens
-// each sweep in its own words rather than through a common helper nobody owns.
+// These probes are the ones engine/web/test/editor_solo.test.mjs uses; they
+// are repeated rather than shared so that a sidebar move reddens
+// each suite in its own words rather than through a common helper nobody owns.
 // ---------------------------------------------------------------------------
 
 const isEditorChrome = (cells) => textAt(cells, 62, 1, 15) === "  ZZT Editor   ";
@@ -188,7 +185,7 @@ const cursorAt = (cells, x, y) => {
 };
 
 // A select list draws its entries as hyperlinks whose caption starts at column
-// 14, and the selected line is always screen row 13 (M16.10/M16.13's probe).
+// 14, and the selected line is always screen row 13.
 const WINDOW_CURSOR_ROW = 13;
 const windowCursorLine = (cells) => textAt(cells, 14, WINDOW_CURSOR_ROW, 37).trimEnd();
 // The board switcher cannot be detected by its title: the editor's command block
@@ -248,7 +245,7 @@ async function reachTitle(ed, playerName) {
   await screen(ed, (c) => hasText(c, "Type your name"), "the launch name prompt");
   await ed.page.keyboard.type(playerName);
   await press(ed, "Enter");
-  // M20.1: after the sign-in round trip below, the return path is the deep link
+  // After the sign-in round trip below, the return path is the deep link
   // enterWorld put in the address bar, so that load lands on the world's title
   // screen and opens no picker. A fresh load still opens one.
   if (launchOpensPicker(ed.page)) {
@@ -276,9 +273,9 @@ async function signIn(ed, account, displayName) {
     window.__m1614BeforeLogin = true;
   });
   await press(ed, "KeyG");
-  // M24.1 made G open the Account menu rather than redirect, and M31.1 put a
-  // row above the sign-in one (M33.1). pickFromList walks to the row instead of
-  // counting keys, so the next row anyone adds fails here rather than silently
+  // G opens the Account menu rather than redirecting, and the sign-in row is
+  // not its first. pickFromList walks to the row instead of
+  // counting keys, so a row added above it fails here rather than silently
   // choosing a different command.
   await screen(ed, (c) => hasText(c, "Sign in"), `${ed.label}: the guest account menu`);
   await pickFromList(ed, "Sign in", `${ed.label}: the guest account menu`);
@@ -389,7 +386,7 @@ async function waitForTileOnScreen(ed, x, y, pred, describe, timeoutMs = 20000) 
  * is not searched from a screenshot first: a text window shows only the lines
  * around its cursor, so an entry further down is genuinely not on screen yet.
  * `want` may be the exact label or a predicate, which is how this run picks a
- * board whose name two browsers disagree about (M16.14a (a)).
+ * board whose name two browsers disagree about.
  */
 async function pickFromList(ed, want, describe) {
   const matches = typeof want === "function" ? want : (line) => line === want;
@@ -550,8 +547,8 @@ try {
   for (const ed of editors) await reachTitle(ed, ed.label);
   {
     const cells = await readGrid(guest.page);
-    // Row 24, not 23: M19.2's ' C  Your colour' row took 23 and the sign-in row
-    // moved down beside it, the two of them being the menu's identity block.
+    // Row 24, not 23: the ' C  Your colour' row is on 23 and the sign-in row
+    // sits below it, the two of them being the menu's identity block.
     assert.equal(textAt(cells, 65, 24, 15).trim(), "Google sign-in",
       "a signed-out browser is offered the sign-in row");
   }
@@ -657,7 +654,7 @@ try {
   await waitForMembers((s) => memberFor(s, { accountId: "google:bob" })?.readOnly === false,
     "the server to clear Bob's read-only flag");
 
-  // M16.14a (b), closed: the invite sends the invitee a snapshot addressed to
+  // (b): the invite sends the invitee a snapshot addressed to
   // them, which is the only thing their client's editorReadOnly is ever set
   // from. So Bob draws NOW - no re-entry, no "Read-only" window - and the tile
   // is read back out of the session rather than off his own canvas.
@@ -864,14 +861,14 @@ try {
 
   // =========================================================================
   // Act 7 - a stat lease given back after a collaborator moved the engine
-  //         (M16.14a (c), closed)
+  //         ((c) above)
   // =========================================================================
-  // Ada is still holding the object's stat lease. A lease key used to be
-  // resolved against the SHARED ENGINE's current board, which follows whichever
-  // member acted last (Apply -> focusMemberBoardLocked, M17.12), so a
-  // collaborator switching boards moved the key out from under a lease that was
-  // already held and the release that followed resolved to nothing. The key is
-  // now the board that was ASKED FOR, exactly as the board lease's always was.
+  // Ada is still holding the object's stat lease. A lease key is the board that
+  // was ASKED FOR, exactly as the board lease's is. Were it resolved against
+  // the SHARED ENGINE's current board, which follows whichever member acted
+  // last (Apply -> focusMemberBoardLocked), a collaborator switching boards
+  // would move the key out from under a lease that was already held and the
+  // release that followed would resolve to nothing.
   await press(bob, "KeyB");
   await screen(bob, (c) => boardListOpen(c), "Bob's board switcher");
   await pickFromList(bob, (line) => line.startsWith(`${ANNEX_BOARD}:`), "Bob switching to the annex");
@@ -957,7 +954,7 @@ try {
   await waitForMembers((s) => s.leases.length === 0, "both board leases to be released");
 
   // An edit on the annex, seen by the other member of the annex and by nobody
-  // else's screen (M17.12: a diff is addressed to its own board).
+  // else's screen (a diff is addressed to its own board).
   await moveTo(ada, ada.park.x, ada.park.y);
   const draftBefore = boardRegion(await setCursorPhase(ada, false));
   await moveTo(bob, ANNEX_CELL.x, ANNEX_CELL.y);
@@ -999,12 +996,12 @@ try {
   // between them. Which one wins is the server's business - that both browsers
   // and the session end up on the same answer is the invariant.
   //
-  // This used to be racy under load (M16.14b): the session serialized the two
-  // edits under its own lock, but each connection's goroutine broadcast its diff
-  // AFTER releasing it, so the two diffs could reach a third browser in the
-  // opposite order and leave it permanently showing the loser's tile. The
-  // fan-out now goes out through the session's ordering gate, in the order the
-  // session applied the edits, so the invariant below is strict.
+  // The session serializes the two edits under its own lock, and the fan-out
+  // goes out through the session's ordering gate, in the order the session
+  // applied the edits. If each connection broadcast its diff after releasing
+  // the lock, the two diffs could reach a third browser in the opposite order
+  // and leave it permanently showing the loser's tile. So the invariant below
+  // is strict.
   await Promise.all([press(ada, "Space"), press(bob, "Space")]);
   await waitForQuiet(ada.page, 3000);
   await waitForQuiet(bob.page, 3000);
@@ -1066,11 +1063,11 @@ try {
   note("an abrupt disconnect released the lease and the presence entry, with no editorExit sent");
 
   // =========================================================================
-  // Act 10 - board- and world-scoped changes, on every screen (M16.14a (a))
+  // Act 10 - board- and world-scoped changes, on every screen ((a) above)
   // =========================================================================
-  // Every per-cell edit above reached the other screens; nothing board-shaped
-  // used to, because serveEditorBoard and the editorProperty case replied to the
-  // acting client alone. They now fan out: the frame to the members watching
+  // Every per-cell edit above reached the other screens. Board-shaped changes
+  // must too: serveEditorBoard and the editorProperty case fan out rather than
+  // reply to the acting client alone, the frame to the members watching
   // that board, and the world-scoped half - the switcher's board list - to
   // everybody.
   await press(bob, "KeyI");

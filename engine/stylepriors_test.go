@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-// M12.15d: the mined style priors are an artifact, not an assertion. These
+// The mined style priors are an artifact, not an assertion. These
 // tests hold the mining honest - it regenerates from the committed corpus, it
 // is deterministic, every number it emits is grounded in corpus text, and no
 // part of it reaches for an LLM at runtime.
@@ -28,8 +28,8 @@ func mineTestPriors(t *testing.T) StylePriors {
 	return priors
 }
 
-// TestStylePriorsRegenerateFromCorpus is the DoD's "regenerated from the
-// corpus": mining the committed corpus reproduces the committed artifact
+// TestStylePriorsRegenerateFromCorpus proves the priors regenerate from the
+// corpus: mining the committed corpus reproduces the committed artifact
 // byte-for-byte. Re-mine after changing the corpus or a miner with
 //
 //	ZZT_MINE_PRIORS=1 go test -run TestStylePriorsRegenerateFromCorpus
@@ -92,9 +92,9 @@ func TestStylePriorsMiningIsDeterministic(t *testing.T) {
 	}
 }
 
-// TestStylePriorsAreNonEmptyAndGrounded is the DoD's "non-empty, data-grounded":
-// all three artifact families carry entries, and every element, color and
-// command they name is one that literally occurs in the corpus text.
+// TestStylePriorsAreNonEmptyAndGrounded proves the priors are non-empty and
+// data-grounded: all three artifact families carry entries, and every element,
+// color and command they name is one that literally occurs in the corpus text.
 func TestStylePriorsAreNonEmptyAndGrounded(t *testing.T) {
 	priors := mineTestPriors(t)
 

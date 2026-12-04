@@ -74,7 +74,7 @@ const (
 	MessageTypeFollowResult     = "followResult"
 	MessageTypeReplayControl    = "replayControl"
 	MessageTypeReplayError      = "replayError"
-	// The TAS workbench (M38.5). MessageTypeWorkbench is the client's op; the
+	// The TAS workbench. MessageTypeWorkbench is the client's op; the
 	// server answers with frames (snapshots and diffs, as a watcher gets), a
 	// MessageTypeWorkbenchStatus after every frame and op, the script on
 	// export, the judged answer on submit, and a named refusal for an op it
@@ -89,7 +89,7 @@ const (
 	// request, and says whether the result became a durable leaderboard row.
 	MessageTypeChallengeResult = "challengeResult"
 	// MessageTypeChallengeError is an honest refusal on the challenge path - an
-	// unknown id, an unavailable world, a run that no longer exists, or a server
+	// unknown id, an unavailable world, a run that is gone, or a server
 	// with recording switched off.
 	MessageTypeChallengeError = "challengeError"
 )
@@ -163,11 +163,11 @@ type ReplayControlMessage struct {
 	Type string `json:"type"`
 	Op   string `json:"op"`
 	// Tick is op "seek"'s target: how many of the recording's ticks to have
-	// stepped, counted from its first (M38.5).
+	// stepped, counted from its first.
 	Tick int `json:"tick,omitempty"`
 }
 
-// WorkbenchOpMessage is one workbench op (M38.5). Which fields mean something
+// WorkbenchOpMessage is one workbench op. Which fields mean something
 // depends on Op: setInput reads Tick and either Keymask or the input fields, setScrollReply
 // reads Tick, Stat and Label (an empty label clears that stat's reply),
 // truncate and seek read Tick, import reads Recording, and step, play, pause,
@@ -182,7 +182,7 @@ type WorkbenchOpMessage struct {
 	Key    byte   `json:"key,omitempty"`
 	// Keymask, when set, is setInput's input as live play sends it, decoded
 	// the same way (inputMessageToPlayerInput), so a workbench tick set with
-	// the play keys is the tick live play would have stepped (M38.6).
+	// the play keys is the tick live play would have stepped.
 	Keymask   uint16      `json:"keymask,omitempty"`
 	Stat      int16       `json:"stat,omitempty"`
 	Label     CP437String `json:"label,omitempty"`
@@ -210,7 +210,7 @@ type WorkbenchStatusMessage struct {
 	Gems      int    `json:"gems,omitempty"`
 }
 
-// WorkbenchScriptMessage is the export: the script as it stands, in M38.1's
+// WorkbenchScriptMessage is the export: the script as it stands, in the
 // canonical shape, which is what submit and the assisted route both take.
 type WorkbenchScriptMessage struct {
 	Type   string    `json:"type"`
@@ -218,14 +218,14 @@ type WorkbenchScriptMessage struct {
 }
 
 // WorkbenchSubmitMessage is submit's answer: the assisted route's status code
-// and response, unchanged (M38.4).
+// and response, unchanged.
 type WorkbenchSubmitMessage struct {
 	Type   string                 `json:"type"`
 	Status int                    `json:"status"`
 	Result AssistedSubmitResponse `json:"result"`
 }
 
-// WorkbenchErrorMessage refuses one op, by a stable class (M38.1's refusal
+// WorkbenchErrorMessage refuses one op, by a stable class (the TAS script's refusal
 // classes where one fits). The session carries on.
 type WorkbenchErrorMessage struct {
 	Type    string `json:"type"`
@@ -697,7 +697,7 @@ type EditorProgramSaveMessage struct {
 type EditorBoardMessage struct {
 	Type    string      `json:"type"`
 	Op      string      `json:"op"`
-	Name    CP437String `json:"name,omitempty"` // CP437, like every board name on the wire (M36.2)
+	Name    CP437String `json:"name,omitempty"` // CP437, like every board name on the wire
 	BoardID int16       `json:"boardId,omitempty"`
 	Data    string      `json:"data,omitempty"`
 }
@@ -866,7 +866,7 @@ type SnapshotMessage struct {
 	ChallengeRun string `json:"challengeRun,omitempty"`
 	// ReplayDivision is set on a replay's arrival snapshots when the recorded
 	// run was measured for a division other than live: "assisted" for a judged
-	// TAS script (M38.7), so the viewer can say so.
+	// TAS script, so the viewer can say so.
 	ReplayDivision string `json:"replayDivision,omitempty"`
 }
 

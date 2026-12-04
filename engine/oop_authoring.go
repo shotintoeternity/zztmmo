@@ -5,7 +5,7 @@ import (
 	"strings"
 )
 
-// M5.7 - ZZT-OOP authoring aids. OopAnalyze is an advisory static pass over one
+// ZZT-OOP authoring aids. OopAnalyze is an advisory static pass over one
 // object/scroll program for the browser code editor: it lists the object's
 // :labels and warns about #sends to labels that do not exist and about #words
 // that are neither a known command nor a local label. It reuses the engine's own
@@ -104,8 +104,8 @@ func (e *Engine) OopAnalyze(statId int16) ([]OopLabelInfo, []OopWarning) {
 				}
 			case word == "CHANGE":
 				// The one #command whose arguments are checked, because getting
-				// them wrong deletes the running object out from under itself
-				// (M12.23). Parsed with the runtime's own OopParseTile so the
+				// them wrong deletes the running object out from under itself.
+				// Parsed with the runtime's own OopParseTile so the
 				// color/element forms understood here are exactly the ones
 				// OopExecute accepts.
 				var from, to TTile

@@ -1,7 +1,7 @@
-// view3d_passage.test.mjs - M35.4: what a board change looks like at eye level.
+// view3d_passage.test.mjs - what a board change looks like at eye level.
 //
 // Driven by engine/view3d_passage_test.go on fixtures/view3d.zwd, whose passage sits due
-// north of the start, clear of the row M35.2 walks.
+// north of the start, clear of the row the walking journey uses.
 //
 // The clock is fake and advanced by hand, so the "frames" below are real
 // animation frames taken one at a time rather than samples of a race. A flicker
@@ -112,15 +112,14 @@ try {
   //
   // The rig smooths the camera toward your body so a STEP looks like a step
   // (1 - exp(-dt*10) in CameraRig.update). After a passage the body is on
-  // another board entirely, and smoothing toward it sweeps the camera across
-  // everything in between -- forty distinct frames of walls and fog going past
-  // the lens, which is what gets reported as the screen flickering. snap() has
-  // existed for this since the port ("a new board, not a walk") and had exactly
-  // one caller, in toggleView3D.
+  // another board entirely, and smoothing toward it would sweep the camera
+  // across everything in between -- forty distinct frames of walls and fog
+  // going past the lens, which reads as the screen flickering. snap() exists
+  // for this ("a new board, not a walk"), and a board change must call it.
   //
   // Measured rather than described: these are real animation frames taken one
-  // at a time off a fake clock, so the count is the count. Before the fix it was
-  // 40 of 40; a couple is room for the scene to finish building.
+  // at a time off a fake clock, so the count is the count. Smoothing across the
+  // change gives 40 of 40; a couple is room for the scene to finish building.
   assert.ok(
     distinct <= 4,
     `the camera must ARRIVE on a new board, not fly to it: ${distinct} of ${seq.length} frames differ, ` +
@@ -135,7 +134,7 @@ try {
   assert.ok(frames.every((f) => f.colours >= 3), "the new board must be drawn, not a flat fill");
   console.log(`shots in ${OUT_DIR}`);
 
-  // M36.27: leaving play stops the 3D view. Its animation loop used to run on
+  // Leaving play stops the 3D view. Otherwise its animation loop would run on
   // after the player quit to the title, with the GL canvas still shown over
   // whatever screen came next.
   await page.keyboard.press("KeyQ");

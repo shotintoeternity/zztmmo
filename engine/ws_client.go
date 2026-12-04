@@ -21,14 +21,13 @@ type webSocketClient struct {
 	accountID string
 	name      string
 
-	// The outbound queue (M16.14e). Every message for this client is handed to
+	// The outbound queue. Every message for this client is handed to
 	// out and written by one writer goroutine that owns the connection, so no
 	// broadcaster ever waits on this browser: not the tick goroutine, which
 	// walks every client of every hosted world, and not the editor's fan-out
-	// gate, which serializes one session's broadcasts. Before this, a write
-	// that could not complete inside a second closed the socket under the
-	// browser - a collaborator was dropped to the title screen for being busy
-	// for one second (M16.14e).
+	// gate, which serializes one session's broadcasts. Writing inline with a
+	// short deadline instead would close the socket under a browser that was
+	// merely busy, dropping a collaborator to the title screen.
 	//
 	// out, quit, writerDone and writeErr are guarded by mu. A client built
 	// without a connection (the session tests build these) has a nil out and
@@ -43,8 +42,8 @@ const (
 	// clientOutboundQueue is how many messages the server will hold for one
 	// client that is not reading. A game client is handed roughly one message a
 	// tick and an editor two per keystroke, so this is seconds of stall for the
-	// editor and half a minute for a player - far more than the one second that
-	// used to be fatal, and still bounded so a client that has genuinely stopped
+	// editor and half a minute for a player - generous to a browser that is
+	// merely busy, and still bounded so a client that has genuinely stopped
 	// reading cannot grow the server's memory without limit.
 	clientOutboundQueue = 256
 	// clientWriteTimeout bounds ONE message's time on the wire. Reaching it
@@ -106,10 +105,10 @@ func (c *webSocketClient) writeLoop() {
 }
 
 // writeNow puts one message on the wire and reports whether the connection is
-// still usable. The deadline is the client's own, never the caller's: a
-// broadcast used to hand one member's request context to another member's
-// write, so a member who had just left could expire an innocent recipient's
-// deadline and close their socket.
+// still usable. The deadline is the client's own, never the caller's: if a
+// broadcast handed one member's request context to another member's write, a
+// member who had just left could expire an innocent recipient's deadline and
+// close their socket.
 func (c *webSocketClient) writeNow(message interface{}) bool {
 	ctx, cancel := context.WithTimeout(context.Background(), clientWriteTimeout)
 	defer cancel()
@@ -187,7 +186,7 @@ func (c *webSocketClient) setWorldName(worldName string) {
 }
 
 // write hands one message to this client's writer and returns without waiting
-// for the network (M16.14e). An error means the client is finished - its queue
+// for the network. An error means the client is finished - its queue
 // overflowed, or an earlier message failed - never that this one message was
 // slow.
 //

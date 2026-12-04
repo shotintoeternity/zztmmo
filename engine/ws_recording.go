@@ -13,7 +13,7 @@ import (
 const maxRecordingNameAttempts = 1000
 
 // EnableRecording turns on session recording for every current and future
-// instance, writing one JSONL file per instance under dir (M14.2). It is
+// instance, writing one JSONL file per instance under dir. It is
 // best-effort: it creates the directory and attaches recorders to the instances
 // that already exist (the boot world). Instances created later attach their own
 // recorder from GetOrCreateInstance / HostGeneratedWorld.
@@ -45,7 +45,7 @@ func (s *WebSocketServer) attachRecorderLocked(inst *WorldInstance) {
 	// or tick it is the pristine starting state playback must begin from.
 	//
 	// The header names a WORLD and the file is named by the instance, and for a
-	// challenge run those are two different strings (M32.1): the run's key is not
+	// challenge run those are two different strings: the run's key is not
 	// a name any directory answers to, and /replay/<id> refuses a recording whose
 	// header world it cannot load.
 	headerWorld := inst.Name
@@ -58,7 +58,7 @@ func (s *WebSocketServer) attachRecorderLocked(inst *WorldInstance) {
 		return
 	}
 	if inst.Challenge != nil {
-		// The recording says what it is a recording OF (M32.1). These are added
+		// The recording says what it is a recording OF. These are added
 		// fields rather than a recordVersion bump: an unknown key is ignored on
 		// unmarshal, so every existing recording and fixture still reads, and a
 		// bump would refuse them all to record something nothing old needs.
@@ -85,13 +85,13 @@ func (s *WebSocketServer) attachRecorderLocked(inst *WorldInstance) {
 }
 
 // createRecordingFileLocked opens a new, empty recording file for inst. It
-// never opens a file that already exists (M36.19): the stem is
-// <instance>-<boot stamp>, and a world hosted again in the same process (after
-// an eviction, a republish or a generation over it) used to os.Create that same
-// name and zero the earlier recording under its live /replay/ links. The first
-// recording keeps the bare stem; later ones take -2, -3, and so on. A fixed
-// RecordID (a challenge run's, already unique by its sequence) gets exactly one
-// exclusive attempt. Caller holds s.mu.
+// never opens a file that already exists: the stem is <instance>-<boot stamp>,
+// and a world hosted again in the same process (after an eviction, a republish
+// or a generation over it) would otherwise os.Create that same name and zero
+// the earlier recording under its live /replay/ links. The first recording
+// keeps the bare stem; later ones take -2, -3, and so on. A fixed RecordID (a
+// challenge run's, already unique by its sequence) gets exactly one exclusive
+// attempt. Caller holds s.mu.
 func (s *WebSocketServer) createRecordingFileLocked(inst *WorldInstance) (*os.File, string, error) {
 	open := func(stem string) (*os.File, string, error) {
 		path := filepath.Join(s.RecordDir, stem+".jsonl")

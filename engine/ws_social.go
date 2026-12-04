@@ -8,7 +8,7 @@ import (
 )
 
 // BroadcastGlobalChat sends one line to every connected player, EXCEPT those who
-// have asked not to hear this author (M21.1).
+// have asked not to hear this author.
 //
 // The filter is here, at the fan-out, and deliberately not in the client: a
 // client-side filter is bypassable, and it would still deliver the text to the
@@ -47,7 +47,7 @@ func (s *WebSocketServer) BroadcastGlobalChat(ctx context.Context, author ChatAu
 }
 
 func (s *WebSocketServer) admitPlayerChatLikeText(ctx context.Context, client *webSocketClient, playerID PlayerID, raw string, reportRate bool) (string, bool) {
-	// A mute is checked before admission and before the rate limiter (M21.2), so
+	// A mute is checked before admission and before the rate limiter, so
 	// a muted player's attempted PM costs them nothing and is announced exactly
 	// like a refused global chat line.
 	if s.mutes.muted(playerID, client.accountID) {
@@ -265,7 +265,7 @@ func (s *WebSocketServer) submitFollow(ctx context.Context, client *webSocketCli
 		return
 	}
 
-	// One step (M36.27): see UpdateAccountPreferences.
+	// One step: see UpdateAccountPreferences.
 	err := s.ChatDB.UpdateAccountPreferences(client.accountID, func(prefs *AccountPreferences, _ bool) error {
 		if req.Follow {
 			prefs.FollowedAccounts = addAccountID(prefs.FollowedAccounts, target.account)
@@ -329,7 +329,7 @@ func publicAccountName(fallback, accountID string, load func(string) (AccountPre
 }
 
 // blockedInRoster names which of the people this client can currently SEE are
-// blocked for them (M21.4), so a returning player's Players window opens marked
+// blocked for them, so a returning player's Players window opens marked
 // instead of claiming no knowledge.
 //
 // The roster is the whole visible set, and that is not an approximation: the
@@ -452,7 +452,7 @@ func (s *WebSocketServer) friendPresenceByWorld(accountID string) map[string][]F
 
 	var live []liveAccountLocation
 	for _, inst := range instances {
-		// M32.1: a challenge run is not a place friends can be seen. Its key is
+		// A challenge run is not a place friends can be seen. Its key is
 		// not a world anyone can join, so reporting it would put an unreachable
 		// location in the picker - and it would tell followers that someone is
 		// mid-attempt, which is a run's business and not the roster's.
@@ -540,14 +540,14 @@ func (s *WebSocketServer) seedAccountBlocks(playerID PlayerID, accountID string)
 }
 
 // persistBlockedAccounts writes a signed-in blocker's durable half back to the
-// M19.3 preferences store - a field on the document that store was shaped to
+// preferences store - a field on the document that store was shaped to
 // grow, not a store of its own. A read-modify-write of the whole document
 // because that is what the store's shape is: one document per account.
 func (s *WebSocketServer) persistBlockedAccounts(accountID string, blocker PlayerID) {
 	if s.ChatDB == nil || accountID == "" {
 		return
 	}
-	// One step, not a read then a write (M36.27): the whole document written
+	// One step, not a read then a write: the whole document written
 	// back after a Get lost anything stored in between, such as a colour.
 	blocked := s.chatBlocks.blockedAccounts(blocker)
 	sort.Strings(blocked)

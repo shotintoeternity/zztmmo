@@ -12,11 +12,10 @@
 //            board it draws is the real one; 3D is somewhere you choose to go,
 //            not somewhere you land before you have asked for anything.
 //
-// Overhead, chase and diorama used to be three of five modes on the V key.
-// They were never three things - one orbit camera at three distances, with the
-// wheel already moving between them - so they are gone as modes and kept as
-// presets the ?view= parameter can still name. What is left on V is the only
-// difference that was ever real: a world you look into, or a screen you read.
+// Overhead, chase and diorama are not modes on the V key. They are not three
+// things - one orbit camera at three distances, with the wheel moving between
+// them - so they are presets the ?view= parameter can name. V switches the
+// only real difference: a world you look into, or a screen you read.
 //
 // The far end needs no special case: clampTarget's margins grow with distance
 // until they meet in the middle of the board, so a camera far enough out stops

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { build } from "esbuild";
 
-// M21.1 - who the block window offers, and what its rows say, under Node (the
+// Who the block window offers, and what its rows say, under Node (the
 // preferences.ts / deep_link.ts pattern). The block itself is enforced on the
 // SERVER, at the chat fan-out, and engine/chat_block_test.go is what proves that; what
 // is proved here is the list a player chooses from.
@@ -201,11 +201,11 @@ const none = new Set();
   }
 }
 
-// --- what the join snapshot tells us (M21.4) ------------------------------
+// --- what the join snapshot tells us --------------------------------------
 //
-// The mirror used to start empty on every connection, so a durable block made
-// last week showed as unmarked. The server now names the blocked people among
-// the roster it is already sending; what is pinned here is that the client folds
+// A mirror that started empty on every connection would show a durable block
+// made last week as unmarked. The server names the blocked people among the
+// roster it is already sending; what is pinned here is that the client folds
 // that in WITHOUT ever letting it take a mark away.
 
 {

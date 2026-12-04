@@ -1,18 +1,19 @@
 package zztgo
 
-// M16.12 - multiplayer projection and invariants.
+// Multiplayer projection and invariants.
 //
 // THE CLAIM THIS SWEEP MAKES. A player's `V` experience - the vanilla-behaviour
 // contract of PARITY.md §2 - must not change because other people are in the
 // world. Everything multiplayer adds is either invisible to that player or is
-// one of the owner-approved deviations in PARITY.md §4, and each of those is
+// one of the approved deviations in PARITY.md §4, and each of those is
 // pinned here at its boundary rather than left as a general claim.
 //
 // HOW IT IS TESTED. The 24 committed oracle scenarios (fixtures/oracle/*.scn)
-// are already the certified schedules: M16.3-M16.7a proved them against the
-// vanilla oracle, and M16.8 proved Engine and RoomManager agree on them. Part A
-// runs them a third time - unchanged, through the same driver (runEquivalenceRoomPass,
-// which grew an afterJoin hook for exactly this) - with one and then two more
+// are already the certified schedules: the oracle parity tests prove them
+// against the vanilla oracle, and the equivalence tests prove Engine and
+// RoomManager agree on them. Part A runs them a third time - unchanged, through
+// the same driver (runEquivalenceRoomPass, whose afterJoin hook exists for
+// exactly this) - with one and then two more
 // players standing in the subject's own room, and requires the subject's board,
 // HUD and events to match the certified solo run cell for cell, exempting only
 // the squares the bystanders stand on.
@@ -141,9 +142,10 @@ func TestProjectionUnchangedByOtherPlayers(t *testing.T) {
 			scenarioFile := name + ".scn"
 			world, ops, _ := parseOracleScenario(t, filepath.Join("..", "fixtures", "oracle", scenarioFile))
 
-			// The Engine pass seeds the room pass, exactly as M16.8 does: the
-			// scenario's `boot` span has no room counterpart, so the player's
-			// post-title state and the board's timer are carried across.
+			// The Engine pass seeds the room pass, exactly as the equivalence
+			// tests do: the scenario's `boot` span has no room counterpart, so
+			// the player's post-title state and the board's timer are carried
+			// across.
 			initialState, initialTimerTicks, _ := runEquivalenceEnginePass(t, scenarioFile, world, ops)
 
 			solo, err := runEquivalenceRoomPass(t, scenarioFile, world, ops, initialState, initialTimerTicks, nil, nil)
@@ -184,11 +186,10 @@ func TestProjectionUnchangedByOtherPlayers(t *testing.T) {
 // are standing, and seeing them is the whole of what multiplayer adds to this
 // board), and each exempted square must actually HOLD a player - otherwise the
 // exemption would be a licence to differ anywhere the test happened to park.
-// The comparison is exact everywhere else, glyph included. It once carried an
-// allowPlayerGlyphBlink escape hatch for nrg.scn, the one scenario that
-// energises: the blink phase was one byte on the Engine, so a second player
-// reset it every tick and the subject's own square differed from solo. M16.12a
-// moved the phase onto PlayerState and the exemption came out with it.
+// The comparison is exact everywhere else, glyph included. That holds even
+// for nrg.scn, the one scenario that energises, because the blink phase lives
+// on PlayerState: a second player's tick cannot reset the subject's phase, so
+// the subject's own square matches solo.
 func projectionCompareProjection(t *testing.T, scenario string, solo, shared equivalenceNamedCheckpoint, parked [][2]int16) {
 	t.Helper()
 
@@ -238,18 +239,19 @@ func projectionCompareProjection(t *testing.T, scenario string, solo, shared equ
 }
 
 // ---------------------------------------------------------------------------
-// The gap this sweep found, and its fix
+// Per-player blink phase, and the arrival snapshot
 // ---------------------------------------------------------------------------
 
-// TestProjectionEnergizedBlinkIsCancelledByCompany covers M16.12a.
+// TestProjectionEnergizedBlinkIsCancelledByCompany asserts that company does
+// not cancel an energised player's blink.
 //
-// The blink phase used to be ONE byte on the Engine, written by
-// ElementPlayerTick on every player's tick: the energised branch flipped it,
-// the ordinary branch forced it back to 0x02. Vanilla had exactly one player,
-// so a single byte was harmless. With company, the unenergised player reset it
-// every tick and the energised player's square sat on 0x02 - the unmissable
-// "you are invincible" signal simply stopped. M16.12a moved the phase onto
-// PlayerState, so this now asserts what vanilla shows: the same alternation
+// Vanilla keeps the blink phase in ONE byte, written by ElementPlayerTick on
+// every player tick: the energised branch flips it, the ordinary branch forces
+// it back to 0x02. Vanilla has exactly one player, so a single byte is
+// harmless. Shared between players, an unenergised player would reset it every
+// tick and the energised player's square would sit on 0x02 - the unmissable
+// "you are invincible" signal would simply stop. The phase is therefore on
+// PlayerState, and this asserts what vanilla shows: the same alternation
 // whether or not anyone else is in the room, and no blink on anyone else.
 func TestProjectionEnergizedBlinkIsCancelledByCompany(t *testing.T) {
 	// blinkPhases runs the subject energised for eight ticks with `others`
@@ -305,21 +307,19 @@ func TestProjectionEnergizedBlinkIsCancelledByCompany(t *testing.T) {
 	}
 }
 
-// TestProjectionNewcomerSquareReachesTheRoom covers the defect M16.12a's fix
-// un-masked (owner decision 2026-07-30: fix it here rather than file it).
+// TestProjectionNewcomerSquareReachesTheRoom asserts that a newcomer's
+// arrival snapshot does not swallow the cell the residents are owed.
 //
-// RoomManager.Snapshot drained the room's screen-dirty list, and that list is
-// shared by everyone in the room. A newcomer's own square is drawn between
-// ticks, so their arrival snapshot threw away the one notice the players
-// already in the room would have got: they never saw the newcomer appear.
+// The room's screen-dirty list is shared by everyone in the room, and a
+// newcomer's own square is drawn between ticks. If RoomManager.Snapshot
+// drained that list unconditionally, the arrival snapshot would throw away the
+// one notice the players already in the room would get: they would never see
+// the newcomer appear. So the drain is conditioned on the recipient being the
+// only player who could be owed those cells.
 //
-// It survived this long because ElementPlayerTick used to write an
-// Engine-global glyph byte: with an energized player in the room, every other
-// player's tick took the "force it back to \x02" branch and redrew their own
-// square, restoring the dropped cell by accident. That is exactly the M16.9
-// energizer golden's second player. Per-player blink phases removed the
-// accident; the drain is now conditioned on the recipient being the only
-// player who could be owed those cells.
+// Nothing else redraws the square by accident: with per-player blink phases, a
+// resident's tick beside an energized player does not repaint the resident's
+// own square.
 func TestProjectionNewcomerSquareReachesTheRoom(t *testing.T) {
 	rm := NewRoomManager(testEmptyWorld(t))
 	resident := rm.JoinPlayer(1, 10, 10)
@@ -497,7 +497,7 @@ func projectionAt(t *testing.T, rm *RoomManager, id PlayerID) (boardID, x, y int
 	return boardID, int16(stat.X), int16(stat.Y)
 }
 
-// TestProjectionIndependentInputsInventoryAndAim is the first three DoD invariants
+// TestProjectionIndependentInputsInventoryAndAim is the first three invariants
 // at the RoomManager level: one tick, two players, opposite inputs; each keeps
 // their own pickups; and each keeps their own aim, which is what decides where
 // their next shot goes.
@@ -564,7 +564,7 @@ func TestProjectionIndependentInputsInventoryAndAim(t *testing.T) {
 
 	// A bullet is added at the end of the stat list, so it also flies during the
 	// tick that fired it; what is asserted is the axis and the owner, not the
-	// exact square. Ownership is P1 = statId+SHOT_SOURCE_PLAYER_BASE (M16.3), so
+	// exact square. Ownership is P1 = statId+SHOT_SOURCE_PLAYER_BASE, so
 	// this cannot be satisfied by the other player's shot.
 	room, _ := rm.Room(projectionSharedBoard)
 	if !projectionHasOwnedBullet(room.Engine, statA, ax, ay, 0, -1) {
@@ -597,7 +597,7 @@ func projectionHasOwnedBullet(engine *Engine, ownerStat, fromX, fromY, dx, dy in
 	return false
 }
 
-// TestProjectionPerPlayerEventsAndHUDDoNotCrossTalk is the DoD's "per-player
+// TestProjectionPerPlayerEventsAndHUDDoNotCrossTalk is "per-player
 // screens/HUD/events cannot cross-talk", checked where it would actually break:
 // the per-player DiffMessage. Each player's HUD must describe THEM - not the
 // board's first player, and not whoever the stat ids happen to point at - and
@@ -694,7 +694,7 @@ func TestProjectionPerPlayerEventsAndHUDDoNotCrossTalk(t *testing.T) {
 // The tiger, both players and the seek target all share row 12, which makes
 // CalcDirectionSeek draw-free: its `e.Random(2) < 1 || target.Y == y` test takes
 // the second branch whatever the RNG returns, so the step below is decided by
-// the geometry alone (the same device the M16.5 oracle worlds use).
+// the geometry alone (the same device the creature oracle worlds use).
 func TestProjectionNearestPlayerTargetingRetargets(t *testing.T) {
 	const tigerX, tigerY = 30, 12
 
@@ -1046,7 +1046,7 @@ func TestProjectionRoomFreezeThawPreservesTheBoard(t *testing.T) {
 	}
 }
 
-// TestProjectionSimultaneousActionsResolveInStableOrder is the DoD's "simultaneous
+// TestProjectionSimultaneousActionsResolveInStableOrder is "simultaneous
 // actions in stable order". Two players reach for the same gem on the same
 // tick; exactly one may have it, and WHICH one must not depend on Go's
 // randomized map iteration over the input map or the player map.
@@ -1107,21 +1107,20 @@ func TestProjectionSimultaneousActionsResolveInStableOrder(t *testing.T) {
 // The coverage index
 // ---------------------------------------------------------------------------
 
-// projectionInvariants maps each invariant the M16.12 DoD lists to the tests that
-// certify it. Several were already pinned by M2.x/M4.x/M7.x/M8.x and are
-// GATHERED here rather than rewritten - a second copy of an existing proof adds
+// projectionInvariants maps each multiplayer invariant to the tests that
+// certify it. Several are pinned by tests in other files and are GATHERED
+// here rather than rewritten - a second copy of an existing proof adds
 // no evidence, but an invariant whose only proof is a test nobody remembers
 // owns it is one rename away from being unproven. TestProjectionInvariantCoverage
 // turns that into a build failure.
 //
 // The PARITY.md §4 deviations NOT listed below are the ones whose boundary is
 // not a shared room, and each is owned elsewhere by name: snapshot-player-drop
-// and account-sidecar-restore belong to the persistence journey (M16.15),
-// score-on-quit and omitted-game-speed to the title/quit surface (M4.3, pinned
-// by M16.9/M16.10), wasd-removed and scroll-removal-timing to the browser
-// control and modal sweeps (M16.10, M17.4), and mobile-touch-gap is an open gap
-// task (M16.18a). Listing them here would claim evidence this task does not
-// produce.
+// and account-sidecar-restore belong to the persistence journey,
+// score-on-quit and omitted-game-speed to the title/quit surface, wasd-removed
+// and scroll-removal-timing to the browser control and modal sweeps, and
+// mobile-touch-gap is an open gap. Listing them here would claim evidence this
+// file does not produce.
 var projectionInvariants = []struct {
 	invariant string
 	tests     []string
@@ -1436,7 +1435,7 @@ const (
 	projectionScheduleTicks   = 150
 )
 
-// TestProjectionRandomizedSchedules is the DoD's "deterministic randomized schedules
+// TestProjectionRandomizedSchedules is "deterministic randomized schedules
 // that record their seed". Each seed is replayed twice through two independent
 // RoomManagers and must produce the same transcript - the same per-room
 // StateHashes, the same squares, the same HUDs and the same event order - while

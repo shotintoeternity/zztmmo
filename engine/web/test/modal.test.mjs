@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { build } from "esbuild";
 
-// Bundle modal.ts under Node so M5.4's object code editor (a faithful
+// Bundle modal.ts under Node so the object code editor (a faithful
 // TextWindowEdit port) can be exercised as pure key-routing logic, the same way
 // dream.test.mjs covers the generation flow.
 const output = await build({
@@ -222,11 +222,11 @@ function scroll() {
   const writes = [];
   renderModal((x, y, color, text) => writes.push({ x, y, color, text }), m);
   const rendered = writes.map((write) => write.text).join(" ");
-  // M27.1 reworded this line again - the first screen is shelves now, while
+  // The first screen is shelves, while
   // typing remains the way to reach worlds the first screen does not show.
   assert.match(rendered, /Type to search all\/Museum; shelves/);
   // The count sits on the blank line below the instruction (y=12), not on the
-  // instruction row (y=11) where it used to overprint the header.
+  // instruction row (y=11) where it would overprint the header.
   const instructionWrite = writes.find((write) => write.text === "Type to search all/Museum; shelves");
   assert.ok(instructionWrite && instructionWrite.y === 11);
   // All six fixture worlds are matched, not a featured subset.
@@ -306,10 +306,10 @@ function scroll() {
 
 console.log("modal.test.mjs: all assertions passed");
 
-// M17.11: editing occupancy renders the same way playing occupancy does, and an
+// Editing occupancy renders the same way playing occupancy does, and an
 // entry with only editors still gets its occupancy line - including the line
-// accounting behind the selection highlight, which previously keyed off
-// `players` alone and would have drifted for an editors-only entry.
+// accounting behind the selection highlight, which would drift for an
+// editors-only entry if it keyed off `players` alone.
 {
   const entries = [
     { world: "AAA", id: "aaa", title: "Aaa", author: "Nobody", created: "2000", editors: 1 },
@@ -332,8 +332,8 @@ console.log("modal.test.mjs: all assertions passed");
   // Each occupied entry occupies three lines (title, byline, occupancy), so the
   // two occupied entries above CCC push it down by six. The list scrolls with
   // the selection, so assert the spacing rather than absolute rows - that is
-  // what worldSearchLinePos has to agree with, and it keyed off `players` alone
-  // before M17.11, which would have mis-measured the editors-only entry.
+  // what worldSearchLinePos has to agree with; keying off `players` alone
+  // would mis-measure the editors-only entry.
   for (const selected of [0, 2]) {
     const rows = render(selected);
     const rowOf = (needle) => {
@@ -346,7 +346,7 @@ console.log("modal.test.mjs: all assertions passed");
   }
 }
 
-// M17.11: the counts are live. A picker left open tracks people arriving and
+// The counts are live. A picker left open tracks people arriving and
 // leaving, and the same listing sums into the title screen's server-wide total.
 {
   const local = [
@@ -390,9 +390,9 @@ console.log("modal.test.mjs: all assertions passed");
 
 console.log("modal.test.mjs: M17.11 live occupancy passed");
 
-// M18.9 - the picker's first screen is curated. Production listed 134 worlds,
-// 69 of them uncatalogued files rendering as "by Local ????". Those are still
-// hosted and still joinable; they are reached by typing rather than filling the
+// The picker's first screen is curated. A full listing can run to 134 worlds,
+// 69 of them uncatalogued files rendering as "by Local ????". Those are
+// hosted and joinable; they are reached by typing rather than filling the
 // first click.
 {
   const entries = [
@@ -422,8 +422,7 @@ console.log("modal.test.mjs: M17.11 live occupancy passed");
   // Hidden is not gone: typing still finds them, which is the whole bargain.
   const searched = render("merc");
   assert.match(searched, /MERC/, "an uncatalogued world is still reachable by name");
-  // Nothing is appended to a search any more (owner 2026-08-11 removed the
-  // lobby that used to ride along), so one hit reads as one.
+  // Nothing is appended to a search, so one hit reads as one.
   assert.match(searched, /1 match\b/);
   assert.match(render("pr0n"), /PR0N4U/, "nothing is removed from the catalogue");
 
@@ -431,7 +430,7 @@ console.log("modal.test.mjs: M17.11 live occupancy passed");
   assert.match(firstScreen, /Type to search all/);
 }
 
-// M27.1 - when /api/worlds supplies shelves, the empty picker shows those shelf
+// When /api/worlds supplies shelves, the empty picker shows those shelf
 // titles in server order; typing still searches the flat list.
 {
   const entries = [
@@ -519,7 +518,7 @@ console.log("modal.test.mjs: M17.11 live occupancy passed");
   assert.match(writes.map((w) => w.text).join("\n"), /Mystery/, "an unclassified world stays visible");
 }
 
-// M19.2 - the colour picker is a modal like any other: the router renders it,
+// The colour picker is a modal like any other: the router renders it,
 // routes its keys, and swallows every key it does not use. The picker's own
 // rules live in color_picker.test.mjs; what is asserted here is that they are
 // wired to the one router, so nothing reaches the title menu underneath.
@@ -553,7 +552,7 @@ console.log("modal.test.mjs: M17.11 live occupancy passed");
 
 console.log("modal.test.mjs: M18.9 curated world picker passed");
 
-// M37.8: the launch name box's optional sign-in. Tab takes it, because Tab never
+// The launch name box's optional sign-in. Tab takes it, because Tab never
 // types a letter: G, the title menu's sign-in key, has to stay a letter here.
 {
   const launch = (extra = {}) => ({
@@ -606,7 +605,7 @@ console.log("modal.test.mjs: M18.9 curated world picker passed");
   assert.ok(!drawn(plain).some((w) => /Google/.test(w.text)), "no sign-in text without sign-in");
 }
 
-// M37.10: the username box uses the same hint row without the sign-in offer,
+// The username box uses the same hint row without the sign-in offer,
 // so Tab there does nothing and the rule is still shown.
 {
   const box = { kind: "popupEntry", question: "Choose a username and press Enter.", buffer: "", y: 9, hint: "3 to 16 letters, digits or _. Everyone sees it.", onSubmit() {} };

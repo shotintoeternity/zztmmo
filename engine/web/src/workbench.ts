@@ -1,6 +1,6 @@
-// workbench.ts - the TAS workbench screen (M38.6).
+// workbench.ts - the TAS workbench screen.
 //
-// The workbench is the server's simulation, shown (TASKS.md M38, boundary 4).
+// The workbench is the server's simulation, shown.
 // The server holds the script and re-simulates it; this browser draws the
 // frames it is sent (as a watcher's), paints a timeline from the status that
 // follows every frame, and turns keys into ops. Nothing here simulates,

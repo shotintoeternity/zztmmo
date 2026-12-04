@@ -59,7 +59,7 @@ func pauseEventFor(events []Event, statId int16) (PauseEvent, bool) {
 	return PauseEvent{}, false
 }
 
-// TestPauseIsPerPlayer is the M3.11 definition of done for 'P': pausing
+// TestPauseIsPerPlayer checks the per-player 'P': pausing
 // must skip only the pausing player's tick, never freeze the room.
 func TestPauseIsPerPlayer(t *testing.T) {
 	e, p1, p2 := twoPlayerBoard(t)
@@ -124,7 +124,7 @@ func TestPausePerPlayerMovementResumesPlay(t *testing.T) {
 	}
 }
 
-// TestPausePerPlayerSaveEmitsEventAndNeverBlocks is the M3.11 definition of done for 'S':
+// TestPausePerPlayerSaveEmitsEventAndNeverBlocks checks the per-player 'S':
 // the sim must emit and return. If 'S' still reached GameWorldSave →
 // SidebarPromptString → InputReadWaitKey, this test would hang, not fail.
 func TestPausePerPlayerSaveEmitsEventAndNeverBlocks(t *testing.T) {
@@ -162,7 +162,7 @@ func TestPausePerPlayerSaveEmitsEventAndNeverBlocks(t *testing.T) {
 	}
 }
 
-// TestSoundToggleIsPerPlayer is the M3.11 definition of done for 'B': one
+// TestSoundToggleIsPerPlayer checks the per-player 'B': one
 // player muting must not silence anyone else, and must not touch the
 // process-global SoundEnabled while headless.
 func TestSoundToggleIsPerPlayer(t *testing.T) {
@@ -222,8 +222,6 @@ func TestPausePerPlayerDeathDoesNotUnmute(t *testing.T) {
 // redraw and restore E_PLAYER on unpause. Headless, nothing restores it, and
 // GameStepWithInputs dispatches tick procs BY TILE ELEMENT, so the player stat
 // never runs its tick again.
-//
-// This predates M3.11 (the old code set the no-op e.GamePaused there).
 func TestReenterWhenZappedKeepsPlayerOnBoard(t *testing.T) {
 	e, p1, _ := twoPlayerBoard(t)
 
@@ -313,11 +311,10 @@ func TestReenterUsesPlayerEntrySquareNotStaleBoardValue(t *testing.T) {
 
 	// Put a player on a real, walkable square - as a transfer or join would.
 	//
-	// M4.3b: this used to be (5,24), which is where board 19's own stat 0 stands.
-	// Dropping a second player stat there manufactured the very overlap M4.3b
-	// fixes, so re-entry now pushes the arriving player off it and the test's
-	// stale-wall assertion could never be reached. Use a square no stat holds;
-	// the assertions below are unchanged.
+	// Not (5,24), which is where board 19's own stat 0 stands. A second player
+	// stat dropped there would overlap it, re-entry would push the arriving
+	// player off the square, and the stale-wall assertion below would never be
+	// reached. Use a square no stat holds.
 	entryX, entryY := int16(4), int16(24)
 	if _, held := e.StatAt(entryX, entryY, -1); held {
 		t.Fatalf("precondition: entry square (%d,%d) must hold no stat", entryX, entryY)

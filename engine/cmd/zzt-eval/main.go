@@ -1,11 +1,11 @@
-// Command zzt-eval is the M12.17 tier-2 live quality pass: for each premise
+// Command zzt-eval is the tier-2 live quality pass: for each premise
 // in the documented set (llmworld/EVAL.md), with and without web grounding,
 // it generates a world, runs the tier-1 structural gate, renders the title and
 // the first two gameplay boards to PNG, scores the world against the EVAL.md
 // rubric with an LLM judge, and writes a scored Markdown report embedding the
 // screenshots.
 //
-// Owner-run only - it spends API on every generation and judge call; it is
+// Maintainer-run only - it spends API on every generation and judge call; it is
 // never wired into CI. Generated worlds and their prompt/plan/ZWD sidecars are
 // persisted under -out; nothing is hosted.
 //

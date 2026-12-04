@@ -110,7 +110,7 @@ type WebSocketServer struct {
 	// ReplayEvictIdleTicks, when >0, drops a replay instance after this many
 	// consecutive ticks with no watcher.
 	ReplayEvictIdleTicks int
-	// WorkbenchSessions are the open TAS workbenches (M38.5), one per
+	// WorkbenchSessions are the open TAS workbenches, one per
 	// connection, guarded by mu. WorkbenchEvictIdleTicks, when >0, closes one
 	// whose client has sent no op for that many ticks while not playing.
 	WorkbenchSessions       map[*WorkbenchSession]struct{}
@@ -184,11 +184,11 @@ type WebSocketServer struct {
 	ChatDB              ChatDatabase
 	Activity            *WorldActivityStore
 	Auth                *AuthService
-	// tasSubmit is M38.4's submission gate: the per-submitter rate and the
+	// tasSubmit is the TAS submission gate: the per-submitter rate and the
 	// concurrent-judge semaphore. Made on first use.
 	tasGateOnce sync.Once
 	tasSubmit   *tasSubmitGate
-	// RequireUsername (M37.10): a signed-in account must claim a username
+	// RequireUsername: a signed-in account must claim a username
 	// before it plays, and is shown by it. zzt-server sets it with sign-in.
 	RequireUsername bool
 	metrics         *serverMetrics
@@ -210,7 +210,7 @@ type WorldInstance struct {
 	RoomManager *RoomManager
 	Clients     map[PlayerID]*webSocketClient
 	// recordingPath is the file this instance's recorder is appending to, so
-	// M37.3a's anonymizing pass can leave a live recording alone.
+	// the account-deletion anonymizing pass can leave a live recording alone.
 	recordingPath string
 	Inputs        map[PlayerID]PlayerInput
 	// Title animates board 0 for browsers sitting on the title screen. It owns
@@ -576,7 +576,7 @@ type playerJoin struct {
 // ServeHTTP admits one connection and then serves it. The order of the phases
 // is the contract:
 //
-//   - The refusal (M21.2) is checked before every door that admits anyone: the
+//   - The refusal is checked before every door that admits anyone: the
 //     editor, a challenge run, watching, and play. Challenge resolution and the
 //     watch branch come after it, so a refused account cannot use either.
 //   - A resume is tried before a fresh join, and a ?run= join that did not
@@ -637,7 +637,7 @@ func (s *WebSocketServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	pj.client = newWebSocketClient(conn, pj.safeWorld)
 	defer pj.client.stop()
 	pj.account, pj.authenticated = s.authAccount(r)
-	// Before anything is joined, spawned or resumed (M21.2). A refusal that took
+	// Before anything is joined, spawned or resumed. A refusal that took
 	// effect after the join would put the player in the room for a tick and take
 	// the reconnect path out of it, which is a drop rather than a refusal - and
 	// the resume token below would let them reclaim it.
@@ -1669,7 +1669,7 @@ func (s *WebSocketServer) completeWorldTransit(ctx context.Context, source *Worl
 		// was taken. The traveller has already left the source world and is
 		// left in neither, exactly as a failed snapshot below leaves them, but
 		// they are told why. Checking before the leave would mean holding both
-		// instances' locks (NOTES.md 2026-11-03).
+		// instances' locks.
 		dest.mu.Unlock()
 		_ = client.write(ctx, joinRefusedMessage(refusal))
 		return
@@ -1721,12 +1721,12 @@ func (s *WebSocketServer) completeWorldTransit(ctx context.Context, source *Worl
 // compressed (permessage-deflate) for a browser known to handle it: the join
 // snapshot is about 65 KB of JSON and deflates to about 5 KB, which is the
 // difference between one network round trip and several for a player far
-// from the server, and most of what a player waited for after pressing P
-// (M42.7). Every board change sends a full snapshot too.
+// from the server, and most of what a player waited for after pressing P.
+// Every board change sends a full snapshot too.
 //
 // Only for Chromium and Gecko browsers, by User-Agent. Safari's
 // permessage-deflate does not work with this library (its compress.go says so,
-// and WebKit fails the handshake with "Protocol error" in M16.18's platform
+// and WebKit fails the handshake with "Protocol error" in the platform
 // matrix), and every browser on iOS is WebKit whatever its name, so anything
 // not positively Chromium or Gecko is sent frames as they were. Context
 // takeover keeps a compressor per connection (about half a megabyte each,

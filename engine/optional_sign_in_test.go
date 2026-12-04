@@ -1,6 +1,6 @@
 package zztgo
 
-// M37.7: sign-in is optional. A server without it (no Google variables, so
+// Sign-in is optional. A server without it (no Google variables, so
 // Auth is nil) still serves guests everything, and never tells one to sign in:
 // the account features say they are for accounts instead. With sign-in on, a
 // guest is still pointed at it.

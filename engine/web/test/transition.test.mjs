@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { build } from "esbuild";
 
-// Bundle transition.ts under Node so M9.1's board-change fade order + reveal
+// Bundle transition.ts under Node so the board-change fade order + reveal
 // logic can be exercised as pure logic, the same way resume.test.mjs covers the
 // resume state machine. transition.ts is deliberately DOM-free for this.
 const output = await build({

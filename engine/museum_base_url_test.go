@@ -1,6 +1,6 @@
 package zztgo
 
-// M41.3: the browser family reaches no live Museum. NewMuseumService takes its
+// The browser family reaches no live Museum. NewMuseumService takes its
 // base URLs from the environment when set, and TestMain (load_soak_test.go) sets
 // them to a local fake before any test runs.
 

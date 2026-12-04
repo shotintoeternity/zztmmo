@@ -44,7 +44,7 @@ export type EditorPresenceCursor = {
   id: string;
   name: string;
   color: number;
-  // M17.12: the board this member is editing. Members of one session can be on
+  // The board this member is editing. Members of one session can be on
   // different boards, and a cursor only means anything to viewers on the same
   // one - otherwise you get ghost cursors from boards you cannot see.
   boardId?: number;
@@ -61,15 +61,15 @@ export type EditorPresenceLegendEntry = {
 };
 
 // A collaborator legend split by whether the member's cursor is visible to the
-// viewer at all. M17.12 draws cursors only for members on the viewer's board, so
+// viewer at all. Cursors are drawn only for members on the viewer's board, so
 // a flat list would name colours that are nowhere on screen.
 export type EditorPresenceLegend = {
   here: EditorPresenceLegendEntry[];
   elsewhere: EditorPresenceLegendEntry[];
 };
 
-// editorPresenceLegend maps cursor colour back to a name (M17.10). M17.9 removed
-// the on-board name label, so colour became a collaborator's only identity, which
+// editorPresenceLegend maps cursor colour back to a name. A cursor carries no
+// on-board name label, so colour is a collaborator's only identity, which
 // is unambiguous for two people and a guessing game for three or more. This
 // builds the legend the sidebar paints; nothing here returns text to the board.
 //
@@ -84,7 +84,7 @@ export function editorPresenceLegend(opts: {
   presence: EditorPresenceCursor[];
   selfId: string;
   // The board the viewer is on. Left undefined, no member is classed as
-  // elsewhere - the pre-M17.12 behaviour, where every cursor was drawn.
+  // elsewhere, and every cursor is drawn.
   boardId?: number;
 }): EditorPresenceLegend {
   const here: EditorPresenceLegendEntry[] = [];
@@ -124,9 +124,8 @@ export function editorCursorOverlay(opts: {
   selfId: string;
   boardCols: number;
   rows: number;
-  // The board the viewer is looking at (M17.12). Collaborators on other boards
-  // are omitted. Left undefined, no board filtering happens, which is the
-  // pre-M17.12 behaviour.
+  // The board the viewer is looking at. Collaborators on other boards
+  // are omitted. Left undefined, no board filtering happens.
   boardId?: number;
 }): EditorOverlayCell[] {
   if (!editorCursorShown(opts.blink)) {
@@ -148,9 +147,9 @@ export function editorCursorOverlay(opts: {
     const x = member.x - 1;
     const y = member.y - 1;
     if (x < 0 || x >= opts.boardCols || y < 0 || y >= opts.rows) continue;
-    // M17.9: a collaborator is the ordinary editor cursor in their own colour -
+    // A collaborator is the ordinary editor cursor in their own colour -
     // same glyph as the local cross cursor, never a distinct marker, and no name
-    // label (it spilled up to ten cells across the board, hiding tiles). Identity
+    // label (one would spill up to ten cells across the board, hiding tiles). Identity
     // is colour-only here; the collaborator list carries the colour-to-name map.
     cells.push({
       x,

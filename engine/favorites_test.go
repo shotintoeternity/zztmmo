@@ -210,13 +210,13 @@ func TestFavoritesWorldsShelvesArePerRecipientAndReferenceFlatWorlds(t *testing.
 			t.Fatalf("missing shelf %q in %+v", want, adaResp.Shelves)
 		}
 	}
-	// "Most played" was removed (owner, 2026-09-08): a picker is an archive, not
-	// a chart, and the shelf mostly repeated the row above it. The play COUNT is
-	// still annotated per world above; only the shelf is gone.
+	// There is no "Most played" shelf: a picker is an archive, not a chart,
+	// and such a shelf would mostly repeat the row above it. The play COUNT is
+	// still annotated per world above.
 	if favoritesHasShelf(adaResp.Shelves, "played") {
 		t.Fatalf("the played shelf is gone, but the API still offers it: %+v", adaResp.Shelves)
 	}
-	// The archive outranks the day's dreaming (owner 2026-08-11). Asserted as
+	// The archive outranks the day's dreaming. Asserted as
 	// relative position rather than as an index, so adding a shelf between them
 	// does not read as a regression.
 	classicsAt, dreamsAt := -1, -1

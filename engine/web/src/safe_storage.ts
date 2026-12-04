@@ -1,4 +1,4 @@
-// safe_storage.ts - M36.27: reaching web storage must not throw.
+// safe_storage.ts - reaching web storage must not throw.
 //
 // Every storage helper in this client (resume.ts, preferences.ts, the hint and
 // comfort stores) catches errors from its own getItem/setItem calls. But the
@@ -6,7 +6,7 @@
 // window.sessionStorage at the call site, and that property access is itself
 // what throws when storage is unavailable: a sandboxed frame (the watch-live
 // embed), or a browser told to block site data, raises SecurityError from the
-// getter. The throw happened outside every guard and took the caller with it.
+// getter. That throw happens outside every guard and takes the caller with it.
 //
 // safeStorage is that guard. When the getter throws it returns an in-memory
 // Storage instead, kept for the life of the page, so the client behaves as it

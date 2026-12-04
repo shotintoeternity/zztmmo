@@ -15,9 +15,9 @@ import (
 )
 
 // ChatAuthor is who said a line, in the three names a chat line can be
-// addressed by (M21.1). Before this, a line carried a display name and nothing
-// else - and display names are neither unique nor claimed, so nothing
-// addressable travelled with a chat line at all.
+// addressed by. A display name alone is not enough: display names are
+// neither unique nor claimed, so nothing addressable would travel with a
+// chat line.
 //
 // Which of the two ids is usable depends on how long you need it for:
 //
@@ -35,13 +35,13 @@ type ChatAuthor struct {
 }
 
 type ChatRecord struct {
-	// From and Text are admitted CP437 (M37.5). They are stored widened, as
-	// CP437String, because encoding/json would turn a raw 0x82 into U+FFFD; a
-	// history file written before M37.5 is ASCII and reads back unchanged.
+	// From and Text are admitted CP437. They are stored widened, as
+	// CP437String, because encoding/json would turn a raw 0x82 into U+FFFD; an
+	// ASCII-only history file reads back unchanged.
 	From      CP437String `json:"from"`
 	Text      CP437String `json:"text"`
 	Timestamp time.Time   `json:"timestamp"`
-	// PlayerID is the author's connection id (M21.1), so a replayed history line
+	// PlayerID is the author's connection id, so a replayed history line
 	// can be suppressed for a recipient who blocked that player. It is
 	// process-scoped: the loader below deliberately CLEARS it on records read
 	// from disk, because a later process re-mints the same numbers for different
@@ -55,7 +55,7 @@ type ChatRecord struct {
 }
 
 // AccountPreferences is what one signed-in player has chosen, once, for every
-// world they play (M19.3). It is deliberately a struct with named fields rather
+// world they play. It is deliberately a struct with named fields rather
 // than a map[string]string: the next preference - a profile blurb, a pronoun, a
 // default nickname - is a field with a type and an edge validation, not a
 // convention two callers have to agree on out of band. Adding one is a line
@@ -67,14 +67,14 @@ type ChatRecord struct {
 // which is right for an inventory and wrong for everything here: a color is a
 // property of the player, not of their run in TOWN.
 type AccountPreferences struct {
-	// Color is the "#RRGGBB" the player's ☻ is drawn on (M19.1), already
+	// Color is the "#RRGGBB" the player's ☻ is drawn on, already
 	// through SanitizePlayerColor before it is stored. An empty Color on a
 	// document that EXISTS is not "unset": it is the picker's "No color" row,
 	// the way back to the vanilla white-on-blue player, and it must beat a
 	// stale localStorage pick exactly as a non-empty color does.
 	Color string `json:"color,omitempty"`
 	// BlockedAccounts are the accounts whose chat this player has asked not to
-	// receive (M21.1) - the second caller this store was shaped for, and a field
+	// receive - a field
 	// rather than a new store. Only durable identities can live here: a block on
 	// a guest has no id to key on and stays in memory for the session.
 	//
@@ -83,27 +83,27 @@ type AccountPreferences struct {
 	// retaliation it exists to prevent.
 	BlockedAccounts []string `json:"blockedAccounts,omitempty"`
 	// Hints are the one-shot newcomer lessons the browser has already shown
-	// this account (M23.1). They live beside Color and BlockedAccounts because
+	// this account. They live beside Color and BlockedAccounts because
 	// they are account-wide presentation state, not simulation state and not a
 	// property of any one world run.
 	Hints AccountHintPreferences `json:"hints,omitempty"`
 	// Profile is the public, account-visible identity opened from the Players
-	// window (M24.1). The account id remains private; this is the deliberately
+	// window. The account id remains private; this is the deliberately
 	// public subset, with Handle uniqueness enforced by the ChatDatabase before
 	// the document is written.
 	Profile AccountProfilePreferences `json:"profile,omitempty"`
-	// FollowedAccounts are durable account ids this player follows (M26.1).
+	// FollowedAccounts are durable account ids this player follows.
 	// They are stored here because they are account-wide presentation/social
 	// state, but they must never be returned raw to a browser.
 	FollowedAccounts []string `json:"followedAccounts,omitempty"`
 	// ShareLocationWithFollowers lets followed accounts see the world this
 	// account is currently playing. The zero value is deliberately private.
 	ShareLocationWithFollowers bool `json:"shareLocationWithFollowers,omitempty"`
-	// FavoriteWorlds are the signed-in player's discovery shortcuts (M27.1).
+	// FavoriteWorlds are the signed-in player's discovery shortcuts.
 	// They are world identities, not titles, and are sanitized before storage so
 	// a favorite can be fed back into the same join path as /api/worlds.
 	FavoriteWorlds []string `json:"favoriteWorlds,omitempty"`
-	// Comfort is per-viewer presentation state (M31.1): remapped client keys,
+	// Comfort is per-viewer presentation state: remapped client keys,
 	// calmer flashing and an alternate render palette. The server stores and
 	// validates it, but never interprets it as simulation input.
 	Comfort ComfortPreferences `json:"comfort,omitempty"`
@@ -140,11 +140,11 @@ type ChatDatabase interface {
 	PutAccountPreferences(accountID string, prefs AccountPreferences) error
 	GetAccountPreferences(accountID string) (AccountPreferences, bool, error)
 	// UpdateAccountPreferences reads, changes and stores an account's document
-	// as one step under the store's lock (M36.27). change gets the current
+	// as one step under the store's lock. change gets the current
 	// document (exists=false and a zero document when there is none) and edits
 	// it in place; returning an error, or errSkipPreferencesWrite, writes
-	// nothing. A Get followed by a Put lost whatever another writer stored in
-	// between, because the Put wrote back the whole stale document.
+	// nothing. A Get followed by a Put would lose whatever another writer
+	// stored in between, because the Put writes back the whole stale document.
 	UpdateAccountPreferences(accountID string, change func(prefs *AccountPreferences, exists bool) error) error
 	Close() error
 }
@@ -335,7 +335,7 @@ func NewFileChatDatabase(filepath string) (*FileChatDatabase, error) {
 		// A PlayerID does not survive the process that minted it (mintPlayerID is
 		// a counter that restarts), so a loaded record's id would name whoever
 		// happens to hold that number next. Cleared rather than trusted: history
-		// suppression across a restart is the AccountID's job (M21.1).
+		// suppression across a restart is the AccountID's job.
 		rec.PlayerID = 0
 		db.messages = append(db.messages, rec)
 		if readErr != nil {

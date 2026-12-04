@@ -6,9 +6,9 @@ import (
 	"testing"
 )
 
-// TestCP437WireRoundTrip is the bug from the Cafe scroll and the Yanni poster:
-// a CP437 byte went through encoding/json, came back U+FFFD, and the client's
-// `charCodeAt(i) & 0xff` drew it as 0xFD - "²". Every case here asserts the
+// TestCP437WireRoundTrip guards the Cafe scroll and the Yanni poster: a raw
+// CP437 byte sent through encoding/json comes back U+FFFD, and the client's
+// `charCodeAt(i) & 0xff` draws it as 0xFD - "²". Every case here asserts the
 // byte the client actually recovers, which is the only thing that matters.
 func TestCP437WireRoundTrip(t *testing.T) {
 	cases := []struct {
@@ -54,7 +54,7 @@ func TestCP437WireRoundTrip(t *testing.T) {
 }
 
 // TestCP437LinesRoundTrip covers the editor's program text, which travels both
-// ways: a program holding a high byte used to lose it permanently on save.
+// ways: a program holding a high byte must not lose it on save.
 func TestCP437LinesRoundTrip(t *testing.T) {
 	in := CP437Lines{"@Isaac", "#char \xec", "Caf\x82", ""}
 	b, err := json.Marshal(in)

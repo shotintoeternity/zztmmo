@@ -1,11 +1,12 @@
 package zztgo
 
-// M21.1's browser half: one player stops hearing another, driven through the
+// One player stops hearing another, driven through the
 // production UI in two real Chromium instances
 // (web/test/block_journey.test.mjs).
 //
-// The same shape as M19.1's driver: the PRODUCTION zzt-server binary, a temp
-// worlds/saves directory and the real Vite-built client. chat_block_test.go already
+// The same shape as the other production-binary drivers: the PRODUCTION
+// zzt-server binary, a temp worlds/saves directory and the real Vite-built
+// client. chat_block_test.go already
 // proves the block at the socket, in every direction that matters; what needs a
 // browser is the half a socket cannot reach - that 'L' opens the list, that the
 // person who just spoke is on it, that the confirmation says whether the block
@@ -14,7 +15,7 @@ package zztgo
 // the tree.
 //
 // Both players are guests, deliberately: that is the case where the block CANNOT
-// be durable, and the spec's rule is that the UI says so rather than silently
+// be durable, and the rule is that the UI says so rather than silently
 // forgetting it. The durable case needs a signed-in pair and a restart, which is
 // a Go test's job (TestSignedInBlockSurvivesARestartAndAGuestBlockDoesNot).
 

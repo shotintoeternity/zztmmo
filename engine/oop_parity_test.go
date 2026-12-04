@@ -1,7 +1,7 @@
 package zztgo
 
-// M16.6 - the two ZZT-OOP surfaces the vanilla oracle cannot carry, plus a
-// byte-level lock on the label rewrite the sweep had to fix.
+// The two ZZT-OOP surfaces the vanilla oracle cannot carry, plus a
+// byte-level lock on the label rewrite.
 //
 // Everything else in this sweep is compared against the real ZZT.EXE through
 // fixtures/oracle/{talk,walk,cond,morf}.scn. Two things cannot go there:
@@ -86,18 +86,18 @@ func TestOopZapRestoreRewriteTheLabelColon(t *testing.T) {
 	}
 }
 
-// TestOopEndgameLeavesThePlayerInLimbo asserts M16.6a's fix: OOP.PAS:659
-// `#endgame` sets the player's health to 0 and, before this task, nothing
-// else. Vanilla's next ElementPlayerTick (ELEMENTS.PAS:1340) turns that into
-// the game over: ' Game over  -  Press ESCAPE', TickTimeDuration 0, sound
-// blocked, and the board stops. This fork replaced game over with a respawn
-// (deviation `mp-respawn`, PARITY.md §4), so `#endgame` now routes through the
-// same death path DamageStat's health-reaches-zero branch uses
-// (Engine.killPlayer, NOTES.md M16.6a): score penalty, DeathEvent, and a
-// RespawnTicks countdown that lands the player back at their entry point with
-// full health - instead of the permanent limbo this test used to pin
-// (Health=0, RespawnTicks=0, ElementPlayerTick's `Health <= 0` branch zeroing
-// input forever).
+// TestOopEndgameLeavesThePlayerInLimbo asserts that #endgame kills the player
+// through the respawn path rather than leaving them in limbo. OOP.PAS:659
+// `#endgame` sets the player's health to 0 and nothing else. Vanilla's next
+// ElementPlayerTick (ELEMENTS.PAS:1340) turns that into the game over:
+// ' Game over  -  Press ESCAPE', TickTimeDuration 0, sound blocked, and the
+// board stops. This fork replaces game over with a respawn (deviation
+// `mp-respawn`, PARITY.md §4), so `#endgame` routes through the same death
+// path DamageStat's health-reaches-zero branch uses (Engine.killPlayer):
+// score penalty, DeathEvent, and a RespawnTicks countdown that lands the
+// player back at their entry point with full health. Setting the health alone
+// would leave a permanent limbo (Health=0, RespawnTicks=0, ElementPlayerTick's
+// `Health <= 0` branch zeroing input forever).
 func TestOopEndgameLeavesThePlayerInLimbo(t *testing.T) {
 	prevE := E
 	defer func() { E = prevE }()
@@ -190,7 +190,7 @@ func TestOopEndgameLeavesThePlayerInLimbo(t *testing.T) {
 	}
 }
 
-// TestOopEndgameIsolatesOtherPlayers is the multiplayer half of M16.6a's DoD:
+// TestOopEndgameIsolatesOtherPlayers is the multiplayer half of that rule:
 // one player's #endgame must not touch another player sharing the room, and
 // must not halt the board for them (GamePlayExitRequested is single-player-only
 // in a room engine - see GamePromptEndPlay's comment).

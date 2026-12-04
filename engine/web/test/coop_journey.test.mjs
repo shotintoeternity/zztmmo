@@ -140,7 +140,7 @@ async function openClient(label, name) {
   // ensureCleanTitle.
   page.on("websocket", (ws) => {
     // Counted once it sends its first frame (a join): the client opens its
-    // play socket while the title screen shows (M42.8), and a socket that has
+    // play socket while the title screen shows, and a socket that has
     // sent nothing has joined nothing.
     let counted = false;
     ws.on("framesent", () => {
@@ -152,7 +152,7 @@ async function openClient(label, name) {
     c.transcript.push({ dir: "open", url: ws.url() });
     ws.on("close", () => {
       // Only a socket that joined counts: a prewarmed one the client dropped
-      // unused (M42.8) closing is not the player leaving.
+      // unused closing is not the player leaving.
       if (counted) c.closes++;
       c.transcript.push({ dir: "close" });
     });
@@ -264,7 +264,7 @@ async function alignToRow(c, row) {
 
 /**
  * The counters that must not move while a world is merely being selected -
- * the M16.11 title-screen contract, re-proved for each of the three players.
+ * the title-screen contract, re-proved for each of the three players.
  */
 const titleMark = (c) => ({ sockets: c.sockets.length, snapshots: c.snapshots, titles: c.titleRequests.length });
 
@@ -296,8 +296,8 @@ function expectTitleScreenPause(c, world, mark) {
  * closed, leaving a title screen whose state is known rather than assumed.
  *
  * /api/saves is the right probe precisely because nothing else asks for it: the
- * title screen polls /api/worlds every five seconds for its occupancy line
- * (M17.11), so a probe keyed on THAT would report success for a keystroke that
+ * title screen polls /api/worlds every five seconds for its occupancy line,
+ * so a probe keyed on THAT would report success for a keystroke that
  * went nowhere.
  */
 async function ensureCleanTitle(c) {
@@ -326,7 +326,7 @@ async function ensureCleanTitle(c) {
  * into the picker's search box.
  */
 async function selectWorld(c, world, { name } = {}) {
-  // M20.1: a load whose address bar already names a world (Cy's reload in act 5 -
+  // A load whose address bar already names a world (Cy's reload in act 5 -
   // enterWorld left /play/ACCEPT there) selects it in the launch flow itself,
   // so there is no picker to type into and the selection to watch happens at the
   // name submit. The mark moves up front in both cases, which only widens the
@@ -432,13 +432,12 @@ async function agreeOnWorld(group, describe) {
  * Walk east along row 12 of ACCEPT's main board and out through the passage at
  * (PASSAGE_X, ROW), rounding the vendor on the row above it (note 2).
  *
- * Every leg names the tile it ends on. This detour used to be a bare step up, an
- * eastward walk and a bare step down, which assumed a step is one tile: under
- * load the step down covered two, the eastward walk then travelled the row BELOW
- * the passage, and the down-step fallback that existed for a player left ABOVE
- * row 12 walked them further from it until its steps ran out - M16.11b, filed
- * from a run that ended eight rows past the passage and still walking away.
- * There is no fallback now, because there is no longer a row to guess at.
+ * Every leg names the tile it ends on. A bare step up, an eastward walk and a
+ * bare step down would assume a step is one tile: under load a step down can
+ * cover two, the eastward walk then travels the row BELOW the passage, and any
+ * fallback that guesses which row the player is on walks them further from it
+ * until its steps run out. There is no fallback, because there is no row to
+ * guess at.
  */
 async function crossMainBoard(c) {
   const boardBefore = c.boardId;
@@ -532,7 +531,7 @@ try {
   // ==========================================================================
   // Ada walks the row of pickups. Everything she takes is taken from the world.
   //
-  // M42.2: a crowded start now fills north, east, south, west, so Bo arrives
+  // A crowded start fills north, east, south, west, so Bo arrives
   // one square north of the start and Cy one square east of it, on Ada's row
   // and in her path. Whoever stands on the row ahead of her steps one square
   // south first; Bo's and Cy's own walks below line them up on the row again.
@@ -557,7 +556,7 @@ try {
   // on one row would read as a wall to whoever is behind. Each of the three ends
   // this act on a square of their own.
   //
-  // AND SHE LEAVES ROW 12 TO DO IT (M16.11d). A step is not one tile, and
+  // AND SHE LEAVES ROW 12 TO DO IT. A step is not one tile, and
   // `walkUntil` stops as soon as the player is SEEN at its target - so aiming an
   // eastward walk at row 12's x=25 means the step that arrives there may have two
   // tiles left in it, and the second one walks INTO the vendor at (26,12). The

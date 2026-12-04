@@ -1,4 +1,4 @@
-// M16.9 - the browser visual-parity golden suite.
+// The browser visual-parity golden suite.
 //
 // Driven by engine/goldens_test.go (TestBrowserCanvasGoldens), which hosts the
 // GOLDEN world on the production server objects with the tick loop under this
@@ -465,7 +465,7 @@ try {
       "HighScoresAdd shifts the list down and writes the score before it draws (M16.9a).",
   );
   assert.ok(hasText(placement, "-- You! --"), "the placement window marks the earned slot");
-  // M16.9a: the marked row must show this run's score, not the slot's old one
+  // The marked row must show this run's score, not the slot's old one
   // (-1 for the empty list this world starts with). The sidebar above says 10.
   assert.ok(hasText(placement, "Score:10"), "this run's score is 10");
   assert.ok(
@@ -495,7 +495,7 @@ try {
   // =========================================================================
   // The harness itself: a one-cell regression must produce a useful artifact
   // =========================================================================
-  // DoD: "a one-cell glyph/color regression produces a useful diff artifact".
+  // A one-cell glyph/color regression has to produce a useful diff artifact.
   // Proven against the harness rather than by breaking the client: take the
   // real screen, corrupt exactly one cell of the expectation, and require the
   // comparison to name that cell and write actual/expected/diff images.

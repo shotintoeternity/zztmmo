@@ -1,10 +1,10 @@
 package zztgo
 
-// M8.1: BoardShoot's point-blank damage branch must respect the *target*
-// player's energizer (vanilla read the one player's World.Info.EnergizerTicks;
-// the Go port read player 0's regardless of who stands in front of the
-// shooter), and a player point-blanking a player must follow BulletTick's
-// no-PvP ownership rule (M2.4). See NOTES.md (M8.1) for the PvP decision.
+// BoardShoot's point-blank damage branch must respect the *target* player's
+// energizer (vanilla read the one player's World.Info.EnergizerTicks; reading
+// player 0's regardless of who stands in front of the shooter would be wrong),
+// and a player point-blanking a player must follow BulletTick's no-PvP
+// ownership rule.
 
 import "testing"
 
@@ -31,9 +31,9 @@ func pointBlankSetup(t *testing.T) (*Engine, int16) {
 	return e, bId
 }
 
-// A shoots point-blank at an energized B: the target's energizer must protect
-// B even when the shooter (player 0) is not energized. Under the old
-// PlayerFor(0) read this damaged B; the fix reads B's own EnergizerTicks.
+// A shoots point-blank at an energized B: the target's energizer must protect B
+// even when the shooter (player 0) is not energized. A PlayerFor(0) read would
+// damage B; BoardShoot reads B's own EnergizerTicks.
 func TestPointBlankRespectsTargetEnergizer(t *testing.T) {
 	e, bId := pointBlankSetup(t)
 	e.FriendlyFire = true // isolate the energizer check from the no-PvP guard
@@ -70,7 +70,7 @@ func TestPointBlankDamagesUnenergizedTargetWithFriendlyFire(t *testing.T) {
 	}
 }
 
-// M8.1 PvP decision: point-blank follows the same no-PvP rule as BulletTick.
+// Point-blank follows the same no-PvP rule as BulletTick.
 // With FriendlyFire off, a player point-blanking a player does no damage.
 func TestPointBlankNoDamageWithoutFriendlyFire(t *testing.T) {
 	e, bId := pointBlankSetup(t)

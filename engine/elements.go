@@ -308,7 +308,7 @@ TryMove:
 		}
 		// Credit score to the bullet's owner (player bullet: owner statId;
 		// enemy bullet: stat 0 as fallback, matching vanilla behavior). A
-		// bullet whose owner left the board (SHOT_SOURCE_PLAYER_ORPHAN, M36.10)
+		// bullet whose owner left the board (SHOT_SOURCE_PLAYER_ORPHAN)
 		// names an id above any stat and credits nobody: PlayerFor would
 		// otherwise conjure a PlayerState for it.
 		if ElementDefs[iElem].ScoreValue != 0 {
@@ -816,7 +816,7 @@ func (e *Engine) ElementBlinkWallTick(statId int16) {
 							// so a player squeezed by a north-south ray is pushed on top
 							// of whatever stands east of it, keeping it as their Under.
 							// Pinned against the real ZZT.EXE by ORCLBLNK's
-							// pushed-into-wall checkpoint (M16.4).
+							// pushed-into-wall checkpoint.
 							e.MoveStat(playerStatId, ix+1, iy)
 						}
 
@@ -996,8 +996,8 @@ func (e *Engine) ElementScrollTouch(x, y int16, sourceStatId int16, deltaX, delt
 	e.SetScrollAudience(statId, sourceStatId)
 	eventsBefore := len(e.Events)
 	e.OopExecute(statId, &stat.DataPos, "Scroll")
-	// M17.4: a scroll that opened a text window must survive until the reader
-	// answers it. In the de-modal design (M1.3) OopExecute only EMITS the
+	// A scroll that opened a text window must survive until the reader
+	// answers it. In the de-modal design OopExecute only EMITS the
 	// ScrollEvent and returns; the hyperlink reply arrives on a later step via
 	// PendingScrollReply and is sent back to THIS scroll's stat. Vanilla removes
 	// the scroll here safely only because its OopExecute is modal and has already
@@ -1031,8 +1031,8 @@ func (e *Engine) ElementKeyTouch(x, y int16, sourceStatId int16, deltaX, deltaY 
 	// range-check by default, so Keys[0] read and wrote the high byte of Gems;
 	// ColorNames is array[1..7] (GAME.PAS:92), so ColorNames[0] printed
 	// whatever typed constant precedes it. Our Keys and ColorNames are
-	// zero-based and per player, so key-1 panicked and dropped the board
-	// (M36.12). Like ElementDoorTouch's guard, refuse without mutating
+	// zero-based and per player, so key-1 would panic and drop the board.
+	// Like ElementDoorTouch's guard, refuse without mutating
 	// anything: the "already have" branch, with the missing colour name
 	// dropped.
 	if key == 0 {
@@ -1366,17 +1366,17 @@ func (e *Engine) GamePromptEndPlay(statId int16) {
 
 // walkClickFreqHz is vanilla's direct Sound(110) footstep poke
 // (ELEMENTS.PAS:1394) - a raw hardware frequency, not a SoundFreqTable note
-// index, so it is not itself close to any table entry (M16.6b: the nearest
-// table entries are 107 and 114 Hz).
+// index, so it is not itself close to any table entry (the nearest table
+// entries are 107 and 114 Hz).
 const walkClickFreqHz = 110
 
 // refreshPlayerStat re-resolves the ticking player's stat after a call that
 // can remove stats. Vanilla (ELEMENTS.PAS:1315) held its stat across the touch
 // proc safely because the player was stat 0 and nothing sits below it. Here a
 // touch that kills a lower stat (BoardAttack -> BoardDamageTile -> RemoveStat)
-// shifts this player down one index, and MoveStat on the old index moved a
-// stale copy: a statless E_PLAYER tile was left behind and the real player,
-// on E_EMPTY, never ticked again (M36.9). For stat 0 this returns its inputs.
+// shifts this player down one index, and MoveStat on the old index would move
+// a stale copy: a statless E_PLAYER tile is left behind and the real player,
+// on E_EMPTY, never ticks again. For stat 0 this returns its inputs.
 // If the player is not on the board any more, the old values are kept.
 func (e *Engine) refreshPlayerStat(pState *PlayerState, statId int16, stat *TStat) (int16, *TStat) {
 	if id := e.statIdOfPlayer(pState); id >= 0 && id != statId {
@@ -1393,10 +1393,10 @@ func (e *Engine) ElementPlayerTick(statId int16) {
 	stat := &e.Board.Stats[statId]
 	pState := e.PlayerFor(statId)
 	if pState.EnergizerTicks > 0 {
-		// M16.12a: the blink phase is this player's own (PlayerState), not the
+		// The blink phase is this player's own (PlayerState), not the
 		// Engine's. Vanilla had one player and one byte; with company, the
-		// other player's ordinary branch below reset the shared byte every tick
-		// and the blink never appeared.
+		// other player's ordinary branch below would reset a shared byte every
+		// tick and the blink would never appear.
 		if pState.PlayerCharacter == '\x02' {
 			pState.PlayerCharacter = '\x01'
 		} else {
@@ -1430,7 +1430,7 @@ func (e *Engine) ElementPlayerTick(statId int16) {
 			e.Board.Tiles[oldX][oldY].Element = E_EMPTY
 			e.BoardDrawTile(oldX, oldY)
 			e.DrawPlayerSurroundings(oldX, oldY, 0)
-			// M4.3b: the entry square may be held by another stat - a second player
+			// The entry square may be held by another stat - a second player
 			// (two players share an entry square whenever one joins where another
 			// entered) or a monster. Overwriting it orphans that stat: because
 			// GameStepWithInputs dispatches by tile element, whoever loses the
@@ -1486,11 +1486,11 @@ func (e *Engine) ElementPlayerTick(statId int16) {
 				}
 				pState.MessageOutOfAmmoNotShown = false
 			} else {
-				// M16.3: vanilla counts on-board player bullets by
+				// Vanilla counts on-board player bullets by
 				// P1 = SHOT_SOURCE_PLAYER; the fork stores the owner as
-				// statId+SHOT_SOURCE_PLAYER_BASE, so the old P1 == 0 test
-				// never counted anything and Board.Info.MaxShots never
-				// limited players (caught by the ORCLSHOT oracle capture).
+				// statId+SHOT_SOURCE_PLAYER_BASE, so vanilla's P1 == 0 test
+				// would count nothing and Board.Info.MaxShots would never
+				// limit players (the ORCLSHOT oracle capture pins this).
 				// Counting this player's own bullets is vanilla-exact for a
 				// single player and gives each player their own budget in a
 				// shared room.
@@ -1572,7 +1572,7 @@ func (e *Engine) ElementPlayerTick(statId int16) {
 		e.GamePromptEndPlay(statId)
 	case 'S':
 		// Never call GameWorldSave here: it prompts via InputReadWaitKey, which
-		// blocks forever headless (the M3.9 '?' bug). Emit and return.
+		// blocks forever headless. Emit and return.
 		e.Events = append(e.Events, SavePromptEvent{StatId: statId})
 		e.InputKeyPressed = '\x00'
 	case 'P':
@@ -1623,8 +1623,8 @@ func (e *Engine) ElementPlayerTick(statId int16) {
 
 	}
 	if e.Board.Info.TimeLimitSec > 0 && pState.Health > 0 {
-		// M16.3: the stubbed package-level SoundHasTimeElapsed returns true
-		// every tick, which made board time count ~9x too fast headless; the
+		// The stubbed package-level SoundHasTimeElapsed returns true every
+		// tick, which would make board time count ~9x too fast headless; the
 		// engine's virtual-PIT port paces it as vanilla does.
 		if e.BoardTimeElapsed(&pState.BoardTimeHsec, 100) {
 			pState.BoardTimeSec++
@@ -1648,7 +1648,7 @@ func (e *Engine) ElementMonitorTick(statId int16) {
 }
 
 func (e *Engine) ResetMessageNotShownFlags() {
-	// Reset the hint flags for every joined player, not just stat 0 (M8.2).
+	// Reset the hint flags for every joined player, not just stat 0.
 	// PlayerFor(0) preserves vanilla's guarantee that the single-player state
 	// exists after a world create even before anyone has joined; all flags are
 	// set to the same value, so map iteration order cannot affect state.
@@ -1658,13 +1658,13 @@ func (e *Engine) ResetMessageNotShownFlags() {
 	}
 }
 
-// InitElementDefs is vanilla's ElementDefs initializer, split in two here
-// (M16.17a): the table half runs at most once per process (ensureElementDefs),
+// InitElementDefs is vanilla's ElementDefs initializer, split in two here:
+// the table half runs at most once per process (ensureElementDefs),
 // and only the engine-local half - the editor pattern palette below - runs on
 // every call. Vanilla could rebuild the table freely because it had one world
 // and one thread; this fork's ElementDefs is a package-level global that every
-// live room reads each tick, so rebuilding it blanked all 256 entries under
-// rooms that were ticking and under compiles that were reading. The values are
+// live room reads each tick, so rebuilding it would blank all 256 entries under
+// rooms that are ticking and under compiles that are reading. The values are
 // a pure function of constants, so building them once is byte-identical to
 // building them again.
 func (e *Engine) InitElementDefs() {
@@ -1683,7 +1683,7 @@ func (e *Engine) InitElementDefs() {
 func initElementDefsTable() {
 	var i int16
 	// Vanilla blanks 0..MAX_ELEMENT; the fork blanks every element byte, so a
-	// world tile above MAX_ELEMENT has a defined entry (see ElementDefs, M36.28).
+	// world tile above MAX_ELEMENT has a defined entry (see ElementDefs).
 	for i = 0; i < int16(len(ElementDefs)); i++ {
 		def := &ElementDefs[i]
 		def.Character = ' '
@@ -2100,8 +2100,8 @@ func (e *Engine) InitElementsGame() {
 }
 
 // ElementCharacter is the glyph an element draws with under THIS engine's
-// element table (M16.13a) - the same relocation M16.8a and M16.12a made for the
-// player glyph. Everything that draws an element in a context the editor table
+// element table, as PlayerState.PlayerCharacter is for the player glyph.
+// Everything that draws an element in a context the editor table
 // can reach must read it here rather than ElementDefs[...].Character.
 func (e *Engine) ElementCharacter(element byte) byte {
 	if e.EditorElements && element == E_INVISIBLE {

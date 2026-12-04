@@ -8,18 +8,18 @@ import (
 	"testing"
 )
 
-// M16.7 - world/title/portable-file parity sweep.
+// World/title/portable-file parity sweep.
 //
-// This file covers the load-boundary hardening the sweep's DoD line
-// ("malformed fixtures cannot panic") turned up: BoardOpen and worldReadFrom
+// This file covers load-boundary hardening: malformed fixtures cannot
+// panic. BoardOpen and worldReadFrom themselves
 // have zero bounds checking on RLE run counts, StatCount, or board data
-// length, unlike the .BRD import path's existing safeBoardOpen guard
+// length, unlike the .BRD import path's safeBoardOpen guard
 // (editor_session.go). A truncated or adversarial .ZZT/.SAV reaching
 // LoadWorldBytes, LoadPristineWorld, RoomManager.LoadWorld, or
-// RoomManager.RestoreSnapshot ran outside any recover on the multiplayer
-// path, so it could panic a live server goroutine and take every room down,
-// not just the uploader's. See game.go's ErrWorldCorrupt/validateWorldBoards
-// and NOTES.md's M16.7 entry.
+// RoomManager.RestoreSnapshot runs outside any recover on the multiplayer
+// path, so unvalidated it could panic a live server goroutine and take every
+// room down, not just the uploader's. See game.go's
+// ErrWorldCorrupt/validateWorldBoards.
 
 // worldBytesFromFreshWorld returns valid worldWriteTo bytes for a brand-new,
 // single-board (board 0 only) world, as a base for hand-corrupting.
@@ -189,8 +189,8 @@ func TestRoomManagerRestoreSnapshotRejectsCorruptFile(t *testing.T) {
 // .SAV byte format (WorldSave/WorldLoad, game.go - the same GameWorldSave
 // routine as .ZZT, just a different extension per GAME.PAS:1660), not
 // snapshot.go's engine-only JSON persistence (room_snapshots_test.go covers that
-// mechanism; this is the byte-format contract M16.7 needs and neither
-// room_snapshots_test.go nor pause_per_player_test.go had covered before this task - no existing
+// mechanism; this is the byte-format contract, which neither
+// room_snapshots_test.go nor pause_per_player_test.go covers - no other
 // test drives darkness or the per-board timer through a save boundary).
 func TestVanillaSaveRoundTripPreservesDarknessAndTime(t *testing.T) {
 	dir := t.TempDir()

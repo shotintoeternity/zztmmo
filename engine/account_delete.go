@@ -1,10 +1,10 @@
 package zztgo
 
-// M37.3a: a signed-in player can delete their account. The owner's decisions
-// are recorded in TASKS.md M37.3: deletion is self-serve and confirmed by the
-// username; chat lines stay but read "(deleted player)"; owned worlds,
-// challenge times and replays stay, unowned and shown as "(deleted player)";
-// moderation records survive, so deleting an account cannot lift a ban.
+// A signed-in player can delete their account. Deletion is self-serve and
+// confirmed by the username; chat lines stay but read "(deleted player)"; owned
+// worlds, challenge times and replays stay, unowned and shown as "(deleted
+// player)"; moderation records survive, so deleting an account cannot lift a
+// ban.
 //
 // The steps run in a fixed order. Live connections are ended first and their
 // identity is cleared before anything is deleted, because a connection's

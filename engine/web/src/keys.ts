@@ -1,15 +1,15 @@
-// The browser's play-mode key vocabulary (M4.2).
+// The browser's play-mode key vocabulary.
 //
 // Split out of main.ts so it can be exercised without a DOM: everything here is
 // a pure function of KeyboardEvent.code / .key and the set of held keys. That
 // matters because the failure mode is silent - a mistyped code string like
 // "NumPad8" typechecks perfectly and simply never moves the player.
 //
-// Two rules govern the mapping, and they are the whole of M4.2:
+// Two rules govern the mapping:
 //
 //  1. Movement rides the KEYMASK. Arrow keys and the numeric keypad's 8/4/6/2,
 //     which is exactly the original's vocabulary (INPUT.PAS:217-234, ported at
-//     engine/input.go:101-110). WASD was a M3.5 invention and is gone: it made
+//     engine/input.go:101-110). WASD is deliberately not bound: it would make
 //     'S' mean both "move down" and ZZT's save-game key, and ElementPlayerTick
 //     reads both out of the same InputKeyPressed byte, so it cannot tell them
 //     apart.
@@ -50,7 +50,7 @@ const COMMAND_ACTIONS: Record<KeyAction, number> = {
 };
 
 // commandByteFor is the byte a command action sends, whatever key it is bound
-// to. M39.1's touch menu sends Save/Quit/Help by action rather than by letter,
+// to. The touch menu sends Save/Quit/Help by action rather than by letter,
 // because in the 3D view the letter S is a movement key.
 export function commandByteFor(action: KeyAction): number {
   return COMMAND_ACTIONS[action] ?? 0;

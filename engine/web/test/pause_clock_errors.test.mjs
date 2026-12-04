@@ -1,10 +1,10 @@
-// M16.18c - pauseClock's recovered attempt must not redden the run it recovered.
+// pauseClock's recovered attempt must not redden the run it recovered.
 //
-// M16.14d made pauseClock retry the "Cannot fast-forward to the past" it loses
-// under load, on the reasoning that the retry cannot lose. It cannot - but on
-// Firefox the failed FIRST attempt also reaches `page.on("pageerror")`, the
-// channel every browser suite ends by asserting is empty, so a loaded machine
-// still turned a passing run red (twice during M16.18a, on firefox-desktop).
+// pauseClock retries the "Cannot fast-forward to the past" it loses under load,
+// and the retry cannot lose. But on Firefox the failed FIRST attempt also
+// reaches `page.on("pageerror")`, the channel every browser suite ends by
+// asserting is empty, so unless that error is accounted for a loaded machine
+// turns a passing run red.
 //
 // Why Firefox and not the others: Playwright evaluates the pause inside the
 // page and takes the result back over the wire. Chromium and WebKit await the
@@ -76,7 +76,7 @@ async function settle() {
   await settle();
 
   // Both halves matter. Green alone would also be what a test that never
-  // provoked the failure reports - M16.18a found one of those.
+  // provoked the failure reports.
   assert.deepEqual(pageErrors, [], "the recovered attempt still reddened the run");
   assert.deepEqual(
     suppressed,

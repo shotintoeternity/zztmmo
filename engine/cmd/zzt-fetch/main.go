@@ -287,9 +287,9 @@ func fetchEntry(client *http.Client, entry ManifestEntry, outDir string, dryRun,
 		written++
 	}
 
-	// A failed extraction is an error for the run (M36.27b): it used to be a
-	// warning, the command exited 0, and the truncated file it left was
-	// SKIPped as "already exists" on every run after.
+	// A failed extraction is an error for the run. As a warning with exit 0,
+	// the truncated file it left would be SKIPped as "already exists" on
+	// every run after.
 	if len(failed) > 0 {
 		return written, skipped, fmt.Errorf("could not extract %s", strings.Join(failed, ", "))
 	}

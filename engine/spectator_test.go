@@ -1,12 +1,11 @@
 package zztgo
 
-// M22.1 - a read-only client: the browser can render a room it is not in.
+// A read-only client: the browser can render a room it is not in.
 //
-// The recorder shipped and the viewer did not, and the reason the viewer could
-// not be built is that there was no way for a connection to receive a room
-// without joining it. This task is that way: a `spectate: true` join.
+// A recording viewer needs a way for a connection to receive a room without
+// joining it. That way is a `spectate: true` join.
 //
-// The claims these tests exist to keep, in the order the DoD makes them:
+// The claims these tests exist to keep:
 //
 //  1. a watcher and a player looking at the same room see the same board - one
 //     step, one dirty-cell drain, two audiences;
@@ -160,8 +159,7 @@ func spectatorReadFrame(t *testing.T, ctx context.Context, conn *websocket.Conn)
 //
 // The comparison is made over TWENTY ticks and cell by cell, not once at the
 // join: a watcher that re-rendered the room from its own pass would agree on
-// every tick boundary and disagree only about the cells drawn BETWEEN ticks,
-// which is exactly the class of bug M16.12a spent a task on from the other side.
+// every tick boundary and disagree only about the cells drawn BETWEEN ticks.
 func TestSpectatorWatcherAndPlayerRenderTheSameBoard(t *testing.T) {
 	server, wsURL, ctx := spectatorServer(t)
 	inst := server.DefaultInstance

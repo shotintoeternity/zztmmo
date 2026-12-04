@@ -5,17 +5,17 @@ import "testing"
 // A hyperlink reply must be answered before the reader can walk into the object
 // again.
 //
-// The owner's report was "scroll hyperlinks do not work", in every view and
-// without a world in common. What the passing suites all had in common instead
-// was a released arrow: M4.6 steps with PlayerInput{} after submitting its
-// reply, and control_keys.test.mjs presses keys rather than holding them. A
+// The case the other suites miss is a held arrow: the TOWN playthrough steps
+// with PlayerInput{} after submitting its reply, and control_keys.test.mjs
+// presses keys rather than holding them. A
 // player holds the arrow that walked them into the vendor, and the browser's own
 // key repeat puts it back on the wire the moment the window closes.
 //
-// Before the fix in GameStepWithInputs the drain only OopSend'd the label and
-// left the object to run it on its own tick. With the player still pushing into
-// the object, ElementObjectTouch sent TOUCH first and rewound DataPos: the
-// scroll reopened, the label never ran, and no amount of waiting helped.
+// If the drain in GameStepWithInputs only OopSend'd the label and
+// left the object to run it on its own tick, then with the player still pushing
+// into the object, ElementObjectTouch would send TOUCH first and rewind
+// DataPos: the scroll would reopen, the label would never run, and no amount of
+// waiting would help.
 func TestScrollReplyRunsWhileTheReaderIsStillWalkingIn(t *testing.T) {
 	for _, held := range []struct {
 		name string

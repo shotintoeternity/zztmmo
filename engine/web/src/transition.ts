@@ -1,4 +1,4 @@
-// M9.1 - board-change transition fade.
+// Board-change transition fade.
 //
 // Vanilla covers every board change with TransitionDrawBoardChange
 // (GAME.PAS / engine game.go:1484): it fills the 60x25 viewport with purple

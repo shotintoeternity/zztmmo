@@ -9,9 +9,9 @@ import (
 	"testing"
 )
 
-// M36.21: a published world and a .HI list are replaced by temp + rename, so a
-// write that dies midway (a crash, or ENOSPC on the 99%-full disk of
-// 2026-11-02) leaves the previous file whole. Each test fails the write after
+// A published world and a .HI list are replaced by temp + rename, so a
+// write that dies midway (a crash, or ENOSPC on a nearly full disk)
+// leaves the previous file whole. Each test fails the write after
 // half the bytes have reached the disk, the shape a full disk produces.
 
 var errAtomicWritesDiskFull = errors.New("m36.21: no space left on device")

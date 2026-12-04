@@ -1,14 +1,14 @@
-// view3d_worlds.test.mjs - M35.3: the 3D view in worlds nobody authored for it.
+// view3d_worlds.test.mjs - the 3D view in worlds nobody authored for it.
 //
 // Driven once per world by engine/view3d_worlds_test.go, which names the world in
 // ZZT_VIEW3D_WORLD and hosts that world and no other.
 //
-// M35.2 proves the keys on a board built to be stood in. This is the other
-// question, and the one a player asks first: press 3 in a world written for a
-// text screen in 1991, walk about in it, and does it hold up. A test cannot
-// have an opinion about whether a board looks GOOD in three dimensions, so it
-// asserts the things that are hard to fake and writes the pictures out for a
-// person to look at:
+// view3d_features.test.mjs proves the keys on a board built to be stood in.
+// This is the other question, and the one a player asks first: press 3 in a
+// world written for a text screen in 1991, walk about in it, and does it hold
+// up. A test cannot have an opinion about whether a board looks GOOD in three
+// dimensions, so it asserts the things that are hard to fake and writes the
+// pictures out for a person to look at:
 //
 //   - the lazy three.js chunk actually arrives;
 //   - the board columns go transparent and STAY transparent while the player

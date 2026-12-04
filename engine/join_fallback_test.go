@@ -1,8 +1,8 @@
 package zztgo
 
-// M42.4 (owner rule, 2026-11-25): a joiner arrives on the board's start unless
+// A joiner arrives on the board's start unless
 // a player or object stands there; then one square north, east, south or west,
-// in that order (M42.2's); and with all five taken the join is refused with a
+// in that order; and with all five taken the join is refused with a
 // message, not placed further out. Joins only: a passage or board edge still
 // names its entry square, and respawn and re-enter keep FindPlacement.
 
@@ -10,12 +10,12 @@ import (
 	"testing"
 )
 
-// joinFallbackStepAside moves a joined player well clear of their board's start, so a
-// test that joins many players to one board for some other purpose (load,
-// fan-out, identity) is not refused by M42.4. It holds inst.mu, as the tick
-// does, and picks the first open square scanning up from the bottom-right
-// corner that is more than one square from the start: deterministic, and far
-// from the four squares the next joiner needs.
+// joinFallbackStepAside moves a joined player well clear of their board's
+// start, so a test that joins many players to one board for some other purpose
+// (load, fan-out, identity) is not refused for want of a free square. It holds
+// inst.mu, as the tick does, and picks the first open square scanning up from
+// the bottom-right corner that is more than one square from the start:
+// deterministic, and far from the four squares the next joiner needs.
 func joinFallbackStepAside(t *testing.T, inst *WorldInstance, id PlayerID) {
 	t.Helper()
 	inst.mu.Lock()
@@ -40,7 +40,7 @@ func joinFallbackStepAside(t *testing.T, inst *WorldInstance, id PlayerID) {
 	t.Fatalf("no open square on board %d to move player %d to", player.boardID, id)
 }
 
-// The owner's rule, square by square: start, north, east, south, west, refused.
+// The join rule, square by square: start, north, east, south, west, refused.
 func TestJoinTakesTheStartThenEachSideThenIsRefused(t *testing.T) {
 	rm := joinStartRoomManager(t)
 	want := [][2]int16{

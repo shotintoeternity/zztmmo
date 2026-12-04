@@ -1,4 +1,4 @@
-// M38.6 - the workbench client's pure half: keys to ops, the menu, the submit
+// The workbench client's pure half: keys to ops, the menu, the submit
 // window, the export name and the sidebar.
 //
 // The claim worth naming: a key on the workbench is an op the SERVER applies.

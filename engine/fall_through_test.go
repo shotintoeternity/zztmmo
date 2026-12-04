@@ -1,11 +1,11 @@
 package zztgo
 
-// M18.8a - a dreamed object written `@name` / `:touch` / text, with no #end
+// A dreamed object written `@name` / `:touch` / text, with no #end
 // above the label, talks the moment the board opens. ZZT reads past label lines
 // (OOP.PAS:559-563), so the run falls straight into the :touch body. This is
-// every object in TIMSWEEN ("Tim Sweeney Buys AWS", owner-reported
-// 2026-11-04). The audit now follows the program as ZZT runs it, and the
-// pipeline parks this shape itself before the audit sees it.
+// every object in TIMSWEEN ("Tim Sweeney Buys AWS"). The audit follows the
+// program as ZZT runs it, and the pipeline parks this shape itself before the
+// audit sees it.
 
 import (
 	"strings"
@@ -98,7 +98,7 @@ func TestFallThroughTalksOnEntry(t *testing.T) {
 	}
 }
 
-// The fix: the park adds #end above each fall-through :touch, touches nothing
+// The park adds #end above each fall-through :touch, touches nothing
 // else, and after it nobody talks on entry and the audit is quiet.
 func TestFallThroughParkSilencesTheBoard(t *testing.T) {
 	src := fallThroughZWD()
@@ -141,7 +141,7 @@ func TestFallThroughParkLeavesOtherShapesAlone(t *testing.T) {
 	for _, program := range []string{
 		"    @a\n    :start\n    Hello.\n    #end\n",         // custom first label: intent unreadable
 		"    @a\n    :touch\n    #play c\n    #end\n",        // :touch body shows nothing
-		"    @a\n    Hello at load.\n    :touch\n    #end\n", // M18.8's own shape: audit's job
+		"    @a\n    Hello at load.\n    :touch\n    #end\n", // text before :touch: audit's job
 		"    @a\n    :touch\n    #die\n",                     // ends before any text
 	} {
 		src := "  stats\n    stat at 1,1 element Object\n    oop\n" + program + "    end\n  end\n"

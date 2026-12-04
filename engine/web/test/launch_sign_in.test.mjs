@@ -1,8 +1,9 @@
-// M37.8 - the launch name box offers Google sign-in, quietly, and only there.
+// The launch name box offers Google sign-in, quietly, and only there.
 //
-// Driven by engine/sign_in_offer_browser_test.go, which hosts COLLAB on M16.14's
-// harness: the production server objects with sign-in on and a hermetic fake
-// Google on the control listener, so the whole redirect chain is real.
+// Driven by engine/sign_in_offer_browser_test.go, which hosts COLLAB on the
+// collaborative editor's harness: the production server objects with sign-in
+// on and a hermetic fake Google on the control listener, so the whole redirect
+// chain is real.
 //
 // WHAT THIS PROVES THAT modal.test.mjs CANNOT. The unit test owns the box: the
 // hint row, Tab, and G staying a letter. Only a browser shows that main.ts
@@ -29,7 +30,7 @@ import {
 const WORLD = "COLLAB";
 const KEY_HINT = "Optional: press Tab to sign in with Google.";
 const TAP_HINT = "Optional: tap Google below to sign in.";
-// M37.10: the server here requires a username, as zzt-server does with sign-in.
+// The server here requires a username, as zzt-server does with sign-in.
 const USERNAME_BOX = "Choose a username";
 const USERNAME_RULE = "3 to 16 letters, digits or _. Everyone sees it.";
 const sidebarName = (c) => textAt(c, 65, 24, 15).trim();
@@ -87,8 +88,8 @@ try {
 
     await armAccount("ada");
     await signInFromTheBox(page, () => page.keyboard.press("Tab"));
-    // M37.10: back from Google, the same box asks for a username, and no
-    // longer offers sign-in.
+    // Back from Google, the same box asks for a username, and does
+    // not offer sign-in.
     let cells = await waitForGrid(page, (c) => hasText(c, USERNAME_BOX) && hasText(c, USERNAME_RULE), "the username box after signing in");
     assert.ok(!hasText(cells, KEY_HINT), "a signed-in visitor is not offered sign-in");
     // The name on the Google account is not a username: a space is refused.
@@ -110,7 +111,7 @@ try {
       "the title screen on a later visit, with no box");
     console.log("  · a later visit went straight to the title screen as ada");
 
-    // M37.3: Account, then Export my data, downloads what the server keeps.
+    // Account, then Export my data, downloads what the server keeps.
     await page.keyboard.press("KeyG");
     await waitForGrid(page, (c) => hasText(c, "Export my data"), "the signed-in Account menu");
     const download = page.waitForEvent("download", { timeout: 20000 });
@@ -131,7 +132,7 @@ try {
     browsers.push(guest);
     const { page } = guest;
     await waitForGrid(page, (c) => hasText(c, KEY_HINT), "the guest's name box with the hint");
-    // M37.11: Ada's username is hers, in any capitalisation.
+    // Ada's username is hers, in any capitalisation.
     await page.keyboard.type("Ada");
     await page.keyboard.press("Enter");
     await waitForGrid(page, (c) => hasText(c, "Type your name") && hasText(c, "That name belongs to a signed-in player. Try another."),
@@ -170,7 +171,7 @@ try {
     console.log("  · the phone bar's Google button signed in, and a taken username was refused");
   }
 
-  // M37.3a: Ada deletes her account. A wrong username deletes nothing; hers
+  // Ada deletes her account. A wrong username deletes nothing; hers
   // puts the page back at a guest's first screen, and "ada" is free again.
   {
     const { page } = browsers[0];

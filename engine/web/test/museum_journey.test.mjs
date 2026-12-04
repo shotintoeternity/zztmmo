@@ -1,6 +1,6 @@
-// M16.16 - the auth and Museum journey, in a real browser.
+// The auth and Museum journey, in a real browser.
 //
-// One headless Chromium drives the Vite-built client against the M16.9 harness
+// One headless Chromium drives the Vite-built client against the Go harness
 // (engine/services_test.go), whose identity provider and Museum of ZZT are both
 // served by the test binary. The route is the one a tester walks:
 //
@@ -150,7 +150,7 @@ async function reachTitle(playerName) {
 // --- act 0: a guest reaches the title screen --------------------------------
 
 const guestTitle = await reachTitle("Ada");
-// The sign-in row is row 24 as of M19.2: ' C  Your colour' took row 23, and the
+// The sign-in row is row 24: ' C  Your colour' takes row 23, and the
 // two sit together as the menu's identity block (title.ts).
 assert.equal(
   textAt(guestTitle, 62, 24, 3),
@@ -175,9 +175,8 @@ await page.evaluate(() => {
   window.__m1616BeforeLogin = true;
 });
 await page.keyboard.press("KeyG");
-// M24.1 made G open the Account menu rather than redirect, and M31.1 put a row
-// above the sign-in one (M33.1). The Sign in row is walked to rather than
-// counted; everything after this is the same claim.
+// G opens the Account menu rather than redirecting, and the menu has a row
+// above the sign-in one. The Sign in row is walked to rather than counted.
 await waitForBoard(page, (c) => hasText(c, "Sign in"), "the guest account menu");
 await pickListRow(page, "Sign in", "the guest account menu");
 // A fresh window means the whole redirect chain completed and the client
@@ -189,9 +188,9 @@ await installDecoder(page);
 await waitForBoard(page, (c) => onBoard(c, "Type your name"), "the launch prompt after the sign-in redirect");
 await page.keyboard.type("Ada", { delay: 8 });
 await page.keyboard.press("Enter");
-// M20.1: the sign-in returned to the path the client was on, which is the deep
-// link enterWorld left in the address bar - so this load selects the world itself
-// and no picker opens. Before M20.1 the return was always "/".
+// The sign-in returns to the path the client was on, which is the deep link
+// enterWorld left in the address bar - so this load selects the world itself
+// and no picker opens.
 if (launchOpensPicker(page)) {
   await waitForBoard(page, (c) => onBoard(c, "Choose a World"), "the world picker after signing in");
   await page.keyboard.type(LOCAL_WORLD, { delay: 8 });
@@ -211,11 +210,9 @@ assert.equal(textAt(signedIn, 62, 24, 3), " G ", "the sign-in row keeps its badg
 await page.keyboard.press("KeyW");
 const picker = await waitForBoard(page, (c) => onBoard(c, "Type to search"), "the world picker window");
 assert.ok(
-  // Read case-insensitively (M33.1). The claim is that the picker tells a
-  // player typing reaches the Museum; it was written against M18.9's lower-case
-  // "the museum", and M27.1's front page reworded the same line to "Type to
-  // search all/Museum; shelves". Only the capital M moved, so the claim is
-  // asked of the words rather than of the casing.
+  // Read case-insensitively. The claim is that the picker tells a player
+  // typing reaches the Museum. The line reads "Type to search all/Museum;
+  // shelves", and the claim is asked of the words rather than of the casing.
   boardTextLower(picker).includes("museum"),
   "the picker must say that typing searches the Museum, or nobody will type",
 );

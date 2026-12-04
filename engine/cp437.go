@@ -9,21 +9,21 @@
 // Go strings are nominally UTF-8, and encoding/json enforces that: it replaces
 // every byte that is not valid UTF-8 with U+FFFD rather than failing. Send a
 // scroll line holding 0x82 and the client receives U+FFFD, masks it to 0xFD,
-// and draws ² - which is how "Café de L'Enfer" became "Caf² de L'Enfer" and the
-// poster's ∞ became ². Worse, the editor sends those lines back, so a program
-// containing a high byte lost it permanently on the round trip.
+// and draws ² - which turns "Café de L'Enfer" into "Caf² de L'Enfer" and a
+// poster's ∞ into ². Worse, the editor sends those lines back, so a program
+// containing a high byte would lose it permanently on the round trip.
 //
-// The fix is to widen rather than translate: CP437 byte b travels as the rune
-// with the same numeric value, which is always valid UTF-8, and the client's
-// existing mask recovers b exactly. No table, no client change, and a client
-// built before this still behaves identically on ASCII.
+// So the bytes are widened rather than translated: CP437 byte b travels as the
+// rune with the same numeric value, which is always valid UTF-8, and the
+// client's existing mask recovers b exactly. No table is needed, and ASCII is
+// unaffected.
 //
 // Note what this deliberately is NOT. It does not translate CP437 to the
 // Unicode characters a human would read (0x82 to U+00E9 "é"): the client wants
 // an atlas index, not a character, and every deployed client would break. Nor
 // does it apply to text a person typed - chat, player names, high-score names -
 // which arrives as genuine UTF-8. That is encoded to CP437 where it is admitted
-// (encodeTypedCP437, M37.5), and from then on it is CP437 bytes like any other
+// (encodeTypedCP437), and from then on it is CP437 bytes like any other
 // ZZT text and travels as CP437String.
 package zztgo
 
@@ -62,9 +62,9 @@ func foldTypographic(r rune) (string, bool) {
 }
 
 // encodeTypedCP437 turns text a person typed into the CP437 bytes the client
-// draws one glyph per byte (M37.5). It replaces foldWordmark for chat, player
-// names and high-score names, which used to lose every accent ("José" became
-// "Jos"):
+// draws one glyph per byte. It is used instead of foldWordmark for chat, player
+// names and high-score names, where folding would lose every accent ("José"
+// would become "Jos"):
 //
 //   - printable ASCII is its own CP437 byte and passes through;
 //   - the typographic punctuation foldWordmark folds is folded the same way;
@@ -124,7 +124,7 @@ func cp437Encode(s string) string {
 		return s
 	}
 	// One allocation, sized up front: a byte below 0x80 is one UTF-8 byte and
-	// one at or above it is two, so 2*len(s) always fits (M36.5). The []rune
+	// one at or above it is two, so 2*len(s) always fits. The []rune
 	// this replaces cost four bytes per input byte and a second allocation for
 	// the string it was then copied into.
 	var out strings.Builder

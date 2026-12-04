@@ -1,6 +1,6 @@
 //go:build canary
 
-// Extended-world canary tests (task M16.1).
+// Extended-world canary tests.
 //
 // These round-trip large community worlds (CAVES.ZZT, CITY.ZZT) that are NOT
 // committed fixtures - they live in the engine working directory when present

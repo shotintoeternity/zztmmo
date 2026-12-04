@@ -28,7 +28,7 @@ export class MobileTextInputBridge {
    *  sole place we raise the keyboard: iOS only shows it when focus() runs inside
    *  a real user gesture, and a modal can open outside one (launch, a server
    *  event). Focusing here - inside the canvas touchstart - is what makes the
-   *  keyboard appear and, because the canvas tap no longer steals focus, stay up. */
+   *  keyboard appear and, because the canvas tap does not steal focus, stay up. */
   noteTouchStart() {
     this.touchSeen = true;
     this.sync(this.modal, this.sink ?? (() => {}));

@@ -1,4 +1,4 @@
-// M4.3 - the ZZT title screen.
+// The ZZT title screen.
 //
 // In vanilla the title screen is GamePlayLoop running board 0 with
 // GameStateElement = E_MONITOR (GAME.PAS:1610-1622), so it shares the sidebar
@@ -16,7 +16,7 @@
 //     it ticks every ServerTickDuration for every player in the room. A slider
 //     that moved nothing would be a lie.
 //   * ' E ' Board Editor is always shown here because the browser editor is the
-//     multiplayer-safe M5 path rather than vanilla's terminal editor loop.
+//     multiplayer-safe path rather than vanilla's terminal editor loop.
 
 import { sidebarClearLine, type WriteText } from "./sidebar";
 
@@ -36,7 +36,7 @@ export type TitleAction =
 
 /**
  * ServerOccupancy is how many people are on the server right now, summed across
- * every hosted world (M17.11). It is server-observed presentation state: it
+ * every hosted world. It is server-observed presentation state: it
  * never enters the simulation, a replay, or the parity oracle.
  */
 export type ServerOccupancy = {
@@ -66,7 +66,7 @@ const TITLE_CODES: Record<string, TitleAction> = {
   KeyD: "dream",
   KeyE: "editor",
   KeyF: "feedback",
-  // M19.2: the color picker. 'C' is free HERE and only here - in play mode it
+  // The color picker. 'C' is free HERE and only here - in play mode it
   // opens chat (main.ts) - which is why this table, and not the global key
   // handler, is where it is bound.
   KeyC: "color",
@@ -85,7 +85,7 @@ export function titleCommand(event: KeyLike): TitleAction {
 }
 
 /**
- * TITLE_COLOR_SWATCH is where the ' C ' row draws the player's own ☻ (M19.2).
+ * TITLE_COLOR_SWATCH is where the ' C ' row draws the player's own ☻.
  * main.ts tints that one cell through the same per-cell RGB override the board
  * uses, so the smiley on the menu is painted by the code that paints the real
  * one - it cannot claim a color the game would not give you.
@@ -114,7 +114,7 @@ export function drawTitleSidebar(
   write(63, 1, 0x70, "    ZZTMMO     ");
   write(61, 2, 0x1f, "    -  -  -  -     ");
 
-  // M17.11: how busy the server is, before the player opens the picker. A zero
+  // How busy the server is, before the player opens the picker. A zero
   // draws nothing rather than " Playing: 0" - a quiet server should read as
   // quiet, and the rows collapse upward so a lone count never floats.
   // The labels share the menu's text column (65) and the counts sit clear of
@@ -147,12 +147,12 @@ export function drawTitleSidebar(
   write(65, 19, 0x1f, " Dream a world");
   write(62, 20, 0x70, " E ");
   write(65, 20, 0x1f, " Board editor");
-  // M18.4: the beta feedback pointer. It sits with the other ZZTMMO-only rows
+  // The beta feedback pointer. It sits with the other ZZTMMO-only rows
   // rather than beside vanilla's About/High Scores pair, and the sign-in row
   // moves down one to keep the blank separator above it.
   write(62, 21, 0x30, " F ");
   write(65, 21, 0x1e, " Feedback");
-  // M19.2: the color picker, in the block that is about the player rather than
+  // The color picker, in the block that is about the player rather than
   // about the world - directly above sign-in, which is the other row that says
   // who you are. The swatch is drawn only once a color has been picked: an
   // unpicked player is the vanilla white-on-blue ☻, and a white-on-blue smiley

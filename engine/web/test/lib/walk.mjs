@@ -1,17 +1,14 @@
 // Walking a player around a board from a real browser, closed on what the
-// player is OBSERVED to do rather than on a guessed hold (M16.11e).
+// player is OBSERVED to do rather than on a guessed hold.
 //
 // Shared by e2e_journey.test.mjs and coop_journey.test.mjs. Both drive the
 // production zzt-server at its real 110ms tick; neither has a control endpoint
-// to step. Four tasks - M16.11a, M16.11b, M16.11c, M16.11d - were spent fixing
-// one sentence (*a step is not one tile*) one site at a time, in two files that
-// carried the same helper as separate copies. This module is the end of that
-// carry: the helper lives once, so the next fix lands in both journeys at once.
+// to step. Both depend on one sentence (*a step is not one tile*), so the
+// helper lives once, here, and a fix lands in both journeys at once.
 //
 // ---------------------------------------------------------------------------
-// HOW A HELD KEY BECOMES TILES. Stated exactly, because the comments this
-// replaces stated it wrongly and the wrong model is what made "pick a hold and
-// hope" look like the only available design.
+// HOW A HELD KEY BECOMES TILES. Stated exactly, because the wrong model makes
+// "pick a hold and hope" look like the only available design.
 //
 //   * The client sends on the key EDGES - handleKeyDown and handleKeyUp both
 //     call sendInput(currentMask()) immediately (main.ts:2871,2882) - AND
@@ -29,9 +26,9 @@
 // hold moves exactly three tiles every time, and why the count is a steady
 // answer rather than a coin flip.
 //
-// The predecessor comments said the SERVER latched the mask "until the key-up
-// sample arrives". That predicts the same three tiles, which is why it survived
-// four tasks unchallenged - but it is wrong about which side holds the state,
+// A model in which the SERVER latches the mask "until the key-up sample
+// arrives" predicts the same three tiles, which makes it easy to believe - but
+// it is wrong about which side holds the state,
 // and it invites the belief that a stale direction can go on being applied
 // after the key is up. It cannot: one input, one tick.
 //
@@ -52,9 +49,9 @@
 // ---------------------------------------------------------------------------
 // WHY NOT canvas.mjs's walk(), which already does this better. Its step() posts
 // to `${controlURL}/control/step` and its clock is page.clock.runFor: it needs
-// M16.9's tick-locked control server and faked page clock. /control/step exists
-// only in goldens_test.go - the production server has no such endpoint, and these
-// journeys run the production binary at real time on purpose, because that is
+// the golden suite's tick-locked control server and faked page clock.
+// /control/step exists only in goldens_test.go - the production server has no
+// such endpoint, and these journeys run the production binary at real time on purpose, because that is
 // what makes them end-to-end. What transfers is the principle (wait for the
 // observable, never for the clock); the observable here is the diff stream the
 // journeys already parse into their own position, not a control response.
@@ -215,19 +212,19 @@ export async function walkUntil(c, code, done, describe, options = {}) {
  * passes THROUGH whatever was being collected. Across rows it is not: a walk
  * that stops at "y <= 10" can stop on row 9, and everything done afterwards
  * along row 9 misses row 10 entirely. Re-aiming turns an overshoot into a
- * correction instead of a miss (M16.11a, M16.11b).
+ * correction instead of a miss.
  *
  * Vertical first, then horizontal: the target is reached by clearing the
  * starting row before travelling along the target's own row.
  *
- * WHY THE HOLD STILL GROWS, even now that the release is closed on observed
+ * WHY THE HOLD STILL GROWS, even though the release is closed on observed
  * movement. Closing the loop makes the common step one tile; it does not make
  * it one tile always, because the zero mask can still lose its race with the
  * next tick boundary (see the header). While a step size k stays constant,
  * every square this walk stands on stays in one residue class mod k, so a
  * target in another class is not merely missed, it is unreachable: k=3 from row
- * 12 visits 12, 9, 12, 9 and never row 11, and both copies of this helper were
- * watched doing exactly that until their steps ran out (M16.11c). So a step
+ * 12 visits 12, 9, 12, 9 and never row 11, until the walk's steps run out.
+ * So a step
  * that did not close the distance holds ~110ms longer next time - one more tick
  * with the key down, so a different k and a different class - cycling mod 330
  * rather than growing without bound. Nothing changes for a walk that is making

@@ -1,6 +1,6 @@
 package zztgo
 
-// M21.1 - block: a player can stop hearing another player.
+// Block: a player can stop hearing another player.
 //
 // Every claim below is about what one recipient's SOCKET receives, because that
 // is the whole substance of the feature: the filter is at the fan-out on the
@@ -43,7 +43,7 @@ type chatBlockChat struct {
 
 // chatBlockReadChat waits for the next chat line on a connection, skipping the
 // snapshot/diff traffic. Unlike readChatMessage it keeps the PlayerID, which is
-// the field M21.1 adds and the only addressable thing on the line.
+// the only addressable thing on the line.
 func chatBlockReadChat(t *testing.T, ctx context.Context, conn *websocket.Conn) chatBlockChat {
 	t.Helper()
 	for {
@@ -66,7 +66,7 @@ func chatBlockReadChat(t *testing.T, ctx context.Context, conn *websocket.Conn) 
 // library, and a timeout is the kind of proof that becomes a flake on a loaded
 // machine.
 //
-// The shape is M16.16a's, one step further. The line under test has already been
+// The shape is a fence. The line under test has already been
 // demonstrably fanned out - a third party received it - so if it were coming to
 // this recipient it is already queued on their socket. A second line is then sent
 // by a sender this recipient does NOT block; each client has one writer, so its
@@ -116,8 +116,8 @@ func chatBlockSay(t *testing.T, ctx context.Context, conn *websocket.Conn, text 
 
 // --- the headline claim ----------------------------------------------------
 
-// TestBlockedLineIsDroppedAtFanOutForOneRecipient is the DoD's first
-// sentence: A blocks B, B talks, A does not receive the line and C does.
+// TestBlockedLineIsDroppedAtFanOutForOneRecipient is the basic
+// case: A blocks B, B talks, A does not receive the line and C does.
 func TestBlockedLineIsDroppedAtFanOutForOneRecipient(t *testing.T) {
 	server := NewWebSocketServer(testEmptyWorld(t), 1)
 	server.ChatDB = NewMemChatDatabase()
@@ -412,7 +412,7 @@ func TestSignedInBlockSurvivesARestartAndAGuestBlockDoesNot(t *testing.T) {
 	}
 }
 
-// TestBlocksAreNeverASharedBucket - the M19.3 guard, re-checked one field
+// TestBlocksAreNeverASharedBucket - the preferences guard, re-checked one field
 // down: an unauthenticated blocker stores nothing at all, rather than writing
 // into a document every guest would then read.
 func TestBlocksAreNeverASharedBucket(t *testing.T) {
@@ -633,13 +633,12 @@ func TestBlockRouteIsNotAnHTTPRoute(t *testing.T) {
 	}
 }
 
-// TestPickingAColourDoesNotDeleteYourBlocks is the defect this task found in
-// the store it was told to reuse.
+// TestPickingAColourDoesNotDeleteYourBlocks pins that one preference write
+// leaves the other fields alone.
 //
-// PUT /api/preferences owns exactly one field, and it used to write a whole fresh
-// document - `AccountPreferences{Color: ...}` - so the first colour a player
-// picked after blocking somebody erased every block they held. M19.3's own notes
-// predicted this shape of loss for a field that arrived later. The field arrived.
+// PUT /api/preferences owns exactly one field. If it wrote a whole fresh
+// document - `AccountPreferences{Color: ...}` - the first colour a player
+// picked after blocking somebody would erase every block they held.
 func TestPickingAColourDoesNotDeleteYourBlocks(t *testing.T) {
 	db := NewMemChatDatabase()
 	auth := NewAuthService("client-id", "", "", []byte("m21-1-prefs-secret"))

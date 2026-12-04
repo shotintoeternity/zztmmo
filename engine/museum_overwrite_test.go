@@ -12,15 +12,16 @@ import (
 	"time"
 )
 
-// M36.13 - a Museum play cannot overwrite a published world.
+// A Museum play cannot overwrite a published world.
 //
 // POST /api/museum/play is anonymous and names the world it hosts after the
-// .ZZT inside the archive, so any archive that ships a CAVES.ZZT used to land
+// .ZZT inside the archive, so any archive that ships a CAVES.ZZT would land
 // on worldsDir/CAVES.ZZT whatever was there: a player's published world (and
-// its .access.json then claimed the foreign bytes), a canonical classic, or a
-// world people were standing in, which HostGeneratedWorld refused only after
-// the file had already been replaced. Play now asks the same three questions
-// the editor's publish and generation ask, before the first byte is written.
+// its .access.json would then claim the foreign bytes), a canonical classic,
+// or a world people were standing in, which HostGeneratedWorld refuses only
+// after the file has already been replaced. So Play asks the same three
+// questions the editor's publish and generation ask, before the first byte is
+// written.
 
 // museumOverwriteMuseum is the m18_11 Museum harness: one archive served for every
 // request, a fresh hosting directory, and the rate limiter already satisfied.
@@ -71,7 +72,7 @@ func museumOverwriteAssertUntouched(t *testing.T, dir, name string, want []byte)
 	}
 }
 
-// TestMuseumPlayRefusesAnOwnedWorld is the DoD: a Museum archive whose
+// TestMuseumPlayRefusesAnOwnedWorld is the core claim: a Museum archive whose
 // world name collides with an owned world is refused and the file is unchanged,
 // and so is the ownership record that would otherwise vouch for foreign bytes.
 func TestMuseumPlayRefusesAnOwnedWorld(t *testing.T) {
@@ -150,7 +151,7 @@ func TestMuseumPlayRefusesAnOccupiedWorld(t *testing.T) {
 }
 
 // TestMuseumPlayRefusesAForeignClassic: a classic's name may be written by
-// that classic's own archive (M18.11's TEEN boundary, which still passes) and by
+// that classic's own archive (the TEEN boundary) and by
 // no other. TOWN ships with the server and has no Museum archive at all, so no
 // archive may write it; TEEN comes from teen.zip, so another archive carrying a
 // TEEN.ZZT may not.

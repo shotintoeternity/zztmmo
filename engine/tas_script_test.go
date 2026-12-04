@@ -1,6 +1,6 @@
 package zztgo
 
-// M38.1: the TAS input script and its admission. One test per refusal class,
+// The TAS input script and its admission. One test per refusal class,
 // a fuzz test that admission never panics and never admits a script it cannot
 // re-encode identically, and a round trip from a live challenge recording.
 

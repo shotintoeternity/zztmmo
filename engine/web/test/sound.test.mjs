@@ -1,10 +1,9 @@
 import assert from "node:assert/strict";
 import { build } from "esbuild";
 
-// Bundle sound.ts under Node so M17.7 can exercise the real ZztSound synth against
-// a mock Web Audio graph. M17.3 shipped the AudioContext unlock() fix with no
-// automated coverage at all ("Not yet audibly confirmed in a real browser"); this
-// is that missing net. The mock records every gain/frequency automation event so a
+// Bundle sound.ts under Node to exercise the real ZztSound synth against
+// a mock Web Audio graph, so the AudioContext unlock() path has automated
+// coverage. The mock records every gain/frequency automation event so a
 // test can assert that a queued note actually gates the oscillator on (an audible
 // note), which is exactly what silence would fail to produce.
 const output = await build({
@@ -130,7 +129,7 @@ const ONE_NOTE = Uint8Array.from([0x20, 8, 0]);
   console.log("sound.test.mjs: queued note gates the oscillator on");
 }
 
-// --- unlock() resumes even while sound is disabled (M17.3's core behavior). ---
+// --- unlock() resumes even while sound is disabled (unlock's core behavior). ---
 // The title screen mutes (setEnabled(false)); a gesture there must still leave the
 // context "running" so the first in-game note is not swallowed by a suspended ctx.
 {
@@ -156,7 +155,7 @@ const ONE_NOTE = Uint8Array.from([0x20, 8, 0]);
   console.log("sound.test.mjs: disabled synth stays silent");
 }
 
-// --- click() plays a raw tone (M16.6b's walk click) when nothing is sounding. ---
+// --- click() plays a raw tone (the walk click) when nothing is sounding. ---
 {
   const audio = mockAudio();
   globalThis.window = audio.win;

@@ -1,14 +1,13 @@
 package zztgo
 
-// M34.3b - the same stale TOWN default, in the two handlers M34.3a's DoD did
-// not name. `handleRestore` and `handleHighScores` each defaulted an absent
-// world to a hardcoded "TOWN" and answered a world nobody hosts with a 500 that
-// pasted the failed absolute path into the body. The shipped client always
-// names the world at both call sites (main.ts:2100,4461), so this was a latent
-// copy of a fixed bug rather than a live one - reachable by a direct API caller.
+// `handleRestore` and `handleHighScores` resolve an absent world to the
+// server's own default. A hardcoded "TOWN" default would answer a world nobody
+// hosts with a 500 that pastes the failed absolute path into the body. The
+// shipped client always names the world at both call sites
+// (main.ts:2100,4461), so only a direct API caller reaches the default.
 //
 // These tests run against a server whose default world is deliberately not
-// TOWN, hosting out of an empty worlds directory, so the old default cannot
+// TOWN, hosting out of an empty worlds directory, so a hardcoded default cannot
 // resolve by accident: putting "TOWN" back reddens them by construction.
 
 import (
@@ -48,8 +47,8 @@ func defaultScoresPostRestore(t *testing.T, app *httptest.Server, body string) (
 	return resp.StatusCode, string(out)
 }
 
-// An unnamed high-score request resolves the server's own default world. Under
-// the old hardcoded "TOWN" this server - which hosts no TOWN anywhere - took a
+// An unnamed high-score request resolves the server's own default world. With
+// a hardcoded "TOWN" this server - which hosts no TOWN anywhere - would take a
 // 500 where a high-score table belongs.
 func TestUnnamedHighScoresAnswerFromTheServersOwnDefaultWorld(t *testing.T) {
 	server, app := defaultScoresServer(t)
@@ -76,9 +75,9 @@ func TestUnnamedHighScoresAnswerFromTheServersOwnDefaultWorld(t *testing.T) {
 	}
 }
 
-// The same for restore. The world resolves, so the request now dies at the
+// The same for restore. The world resolves, so the request dies at the
 // SNAPSHOT stage - "no such saved game" - rather than at the world stage, which
-// is the whole difference between the old handler and this one.
+// is where a hardcoded "TOWN" would stop it.
 func TestUnnamedRestoreAnswersFromTheServersOwnDefaultWorld(t *testing.T) {
 	_, app := defaultScoresServer(t)
 

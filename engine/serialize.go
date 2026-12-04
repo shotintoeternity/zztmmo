@@ -150,9 +150,9 @@ func StoreWorldInfo(dest []byte, info *TWorldInfo) {
 	StoreInt16(dest[23:25], info.Score)
 	StoreString(dest[25:46], info.Name)
 	// GAMEVARS.PAS:120 - Flags: array[1..MAX_FLAG] of string[20], the 210 bytes
-	// between Name and BoardTimeSec. LoadWorldInfo has always read them; the
-	// machine conversion dropped them from the writer, so every world this fork
-	// saved lost its flags. See NOTES.md M4.3a.
+	// between Name and BoardTimeSec. LoadWorldInfo reads them; the machine
+	// conversion dropped them from the writer, and without this loop every
+	// saved world loses its flags.
 	for i := range info.Flags {
 		offset := 46 + i*21
 		StoreString(dest[offset:offset+21], info.Flags[i])

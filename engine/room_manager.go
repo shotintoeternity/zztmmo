@@ -34,13 +34,13 @@ type RoomManager struct {
 	players      map[PlayerID]*roomPlayer
 	nextPlayerID PlayerID
 	// boardStarts is each board's designed start square, read the first time
-	// the loaded world opens it (boardStart, M42.1).
+	// the loaded world opens it (boardStart).
 	boardStarts map[int16][2]int16
 	// designWorld is the world as it was authored: the one this manager was
 	// built with, or the last LoadWorld. A restore replaces world but not this,
 	// because a save cannot say where the author put the player: every save
 	// drops the player tiles (snapshotRoomBoard), as RemovePlayer does when a
-	// board empties (M42.3).
+	// board empties.
 	designWorld TWorld
 	// WorldIdentity is the server-resolved DOS stem for this instance. It is
 	// deliberately separate from the world file's display name: first-party
@@ -113,7 +113,7 @@ type roomPlayer struct {
 	state   *PlayerState
 	// kitPending says this player arrived on boardID since the last tick and
 	// its starting kit has not been settled; kitsReceived is the boards whose
-	// kit this player has had (board_kits.go, M42.6). Read by key only.
+	// kit this player has had (board_kits.go). Read by key only.
 	kitPending   bool
 	kitsReceived map[int16]bool
 	name         string
@@ -506,7 +506,7 @@ const (
 	// JoinBoardFull: the board has no free stat slot for another player.
 	JoinBoardFull
 	// JoinStartCrowded: the board's start and the four squares beside it are
-	// all taken (M42.4).
+	// all taken.
 	JoinStartCrowded
 )
 
@@ -629,7 +629,7 @@ func roomHasPlayerCapacity(room *Room) bool {
 }
 
 // startCrowdedScroll is what a joiner is shown when the board's start and the
-// four squares beside it are all taken (M42.4). It answers to no object.
+// four squares beside it are all taken. It answers to no object.
 func startCrowdedScroll() ScrollEvent {
 	return ScrollEvent{
 		Title:        "Start crowded",
@@ -729,7 +729,7 @@ func movePlayerStat(engine *Engine, statID, x, y int16) {
 // arrival in an empty room takes the board's own player tile; anyone after that
 // gets the start if nobody and nothing stands on it, else the first free square
 // one step north, east, south or west of it. With all five taken the join is
-// refused (ok false) rather than placed further out: the owner's rule (M42.4).
+// refused (ok false) rather than placed further out.
 // The search starts from the designed start, never from another player, so
 // where the room's players have wandered does not decide where the next one
 // appears.
@@ -758,7 +758,7 @@ func roomSpawn(room *Room, spawnX, spawnY int16) (int16, int16, bool) {
 		// The start is terrain nobody stands on: a broken start (a stored start
 		// square pointing into a wall, on a board with no player tile), not a
 		// crowded one. Refusing would lock the board for good, so the search
-		// goes on outward as it did before M42.4.
+		// goes on outward instead.
 		spawnX, spawnY = x, y
 	} else if isSpawnOpen(room, spawnX, spawnY) || isRequestedSpawnUnoccupied(room, spawnX, spawnY) {
 		return spawnX, spawnY, true
@@ -788,7 +788,7 @@ func isSpawnUnoccupied(room *Room, x, y int16) bool {
 
 // startHeld reports whether a join's start square, which a player cannot be
 // placed on, is taken by somebody or something (a stat: a player, an object)
-// rather than being terrain (M42.4).
+// rather than being terrain.
 func startHeld(room *Room, x, y int16) bool {
 	if x < 1 || x > BOARD_WIDTH || y < 1 || y > BOARD_HEIGHT {
 		return false
@@ -1306,7 +1306,7 @@ func (rm *RoomManager) boardStart(room *Room) (int16, int16) {
 // autosave written after the last player left a board has no player tile on
 // it, and the stored start square a .ZZT carries is wherever its author's
 // player last entered the board: on COTS24HR's "START: Menu" that is 1,25, the
-// bottom-left corner, while the player tile is at 30,14 (M42.3).
+// bottom-left corner, while the player tile is at 30,14.
 func (rm *RoomManager) designedStart(room *Room) (int16, int16) {
 	if x, y, ok := authoredPlayerTile(rm.designWorld, room.BoardID); ok {
 		return x, y

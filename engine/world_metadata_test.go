@@ -90,7 +90,7 @@ func TestWorldListEntriesResolvesAddedManifestWorlds(t *testing.T) {
 	}
 }
 
-// TestWorldListEntriesReportEditors is the M17.11 claim: editing occupancy
+// TestWorldListEntriesReportEditors checks that editing occupancy
 // travels the same path as playing occupancy, for catalogued and local worlds
 // alike, and a zero count stays absent from the JSON.
 func TestWorldListEntriesReportEditors(t *testing.T) {

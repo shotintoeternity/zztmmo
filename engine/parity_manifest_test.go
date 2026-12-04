@@ -1,9 +1,9 @@
 package zztgo
 
-// Parity manifest validator and scaffold (task M16.0).
+// Parity manifest validator and scaffold.
 //
 // The manifest at fixtures/parity/manifest.json is the machine-readable half of
-// the M16 feature-parity contract (PARITY.md). This file is its validator: it
+// the feature-parity contract (PARITY.md). This file is its validator: it
 // derives the authoritative inventory of five *mechanical* surfaces from the
 // code at test time - checked tasks, element procs, ZZT-OOP words, protocol
 // message/event types, and HTTP routes - and proves the manifest carries
@@ -17,17 +17,17 @@ package zztgo
 //                                  into the manifest already on disk.
 // TestParityManifestIsCanonical - proves that regeneration is a no-op diff, so
 //                                  the documented workflow cannot corrupt the
-//                                  certification record (task M16.20a).
+//                                  certification record.
 //
-// Merge ownership (task M16.20a). Regeneration is additive by default:
+// Merge ownership. Regeneration is additive by default:
 //   - The deriver owns id, dimension and subject - the mechanical description of
 //     a code surface. A changed subject is reported when it overwrites a
 //     differing on-disk one, so it is never silent.
 //   - The curator owns everything else (contract, authority, parity, deviation,
 //     test, fixture, status, assignedTask, notes). An on-disk value always wins,
-//     including an empty one: a sweep that cleared assignedTask on a passing row
-//     meant it. Derived values only fill in rows that are new to the manifest.
-//   - Rows the deriver cannot re-derive (a curated row a later task hand-added)
+//     including an empty one: a curator who cleared assignedTask on a passing
+//     row meant it. Derived values only fill in rows that are new to the manifest.
+//   - Rows the deriver cannot re-derive (a curated row added by hand)
 //     are carried forward, never dropped. Deleting one requires naming it in
 //     PARITY_SCAFFOLD_DROP.
 
@@ -89,35 +89,35 @@ var (
 	}
 )
 
-// validAssignedTasks are the later-M16 tasks a row may be assigned to (M16.1
-// onward, including the audit sub-tasks M16.5a and M16.16a and the M16.0
-// touch-controls gap task M16.18a). M16.0 itself is not a valid target - a row cannot be verified
-// by the task that only defines the contract.
+// validAssignedTasks are the certification task ids a row's assignedTask may
+// hold: a numbered task from 1 to 20, or one of the lettered gap tasks listed
+// below. Task 0 is not a valid target - a row cannot be verified by the task
+// that only defines the contract.
 func validAssignedTask(id string) bool {
-	// M16.5a is the point-blank shot-ownership gap task filed by the M16.5
-	// creature/projectile sweep (NOTES.md 2026-07-29); M16.6a (#endgame limbo)
-	// and M16.6b (the unheard walk click) were filed by the M16.6 OOP/sound
-	// sweep. M16.8a (the unreachable "transfer" ProtocolEvent, and the
-	// cross-engine ElementDefs[E_PLAYER].Character global) was filed by the
-	// M16.8 engine/room/protocol equivalence sweep. M16.9a (the high-score
-	// placement window showing the slot's old score beside "-- You! --") was
-	// filed by the M16.9 browser visual-parity sweep.
-	// M16.13a (the browser editor skipping InitElementsEditor, and "Switch
-	// boards" omitting the title board) was filed by the M16.13 solo-editor
-	// sweep. M16.14a (board- and world-scoped changes reaching only the acting
-	// member, an invite the invitee's client never hears about, and a stat lease
-	// stranded by another member's board switch) was filed by the M16.14
-	// collaborative-editor sweep, and M16.14b (the diff fan-out happening
-	// outside the session's lock, so two members writing one cell can leave a
-	// third screen holding the tile the session threw away) by M16.14a closing
-	// it. M16.15a (the account-sidecar inventory a returning signed-in player
-	// is joined with is not recorded, so replaying such a session diverges
-	// silently) was filed by the M16.15 persistence/replay sweep.
-	// The M16.17 ZWD/publishing/Dream sweep filed three: M16.17a (every ZWD
-	// compile rewrites the process-global ElementDefs, which two concurrent
-	// dreams and every ticking room read), M16.17b (a generation persists before
-	// it hosts, so one aimed at an occupied world replaces its file and only
-	// then refuses) and M16.17c (a salvaged dream's repaint offer has no client).
+	// The lettered ids each name one gap:
+	//   - 5a: point-blank shot ownership.
+	//   - 6a: #endgame limbo. 6b: the unheard walk click.
+	//   - 8a: the unreachable "transfer" ProtocolEvent, and the cross-engine
+	//     ElementDefs[E_PLAYER].Character global.
+	//   - 9a: the high-score placement window showing the slot's old score
+	//     beside "-- You! --".
+	//   - 13a: the browser editor skipping InitElementsEditor, and "Switch
+	//     boards" omitting the title board.
+	//   - 14a: board- and world-scoped changes reaching only the acting member,
+	//     an invite the invitee's client never hears about, and a stat lease
+	//     stranded by another member's board switch.
+	//   - 14b: the diff fan-out happening outside the session's lock, so two
+	//     members writing one cell can leave a third screen holding the tile
+	//     the session threw away.
+	//   - 15a: the account-sidecar inventory a returning signed-in player is
+	//     joined with is not recorded, so replaying such a session diverges
+	//     silently.
+	//   - 16a: an audit sub-task. 18a: touch gameplay controls.
+	//   - 17a: every ZWD compile rewrites the process-global ElementDefs, which
+	//     two concurrent dreams and every ticking room read.
+	//   - 17b: a generation persists before it hosts, so one aimed at an
+	//     occupied world replaces its file and only then refuses.
+	//   - 17c: a salvaged dream's repaint offer has no client.
 	switch id {
 	case "M16.5a", "M16.6a", "M16.6b", "M16.9a", "M16.13a", "M16.14a", "M16.14b", "M16.15a", "M16.16a", "M16.18a", "M16.8a",
 		"M16.17a", "M16.17b", "M16.17c":
@@ -162,7 +162,7 @@ func TestParityManifest(t *testing.T) {
 	}
 
 	// No orphan/stale rows in a mechanical dimension: every such row must map to
-	// a real derived item. (Curated dimensions may be extended by later tasks.)
+	// a real derived item. (Curated dimensions may be extended by hand.)
 	for _, r := range manifest.Rows {
 		if mechanicalDims[r.Dimension] && !expectedIDs[r.ID] {
 			t.Errorf("stale manifest row %q in mechanical dimension %q maps to no code surface", r.ID, r.Dimension)
@@ -252,7 +252,7 @@ func TestParityManifest(t *testing.T) {
 }
 
 // TestParityManifestIsCanonical proves the documented regeneration workflow is
-// non-destructive (task M16.20a): re-deriving the inventory and merging it into
+// non-destructive: re-deriving the inventory and merging it into
 // the manifest already on disk must reproduce that file byte for byte. If this
 // fails, either a code surface changed (regenerate with PARITY_SCAFFOLD=1 and
 // commit the result) or a hand edit was written in a shape the scaffold does not
@@ -295,15 +295,15 @@ func TestParityManifestIsCanonical(t *testing.T) {
 
 // parityScaffoldDropEnv is the explicit opt-in a regeneration needs before it
 // may delete a row that is on disk but no longer derivable: a comma-separated
-// list of row ids. Without it, such rows are carried forward (M16.20a - three
-// M16.7a service rows were being silently deleted on every run).
+// list of row ids. Without it, such rows are carried forward, so a hand-added
+// row is never silently deleted by a regeneration.
 const parityScaffoldDropEnv = "PARITY_SCAFFOLD_DROP"
 
 func TestParityManifestScaffold(t *testing.T) {
 	if os.Getenv("PARITY_SCAFFOLD") == "" {
-		// "declared skip:" is what keeps this out of M16.20's undeclared-skip
-		// blockers: it is a maintainer generator, and TestParityManifestIsCanonical
-		// asserts on every run that the committed file is what it would write.
+		// "declared skip:" is what keeps this out of the certification run's
+		// undeclared-skip blockers: it is a maintainer generator, and
+		// TestParityManifestIsCanonical asserts on every run that the committed file is what it would write.
 		t.Skip("declared skip: set PARITY_SCAFFOLD=1 to (re)generate fixtures/parity/manifest.json; TestParityManifestIsCanonical covers the committed file")
 	}
 
@@ -468,8 +468,8 @@ func mergeParityRow(disk, derived parityRow) (parityRow, []string) {
 			continue
 		}
 		// Two disagreements are the design, not news: the deriver stamps every
-		// row "unverified" and names the sweep that should close it, so a row a
-		// sweep has since marked pass differs on both by construction.
+		// row "unverified" and names the task that should close it, so a row
+		// marked pass on disk differs on both by construction.
 		if f.name == "status" && f.derv == "unverified" {
 			continue
 		}
@@ -527,7 +527,7 @@ func buildParityRows(t *testing.T) []parityRow {
 	return rows
 }
 
-// --- tasks: checked [x] boxes in TASKS.md (M0–M15 + M17) ---
+// --- tasks: checked [x] boxes in TASKS.md, except the certification tasks ---
 
 func deriveTaskRows(t *testing.T) []parityRow {
 	t.Helper()
@@ -538,8 +538,8 @@ func deriveTaskRows(t *testing.T) []parityRow {
 	for _, m := range re.FindAllStringSubmatch(data, -1) {
 		id := m[1]
 		milestone := m[2]
-		// Inventory scope: M0–M15 landed work plus the M17 live fixes. M16 is
-		// the certification milestone itself (unchecked) and never a task row.
+		// Inventory scope: every completed task outside milestone 16. That
+		// milestone is the certification itself and never a task row.
 		if milestone == "16" {
 			continue
 		}
@@ -629,7 +629,7 @@ func deriveElementRows(t *testing.T) []parityRow {
 		}
 		// A bullet's owner decides who it may damage, which is where the
 		// multiplayer friendly-fire policy replaces vanilla's single-player
-		// assumption (M2.4/M8.1; pinned by the M16.5 sweep).
+		// assumption.
 		if i == E_BULLET {
 			row.Parity = "deviation"
 			row.Deviation = "friendly-fire-policy"
@@ -685,7 +685,7 @@ func deriveOopRows(t *testing.T) []parityRow {
 	// OopWord covers commands/conditions/directions/counters, `lookup` covers
 	// the #send target forms (OopIterateStat), and `objectMessage` covers the
 	// reserved messages OopFindLabel answers without searching for a label.
-	// M16.6's DoD is that a newly added one cannot go unlisted, so all three
+	// A newly added one must not go unlisted, so all three
 	// are scanned and cross-checked against oopWordClasses().
 	re := regexp.MustCompile(`(?:OopWord|lookup|objectMessage) == "([A-Z?]+)"`)
 	scanned := map[string]bool{}
@@ -905,9 +905,8 @@ func curatedInputRows() []parityRow {
 		{"title-highscores", "H high scores", "title", "M16.11", ""},
 		{"title-about", "A about", "title", "M16.11", ""},
 		{"title-editor", "E editor", "title", "M16.13", ""},
-		// M16.17: the title screen's D was missing from this inventory
-		// altogether. G (sign in) and F (feedback) still are - they belong to
-		// M16.16's auth surface and M18's feedback pointer.
+		// The title screen's D. G (sign in) and F (feedback) are not in this
+		// inventory - they belong to the auth surface and the feedback pointer.
 		{"title-dream", "D dream a world", "title", "M16.17", "presentation-additions"},
 		{"title-speed-omitted", "S game speed (omitted, server owns tick)", "title", "M16.11", "omitted-game-speed"},
 		{"textwin-nav", "Up/Down/PgUp/PgDn/Enter/Esc text-window navigation", "modal", "M16.10", ""},
@@ -950,9 +949,9 @@ func curatedBrowserModeRows() []parityRow {
 		{"modal-museum", "Museum search/select window", "E", "M16.16", "presentation-additions"},
 		{"identity-overlay", "Per-player identity overlay", "E", "M16.12", "presentation-additions"},
 		{"mobile-textentry", "Mobile on-screen keyboard for text surfaces", "E", "M16.18", ""},
-		// M20.1: /play/<world>. Assigned to M16.11 because the contract it must
-		// not break is M16.11's - the title-screen pause asserted at every world
-		// selection - and a deep link is one more selection route.
+		// /play/<world>. It shares the title-screen rows' task because the
+		// contract it must not break is theirs - the title-screen pause asserted
+		// at every world selection - and a deep link is one more selection route.
 		{"deep-link", "Deep-link entry (/play/<world>) to a world's title screen", "E", "M16.11", "presentation-additions"},
 		{"mobile-touchplay", "Mobile touch movement/shoot/torch/pause controls", "E", "M16.18a", "mobile-touch-gap"},
 	}
@@ -1081,8 +1080,8 @@ func distinctMatches(re *regexp.Regexp, src string) []string {
 }
 
 // existingGoTestNames scans every *_test.go under the engine module for
-// func Test…, including the commands under cmd/ (task M16.20: a row whose only
-// evidence is a command's test - zzt-validate's, for the M7.5 world gate - must
+// func Test…, including the commands under cmd/ (a row whose only
+// evidence is a command's test - zzt-validate's, for the world gate - must
 // be nameable, and every name in the manifest must still be checked for
 // staleness).
 func existingGoTestNames(t *testing.T) map[string]bool {

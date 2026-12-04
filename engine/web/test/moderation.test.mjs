@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { build } from "esbuild";
 
-// M21.2 - what the Players window offers an operator, under Node (the blocks.ts
+// What the Players window offers an operator, under Node (the blocks.ts
 // pattern). Every one of these actions is performed and authorized on the
 // SERVER; engine/operator_actions_test.go is what proves that. What is proved here is the
 // menu, and the two things about it that are easy to get quietly wrong:
 //
-//   1. A non-operator's window must be unchanged. M21.1 shipped a straight
+//   1. A non-operator's window must be unchanged. Theirs is a straight
 //      pick-a-player-then-yes/no flow, and an extra level for everybody would be
 //      charging every player a keystroke for a power almost none of them have.
 //   2. Refuse must not promise more than it delivers. The client cannot tell a
@@ -43,8 +43,8 @@ const bob = { name: "Bob", id: 7, blocked: false };
   );
   // Mute and unmute are both offered rather than toggled: an operator who has
   // just arrived knows nothing about who is muted, and a toggle computed from
-  // that nothing would invert the wrong way (M21.1 made the same call for
-  // block, and the server takes the action it is told either way).
+  // that nothing would invert the wrong way (block is offered the same way,
+  // and the server takes the action it is told either way).
   assert.ok(choices.some((choice) => choice.action === "mute"));
   assert.ok(choices.some((choice) => choice.action === "unmute"));
 }

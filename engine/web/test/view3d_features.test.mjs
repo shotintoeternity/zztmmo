@@ -1,9 +1,9 @@
-// view3d_features.test.mjs - M35.2: the 3D view's vocabulary, end to end.
+// view3d_features.test.mjs - the 3D view's vocabulary, end to end.
 //
 // Driven by engine/view3d_features_test.go, which hosts fixtures/view3d.zwd on the
 // production server objects with the tick loop under this script's control.
 //
-// WHY THIS EXISTS, GIVEN M35.1. That suite proves the toggle: V clears the
+// WHY THIS EXISTS. The toggle suite proves the toggle: V clears the
 // board columns to transparent, the three.js chunk arrives, and the page comes
 // back pixel-identical. That is the smallest true thing and it is not the
 // feature. A player who presses 3 meets a vocabulary -- which keys walk, which
@@ -16,7 +16,7 @@
 // the client keeps the 3D view in module scope, and a test that could reach in
 // and read `view3d.rig` would be testing the object rather than the client.
 //
-// THE CLOCK. M35.1 runs on the real clock because the view draws on
+// THE CLOCK. The toggle suite runs on the real clock because the view draws on
 // requestAnimationFrame and a frozen clock never draws a first frame. This
 // suite needs the tick lock instead -- `pending` is the only place a stray
 // input frame can hide, and without a fake clock the 55ms sampler fills it with
@@ -115,7 +115,7 @@ async function assertAt(x, y, what) {
   assert.deepEqual({ x: player.x, y: player.y }, { x, y }, `${what}: player should be at ${x},${y}`);
 }
 
-/** Alpha of one screen cell's centre, off the 2D canvas itself (M35.1's probe). */
+/** Alpha of one screen cell's centre, off the 2D canvas itself. */
 async function cellAlpha(page, cx, cy) {
   return page.evaluate(
     ({ cx, cy, COLS, ROWS }) => {
@@ -311,9 +311,9 @@ try {
   // 4. At eye level W and S walk; A and D turn and NEVER reach the wire
   // =========================================================================
   //
-  // The certified row input.play-wasd-removed (M16.10) wants W/A/D inert on the
-  // text screen. At eye level W and S are the up and down arrows (owner
-  // decision 2026-11-02): sent exactly as those arrows are, so S cannot
+  // The certified row input.play-wasd-removed wants W/A/D inert on the
+  // text screen. At eye level W and S are the up and down arrows:
+  // sent exactly as those arrows are, so S cannot
   // reach the server as ZZT's save key (the key byte is the arrow's, never
   // 's'). A and D stay camera keys and send
   // nothing.

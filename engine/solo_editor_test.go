@@ -1,6 +1,6 @@
 package zztgo
 
-// M16.13 - solo browser editor and portable-output parity.
+// Solo browser editor and portable-output parity.
 //
 // WHAT THIS IS. The editor is the one part of the product a player uses to
 // produce a FILE, and a file is the only artifact that outlives this server. So
@@ -8,8 +8,9 @@ package zztgo
 //
 //  1. THE VOCABULARY. Every editor key and every dialog is driven as a real
 //     KeyboardEvent (or a real mouse drag, or a real file chooser) on the built
-//     client, against the production server objects - the same harness M16.9
-//     stood up and M16.10 reused. Unit tests over web/src/editor*.ts cannot see
+//     client, against the production server objects - the same harness the
+//     golden and control-key suites use. Unit tests over web/src/editor*.ts
+//     cannot see
 //     a handler that never registered, a modal that ate the key first, or an
 //     `op` string the server spells differently from the client that sent it.
 //     soloEditorCommands below is the manifest of that vocabulary, and it is
@@ -32,11 +33,11 @@ package zztgo
 //     board is short or long, no trailing bytes are left over, and every field
 //     the editor believes it wrote is where a foreign reader would look for it.
 //     It does not claim the real ZZT.EXE was asked to open the file. That is the
-//     M16.2 oracle's job and it is not reachable here: a capture compares a whole
+//     oracle's job and it is not reachable here: a capture compares a whole
 //     board after an unmodelled boot span, and this world is deliberately full of
 //     creatures and devices, which have moved by then (fixtures/oracle/mech.scn
 //     documents the same constraint). Handing vanilla ZZT a *static* world this
-//     editor authored would close that last gap and is worth a later task.
+//     editor authored would close that last gap.
 //
 // WHY THE EDITOR NEEDS NO TICK LOCK. An EditorSession is never ticked (it is
 // deliberately not a RoomManager room), so nothing in the editor moves between
@@ -130,7 +131,7 @@ func soloEditorNewHarness(t *testing.T) *goldensHarness {
 // Control routes: the editor session, seen from outside
 // ---------------------------------------------------------------------------
 
-// editorControlRoutes adds M16.13's endpoints to the harness control listener
+// editorControlRoutes adds the editor's endpoints to the harness control listener
 // (goldensHarness.controlMux). They exist so the browser script and this test can
 // read the EDITING WORLD - the authority the browser is editing - without going
 // through the browser's own screen, which is the thing under test.
@@ -555,9 +556,8 @@ func soloEditorDerivedCommands(t *testing.T) map[string]string {
 
 	session := soloEditorReadSource(t, "editor_session.go")
 	for _, fn := range []struct{ header, prefix, sentinel string }{
-		// The edit switch moved into EditAndFanOut at M16.14b (Edit is now the
-		// no-broadcast caller of it); the dispatch it derives op.edit.* from is
-		// the same one.
+		// The edit switch lives in EditAndFanOut (Edit is its no-broadcast
+		// caller), and that is the dispatch op.edit.* is derived from.
 		{"func (s *EditorSession) EditAndFanOut(", "op.edit", "editorPlaceTile"},
 		{"func (s *EditorSession) SetProperty(", "op.property", "e.Board.Info.MaxShots"},
 		{"func (s *EditorSession) SetStat(", "op.stat", "EditorStatSettings"},
@@ -581,8 +581,8 @@ func soloEditorDerivedCommands(t *testing.T) map[string]string {
 	return derived
 }
 
-// TestEditorCommandManifestHasNoUntestedKeyOrDialog is the DoD's first
-// clause, made fail-closed. Bind a new editor key in main.ts, or accept a new
+// TestEditorCommandManifestHasNoUntestedKeyOrDialog makes the vocabulary
+// manifest fail-closed. Bind a new editor key in main.ts, or accept a new
 // `op` in the session, and this reddens until the manifest gains a row - and a
 // row may not claim evidence that does not exist.
 func TestEditorCommandManifestHasNoUntestedKeyOrDialog(t *testing.T) {
@@ -649,18 +649,18 @@ func TestEditorCommandManifestHasNoUntestedKeyOrDialog(t *testing.T) {
 }
 
 // ---------------------------------------------------------------------------
-// What this sweep found, and gap task M16.13a closed
+// Editor behaviours this sweep holds in place
 // ---------------------------------------------------------------------------
 
-// TestEditorSessionInstallsTheEditorElementTable is the inverted pin for
-// M16.13a's first finding.
+// TestEditorSessionInstallsTheEditorElementTable holds NewEditorSession to
+// what EditorLoop does first.
 //
 // EditorLoop's very first act is InitElementsEditor (editor.go:513): it sets
 // ForceDarknessOff so a dark board is EDITED LIT, and gives E_INVISIBLE the
-// 0xB0 glyph so invisible walls can be seen and moved. NewEditorSession did
-// neither, so a board became unreadable the moment its "Board is dark" was
-// turned on, and an invisible wall was invisible to the person placing it - you
-// cannot edit what you cannot see.
+// 0xB0 glyph so invisible walls can be seen and moved. Without both in
+// NewEditorSession, a board becomes unreadable the moment its "Board is dark"
+// is turned on, and an invisible wall is invisible to the person placing it -
+// you cannot edit what you cannot see.
 //
 // The override cannot be vanilla's write into ElementDefs: that table is shared
 // with every live room here. It rides the Engine instead (Engine.EditorElements,
@@ -740,7 +740,7 @@ func TestEditorSessionInstallsTheEditorElementTable(t *testing.T) {
 }
 
 // TestRoomKeepsGameElementsBesideAnEditorSession is the constraint that
-// made M16.13a's first finding more than a one-line call: ElementDefs is one
+// makes the editor element table more than a one-line call: ElementDefs is one
 // package-level table shared by every room, so installing the editor's element
 // overrides into it would reach into worlds nobody is editing. A room ticking
 // beside an editor session must still draw darkness as darkness and an invisible
@@ -938,17 +938,16 @@ func soloEditorBoardCellDiffs(want, got []ScreenCell) []string {
 	return diffs
 }
 
-// TestSoloEditorSwitchBoardsReachesTheTitleBoard is the inverted pin for M16.13a's
-// second finding.
+// TestSoloEditorSwitchBoardsReachesTheTitleBoard keeps board 0 selectable.
 //
 // Vanilla's 'B' is EditorSelectBoard("Switch boards", CurrentBoard, false)
 // (editor.go:668-669): titleScreenIsNone is FALSE there, so board 0 is listed
 // under its own name and can be selected like any other. The browser's list is
-// built from EditorProperties.Boards, where board 0 used to be named "None"
-// unconditionally, and main.ts openEditorBoardList then filtered it out - so an
+// built from EditorProperties.Boards. If board 0 were named "None" there
+// unconditionally, and main.ts openEditorBoardList filtered it out, an
 // author who switched away from a world's first board could never switch back.
 //
-// The wire list now carries every board under its own name; "None" is applied by
+// The wire list carries every board under its own name; "None" is applied by
 // the two client pickers that are vanilla's titleScreenIsNone-TRUE call sites
 // (a board's four edges, and a passage's target room).
 func TestSoloEditorSwitchBoardsReachesTheTitleBoard(t *testing.T) {
@@ -1007,7 +1006,7 @@ func TestSoloEditorSwitchBoardsReachesTheTitleBoard(t *testing.T) {
 func TestSoloEditorExitAndPassagePickersStillSayNone(t *testing.T) {
 	main := soloEditorReadSource(t, filepath.Join("web", "src", "main.ts"))
 	controller := soloEditorReadSource(t, filepath.Join("web", "src", "editor_controller.ts"))
-	// editorBoardName is the readout (editor_controller.ts, M40.5).
+	// editorBoardName is the readout (editor_controller.ts).
 	if want := `export function editorBoardName(id: number): string {
   if (id === 0) return "None";`; !strings.Contains(controller, want) {
 		t.Errorf("web/src/editor_controller.ts no longer contains:\n%s\nthe title board must read \"None\" in the board readout", want)
@@ -1030,16 +1029,15 @@ func TestSoloEditorExitAndPassagePickersStillSayNone(t *testing.T) {
 	}
 }
 
-// TestLeavingTheEditorOffersToSave is the inverted pin for M16.13a's third
-// finding.
+// TestLeavingTheEditorOffersToSave holds the client to raising its modified
+// flag.
 //
 // `leaveEditor` (web/src/main.ts) is a faithful transcription of
 // EditorAskSaveChanged (editor.go:155-165): if the world was modified, offer
-// "Save first?" on the way out. But nothing in the client ever set
-// `editor.modified` to true - the flag was declared false, reset to false when the
-// editor opened and when a save succeeded, and never raised - so the branch was
-// unreachable and an author who edited a world and pressed Q or Escape lost the
-// work with no question asked.
+// "Save first?" on the way out. That branch is reachable only if something in
+// the client sets `editor.modified` to true. If the flag is only ever reset
+// (when the editor opens and when a save succeeds), an author who edits a
+// world and presses Q or Escape loses the work with no question asked.
 //
 // Vanilla raises its `wasModified` in EditorPrepareModifyTile (editor.go:169),
 // on a board-info edit (242) and on a stat edit (401). The client raises it on

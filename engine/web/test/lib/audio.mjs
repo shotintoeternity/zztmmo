@@ -1,4 +1,4 @@
-// M16.10's observable AudioContext.
+// An observable AudioContext.
 //
 // sound.ts reaches Web Audio through exactly one door - `window.AudioContext ||
 // window.webkitAudioContext` in ensureAudio - so replacing that constructor

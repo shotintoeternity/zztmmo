@@ -1,4 +1,4 @@
-// M39.2 - the editor's ☰ menu, in a real browser on a touch profile.
+// The editor's ☰ menu, in a real browser on a touch profile.
 //
 // Driven by engine/editor_touch_menu_browser_test.go, which hosts EDIT (fixtures/editor.zwd)
 // on the PRODUCTION zzt-server binary and runs this script against it.
@@ -9,7 +9,7 @@
 // that the F1 picker (a sidebar picker answered by a letter a phone cannot
 // type) is answered by its element's name in the menu.
 //
-// The editor is opened by tapping the title bar's Editor (M39.3), so after the
+// The editor is opened by tapping the title bar's Editor, so after the
 // launch name everything is touch.
 
 import assert from "node:assert/strict";
@@ -72,7 +72,7 @@ try {
   await page.keyboard.press("Enter");
   await waitForGrid(page, (cells) => hasText(cells, "E  Board editor"), "the title screen for EDIT");
 
-  // M39.3: the title bar's Editor, so from the name onward this is all touch.
+  // The title bar's Editor, so from the name onward this is all touch.
   assert.equal(await bar("editor").isVisible(), true, "the title bar offers Editor");
   await bar("editor").tap();
   let cells = await waitForGrid(page, (c) => isEditorChrome(c) && cursorPos(c) !== null, "the editor and its cursor readout");

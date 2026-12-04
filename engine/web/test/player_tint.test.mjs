@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { build } from "esbuild";
 
-// M19.1 - the tint rule, tested as pure logic under Node (the editor_cursor.ts
-// pattern). The rule is the whole correctness of the task: a cell is tinted only
-// where the roster places a player AND the cell the server drew there is still
-// char 2 in attribute 0x1F. Everything below is a case where those two disagree.
+// The tint rule, tested as pure logic under Node (the editor_cursor.ts
+// pattern). The rule is the whole correctness of the tint: a cell is tinted
+// only where the roster places a player AND the cell the server drew there is
+// still char 2 in attribute 0x1F. Everything below is a case where those two
+// disagree.
 
 const output = await build({
   entryPoints: ["src/player_tint.ts"],
@@ -154,11 +155,11 @@ const tint = (roster, cells) => playerTintCells({ roster, cells, boardCols: BOAR
 
 // --- the glyph's color ------------------------------------------------------
 
-// The glyph is ALWAYS white, whatever it is standing on (owner decision
-// 2026-08-03, reversing M19.1's auto-contrast). This is about identification
-// rather than contrast: a white ☻ is the player and only the player, and a black
-// one reads as some other element on boards that are full of dark-on-bright
-// tiles. The background says WHICH player; the glyph says that it is a player.
+// The glyph is ALWAYS white, whatever it is standing on. This is about
+// identification rather than contrast: a white ☻ is the player and only the
+// player, and a black one reads as some other element on boards that are full
+// of dark-on-bright tiles. The background says WHICH player; the glyph says
+// that it is a player.
 for (const rgb of ["#000000", "#0000aa", "#ffffff", "#ffff00", "#ff0000", "#55ff55", "#7f3fbf"]) {
   assert.equal(playerTintForeground(rgb), 0x0f, `the smiley stays white on ${rgb}`);
 }

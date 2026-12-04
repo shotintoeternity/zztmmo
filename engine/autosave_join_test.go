@@ -1,11 +1,12 @@
 package zztgo
 
-// M42.3: a join arrives where the editor shows the player, even when the world
-// was loaded from a save. Reported on production: COTS24HR's "START: Menu"
-// has its player tile at 30,14, but joins landed at 1,25 and 1,24. The world
-// had been restored from its autosave, written after the last player left, so
-// board 7 had no player tile and the start fell back to the board's stored
-// start square, which in a .ZZT is wherever the author's player last entered.
+// A join arrives where the editor shows the player, even when the world was
+// loaded from a save. COTS24HR's "START: Menu" is the example: its player tile
+// is at 30,14, while its stored start square is in the bottom-left corner. An
+// autosave written after the last player left has no player tile on that
+// board, so a start taken from the restored world alone would fall back to the
+// board's stored start square, which in a .ZZT is wherever the author's player
+// last entered.
 
 import (
 	"testing"
@@ -74,7 +75,7 @@ func TestAutosaveJoinASavedBoardCarriesNoPlayerTile(t *testing.T) {
 	}
 }
 
-// The pristine world still behaves as M42.1 pinned it: a stored start that
+// The pristine world behaves the same way: a stored start that
 // disagrees with the player tile does not take over.
 func TestAutosaveJoinPristineWorldIgnoresAStaleStoredStart(t *testing.T) {
 	rm := NewRoomManager(autosaveJoinStaleWorld(t))

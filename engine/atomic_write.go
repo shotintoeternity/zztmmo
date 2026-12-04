@@ -9,7 +9,7 @@ import (
 // production.
 var atomicWriteTestHooks struct {
 	// writeData replaces the write of the payload into the temp file, so a
-	// test can fail a write midway (M36.21).
+	// test can fail a write midway.
 	writeData func(f *os.File, data []byte) error
 }
 

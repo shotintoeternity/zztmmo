@@ -322,7 +322,7 @@ func TestEvalGateChecksOnMutatedWorld(t *testing.T) {
 //   - NAME.title.txt - the display name the title wordmark must spell (the
 //     plan's world name, not the sanitized file name).
 //   - NAME.expect.txt - one check name per line that the recording is KNOWN
-//     to fail (the honest-measurement shape of M12.7). Without it the fixture
+//     to fail (an honest measurement). Without it the fixture
 //     must pass every check. With it the failing set must match EXACTLY:
 //     a new failure is a prompting/pipeline regression, and a silently fixed
 //     one means the expectation file must be updated so progress is recorded.

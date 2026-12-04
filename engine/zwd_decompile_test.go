@@ -14,7 +14,7 @@ import (
 // compares the canonical ZWD representation of every board. TOWN is a committed
 // fixture, so this is a required, fail-closed round-trip. The CAVES/CITY
 // round-trips over larger untracked community worlds live behind the `canary`
-// build tag (worlds_canary_test.go), out of the required path (task M16.1).
+// build tag (worlds_canary_test.go), out of the required path.
 func TestZWDRoundTripTOWN(t *testing.T) {
 	testZWDRoundTrip(t, filepath.Join("..", "fixtures", "TOWN.ZZT"), true)
 }
@@ -73,7 +73,7 @@ func TestDecompileZWDAuthorableRefusesUnrepresentableBoard(t *testing.T) {
 	t.Fatalf("diagnostics = %#v, want an error", diagnostics)
 }
 
-// TestLLMWorldExamplesCompile is the corpus gate for M12.6. Each committed
+// TestLLMWorldExamplesCompile is the gate for the example corpus. Each committed
 // example is a board fragment, so compile it as a one-board world after
 // neutralizing references that cannot be represented by a standalone board.
 // This tests the authorability of the fragment itself, not the original
@@ -86,7 +86,7 @@ func TestLLMWorldExamplesCompile(t *testing.T) {
 
 	exitRe := regexp.MustCompile(`(?m)^\s*exits .*$`)
 	passageBoardRe := regexp.MustCompile(`\bp3\s+board\s+"(?:\\.|[^"])*"`)
-	// A legend `to "BOARD"` names another board too, and must resolve (M36.27e).
+	// A legend `to "BOARD"` names another board too, and must resolve.
 	legendToRe := regexp.MustCompile(`\s+to\s+"(?:\\.|[^"])*"`)
 	count := 0
 	for _, entry := range entries {
@@ -107,9 +107,9 @@ func TestLLMWorldExamplesCompile(t *testing.T) {
 			t.Errorf("%s does not compile: %v", entry.Name(), err)
 		}
 	}
-	// The original 200-board corpus included historical boards that cannot be
-	// represented by authorable ZWD. M12.15a adds nine owner-curated title and
-	// gameplay examples, all gated through the same standalone compiler path.
+	// Not every board of the original 200-board corpus can be represented by
+	// authorable ZWD. The count includes nine curated title and gameplay
+	// examples, all gated through the same standalone compiler path.
 	if count != 134 {
 		t.Fatalf("corpus has %d authorable examples, want 134", count)
 	}
@@ -215,7 +215,7 @@ func firstZWDTextDifference(want, got string) string {
 func TestTOWNBoard1DecompiledFixture(t *testing.T) {
 	// Read the committed TOWN fixture, not an untracked engine-directory copy,
 	// so the required path never depends on a world that is absent in a clean
-	// clone (task M16.1).
+	// clone.
 	path := filepath.Join("..", "fixtures", "TOWN.ZZT")
 	requireFixture(t, path)
 
@@ -229,12 +229,6 @@ func TestTOWNBoard1DecompiledFixture(t *testing.T) {
 	// We use the full DecompileZWD for correctness, then extract board 1.
 	fullZWD := DecompileZWD(world)
 
-	// For the fixture, write the full decompiled output for board 1 only.
-	// We'll extract board 1 by decompiling a world with just boards 0 and 1.
-	// Actually, let's write the full decompiled world and note board 1 in
-	// the fixture name. But the task says "the decompiled TOWN board 1" so
-	// let's extract it. Actually, for round-trip the full world is needed.
-	// Let's just save the full ZWD as the fixture.
 	_ = fullZWD
 
 	// Extract board 1 section from the decompiled output.
@@ -249,7 +243,7 @@ func TestTOWNBoard1DecompiledFixture(t *testing.T) {
 	if err != nil {
 		// The fixture is committed and must fail closed when absent, not
 		// auto-write a fresh baseline. Regeneration is an explicit maintainer
-		// command (task M16.1).
+		// command.
 		if parityRegen() {
 			if werr := os.WriteFile(fixturePath, []byte(board1ZWD), 0644); werr != nil {
 				t.Fatalf("regenerating fixture: %v", werr)

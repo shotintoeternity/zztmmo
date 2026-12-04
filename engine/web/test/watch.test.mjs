@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { build } from "esbuild";
 
-// M22.1 - the read-only client's pure half: the join a watcher sends, and the
+// The read-only client's pure half: the join a watcher sends, and the
 // sidebar a watcher gets instead of a player's.
 //
 // Both are DOM-free by construction (sidebar.ts writes through an injected
@@ -101,7 +101,7 @@ assert.ok(one.all().includes("1 watching"));
 assert.ok(!one.all().includes("3 watching"));
 
 // A live watcher does not get Share: there is no recording id to render. A
-// replay watcher does, and it is the one extra action M22.4 adds to the
+// replay watcher does, and it is the one extra action a replay adds to the
 // read-only sidebar.
 assert.ok(!watcherText.includes("Share"), "a live watcher was offered replay sharing");
 const replay = recorder();
@@ -115,7 +115,7 @@ assert.ok(channel.all().includes("TV 1/2 TOWN"), "a live channel watcher was not
 assert.ok(channel.all().includes("Next"), "a live channel watcher needs a manual next control");
 assert.ok(channel.row(19).includes(" N "), "the Next action must name its key");
 
-// M38.7: a replay of an assisted run says so; a played run's says nothing.
+// A replay of an assisted run says so; a played run's says nothing.
 const assistedReplay = recorder();
 drawWatchSidebar(assistedReplay, 1, true, "", "Assisted run");
 assert.ok(assistedReplay.row(4).includes("Assisted run"), "an assisted replay must say it is one");

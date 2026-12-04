@@ -5,15 +5,15 @@ import (
 	"testing"
 )
 
-// Task M36.2 - inbound editor names are CP437, not UTF-8.
+// Inbound editor names are CP437, not UTF-8.
 //
-// 572793c widened board and world names on the way OUT (EditorProperties
-// BoardName/WorldName are CP437String), but the fields that bring a name back
-// IN were plain strings. The browser's name prompt is pre-filled with the name
-// exactly as received and only lets a person type ASCII (modal.ts entry
+// Board and world names are widened on the way OUT (EditorProperties
+// BoardName/WorldName are CP437String), so the fields that bring a name back
+// IN cannot be plain strings. The browser's name prompt is pre-filled with the
+// name exactly as received and only lets a person type ASCII (modal.ts entry
 // handler), so what returns is the widened runes it was sent. Read as UTF-8,
-// the widened 0x82 (U+0082) became the two bytes C2 82, and the name grew on
-// every edit.
+// the widened 0x82 (U+0082) would become the two bytes C2 82, and the name
+// would grow on every edit.
 //
 // These tests play the client's part at the real boundary: json.Marshal the
 // server's reply (what goes on the wire), decode it as the browser does (a
@@ -78,8 +78,8 @@ func TestPropertyNamesSurviveRepeatedEdits(t *testing.T) {
 	}
 }
 
-// editorString cuts at a byte count. With names now one byte per character it
-// can no longer split a character: a name at the limit plus one high byte keeps
+// editorString cuts at a byte count. With names one byte per character it
+// cannot split a character: a name at the limit plus one high byte keeps
 // exactly the first limit bytes.
 func TestEditorNamesLongNameTruncatesOnACharacterBoundary(t *testing.T) {
 	session := NewEditorSession("TEST", testEdgeWorld(t))

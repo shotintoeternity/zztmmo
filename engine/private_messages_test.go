@@ -1,6 +1,6 @@
 package zztgo
 
-// M25.1 - in-session private messages.
+// In-session private messages.
 //
 // The transport is intentionally live-only: PlayerID names a connection in this
 // process, so a PM can be delivered to somebody in the room roster without

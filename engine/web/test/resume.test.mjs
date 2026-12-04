@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { build } from "esbuild";
 
-// Bundle resume.ts under Node so M13.2's reconnect + resume-token state machine
+// Bundle resume.ts under Node so the reconnect + resume-token state machine
 // can be exercised as pure logic, the same way modal.test.mjs covers modal key
 // routing. resume.ts is deliberately DOM/WebSocket free for exactly this.
 const output = await build({
@@ -109,7 +109,7 @@ function memStore() {
   const resume = buildJoinMessage("join", "browser", "abc");
   assert.deepEqual(resume, { type: "join", name: "browser", resumeToken: "abc" });
 
-  // M19.1 - the picked color rides the join, and an unset one is OMITTED
+  // The picked color rides the join, and an unset one is OMITTED
   // rather than sent as "": JoinMessage.Color is `omitempty`, and an absent
   // color is what the server reads as the vanilla white-on-blue player.
   const uncolored = buildJoinMessage("join", "browser", "abc", "");
@@ -120,8 +120,8 @@ function memStore() {
 
 // The color is stored under its own key, in localStorage rather than the
 // sessionStorage the tokens use: it is a property of the player, not of a run,
-// and it should survive closing the tab (M19.1; M19.2 writes it, M19.3 makes a
-// signed-in player's account copy win over it).
+// and it should survive closing the tab (the picker writes it, and a
+// signed-in player's account copy wins over it).
 {
   const store = memStore();
   assert.equal(loadPlayerColor(store), "", "no pick yet reads as no color");
@@ -131,7 +131,7 @@ function memStore() {
   assert.equal(loadPlayerColor(store), "#00c0ff", "an empty write is ignored, as it is for a token");
   assert.notEqual(tokenKey("TOWN"), "zzt-color");
 
-  // M19.2 - the picker's "No color" row. It has to REMOVE the key: the empty
+  // The picker's "No color" row. It has to REMOVE the key: the empty
   // write above is ignored by design, so a player choosing vanilla again would
   // otherwise keep wearing the color they just took off.
   clearPlayerColor(store);
@@ -140,7 +140,7 @@ function memStore() {
   assert.equal(loadPlayerColor(store), "", "and clearing an unpicked color is not an error");
 }
 
-// M16.14f - the editor's membership token is a SEPARATE key. A browser can be
+// The editor's membership token is a SEPARATE key. A browser can be
 // holding a dropped run and a dropped editing session for one world at the same
 // time, and they name different things on the server; one prefix for both would
 // have the editor re-entering with a player's token and the reverse.

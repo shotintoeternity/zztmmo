@@ -1,10 +1,10 @@
 package zztgo
 
-// M42.1: a player who joins a board arrives on the board's designed start
+// A player who joins a board arrives on the board's designed start
 // square, or, when someone already stands there, on the nearest free square they
-// can walk off. Before this a second joiner was placed beside wherever the first
-// player had walked to, because the join search started from the board's
-// player stat, and that stat had become the first player.
+// can walk off. The join search starts from the designed square and not from
+// the board's player stat: that stat becomes the first player, so a search from
+// it would place a second joiner beside wherever the first had walked to.
 
 import (
 	"os"

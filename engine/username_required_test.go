@@ -1,6 +1,6 @@
 package zztgo
 
-// M37.10: with RequireUsername on (zzt-server sets it with sign-in), a
+// With RequireUsername on (zzt-server sets it with sign-in), a
 // signed-in account must claim a unique username before it plays or edits, and
 // is shown by that username, never by the name on its Google account.
 

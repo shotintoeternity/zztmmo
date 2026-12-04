@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { build } from "esbuild";
 
-// M20.1 - the /play/<world> deep link's pure rules, under Node (the
+// The /play/<world> deep link's pure rules, under Node (the
 // preferences.ts pattern). What the browser does with these
 // answers - the title-screen pause, the refusal window, the address bar - is
 // proved against a real Chromium in web/test/deep_link_journey.test.mjs.
 //
 // The rule these tests exist to pin: a link names a world the way the JOIN path
-// names it. /api/worlds is the authority (M18.13), so resolution is a lookup in
+// names it. /api/worlds is the authority, so resolution is a lookup in
 // that list and never a string handed to the server as typed.
 
 const output = await build({
@@ -47,7 +47,7 @@ const { deepLinkWorldName, deepLinkPath, watchLinkWorldName, watchLinkPath, isWa
 
 {
   // Not deep links: the app root, the bare prefix, and anything else the SPA
-  // fallback serves. Each opens the picker, which is the pre-M20.1 behaviour.
+  // fallback serves. Each opens the picker, as a load with no link does.
   for (const path of ["/", "", "/play", "/play/", "/play///", "/watch/TOWN", "/playground/TOWN"]) {
     assert.equal(deepLinkWorldName(path), "", `${JSON.stringify(path)} must not be a deep link`);
   }
@@ -89,7 +89,7 @@ const listing = [{ world: "ACCEPT" }, { world: "TOWN" }, { world: "CAVES" }];
   assert.equal(resolveDeepLinkWorld("TOWN", []), "");
   // A deeper path is not a world name, and is refused the same way.
   assert.equal(resolveDeepLinkWorld("TOWN/1", listing), "");
-  // Nor is a filename: the picker's identity is the bare name (M18.13).
+  // Nor is a filename: the picker's identity is the bare name.
   assert.equal(resolveDeepLinkWorld("TOWN.ZZT", listing), "");
 }
 
