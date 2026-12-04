@@ -1,6 +1,6 @@
 // M16.14 - the collaborative editor, in three real browsers.
 //
-// Driven by engine/m16_14_test.go (TestM1614CollaborativeEditorInBrowsers),
+// Driven by engine/collab_test.go (TestCollaborativeEditorInBrowsers),
 // which hosts COLLAB (fixtures/editor.zwd) on the production server objects with
 // an AuthService wired to a hermetic identity provider on the control listener.
 //
@@ -13,7 +13,7 @@
 //   * each browser's decoded canvas - screens, dialogs, collaborator cursors;
 //   * /control/editor/session - members, read-only flags, held leases;
 //   * /control/editor/board + world - the tiles and the serialized .ZZT, which
-//     engine/m16_14_test.go re-reads with an independent vanilla-format parser.
+//     engine/collab_test.go re-reads with an independent vanilla-format parser.
 //
 // WHAT IT FOUND, AND WHAT M16.14a DID ABOUT IT. Three divergences, recorded
 // rather than worked around, and filed as a gap task that has since closed them.
@@ -49,7 +49,7 @@ import {
   waitForQuiet,
 } from "./lib/canvas.mjs";
 
-const outDir = process.env.M1614_OUT || path.resolve("test-results/m16-14");
+const outDir = process.env.ZZT_COLLAB_OUT || path.resolve("test-results/m16-14");
 fs.mkdirSync(outDir, { recursive: true });
 
 const WORLD = "COLLAB";
@@ -449,7 +449,7 @@ async function closeWindow(ed, open, describe) {
 // ---------------------------------------------------------------------------
 
 /**
- * Record what the session holds at a cell, so engine/m16_14_test.go can hold the
+ * Record what the session holds at a cell, so engine/collab_test.go can hold the
  * SERIALIZED world to the same claim through its own vanilla-format reader.
  * Reads the tiles from the server, never from a canvas: a browser that drew a
  * convincing tile it never sent must not be able to write the landmark that

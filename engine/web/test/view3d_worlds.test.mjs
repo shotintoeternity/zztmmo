@@ -1,7 +1,7 @@
 // view3d_worlds.test.mjs - M35.3: the 3D view in worlds nobody authored for it.
 //
-// Driven once per world by engine/m35_3_test.go, which names the world in
-// M353_WORLD and hosts that world and no other.
+// Driven once per world by engine/view3d_worlds_test.go, which names the world in
+// ZZT_VIEW3D_WORLD and hosts that world and no other.
 //
 // M35.2 proves the keys on a board built to be stood in. This is the other
 // question, and the one a player asks first: press 3 in a world written for a
@@ -38,11 +38,11 @@ import {
   walk,
 } from "./lib/canvas.mjs";
 
-const WORLD = process.env.M353_WORLD;
+const WORLD = process.env.ZZT_VIEW3D_WORLD;
 // A board that discloses nothing: the server sends the dark and the view must
-// show it. See engine/m35_3_test.go's world table.
-const DARK = process.env.M353_DARK === "1";
-assert.ok(WORLD, "M353_WORLD must name the world the harness is hosting");
+// show it. See engine/view3d_worlds_test.go's world table.
+const DARK = process.env.ZZT_VIEW3D_DARK === "1";
+assert.ok(WORLD, "ZZT_VIEW3D_WORLD must name the world the harness is hosting");
 assert.ok(baseURL, "BASE_URL must be set by the harness");
 
 const OUT_DIR = join(process.env.M353_OUT || join("test-results", "view3d-worlds"), WORLD);

@@ -29,10 +29,10 @@ import (
 )
 
 func TestCoopCutlineThreePlayerAcceptanceJourney(t *testing.T) {
-	m169Parallel(t)
+	goldensParallel(t)
 	// Like M16.11 this suite stands up its own server, so it asks for the
 	// browser gate itself: opt-in for everyday runs, mandatory for certification.
-	m169RequireBrowserHarness(t)
+	goldensRequireBrowserHarness(t)
 
 	zwdBytes, err := os.ReadFile(filepath.Join("..", "fixtures", "accept.zwd"))
 	if err != nil {
@@ -43,15 +43,15 @@ func TestCoopCutlineThreePlayerAcceptanceJourney(t *testing.T) {
 		t.Fatalf("CompileZWD(fixtures/accept.zwd): %v", err)
 	}
 
-	m169RequireClientBuild(t)
-	binPath := getM1619ServerBinary(t)
+	goldensRequireClientBuild(t)
+	binPath := getLoadSoakServerBinary(t)
 
 	rootDir := t.TempDir()
 	// Absolute: the server runs with cmd.Dir = rootDir, so a relative "web/dist"
 	// would resolve inside the temp dir and silently serve the build-me 404 page.
-	webDir, err := filepath.Abs(m169ClientDir())
+	webDir, err := filepath.Abs(goldensClientDir())
 	if err != nil {
-		t.Fatalf("resolve %s: %v", m169ClientDir(), err)
+		t.Fatalf("resolve %s: %v", goldensClientDir(), err)
 	}
 	savesDir := filepath.Join(rootDir, "saves")
 	worldsDir := filepath.Join(rootDir, "worlds")

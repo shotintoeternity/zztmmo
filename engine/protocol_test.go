@@ -123,7 +123,7 @@ func TestProtocolSoundNotesAreBytes(t *testing.T) {
 // informational only here (like "death"/"pause", it shares the wire's
 // pre-existing omitempty-hides-stat-0 quirk); private-per-player delivery
 // already scopes the event to the right client before it reaches JSON
-// (TestM166bWalkClickIsPrivateToTheMover), so the client trusts routing over
+// (TestWalkClickWalkClickIsPrivateToTheMover), so the client trusts routing over
 // this field, matching the "sound" case's lack of isMine filtering.
 func TestProtocolWalkClickEvent(t *testing.T) {
 	events := ProtocolEvents([]Event{

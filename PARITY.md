@@ -182,7 +182,7 @@ read as "three approvals nobody uses":
 
 | deviation | where it actually lives | pinned by |
 |---|---|---|
-| `collision-pushout` | `elem.player` (which names `mp-respawn`), `task.M4.3b` | `TestM43bTwoPlayersReenterSameSquare`, `TestM43bTwoPlayersRespawnSameSquare`, `TestM43bNoOpenSquareStaysPut` |
+| `collision-pushout` | `elem.player` (which names `mp-respawn`), `task.M4.3b` | `TestTwoPlayersReenterSameSquare`, `TestTwoPlayersRespawnSameSquare`, `TestPlayerCollisionNoOpenSquareStaysPut` |
 | `shared-world-flags` | `task.M2.1`, `task.M14.0`, the world-scope seam | `TestRoomManagerSharesWorldFlagsAcrossLiveRooms`, `TestRoomManagerFlagVisibleToLaterRoomSameTick`, `TestRoomManagerFlagSurvivesFreezeThaw` |
 | `scroll-removal-timing` | `task.M17.4`, the scroll/modal surface | `TestScrollHyperlinkReplyGrantsRewardThenConsumes`, `TestScrollDismissConsumesWithoutReward`, oracle normalization `oracle-modal-hyperlink` |
 
@@ -207,7 +207,7 @@ approval or turned into gap tasks. Resolved:
   deferred M16.18a past the beta and scoped the product copy to desktop browsers
   with a keyboard, so M16.18 certified mobile **text entry** -
   `mode.mobile-textentry` is now `pass` - and left `mode.mobile-touchplay` at
-  `gap`. `TestM1618ProductCopyMakesNoTouchGameplayClaim` holds the two together:
+  `gap`. `TestDeviceMatrixProductCopyMakesNoTouchGameplayClaim` holds the two together:
   while that row is `gap` the README must carry the desktop scope and must not
   claim phone play, and when M16.18a lands the requirement lifts itself.
   M16.18's own artifact is `fixtures/parity/device-matrix.json` (§7a).
@@ -227,7 +227,7 @@ approval or turned into gap tasks. Resolved:
   with **no keyboard at all** - walk, shoot both ways, carry a torch to the dark
   board and light it, pause and un-pause - every act tick-locked on the input
   frame the server received, plus a focus/leak check behind an open chat
-  composer. `TestM1618DeviceMatrixIsWellFormed` fails if the matrix stops
+  composer. `TestDeviceMatrixIsWellFormed` fails if the matrix stops
   declaring a `touchplay` profile, so the claim cannot outlive its run. The
   README's scope paragraph moved with it. **M16.18b closed the same day**: the
   bar publishes its measured height and the screen letterboxes above it rather
@@ -271,7 +271,7 @@ browser engines and screens the client is certified on, which text surfaces each
 one exercises, and the reason for anything it does not. It is authored by hand
 and reviewed, not written by a run.
 
-Two gates hold it to reality, from opposite sides. `TestM1618PlatformMatrix`
+Two gates hold it to reality, from opposite sides. `TestPlatformMatrix`
 runs every profile the file marks `covered` - a real Chromium, Firefox or WebKit
 at that viewport and deviceScaleFactor, driving the built client on M16.9's
 tick-locked harness - and fails if a run covered less, or more, than the profile
@@ -449,6 +449,6 @@ identity with vanilla ZZT in the abstract, and it is a claim about the tree at
 `15684c4`: it survives only as long as `make certify` keeps passing, which is
 why CI runs it on every push. One half of the gate was **waived rather than
 met** - an independent review of the oracle chain, never done since
-M16.0; `TestM1620OracleInputsMatchTheirPinnedHashes` and
-`TestM1620EveryOracleCaptureHasAPinnedScenario` are what mechanically stands in
+M16.0; `TestCertificationOracleInputsMatchTheirPinnedHashes` and
+`TestCertificationEveryOracleCaptureHasAPinnedScenario` are what mechanically stands in
 its place.

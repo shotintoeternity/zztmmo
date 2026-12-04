@@ -1,7 +1,6 @@
 // M16.14f - the editor socket reconnects, in a real browser.
 //
-// Driven by engine/m16_14f_test.go (TestM1614fBrowserEditorReconnectsAfterIts
-// SocketIsClosed), which hosts the EDIT world (fixtures/editor.zwd) on the
+// Driven by engine/editor_reconnect_test.go (TestBrowserEditorReconnectsAfterItsSocketIsClosed), which hosts the EDIT world (fixtures/editor.zwd) on the
 // production server objects.
 //
 // The drop is REAL: /control/editor/drop closes the editor socket from the
@@ -41,7 +40,7 @@ import {
   waitForGrid,
 } from "./lib/canvas.mjs";
 
-const outDir = process.env.M1614F_OUT || path.resolve("test-results/m16-14f");
+const outDir = process.env.ZZT_EDITOR_RECONNECT_OUT || path.resolve("test-results/m16-14f");
 fs.mkdirSync(outDir, { recursive: true });
 
 // Where the paint lands: an empty cell of Edit Annex, far from the cursor so

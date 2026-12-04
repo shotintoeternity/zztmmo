@@ -1,6 +1,6 @@
 // M16.18 - the mobile and browser-platform contract, one profile per run.
 //
-// Driven by engine/m16_18_test.go (TestM1618PlatformMatrix), which runs this
+// Driven by engine/device_matrix_test.go (TestPlatformMatrix), which runs this
 // script once per profile declared in fixtures/parity/device-matrix.json and
 // hands the profile in through PROFILE_JSON. Everything the script observes goes
 // back out as test-results/platform-matrix-<id>.json, which the Go side compares
@@ -91,7 +91,7 @@ import {
 } from "./lib/canvas.mjs";
 
 const profile = JSON.parse(process.env.PROFILE_JSON || "{}");
-assert.ok(profile.id, "PROFILE_JSON must carry a profile id (engine/m16_18_test.go)");
+assert.ok(profile.id, "PROFILE_JSON must carry a profile id (engine/device_matrix_test.go)");
 
 // The declared surface list for this profile. A surface absent from it is one
 // the declaration explains away; the script never decides on its own to skip.

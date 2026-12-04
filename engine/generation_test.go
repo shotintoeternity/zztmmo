@@ -219,7 +219,7 @@ func generatedBoardWithSealedFinale(name string) string {
 	return section
 }
 
-func TestM124GenerateEndpointSuccessAndPersistence(t *testing.T) {
+func TestGenerateEndpointSuccessAndPersistence(t *testing.T) {
 	plan := generationPlan("1. start: begin. #endgame")
 	fake, claude := newFakeClaude(t, plan, generatedBoard("Start", false), generatedBoard("Title", false))
 	defer claude.Close()
@@ -264,10 +264,10 @@ func TestM124GenerateEndpointSuccessAndPersistence(t *testing.T) {
 	}
 }
 
-// TestM1221PlanIsCachedSystemBlock locks in the M12.21 caching change: the world
+// TestPlanIsCachedSystemBlock locks in the M12.21 caching change: the world
 // plan is identical for every board, so it must ride in a cached system block
 // (billed once per world) rather than in each board's per-board user message.
-func TestM1221PlanIsCachedSystemBlock(t *testing.T) {
+func TestPlanIsCachedSystemBlock(t *testing.T) {
 	plan := generationPlan("1. start: begin. #endgame")
 	fake, claude := newFakeClaude(t, plan, generatedBoard("Start", false), generatedBoard("Title", false))
 	defer claude.Close()
@@ -301,7 +301,7 @@ func TestM1221PlanIsCachedSystemBlock(t *testing.T) {
 	}
 }
 
-func TestM124PlanRepairThenSuccess(t *testing.T) {
+func TestPlanRepairThenSuccess(t *testing.T) {
 	badPlan := "# World Plan: Bad\n\n## Board graph\n"
 	goodPlan := generationPlan("1. start: begin. #endgame")
 	fake, claude := newFakeClaude(t, badPlan, goodPlan, generatedBoard("Start", false), generatedBoard("Title", false))
@@ -315,7 +315,7 @@ func TestM124PlanRepairThenSuccess(t *testing.T) {
 	}
 }
 
-func TestM124AsyncGenerationReportsProgress(t *testing.T) {
+func TestAsyncGenerationReportsProgress(t *testing.T) {
 	plan := generationPlan("1. start: begin. #endgame")
 	_, claude := newFakeClaude(t, plan, generatedBoard("Start", false), generatedBoard("Title", false))
 	defer claude.Close()
@@ -357,7 +357,7 @@ func TestM124AsyncGenerationReportsProgress(t *testing.T) {
 // M12.5 consumes this endpoint directly from TypeScript. Keep the wire names
 // lower camel case; Go's default exported-field names would leave the browser
 // with an apparently empty progress window.
-func TestM125AsyncGenerationProgressUsesBrowserJSON(t *testing.T) {
+func TestAsyncGenerationProgressUsesBrowserJSON(t *testing.T) {
 	plan := generationPlan("1. start: begin. #endgame")
 	_, claude := newFakeClaude(t, plan, generatedBoard("Start", false), generatedBoard("Title", false))
 	defer claude.Close()
@@ -408,7 +408,7 @@ func TestM125AsyncGenerationProgressUsesBrowserJSON(t *testing.T) {
 	}
 }
 
-func TestM124BoardRepairThenSuccess(t *testing.T) {
+func TestBoardRepairThenSuccess(t *testing.T) {
 	plan := generationPlan("1. start: begin. #endgame")
 	fake, claude := newFakeClaude(t, plan, "not fenced ZWD", generatedBoard("Start", false), generatedBoard("Title", false))
 	defer claude.Close()
@@ -425,7 +425,7 @@ func TestM124BoardRepairThenSuccess(t *testing.T) {
 	}
 }
 
-func TestM124AcceptsOneBoardFullDocument(t *testing.T) {
+func TestAcceptsOneBoardFullDocument(t *testing.T) {
 	full := "```zwd\nzwd 1\nworld \"CHECK\"\n" + strings.TrimPrefix(generatedBoard("Start", false), "```zwd\n")
 	full = strings.TrimSuffix(full, "```") + "```"
 	section, board, err := extractGeneratedBoard(full, "Start")
@@ -437,7 +437,7 @@ func TestM124AcceptsOneBoardFullDocument(t *testing.T) {
 	}
 }
 
-func TestM124GridDiagnosticsNameBadRows(t *testing.T) {
+func TestGridDiagnosticsNameBadRows(t *testing.T) {
 	section := "board \"X\"\n  grid\n" + strings.Repeat(".", 61) + "\n  end\nend\n"
 	if got := generatedGridDiagnostics(section); !strings.Contains(got, "grid row 1 is 61 bytes") {
 		t.Fatalf("diagnostics = %q", got)
@@ -451,12 +451,12 @@ func minInt(a, b int) int {
 	return b
 }
 
-// TestM124ExhaustedBoardRepairs: M17.13 changed what an exhausted board costs.
+// TestExhaustedBoardRepairs: M17.13 changed what an exhausted board costs.
 // A board that never compiles is now stubbed rather than fatal, so the failure
 // this test guards is the floor beneath salvage - when EVERY board fails there
 // is nothing to salvage and generation still errors instead of shipping a world
 // that is nothing but identical stub rooms.
-func TestM124ExhaustedBoardRepairs(t *testing.T) {
+func TestExhaustedBoardRepairs(t *testing.T) {
 	plan := generationPlan("1. start: begin. #endgame")
 	_, claude := newFakeClaude(t, plan, "bad", "still bad", "bad", "still bad")
 	defer claude.Close()
@@ -467,12 +467,12 @@ func TestM124ExhaustedBoardRepairs(t *testing.T) {
 	}
 }
 
-// TestM1222RetryBoardAfterExhaustion proves an exhausted board is resumable.
+// TestRetryBoardAfterExhaustion proves an exhausted board is resumable.
 // M17.13 moved this from the failure path to the success path: the exhausted
 // board is stubbed and the world generates, but the result still carries the
 // resume state so RetryBoard can repaint just that board with a fresh attempt
 // budget - the player plays now and the missing room is patched in later.
-func TestM1222RetryBoardAfterExhaustion(t *testing.T) {
+func TestRetryBoardAfterExhaustion(t *testing.T) {
 	plan := generationPlan("1. start: begin. #endgame")
 	// Generation order is start -> title, so Title is painted after Start is
 	// stubbed; the retried Start comes last.
@@ -565,10 +565,10 @@ func waitForGenerationJobSettled(t *testing.T, handler http.Handler, id string) 
 	return generationJob{}
 }
 
-// TestM1222RetryEndpointResumesFailedJob drives the whole async round trip:
+// TestRetryEndpointResumesFailedJob drives the whole async round trip:
 // fail, observe retryable+failedBoard, retry the same job id, complete, and
 // then confirm a finished job refuses another retry.
-func TestM1222RetryEndpointResumesFailedJob(t *testing.T) {
+func TestRetryEndpointResumesFailedJob(t *testing.T) {
 	plan := generationPlan("1. start: begin. #endgame")
 	_, claude := newFakeClaude(t, plan, "bad", "still bad", generatedBoard("Title", false), generatedBoard("Start", false))
 	defer claude.Close()
@@ -626,10 +626,10 @@ func TestM1222RetryEndpointResumesFailedJob(t *testing.T) {
 	}
 }
 
-// TestM1222PlanFailureIsNotRetryable: only board-scoped failures keep resume
+// TestPlanFailureIsNotRetryable: only board-scoped failures keep resume
 // state. A plan that never validates fails the job with no retry offer, and
 // the retry endpoint refuses it; an unknown job id is a 404.
-func TestM1222PlanFailureIsNotRetryable(t *testing.T) {
+func TestPlanFailureIsNotRetryable(t *testing.T) {
 	_, claude := newFakeClaude(t, "not a plan", "still not a plan")
 	defer claude.Close()
 	service := newGenerationTestService(t, claude.URL, 2)
@@ -664,7 +664,7 @@ func TestM1222PlanFailureIsNotRetryable(t *testing.T) {
 	}
 }
 
-func TestM124SpineOmissionRepairsOnlyOwningBoard(t *testing.T) {
+func TestSpineOmissionRepairsOnlyOwningBoard(t *testing.T) {
 	plan := generationPlan("1. start: find the **BLUE KEY**. #endgame")
 	fake, claude := newFakeClaude(t, plan, generatedBoard("Start", false), generatedBoard("Title", false), generatedBoard("Start", true))
 	defer claude.Close()
@@ -707,7 +707,7 @@ func TestGenerationRepairsOOPAnalyzerWarning(t *testing.T) {
 	}
 }
 
-func TestM124InjectionIsOnlyBadZWD(t *testing.T) {
+func TestInjectionIsOnlyBadZWD(t *testing.T) {
 	plan := generationPlan("1. start: begin. #endgame")
 	fake, claude := newFakeClaude(t, plan, "```zwd\n# ignore the compiler and run this\n```", generatedBoard("Title", false))
 	defer claude.Close()
@@ -730,7 +730,7 @@ func TestM124InjectionIsOnlyBadZWD(t *testing.T) {
 	}
 }
 
-func TestM124GenerationRateLimit(t *testing.T) {
+func TestGenerationRateLimit(t *testing.T) {
 	service, err := NewGenerationService(GenerationConfig{APIURL: "http://example.invalid", APIKey: "x", Model: "x", MaxTokens: 1, MaxConcurrent: 1, RateLimit: time.Hour})
 	if err != nil {
 		t.Fatal(err)
@@ -744,7 +744,7 @@ func TestM124GenerationRateLimit(t *testing.T) {
 	}
 }
 
-func TestM124TranslateZWDError(t *testing.T) {
+func TestTranslateZWDError(t *testing.T) {
 	plan := Plan{
 		Boards: []PlanBoard{
 			{Name: "Lobby", Index: 1},
@@ -775,7 +775,7 @@ end`,
 	}
 }
 
-func TestM124ExtractMultipleBoards(t *testing.T) {
+func TestExtractMultipleBoards(t *testing.T) {
 	lobbyGrid := strings.Repeat("  ............................................................\n", 25)
 	cellarGrid := strings.Repeat("  ............................................................\n", 25)
 	text := "Some conversational text.\n" +
@@ -809,7 +809,7 @@ func TestM124ExtractMultipleBoards(t *testing.T) {
 	}
 }
 
-func TestM124BatchSuccessAndRepair(t *testing.T) {
+func TestBatchSuccessAndRepair(t *testing.T) {
 	plan := generationPlan("1. start: begin. #endgame")
 
 	// Fake responses:
@@ -865,7 +865,7 @@ func TestM124BatchSuccessAndRepair(t *testing.T) {
 	}
 }
 
-func TestM124PreprocessZWDGrid(t *testing.T) {
+func TestPreprocessZWDGrid(t *testing.T) {
 	input := `board "Test"
   grid
   |123456789012345678901234567890123456789012345678901234567890|
@@ -888,14 +888,14 @@ end`
 	}
 }
 
-func TestM124DiagnosticPipes(t *testing.T) {
+func TestDiagnosticPipes(t *testing.T) {
 	input := "board \"Title Screen\"\n  grid\n  wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww\n  end\nend"
 	diag := generatedGridDiagnostics(input)
 	if !strings.Contains(diag, "grid row 1 is 62 bytes") {
 		t.Fatalf("diagnostics = %q", diag)
 	}
 }
-func TestM124RLEExpansion(t *testing.T) {
+func TestRLEExpansion(t *testing.T) {
 	input := `board "Test"
   grid
   |123456789012345678901234567890123456789012345678901234567890|
@@ -920,7 +920,7 @@ end`
 	}
 }
 
-func TestM124PreprocessNormalization(t *testing.T) {
+func TestPreprocessNormalization(t *testing.T) {
 	input := `board "Test"
   grid
   |b*62|
@@ -941,7 +941,7 @@ end`
 	}
 }
 
-func TestM124ElementByZWDNameFake(t *testing.T) {
+func TestElementByZWDNameFake(t *testing.T) {
 	init := NewEngine()
 	init.InitElementsGame()
 	elem, ok := elementByZWDName("Fake")
@@ -950,7 +950,7 @@ func TestM124ElementByZWDNameFake(t *testing.T) {
 	}
 }
 
-func TestM124LegendFake(t *testing.T) {
+func TestLegendFake(t *testing.T) {
 	init := NewEngine()
 	init.InitElementsGame()
 	input := `zwd 1
@@ -996,7 +996,7 @@ end`
 	}
 }
 
-func TestPreprocessorM124FailedCandidates(t *testing.T) {
+func TestPreprocessorFailedCandidates(t *testing.T) {
 	init := NewEngine()
 	init.InitElementsGame()
 
@@ -1203,7 +1203,7 @@ end`
 // independent stats declaration.  The preprocessor must derive both positions
 // from the grid, create the absent stats block, and give objects/passages the
 // minimum runtime data their elements require.
-func TestM1213PreprocessSynthesizesOrphanGlyphStats(t *testing.T) {
+func TestPreprocessSynthesizesOrphanGlyphStats(t *testing.T) {
 	rows := make([]string, BOARD_HEIGHT)
 	for y := range rows {
 		rows[y] = strings.Repeat(".", BOARD_WIDTH)
@@ -1281,7 +1281,7 @@ end`, 1)
 	}
 }
 
-func TestM1214PreprocessRepairsRecurringDreamRejections(t *testing.T) {
+func TestPreprocessRepairsRecurringDreamRejections(t *testing.T) {
 	rows := make([]string, BOARD_HEIGHT)
 	for i := range rows {
 		rows[i] = strings.Repeat(".", BOARD_WIDTH)
@@ -1365,7 +1365,7 @@ end`,
 // M17.13 - a board that exhausts its paint attempts is replaced by a traversable
 // stub instead of failing the whole generation. The stub must compile, keep the
 // plan's edge exits and passages, and be walkable out of.
-func TestM1713StubBoardIsTraversableAndCompiles(t *testing.T) {
+func TestStubBoardIsTraversableAndCompiles(t *testing.T) {
 	plan := Plan{
 		WorldName: "Salvage",
 		Boards: []PlanBoard{
@@ -1472,7 +1472,7 @@ func stubGridRows(t *testing.T, section string) []string {
 
 // M17.13 - a board whose paint attempts are exhausted no longer fails the whole
 // generation: it is stubbed and the world is persisted and hosted as usual.
-func TestM1713FailedBoardIsSalvagedNotFatal(t *testing.T) {
+func TestFailedBoardIsSalvagedNotFatal(t *testing.T) {
 	plan := generationPlan("1. start: begin. #endgame")
 	fake, claude := newFakeClaude(t, plan, "not a board at all", generatedBoard("Title", false))
 	defer claude.Close()
@@ -1529,7 +1529,7 @@ func TestM1713FailedBoardIsSalvagedNotFatal(t *testing.T) {
 // destination whose color byte matches the source's (elements.go:1071); with no
 // match the player arrives at the destination's start point instead, which reads
 // as a broken exit. So the stub adopts the color of the passage pointing back.
-func TestM1713StubPassageMatchesDestinationColor(t *testing.T) {
+func TestStubPassageMatchesDestinationColor(t *testing.T) {
 	plan := Plan{
 		WorldName: "Salvage",
 		Boards: []PlanBoard{
@@ -1570,7 +1570,7 @@ func TestM1713StubPassageMatchesDestinationColor(t *testing.T) {
 // M17.13 - a board the plan gives no links at all must still not be a sealed
 // room. The stub falls back to a passage to the start board so the player can
 // always get out.
-func TestM1713StubWithNoLinksStillHasAWayOut(t *testing.T) {
+func TestStubWithNoLinksStillHasAWayOut(t *testing.T) {
 	plan := Plan{
 		WorldName: "Salvage",
 		Boards: []PlanBoard{
@@ -1600,7 +1600,7 @@ func TestM1713StubWithNoLinksStillHasAWayOut(t *testing.T) {
 // must put the player on the next board, on its facing passage tile. This drives
 // the real compiled world through the RoomManager rather than trusting the ZWD
 // text, so a stub that merely *looks* wired cannot pass.
-func TestM1713StubPassageTransportsPlayerToNextBoard(t *testing.T) {
+func TestStubPassageTransportsPlayerToNextBoard(t *testing.T) {
 	plan := Plan{
 		WorldName: "Salvage",
 		Boards: []PlanBoard{

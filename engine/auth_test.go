@@ -26,7 +26,7 @@ func (v fakeIDTokenVerifier) VerifyIDToken(ctx context.Context, token, clientID 
 	return v.account, nil
 }
 
-func TestM62GoogleOAuthCallbackSetsSignedSession(t *testing.T) {
+func TestGoogleOAuthCallbackSetsSignedSession(t *testing.T) {
 	now := time.Unix(1000, 0)
 	auth := NewAuthService("client-id", "client-secret", "http://example.test/api/auth/google/callback", []byte("test-cookie-secret"))
 	auth.Now = func() time.Time { return now }
@@ -108,7 +108,7 @@ func TestM62GoogleOAuthCallbackSetsSignedSession(t *testing.T) {
 	}
 }
 
-func TestM62AuthenticatedWebSocketJoinUsesGoogleNameForChat(t *testing.T) {
+func TestAuthenticatedWebSocketJoinUsesGoogleNameForChat(t *testing.T) {
 	world := testEmptyWorld(t)
 	server := NewWebSocketServer(world, 1)
 	server.Auth = NewAuthService("client-id", "", "", []byte("test-cookie-secret"))

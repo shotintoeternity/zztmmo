@@ -1,6 +1,6 @@
 // M36.24 - the client keeps one socket, one player, and one title screen.
 //
-// Driven by engine/m36_24_browser_test.go, which hosts ACCEPT on the production
+// Driven by engine/one_socket_browser_test.go, which hosts ACCEPT on the production
 // zzt-server binary. Two races, each set up so it provably happens rather than
 // hoping localhost is slow enough:
 //

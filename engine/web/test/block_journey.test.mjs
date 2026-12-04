@@ -1,11 +1,11 @@
 // M21.1 - one player stops hearing another, in two real browsers.
 //
-// Driven by engine/m21_1_browser_test.go, which hosts ACCEPT on the production
+// Driven by engine/chat_block_browser_test.go, which hosts ACCEPT on the production
 // zzt-server binary. Two separate Chromium instances rather than two tabs, for
 // player_color.test.mjs's reason: separate storage per player, and no throttled
 // timers in a background tab.
 //
-// WHAT THIS SUITE IS FOR, given that m21_1_test.go already proves the block at
+// WHAT THIS SUITE IS FOR, given that chat_block_test.go already proves the block at
 // the socket. It proves the half a socket test cannot: that a player can actually
 // DO it - that 'L' opens the list, that the person who just spoke is on it, that
 // the confirmation says whether the block will last, and that the blocked lines
@@ -268,7 +268,7 @@ try {
   // -------------------------------------------------------------------------
   // 5. The same list sends a private message (M25.1).
   // -------------------------------------------------------------------------
-  // m25_1_test.go proves the routing at the socket -- that a PM reaches its
+  // private_messages_test.go proves the routing at the socket -- that a PM reaches its
   // recipient and nobody else. What it cannot prove is that a player can get to
   // one: the only way in is the Players list, and until this ran, no journey
   // walked that row. The beta punch list carried "private message from the

@@ -3,7 +3,7 @@ import { build } from "esbuild";
 
 // M19.3 - "a signed-in player's stored color wins over localStorage; a guest
 // keeps localStorage only", as pure logic under Node (the resume.ts pattern).
-// The server half is proved in engine/m19_3_test.go; what is proved here is the
+// The server half is proved in engine/account_prefs_test.go; what is proved here is the
 // decision this browser makes about which of two answers to believe, and the
 // two requests it makes to get one of them.
 

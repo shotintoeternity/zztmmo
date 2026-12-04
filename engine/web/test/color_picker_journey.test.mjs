@@ -1,6 +1,6 @@
 // M19.2 - the color picker, in a real browser.
 //
-// Driven by engine/m19_2_browser_test.go, which hosts ACCEPT on the PRODUCTION
+// Driven by engine/color_picker_browser_test.go, which hosts ACCEPT on the PRODUCTION
 // zzt-server binary and runs this script against it (the M19.1 shape: no control
 // listener, no test hooks - the claim is about the software we ship).
 //

@@ -153,7 +153,7 @@ func TestWebSocketEditorSessionReadOnly(t *testing.T) {
 	}
 }
 
-func TestM101EditorSessionBroadcastsDiffsAndPresence(t *testing.T) {
+func TestEditorSessionBroadcastsDiffsAndPresence(t *testing.T) {
 	world := testEmptyWorld(t)
 	world.Info.CurrentBoard = 1
 	server := NewWebSocketServer(world, 1)
@@ -201,12 +201,12 @@ func TestM101EditorSessionBroadcastsDiffsAndPresence(t *testing.T) {
 	}
 }
 
-// TestM1712EditorsOnDifferentBoardsDoNotSeeEachOthersEdits is the wire-level
+// TestEditorsOnDifferentBoardsDoNotSeeEachOthersEdits is the wire-level
 // half of M17.12: an edit diff must reach only the members viewing the board it
 // landed on. Before this, every member got every diff, so a collaborator on
 // board 1 had board 2's dirty cells painted over the board they were looking at -
 // the owner's "two people cannot edit different boards" report.
-func TestM1712EditorsOnDifferentBoardsDoNotSeeEachOthersEdits(t *testing.T) {
+func TestEditorsOnDifferentBoardsDoNotSeeEachOthersEdits(t *testing.T) {
 	world := testEmptyWorld(t)
 	world.Info.CurrentBoard = 1
 	server := NewWebSocketServer(world, 1)
@@ -284,7 +284,7 @@ func TestM1712EditorsOnDifferentBoardsDoNotSeeEachOthersEdits(t *testing.T) {
 	}
 }
 
-func TestM102EditorLeasesRefuseAndDisconnectRelease(t *testing.T) {
+func TestEditorLeasesRefuseAndDisconnectRelease(t *testing.T) {
 	world := testMultiplayerSmokeWorld(t)
 	world.Info.CurrentBoard = 1
 	server := NewWebSocketServer(world, 1)
@@ -348,7 +348,7 @@ func TestM102EditorLeasesRefuseAndDisconnectRelease(t *testing.T) {
 	}
 }
 
-func TestM103EditorOwnershipInvitesGateEdits(t *testing.T) {
+func TestEditorOwnershipInvitesGateEdits(t *testing.T) {
 	dir := t.TempDir()
 	world := testEmptyWorld(t)
 	world.Info.CurrentBoard = 1
@@ -420,7 +420,7 @@ func TestM103EditorOwnershipInvitesGateEdits(t *testing.T) {
 	}
 }
 
-func TestM104EditorTestPlayUsesIsolatedTickingCopy(t *testing.T) {
+func TestEditorTestPlayUsesIsolatedTickingCopy(t *testing.T) {
 	world := testEmptyWorld(t)
 	world.Info.CurrentBoard = 1
 	server := NewWebSocketServer(world, 1)
@@ -796,7 +796,7 @@ func TestWebSocketServerTwentyBotSoak(t *testing.T) {
 		conn, snapshot := joinTestClient(t, ctx, httpServer.URL, "bot")
 		// Twenty bots on one board: each steps off the start so the next is
 		// not refused as crowded (M42.4).
-		m424StepAside(t, server.DefaultInstance, snapshot.You.ID)
+		joinFallbackStepAside(t, server.DefaultInstance, snapshot.You.ID)
 		bot := &soakBot{conn: conn, id: snapshot.You.ID}
 		bot.board.Store(int64(snapshot.BoardID))
 		bot.tick.Store(int64(snapshot.Tick))

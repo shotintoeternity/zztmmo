@@ -286,7 +286,7 @@ type FileChatDatabase struct {
 	// does nothing to stop them. A connection goroutine that outlives its
 	// server (an httptest server does not wait for hijacked WebSocket conns)
 	// could therefore recreate both files in a directory that was already being
-	// torn down, which is how TestM214... and TestM211... failed intermittently
+	// torn down, which is how TestReturningBlocks... and TestChatBlock... failed intermittently
 	// with "TempDir RemoveAll cleanup: directory not empty" -- a test the suite
 	// then reported as a broken block feature rather than as a stale goroutine.
 	closed       bool

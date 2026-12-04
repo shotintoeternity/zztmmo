@@ -4,7 +4,7 @@ package zztgo
 // live surfaces, and only one of them was ever a world's business:
 //
 //  1. Engine.FriendlyFire gates damage in BoardShoot's point-blank branch -
-//     covered by m8_1_test.go - and in ElementBulletTick's moving-bullet
+//     covered by point_blank_test.go - and in ElementBulletTick's moving-bullet
 //     branch, which nothing else exercises.
 //  2. RoomManager.FriendlyFire is the policy for a whole world, and rooms are
 //     created lazily: it has to reach a room thawed long after the manager was

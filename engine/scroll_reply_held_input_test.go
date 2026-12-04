@@ -25,7 +25,7 @@ func TestScrollReplyRunsWhileTheReaderIsStillWalkingIn(t *testing.T) {
 		{"arrow still held", InputMaskRight},
 	} {
 		t.Run(held.name, func(t *testing.T) {
-			world := loadTownWorldForM45(t)
+			world := loadTownWorldForTownLandmarks(t)
 			rm := NewRoomManager(world)
 			playerID := rm.JoinPlayer(1, 0, 0)
 
@@ -37,7 +37,7 @@ func TestScrollReplyRunsWhileTheReaderIsStillWalkingIn(t *testing.T) {
 			state := mustTownPlayerState(t, rm, playerID)
 			state.Gems = 5
 
-			scroll := stepTownUntilEvent(t, rm, playerID, m46Input(playerID, 1, InputMaskRight, 0), 20, "scroll")
+			scroll := stepTownUntilEvent(t, rm, playerID, townPlaythroughInput(playerID, 1, InputMaskRight, 0), 20, "scroll")
 			if scroll.Title != "Vendor" {
 				t.Fatalf("scroll title = %q, want Vendor", scroll.Title)
 			}
@@ -49,7 +49,7 @@ func TestScrollReplyRunsWhileTheReaderIsStillWalkingIn(t *testing.T) {
 			// than one cycle before calling it lost.
 			for i := 0; i < 20; i++ {
 				rm.StepDiffs(map[PlayerID]PlayerInput{
-					playerID: m46Input(playerID, uint64(2+i), held.mask, 0),
+					playerID: townPlaythroughInput(playerID, uint64(2+i), held.mask, 0),
 				})
 				if state.Ammo == 3 {
 					if state.Gems != 4 {

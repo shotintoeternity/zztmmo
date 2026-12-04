@@ -1,6 +1,6 @@
 // M16.10 - the browser's play-mode control and modal vocabulary, end to end.
 //
-// Driven by engine/m16_10_test.go (TestM1610BrowserControlVocabulary), which
+// Driven by engine/browser_controls_test.go (TestBrowserControlVocabulary), which
 // hosts the CONTROL world (fixtures/control.zwd) on the production server
 // objects with the tick loop under this script's control.
 //
@@ -95,8 +95,8 @@ async function windowCursorLine(page) {
 // HOLD_DIFFS forces that ordering instead of waiting for load to supply it: with
 // it set, `holdDiffs(n)` parks the next n socket messages and each subsequent
 // readGrid releases one, so the first read after a step is guaranteed to be the
-// stale frame. Driven by TestM1610aStaleCanvasCannotPassTheShotAssertion.
-const HOLD_DIFFS = process.env.M1610_HOLD_DIFFS === "1";
+// stale frame. Driven by TestBrowserControlsStaleCanvasCannotPassTheShotAssertion.
+const HOLD_DIFFS = process.env.ZZT_HOLD_DIFFS === "1";
 
 /**
  * Park socket messages instead of delivering them. Must run before navigation:

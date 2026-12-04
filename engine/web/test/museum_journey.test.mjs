@@ -1,7 +1,7 @@
 // M16.16 - the auth and Museum journey, in a real browser.
 //
 // One headless Chromium drives the Vite-built client against the M16.9 harness
-// (engine/m16_16_test.go), whose identity provider and Museum of ZZT are both
+// (engine/services_test.go), whose identity provider and Museum of ZZT are both
 // served by the test binary. The route is the one a tester walks:
 //
 //   G on the title screen        → sign in through the identity provider

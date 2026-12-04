@@ -1,5 +1,5 @@
 // Code generated from Python's cp437 codec (the Unicode.org CP437 mapping);
-// DO NOT EDIT by hand. TestM375TableMatchesTheCodec pins every row. The rows
+// DO NOT EDIT by hand. TestAccentedNamesTableMatchesTheCodec pins every row. The rows
 // are, for each byte b in 0x80..0xFF:
 //
 //	python3 -c 'for b in range(0x80, 0x100): print(hex(b), hex(ord(bytes([b]).decode("cp437"))))'

@@ -6,7 +6,7 @@
 // declares it, instead of surfacing as a mysterious timeout in the real-browser
 // matrix. The other half - that these buttons actually move, shoot, light a
 // torch and pause a real server through a real touchscreen - is
-// engine/web/test/platform_matrix.test.mjs, driven by TestM1618PlatformMatrix.
+// engine/web/test/platform_matrix.test.mjs, driven by TestPlatformMatrix.
 //
 // Two properties matter most and are asserted from both directions:
 //

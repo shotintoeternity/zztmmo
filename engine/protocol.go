@@ -286,7 +286,7 @@ type ChatSubmitMessage struct {
 // ChatMessage is one global chat line as the server sends it: From is the
 // admitted player name and PlayerID the live connection. From and Text are
 // CP437 once admitted. History marks a line replayed from the backlog on join.
-// It is a named type so the encoding test (m36_6_test.go) can see its strings.
+// It is a named type so the encoding test (protocol_encoding_test.go) can see its strings.
 type ChatMessage struct {
 	Type     string      `json:"type"`
 	From     CP437String `json:"from,omitempty"`

@@ -29,7 +29,7 @@ func requireFixture(t *testing.T, path string) {
 
 // townRoomManager loads fixtures/TOWN.ZZT and returns a fresh RoomManager.
 // Tests that need TOWN as a real multi-board world call this instead of
-// loadTownWorldForM45 so they can drive the RoomManager protocol path.
+// loadTownWorldForTownLandmarks so they can drive the RoomManager protocol path.
 func townRoomManager(t *testing.T) *RoomManager {
 	t.Helper()
 

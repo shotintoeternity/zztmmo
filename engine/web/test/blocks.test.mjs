@@ -3,7 +3,7 @@ import { build } from "esbuild";
 
 // M21.1 - who the block window offers, and what its rows say, under Node (the
 // preferences.ts / deep_link.ts pattern). The block itself is enforced on the
-// SERVER, at the chat fan-out, and engine/m21_1_test.go is what proves that; what
+// SERVER, at the chat fan-out, and engine/chat_block_test.go is what proves that; what
 // is proved here is the list a player chooses from.
 //
 // The two rules these tests exist to pin:

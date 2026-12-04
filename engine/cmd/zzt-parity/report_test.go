@@ -35,7 +35,7 @@ func sampleDeviceMatrix() *deviceMatrix {
 		Profiles: []deviceProfile{
 			{
 				ID: "chromium-desktop", Engine: "chromium", Status: "covered",
-				Evidence: "TestM1618PlatformMatrix/chromium-desktop",
+				Evidence: "TestPlatformMatrix/chromium-desktop",
 				Surfaces: []string{"chat", "entry"},
 			},
 			{
@@ -293,14 +293,14 @@ func goTestGateIndex(t *testing.T, gates []gateResult) int {
 func TestUndeclaredSkipBlocksCertification(t *testing.T) {
 	skips := []skipRecord{{
 		Package: "github.com/shotintoeternity/zztmmo/engine",
-		Test:    "TestM1614CollaborativeEditorInBrowsers",
+		Test:    "TestCollaborativeEditorInBrowsers",
 		Reason:  "browser harness unavailable: run `npm ci` in engine/web",
 	}}
 	r := buildReport(certifiableManifest(), "m", passingGates(), sampleDeviceMatrix(), skips)
 	if r.Certified {
 		t.Fatal("a test that skipped itself must block certification")
 	}
-	if !strings.Contains(strings.Join(r.Blockers, "\n"), "TestM1614CollaborativeEditorInBrowsers") {
+	if !strings.Contains(strings.Join(r.Blockers, "\n"), "TestCollaborativeEditorInBrowsers") {
 		t.Errorf("blockers do not name the skipped test: %v", r.Blockers)
 	}
 }
@@ -311,7 +311,7 @@ func TestUndeclaredSkipBlocksCertification(t *testing.T) {
 func TestDeclaredSkipDoesNotBlockButIsReported(t *testing.T) {
 	skips := []skipRecord{{
 		Package: "github.com/shotintoeternity/zztmmo/engine",
-		Test:    "TestM1618PlatformMatrix/firefox-touch-portrait",
+		Test:    "TestPlatformMatrix/firefox-touch-portrait",
 		Reason:  "declared skip: Playwright cannot emulate touch in Firefox",
 	}}
 	r := buildReport(certifiableManifest(), "m", passingGates(), sampleDeviceMatrix(), skips)
@@ -373,8 +373,8 @@ func TestBrowserTrackRunsBeforeTheGoGates(t *testing.T) {
 // in the report reads as the reason and the declared-skip marker is found.
 func TestSkipReasonIsExtractedFromTestOutput(t *testing.T) {
 	got := lastMeaningfulLine([]string{
-		"=== RUN   TestM1618PlatformMatrix/firefox-touch-portrait",
-		"    m16_18_test.go:308: declared skip: Playwright cannot emulate touch in Firefox",
+		"=== RUN   TestPlatformMatrix/firefox-touch-portrait",
+		"    device_matrix_test.go:308: declared skip: Playwright cannot emulate touch in Firefox",
 		"",
 	})
 	want := "declared skip: Playwright cannot emulate touch in Firefox"

@@ -10,7 +10,7 @@
 // browser, delivered by the client's own sampler over the real socket. What
 // changed is that the SERVER only takes a tick once the frame the browser sent
 // for that tick has arrived (walk()/command() in lib/canvas.mjs, /control/step's
-// `await` in engine/m16_9_test.go), and the page's clock is a fake one, so the
+// `await` in engine/goldens_test.go), and the page's clock is a fake one, so the
 // 55ms sampler fires only when this script advances it. One browser frame, one
 // tick - and therefore one StateHash, run after run.
 //

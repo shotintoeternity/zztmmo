@@ -1,6 +1,6 @@
 // M39.2 - the editor's ☰ menu, in a real browser on a touch profile.
 //
-// Driven by engine/m39_2_browser_test.go, which hosts EDIT (fixtures/editor.zwd)
+// Driven by engine/editor_touch_menu_browser_test.go, which hosts EDIT (fixtures/editor.zwd)
 // on the PRODUCTION zzt-server binary and runs this script against it.
 //
 // WHAT THIS PROVES THAT touch_controls.test.mjs CANNOT. The unit test owns the
@@ -19,7 +19,7 @@ import { chromium } from "playwright";
 import { cellAt, gridToArt, hasText, installDecoder, installImageProbe, markProfileWarm, readGrid, textAt, waitForGrid } from "./lib/canvas.mjs";
 
 const baseURL = process.env.BASE_URL || "http://127.0.0.1:8080";
-const resultsDir = path.resolve(process.env.M392_OUT || "test-results/editor-touch-menu");
+const resultsDir = path.resolve(process.env.ZZT_TOUCH_MENU_OUT || "test-results/editor-touch-menu");
 fs.mkdirSync(resultsDir, { recursive: true });
 
 const WORLD = "EDIT";

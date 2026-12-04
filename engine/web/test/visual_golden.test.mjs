@@ -1,6 +1,6 @@
 // M16.9 - the browser visual-parity golden suite.
 //
-// Driven by engine/m16_9_test.go (TestM169BrowserCanvasGoldens), which hosts the
+// Driven by engine/goldens_test.go (TestBrowserCanvasGoldens), which hosts the
 // GOLDEN world on the production server objects with the tick loop under this
 // script's control. Everything below is captured from the real client canvas
 // through the production title screen and world picker - no test hooks in the
@@ -52,7 +52,7 @@ import {
   walk,
 } from "./lib/canvas.mjs";
 
-// Where the harness paints its sweeps (engine/m16_9_test.go m169GoldenWorld).
+// Where the harness paints its sweeps (engine/goldens_test.go goldensGoldenWorld).
 // Tile (x,y) is screen cell (x-1, y-1).
 const SWEEP_X = 2 - 1;
 const SWEEP_W = 56;

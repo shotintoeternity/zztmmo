@@ -73,7 +73,7 @@ func TestEditorSessionAllowsMembersAndRequiresMembership(t *testing.T) {
 	}
 }
 
-func TestM102EditorSessionLeasesRefuseAndRelease(t *testing.T) {
+func TestEditorSessionLeasesRefuseAndRelease(t *testing.T) {
 	InitElementDefs()
 	session := NewEditorSession("TEST", testEmptyWorld(t))
 	alice := &webSocketClient{}

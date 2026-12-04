@@ -1,6 +1,6 @@
 // M16.10 - the input surfaces that are not keys on the board.
 //
-// Driven by engine/m16_10_test.go (TestM1610BrowserFocusAndProtocol).
+// Driven by engine/browser_controls_test.go (TestBrowserFocusAndProtocol).
 //
 // Three claims, all of which need a browser to make:
 //

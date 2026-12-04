@@ -83,7 +83,7 @@ func foldTypographic(r rune) (string, bool) {
 // U+0182, and re-admitting it drops both glyphs. So text that has been
 // admitted is set through setAdmittedPlayerName, setAdmittedPlayerIdentity or
 // recordAdmittedHighScore, never passed back in here
-// (TestM375RecordedNameReplaysAsTheSameBytes pins the replay path).
+// (TestAccentedNamesRecordedNameReplaysAsTheSameBytes pins the replay path).
 func encodeTypedCP437(s string) string {
 	var b []byte
 	for i := 0; i < len(s); {

@@ -1,6 +1,6 @@
 // M19.1 - two browsers in one room, two different smileys.
 //
-// Driven by engine/m19_1_browser_test.go, which hosts ACCEPT on the production
+// Driven by engine/player_color_browser_test.go, which hosts ACCEPT on the production
 // zzt-server binary and runs this script against it. Two separate Chromium
 // instances rather than two tabs, for the coop_journey.test.mjs reason: separate
 // storage per player, and no throttled timers in a background tab.

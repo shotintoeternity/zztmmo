@@ -53,7 +53,7 @@
 // WHY NOT canvas.mjs's walk(), which already does this better. Its step() posts
 // to `${controlURL}/control/step` and its clock is page.clock.runFor: it needs
 // M16.9's tick-locked control server and faked page clock. /control/step exists
-// only in m16_9_test.go - the production server has no such endpoint, and these
+// only in goldens_test.go - the production server has no such endpoint, and these
 // journeys run the production binary at real time on purpose, because that is
 // what makes them end-to-end. What transfers is the principle (wait for the
 // observable, never for the clock); the observable here is the diff stream the

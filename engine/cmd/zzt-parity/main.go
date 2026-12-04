@@ -243,7 +243,7 @@ func plannedGates(withRace, withBrowser bool) []gateResult {
 }
 
 // requireBrowserEnv makes the real-browser harness fail rather than skip
-// (m169RequireBrowserHarness, m1618RequireEngine). The certification run has
+// (goldensRequireBrowserHarness, deviceMatrixRequireEngine). The certification run has
 // just installed the engines; a suite that skips itself here is a hole in the
 // claim, not a courtesy to a checkout that never asked for a browser.
 const requireBrowserEnv = "ZZT_PARITY_REQUIRE_BROWSER=1"
@@ -299,7 +299,7 @@ func runCleanGates(root string, withRace, withBrowser bool) ([]gateResult, []ski
 
 // gateEnv builds a gate's environment. requireBrowser makes the real-browser
 // suites mandatory for that gate; without it they are opt-in and declare-skip
-// (m169RequireBrowserHarness).
+// (goldensRequireBrowserHarness).
 func gateEnv(requireBrowser bool) []string {
 	env := os.Environ()
 	if requireBrowser {
@@ -413,7 +413,7 @@ func goTestJSONArgs(args []string) []string {
 
 // loadMetricsTest is M16.19's bounded-load run; its measured numbers are log
 // lines, and M16.20 publishes them beside the report.
-const loadMetricsTest = "TestM1619ThirtyNetworkClientLoadAndMetrics"
+const loadMetricsTest = "TestThirtyNetworkClientLoadAndMetrics"
 
 // lastMeaningfulLine returns the reason a test printed as it skipped: the last
 // non-empty output line, minus the file:line prefix `t.Skip` puts on it.

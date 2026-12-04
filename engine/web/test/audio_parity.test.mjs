@@ -1,6 +1,6 @@
 // M16.10 - sound, in a real browser, through the real client.
 //
-// Driven by engine/m16_10_test.go (TestM1610BrowserAudioParity).
+// Driven by engine/browser_controls_test.go (TestBrowserAudioParity).
 //
 // engine/web/test/sound.test.mjs already exercises ZztSound against a mock
 // graph by importing it under Node. What it cannot show is that the synth is

@@ -72,9 +72,9 @@ browser:
 # change under engine/web/src. It builds the client and runs the node suite
 # exactly as `browser` does, then runs only the Go tests matching RUN with the
 # browser family requested. Pick RUN by the journeys that reach what you
-# changed: browser journeys are the tests that call m169RequireBrowserHarness,
+# changed: browser journeys are the tests that call goldensRequireBrowserHarness,
 # so grep those files for the route or script, e.g.
-#   make browser-only RUN='TestM1617DreamJourney|TestM1617.*Browser'
+#   make browser-only RUN='TestDreamJourney|TestBrowserDreamJourney'
 # Not a substitute for `make browser`: client work still runs the whole family,
 # because the failure rule 3 guards is a client change moving something an
 # OLDER journey walks, which no RUN chosen for the new feature would include.

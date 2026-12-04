@@ -857,7 +857,7 @@ export async function checkGolden(page, name, note) {
 }
 
 // ---------------------------------------------------------------------------
-// The control listener (engine/m16_9_test.go)
+// The control listener (engine/goldens_test.go)
 // ---------------------------------------------------------------------------
 
 /**

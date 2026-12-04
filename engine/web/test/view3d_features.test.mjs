@@ -1,6 +1,6 @@
 // view3d_features.test.mjs - M35.2: the 3D view's vocabulary, end to end.
 //
-// Driven by engine/m35_2_test.go, which hosts fixtures/view3d.zwd on the
+// Driven by engine/view3d_features_test.go, which hosts fixtures/view3d.zwd on the
 // production server objects with the tick loop under this script's control.
 //
 // WHY THIS EXISTS, GIVEN M35.1. That suite proves the toggle: V clears the

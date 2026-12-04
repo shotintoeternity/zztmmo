@@ -13,10 +13,10 @@ import (
 	zztgo "github.com/shotintoeternity/zztmmo/engine"
 )
 
-// m3627Server runs the real socket server and API in-process on TOWN, with
+// zwdLineWrapServer runs the real socket server and API in-process on TOWN, with
 // /api/metrics answering only its first call: the "before" sample succeeds
 // and every later one, including the final "after", fails.
-func m3627Server(t *testing.T, failAfterFirst bool) *httptest.Server {
+func zwdLineWrapServer(t *testing.T, failAfterFirst bool) *httptest.Server {
 	t.Helper()
 	e := zztgo.NewEngine()
 	e.Headless = true
@@ -52,7 +52,7 @@ func m3627Server(t *testing.T, failAfterFirst bool) *httptest.Server {
 // measurements are still written out. main used to log.Fatal the error, so a
 // whole run's numbers vanished over the last request.
 func TestRunKeepsMeasurementsWhenFinalMetricsFail(t *testing.T) {
-	srv := m3627Server(t, true)
+	srv := zwdLineWrapServer(t, true)
 	result, err := runLoad(srv.URL, "TOWN", 3, 10, 0)
 	if err == nil {
 		t.Fatal("runLoad hid the failed final /api/metrics fetch")
@@ -73,7 +73,7 @@ func TestRunKeepsMeasurementsWhenFinalMetricsFail(t *testing.T) {
 // is returned. Run with -race: a sample in flight at shutdown used to append
 // to result.MetricsDuring after runLoad had read it.
 func TestSamplerIsJoinedBeforeTheResultIsRead(t *testing.T) {
-	srv := m3627Server(t, false)
+	srv := zwdLineWrapServer(t, false)
 	for i := 0; i < 3; i++ {
 		result, err := runLoad(srv.URL, "TOWN", 2, 5, 1_000_000) // 1ms: always mid-sample at shutdown
 		if err != nil {

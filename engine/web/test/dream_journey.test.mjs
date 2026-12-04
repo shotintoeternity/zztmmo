@@ -1,7 +1,7 @@
 // M16.17 - the Dream journey, in a real browser.
 //
 // Drives the Vite-built client in headless Chromium against a real zzt-server
-// subprocess whose model is a scripted fake (engine/m16_17_test.go): D on the
+// subprocess whose model is a scripted fake (engine/dream_test.go): D on the
 // title screen, the premise typed into the "Dream a world" window, the
 // "Dreaming a world" progress window, and then the world itself - entered
 // through the client's own title screen and played over a real WebSocket.
@@ -49,8 +49,8 @@ import {
   textAt,
 } from "./lib/canvas.mjs";
 
-const PREMISE = process.env.M1617_PREMISE || "a lighthouse that keeps the tide's diary";
-const WORLD = process.env.M1617_WORLD || "DREAMED";
+const PREMISE = process.env.ZZT_DREAM_PREMISE || "a lighthouse that keeps the tide's diary";
+const WORLD = process.env.ZZT_DREAM_WORLD || "DREAMED";
 
 // The board area only: columns 60..79 are the sidebar, which carries its own
 // "Dream a world" menu row and would answer for the window that is under test.

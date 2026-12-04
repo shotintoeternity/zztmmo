@@ -11,10 +11,10 @@ import (
 	"testing"
 )
 
-// m3627CorruptZip is a zip holding GOOD.ZZT intact and BAD.ZZT stored with a
+// zwdLineWrapCorruptZip is a zip holding GOOD.ZZT intact and BAD.ZZT stored with a
 // CRC that does not match its bytes, so extracting BAD.ZZT writes all of it and
 // then fails the checksum: the shape of a truncated or corrupt download.
-func m3627CorruptZip(t *testing.T) []byte {
+func zwdLineWrapCorruptZip(t *testing.T) []byte {
 	t.Helper()
 	var buf bytes.Buffer
 	zw := zip.NewWriter(&buf)
@@ -42,7 +42,7 @@ func m3627CorruptZip(t *testing.T) []byte {
 // M36.27b: a failed extraction is an error, leaves nothing behind, and so is
 // fetched again next run rather than SKIPped forever.
 func TestFailedExtractionIsAnErrorAndLeavesNoFile(t *testing.T) {
-	zipBytes := m3627CorruptZip(t)
+	zipBytes := zwdLineWrapCorruptZip(t)
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Write(zipBytes)
 	}))

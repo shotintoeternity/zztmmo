@@ -52,7 +52,7 @@ type manifest struct {
 
 // The mirror of fixtures/parity/device-matrix.json the report consumes. The
 // file is authored by hand and enforced against real runs by
-// TestM1618PlatformMatrix; here it is rendered, and one rule is applied - a
+// TestPlatformMatrix; here it is rendered, and one rule is applied - a
 // profile the matrix does not cover must say why. An unexplained skip is a
 // certification blocker, which is what makes "the matrix contains no unexplained
 // skip" a property of the artifact rather than a promise about it.

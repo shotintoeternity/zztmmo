@@ -247,7 +247,7 @@ func ChallengeGoalLine(goal ChallengeGoal) string {
 // isolation argument: `?world=` cannot reach it, no file on disk resolves to it,
 // and every surface that walks hosted worlds by their directory names - the
 // picker, occupancy, ZZT TV, friends-here - cannot see it without being taught
-// to, rather than being kept out by remembering to exclude it. (TestM321... asserts
+// to, rather than being kept out by remembering to exclude it. (TestChallenge... asserts
 // the key is unsanitizable, because that property is what the rest rests on.)
 func challengeRunKey(challengeID string, seq int64) string {
 	return fmt.Sprintf("!challenge:%s:%d", challengeID, seq)

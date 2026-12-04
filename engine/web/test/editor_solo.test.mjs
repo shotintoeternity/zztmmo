@@ -1,6 +1,6 @@
 // M16.13 - the solo browser editor, end to end, and the files it produces.
 //
-// Driven by engine/m16_13_test.go (TestM1613BrowserEditorAndPortableOutput),
+// Driven by engine/solo_editor_test.go (TestBrowserEditorAndPortableOutput),
 // which hosts the EDIT world (fixtures/editor.zwd) on the production server
 // objects. Unlike M16.9/M16.10 there is no tick lock here and there are no
 // ticks: an EditorSession is never stepped, which is exactly why the editor can
@@ -45,7 +45,7 @@ import {
   waitForQuiet,
 } from "./lib/canvas.mjs";
 
-const outDir = process.env.M1613_OUT || path.resolve("test-results/m16-13");
+const outDir = process.env.ZZT_SOLO_EDITOR_OUT || path.resolve("test-results/m16-13");
 fs.mkdirSync(outDir, { recursive: true });
 
 const BOARD_COLS = 60;
@@ -1097,7 +1097,7 @@ try {
   // =========================================================================
 
   // The session's own serialization, taken at the same moment as the download,
-  // so engine/m16_13_test.go can require the browser's file to BE those bytes.
+  // so engine/solo_editor_test.go can require the browser's file to BE those bytes.
   const authorityBefore = await editorWorldBytes();
   files.authority = "authority.ZZT";
   fs.writeFileSync(path.join(outDir, files.authority), authorityBefore);
@@ -1245,7 +1245,7 @@ try {
   // The publish above cleared it, and the exit below needs it set. Vanilla
   // raises wasModified on ANY accepted Board Information line (editor.go:242),
   // so a toggle and its undo both count - and they leave the world exactly where
-  // it was, which matters because the checks in engine/m16_13_test.go compare
+  // it was, which matters because the checks in engine/solo_editor_test.go compare
   // the downloaded file against the session as it stands at the END of this run.
   // The second pick is also the proof the first reply landed: its row label is
   // built from the client's own copy of the properties.

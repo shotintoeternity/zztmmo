@@ -1,6 +1,6 @@
 // M36.25 - a scroll never replaces the chat window, or loses its draft.
 //
-// Driven by engine/m36_25_browser_test.go, which hosts fixtures/scrolls.zwd: one
+// Driven by engine/scroll_journey_browser_test.go, which hosts fixtures/scrolls.zwd: one
 // board with an object that idles ~25 cycles and then speaks two lines to the
 // whole board, forever. A board-wide scroll freezes nobody, so it can arrive
 // while chat is open. Before M36.25, enqueueScroll then called openModal

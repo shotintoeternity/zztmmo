@@ -21,7 +21,7 @@ import "testing"
 // south edge lands on row 1 of the Throne Room, and row 1 of the Throne Room is
 // the board's title in E_TEXT_YELLOW -- vanilla would turn you back at every
 // board whose top row carries a title, and the MMO has always let you through
-// (m4_6_test.go's palace path walks exactly that edge). So the crossing still
+// (town_playthrough_test.go's palace path walks exactly that edge). So the crossing still
 // happens and the arrival is what got fixed: land on the nearest square you can
 // stand on and walk off, rather than inside the letters.
 

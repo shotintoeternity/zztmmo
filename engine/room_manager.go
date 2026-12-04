@@ -576,7 +576,7 @@ func (rm *RoomManager) setAdmittedPlayerName(playerID PlayerID, name string) {
 // because it reaches the simulation as the high-score entry's name. A color
 // reaches only the browsers' canvases, so recording it would make two
 // sessions the simulation cannot tell apart produce different recordings.
-// m19_1_test.go proves a session with colors set replays byte-identically
+// player_color_test.go proves a session with colors set replays byte-identically
 // to one without.
 func (rm *RoomManager) SetPlayerColor(playerID PlayerID, color string) {
 	player := rm.players[playerID]

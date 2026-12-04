@@ -203,7 +203,7 @@ func (s *ChallengeStore) Anonymize(accountKey string) (int, []string, error) {
 // renameInRecording rewrites a recording's join and name ops that carry name,
 // so a replay shows DeletedPlayerName. Names are presentation: no simulation
 // state reads them, so a rewritten recording still replays to the evidence its
-// leaderboard row carries (m37_3a_test.go checks exactly that).
+// leaderboard row carries (account_delete_test.go checks exactly that).
 func renameInRecording(path, name string) (bool, error) {
 	if name == "" {
 		return false, nil

@@ -1,6 +1,6 @@
 // M37.8 - the launch name box offers Google sign-in, quietly, and only there.
 //
-// Driven by engine/m37_8_browser_test.go, which hosts COLLAB on M16.14's
+// Driven by engine/sign_in_offer_browser_test.go, which hosts COLLAB on M16.14's
 // harness: the production server objects with sign-in on and a hermetic fake
 // Google on the control listener, so the whole redirect chain is real.
 //

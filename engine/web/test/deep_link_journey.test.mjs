@@ -1,7 +1,7 @@
 // M20.1 - the /play/<world> deep link, in a real browser.
 //
 // One headless Chromium drives the Vite-built client against the PRODUCTION
-// zzt-server binary (engine/m20_1_browser_test.go). The claim is about a URL a
+// zzt-server binary (engine/deep_link_browser_test.go). The claim is about a URL a
 // player sends someone else, so it has to be a real navigation to a real path:
 // nothing here is injected, and no test-only hook exists in the client.
 //
@@ -22,7 +22,7 @@
 // WHAT A BROWSER CANNOT PROVE HERE, AND WHO PROVES IT. That /api/worlds lists
 // one entry per joinable world is M18.13's own (Go) claim; that the server
 // carries a /play/… return path through the OAuth state cookie is
-// TestM201SignInReturnsToTheDeepLinkedTitleScreen. The Google leg of act 4 is
+// TestSignInReturnsToTheDeepLinkedTitleScreen. The Google leg of act 4 is
 // stubbed at the browser: what is asserted here is which return path the CLIENT
 // asks for, and that arriving back on it lands on the same title screen.
 //

@@ -1,6 +1,6 @@
 // view3d_passage.test.mjs - M35.4: what a board change looks like at eye level.
 //
-// Driven by engine/m35_4_test.go on fixtures/view3d.zwd, whose passage sits due
+// Driven by engine/view3d_passage_test.go on fixtures/view3d.zwd, whose passage sits due
 // north of the start, clear of the row M35.2 walks.
 //
 // The clock is fake and advanced by hand, so the "frames" below are real
