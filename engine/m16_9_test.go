@@ -1,10 +1,10 @@
 package zztgo
 
-// M16.9 — the real-browser visual parity harness.
+// M16.9 - the real-browser visual parity harness.
 //
 // WHAT THIS IS. A pinned Playwright Chromium drives the *built* client against
 // the production server objects, and every golden is read back out of the
-// browser's own <canvas> backing store — never from Go's PNG renderer
+// browser's own <canvas> backing store - never from Go's PNG renderer
 // (render_png.go), which shares this repo's font and palette tables and would
 // therefore agree with the client's bugs. The comparison unit is the CP437
 // cell, decoded from the canvas pixels by matching each 8x14 block against the
@@ -14,8 +14,8 @@ package zztgo
 // WHY THE SERVER RUNS IN-PROCESS. Goldens of a *running* game are only stable
 // if the tick is stable: objects move, energizers blink, and the title board
 // animates, all on the server's 110ms wall-clock ticker. So this harness wires
-// up exactly what cmd/zzt-server's main() wires up — the same WebSocketServer,
-// the same WebAPI mux, the same web/dist file server — and then simply does not
+// up exactly what cmd/zzt-server's main() wires up - the same WebSocketServer,
+// the same WebAPI mux, the same web/dist file server - and then simply does not
 // start the ticker. Ticks come from a control listener on a second port that
 // only this test binary serves; the browser cannot see it and no production
 // file learns it exists. What is deliberately NOT covered here is main()'s flag
@@ -24,8 +24,8 @@ package zztgo
 // WHY THAT ALSO SETTLES M16.11's CARRIED-OVER DoD CLAUSE. "The acceptance-world
 // run is deterministic and catches a client/server tick-order change" was left
 // unmet by M16.11 because real key-hold timing decides how many ticks a held
-// arrow spans (NOTES.md M18.0b). Here the browser still produces every input —
-// nothing is injected server-side — but a tick is only taken once the input
+// arrow spans (NOTES.md M18.0b). Here the browser still produces every input -
+// nothing is injected server-side - but a tick is only taken once the input
 // frame the browser sent for it has arrived (`await` on /control/step), and the
 // page clock is a fake one, so the 55ms sampler fires only when the script says
 // so. One browser frame, one tick. TestM169TickLockedAcceptanceRun replays a
@@ -93,7 +93,7 @@ func m169GoldenWorld(t *testing.T) TWorld {
 		gx := int16(m169SweepX + i%m169SweepWidth)
 		gy := int16(m169GlyphSweepY + i/m169SweepWidth)
 		// A text tile's Color field IS the character code (TileToColorAndChar,
-		// game.go:318) — this is the only way to show CP437 0x00..0xFF without
+		// game.go:318) - this is the only way to show CP437 0x00..0xFF without
 		// 256 stats.
 		e.Board.Tiles[gx][gy] = TTile{Element: E_TEXT_WHITE, Color: byte(i)}
 
@@ -147,8 +147,8 @@ func m169NewHarness(t *testing.T) *m169Harness {
 // before either listener starts serving. M16.14 uses it to give the same
 // WebSocketServer and WebAPI an AuthService, so a browser can sign in the way
 // the product does; nothing else about the harness changes. h.baseURL and
-// h.controlURL are already filled in when an option runs — both ports are bound
-// first — so an option may use them, and it is the ONLY safe place to write
+// h.controlURL are already filled in when an option runs - both ports are bound
+// first - so an option may use them, and it is the ONLY safe place to write
 // anything a handler goroutine will read (M16.14c).
 type m169HarnessOption func(h *m169Harness, server *WebSocketServer, api *WebAPI)
 
@@ -174,7 +174,7 @@ func m169NewHarnessFor(t *testing.T, worldName string, world TWorld, options ...
 	m169WriteWorldFile(t, world, filepath.Join(worldsDir, worldName+".ZZT"))
 	// The client's very first /api/title call asks for its default world, TOWN,
 	// before the player has chosen anything. Without it the browser console
-	// carries a 500 the suite would either have to whitelist or ignore — which
+	// carries a 500 the suite would either have to whitelist or ignore - which
 	// is what a clean clone got, because this used to read the gitignored
 	// engine/TOWN.ZZT and copy it only when it happened to be there (M16.20).
 	if err := os.WriteFile(filepath.Join(worldsDir, "TOWN.ZZT"), committedTownBytes(t), 0o644); err != nil {
@@ -217,7 +217,7 @@ func m169NewHarnessFor(t *testing.T, worldName string, world TWorld, options ...
 	mux.Handle("/api/", api.Handler())
 	// The SAME file server production mounts, not a plain one: the client now
 	// writes /play/<world> into the address bar (M20.1), so a harness without the
-	// SPA fallback cannot reload the page the browser is actually on — which is
+	// SPA fallback cannot reload the page the browser is actually on - which is
 	// how six suites went red the moment the address bar started tracking the
 	// world.
 	mux.Handle("/", SPAFileServer(http.Dir(m169ClientDir())))
@@ -290,18 +290,18 @@ func m169ClientDir() string { return filepath.Join("web", "dist") }
 //
 // The fourteen Playwright suites live inside `go test ./...`, so before this every
 // one-line engine change paid 7-10 minutes of real browsers, and the race gate
-// paid them a second time for no finding — the races that matter are in the
+// paid them a second time for no finding - the races that matter are in the
 // server, and the wire-level tests cover those. They are now OPT-IN for everyday
 // work and MANDATORY for certification:
 //
-//	(neither set)                      declared skip — the fast everyday run
+//	(neither set)                      declared skip - the fast everyday run
 //	ZZT_BROWSER=1                      run them; an absent harness still skips
 //	ZZT_PARITY_REQUIRE_BROWSER=1       run them; an absent harness is a FAILURE
 //
 // This is not the silent-skip hole M16.20 closed. The certification run sets the
 // second variable, `cmd/zzt-parity` records every skipped test by name with the
 // reason it printed, and a skip that does not declare itself blocks
-// certification — so a run that did not execute these suites cannot certify, and
+// certification - so a run that did not execute these suites cannot certify, and
 // the report says which ones sat out.
 const (
 	browserOptInEnv   = "ZZT_BROWSER"
@@ -353,10 +353,10 @@ func m169Parallel(t *testing.T) {
 // m169BrowserAbsent decides what an absent browser harness means. Ordinarily it
 // is an environment fact and the suite skips: a checkout that never asked for a
 // browser should not go red. Under the certification run (task M16.20) it is a
-// hole in the claim — `make parity` installs the pinned engines before the Go
+// hole in the claim - `make parity` installs the pinned engines before the Go
 // gates precisely so these suites run, and a clean clone that certified itself
 // with every browser suite silently skipped is the failure M16.20 exists to
-// prevent — so it fails instead.
+// prevent - so it fails instead.
 func m169BrowserAbsent(t *testing.T, reason string) {
 	t.Helper()
 	if browserSuitesRequired() {
@@ -412,7 +412,7 @@ type m169PlayerState struct {
 	Health  int16    `json:"health"`
 	Score   int16    `json:"score"`
 	// Ammo is the server's own count of shots left. The sidebar carries the same
-	// number, but the sidebar is a picture of a diff that has landed — so a script
+	// number, but the sidebar is a picture of a diff that has landed - so a script
 	// that wants to know whether a shot FIRED, as distinct from whether its frame
 	// has been painted yet, has to ask here (M16.10a).
 	Ammo int16 `json:"ammo"`
@@ -558,7 +558,7 @@ func (h *m169Harness) state() m169StateResponse {
 		state.Hashes[fmt.Sprintf("%d", boardID)] = fmt.Sprintf("%016x", hash)
 	}
 	// pendingNonZero takes inst.mu itself, so it must not be called while this
-	// function holds it — inst.mu is not reentrant.
+	// function holds it - inst.mu is not reentrant.
 	state.Pending = append(state.Pending, h.pendingNonZero()...)
 	inst.mu.Lock()
 	var ids []PlayerID
@@ -640,7 +640,7 @@ func m169GoldenDir(t *testing.T) string {
 // TestM169BrowserCanvasGoldens is the golden suite: title, board + authentic
 // sidebar, the CP437 and DOS-colour sweeps, text tiles, dark and torch-lit
 // boards, the energizer blink, the player-identity overlay, every CP437 window
-// family, and the board-transition end state — each captured from the real
+// family, and the board-transition end state - each captured from the real
 // canvas and compared cell by cell. It also proves the harness itself: a
 // deliberately corrupted single cell must produce a named diff and three PNGs.
 func TestM169BrowserCanvasGoldens(t *testing.T) {

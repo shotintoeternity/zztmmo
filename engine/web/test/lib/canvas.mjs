@@ -1,9 +1,9 @@
-// M16.9 — the browser-canvas golden library.
+// M16.9 - the browser-canvas golden library.
 //
 // Everything here exists to turn "what the player sees" into something a test
 // can assert on without guessing. The client renders one <canvas> and exposes no
 // DOM, so the goldens are read back out of the canvas backing store (640x350,
-// one 8x14 EGA cell per character, blitted 1:1 — see main.ts CELL_W/CELL_H) and
+// one 8x14 EGA cell per character, blitted 1:1 - see main.ts CELL_W/CELL_H) and
 // decoded into CP437 cells by matching each cell against the client's OWN font
 // atlas, fetched from the same /assets URL the page loaded.
 //
@@ -26,7 +26,7 @@
 // Step 4 is what makes cell equality equivalent to pixel equality: a decode that
 // could not have produced these pixels is rejected rather than recorded. A
 // character whose bitmap is identical to another's (0x00/0x20/0xFF are all
-// blank) canonicalises to one representative — those cells are the same picture,
+// blank) canonicalises to one representative - those cells are the same picture,
 // which is the only thing a *visual* golden is entitled to claim.
 
 import assert from "node:assert/strict";
@@ -35,7 +35,7 @@ import path from "node:path";
 import { chromium, firefox, webkit } from "playwright";
 
 // The three engines a desktop browser can be (M16.18). Chromium is the only one
-// the golden suites need — a golden is of the client, not of the engine — so the
+// the golden suites need - a golden is of the client, not of the engine - so the
 // other two are imported but launched only by the platform matrix.
 export const ENGINES = { chromium, firefox, webkit };
 
@@ -63,7 +63,7 @@ const CLOCK_TIME = "2026-01-01T00:00:00.000Z";
 /**
  * Where `launchGoldenBrowser` parks a page's recorded error channel, so
  * `pauseClock` can account for the one page error the harness produces itself
- * (M16.18c — the reasoning is at `pauseClock`). A property rather than a
+ * (M16.18c - the reasoning is at `pauseClock`). A property rather than a
  * WeakMap: the suites wrap `page` to force timings, and a wrapper forwards a
  * property where it cannot forward an identity.
  */
@@ -71,7 +71,7 @@ export const ERROR_CHANNEL = "__zztErrorChannel";
 
 // The exact text of that error. It has exactly one producer in this repo:
 // Playwright's injected clock, from `_innerFastForwardTo`, reached only by
-// `clock.pauseAt` and `clock.fastForward` — and the harness never calls
+// `clock.pauseAt` and `clock.fastForward` - and the harness never calls
 // `fastForward`. So no client fault can wear this string.
 const CLOCK_REWIND_ERROR = "Error: Cannot fast-forward to the past";
 
@@ -110,7 +110,7 @@ export async function launchGoldenBrowser({
     colorScheme: "dark",
     reducedMotion: "no-preference",
     // hasTouch raises navigator.maxTouchPoints, which is the ONLY thing that
-    // lets MobileTextInputBridge mount its hidden native control — and with it
+    // lets MobileTextInputBridge mount its hidden native control - and with it
     // the composition/IME path (M16.10). Off by default: the goldens are of a
     // desktop client, and a touch context would also mount the on-screen bar.
     hasTouch,
@@ -120,7 +120,7 @@ export async function launchGoldenBrowser({
   const pageErrors = [];
   const consoleErrors = [];
   // Errors the harness provoked itself, moved aside rather than dropped, so a
-  // run can still be asked what it swallowed. Only `pauseClock` fills this —
+  // run can still be asked what it swallowed. Only `pauseClock` fills this -
   // see the accounting below it for why one entry, and only one, may move.
   const suppressed = [];
   const channel = { pageErrors, consoleErrors, suppressed, owedClockRewinds: 0 };
@@ -146,12 +146,12 @@ export async function launchGoldenBrowser({
  */
 export async function pauseClock(page) {
   // pauseAt refuses to travel backwards, and the page's timers have been
-  // running since install() — so pause at wherever the fake clock has reached.
+  // running since install() - so pause at wherever the fake clock has reached.
   //
   // Reading the clock and pausing it are two round trips, and the clock keeps
   // moving in between: Playwright re-syncs it to real time on a timer of at
   // most 100ms, so a slow round trip can carry it past `now + 1` and pauseAt
-  // then throws "Cannot fast-forward to the past" (M16.14d — it used to take
+  // then throws "Cannot fast-forward to the past" (M16.14d - it used to take
   // down whichever browser suite was unlucky under load).
   //
   // The retry cannot lose. pauseAt stops the clock BEFORE it checks the target
@@ -159,7 +159,7 @@ export async function pauseClock(page) {
   // so by the time the first attempt has thrown, the clock is already frozen:
   // the second read is of a clock nothing can advance, and `now + 1` is
   // necessarily in its future. One retry is enough, and a second failure means
-  // this reasoning has stopped being true — so it is raised, not swallowed.
+  // this reasoning has stopped being true - so it is raised, not swallowed.
   //
   // M16.18c: the retry recovers the script, but on Firefox the failed attempt
   // ALSO lands in the page-error channel every browser suite asserts is empty,
@@ -174,7 +174,7 @@ export async function pauseClock(page) {
   //   the page ever handles the rejection. SpiderMonkey reports the unhandled
   //   rejection to the console service as a script error carrying an exception,
   //   and juggler turns exactly that into `Page.uncaughtError`
-  //   (`PageAgent.js`, `_onRuntimeError`) — Playwright's `pageerror` event.
+  //   (`PageAgent.js`, `_onRuntimeError`) - Playwright's `pageerror` event.
   //
   // So on Firefox every rejected evaluate is reported twice: once to the caller
   // and once to the page. The pause cannot be made race-free from here (the
@@ -185,7 +185,7 @@ export async function pauseClock(page) {
   // The accounting is deliberately the narrowest thing that works: one credit
   // per attempt we actually saw fail, spent only on a page error whose text is
   // exactly CLOCK_REWIND_ERROR, and the spent error is kept in `suppressed`
-  // rather than dropped. A real fault cannot hide behind it — that string has
+  // rather than dropped. A real fault cannot hide behind it - that string has
   // no other producer (see above), an unprovoked one still lands, and a second
   // one lands too.
   for (let attempt = 0; ; attempt++) {
@@ -202,8 +202,8 @@ export async function pauseClock(page) {
 
 /**
  * Account for the page error the attempt that just failed is about to deposit.
- * It arrives after the API rejection, not before — measured, five times out of
- * five — so the ordinary case is to owe one and let the recorder spend it; the
+ * It arrives after the API rejection, not before - measured, five times out of
+ * five - so the ordinary case is to owe one and let the recorder spend it; the
  * already-arrived case is handled too rather than assumed away.
  *
  * A page the caller built itself has no channel to reconcile, and asserts
@@ -233,7 +233,7 @@ export async function runClock(page, ms) {
  * Record every Image the page constructs, so the decoder can use the client's
  * OWN font atlas rather than a copy. Must run before navigation. Vite inlines
  * pc_ega.png as a data: URL (it is under the 4KB limit), so there is no network
- * resource to look for — the client's `new Image()` is the only handle on it.
+ * resource to look for - the client's `new Image()` is the only handle on it.
  */
 export async function installImageProbe(page) {
   await page.addInitScript(() => {
@@ -554,8 +554,8 @@ export function hasText(cells, needle) {
  * Whether this page load will open the world picker after the name prompt.
  *
  * M20.1 made that conditional. The client reads window.location.pathname on
- * boot, so a load whose address bar already names a world — `/play/<world>` or
- * `/watch/<world>` — goes straight to that world and opens no picker. Both are
+ * boot, so a load whose address bar already names a world - `/play/<world>` or
+ * `/watch/<world>` - goes straight to that world and opens no picker. Both are
  * the production launch flow; which one a suite gets depends on the URL the load
  * started from, which is why a launch helper has to ask the URL rather than the
  * screen: the title sidebar is already painted under the name prompt, so
@@ -584,8 +584,8 @@ export const FIRST_VISIT_WELCOME_KEY = "zzt-first-visit-welcome";
  * a world name at a title screen instead of into the picker's search box.
  *
  * Seeding the key the client itself writes puts those suites back in the
- * scenario they are actually about — someone who has already met the welcome
- * world — without touching a single claim they make. The first-visit behaviour
+ * scenario they are actually about - someone who has already met the welcome
+ * world - without touching a single claim they make. The first-visit behaviour
  * has its own suite (first_visit_journey.test.mjs), which deliberately does not
  * call this.
  */
@@ -613,8 +613,8 @@ export const windowCursorLine = (cells) => textAt(cells, 14, WINDOW_CURSOR_ROW, 
  * (M33.1).
  *
  * Counting arrow presses instead is the M16.11e mistake in menu form: a menu
- * that grows a row — M31.1 put "Comfort settings" above "Sign in", M24.1 and
- * M25.1 put three actions above "Block" — silently redirects a suite onto a
+ * that grows a row - M31.1 put "Comfort settings" above "Sign in", M24.1 and
+ * M25.1 put three actions above "Block" - silently redirects a suite onto a
  * different command rather than failing where the change was made. The list is
  * walked rather than read off one screenshot because a text window shows only
  * the lines around its cursor, so an entry further down is genuinely not on
@@ -666,8 +666,8 @@ export async function waitForGrid(page, pred, describe, timeoutMs = 15000) {
 }
 
 /**
- * Wait for something the server can only produce by ticking — an object running
- * its :touch program, a message expiring — by taking ticks until it appears.
+ * Wait for something the server can only produce by ticking - an object running
+ * its :touch program, a message expiring - by taking ticks until it appears.
  * Plain waitForGrid would sit there forever: in this harness nothing advances
  * unless this script asks it to.
  */
@@ -791,8 +791,8 @@ function writeDataURL(file, dataURL) {
 }
 
 /**
- * Write the three images a reviewer needs — what the browser drew, what the
- * golden says, and where they differ — plus the cell-level text diff. Returns
+ * Write the three images a reviewer needs - what the browser drew, what the
+ * golden says, and where they differ - plus the cell-level text diff. Returns
  * the paths, which the caller puts in the failure message.
  */
 export async function writeArtifacts(page, name, expectedCells, actualCells, mismatches) {
@@ -832,7 +832,7 @@ export function saveGolden(name, note, cells) {
 
 /**
  * Capture the canvas and check it against the reviewed golden. With
- * GOLDEN_UPDATE=1 it records instead — which is a reviewing operation, not a
+ * GOLDEN_UPDATE=1 it records instead - which is a reviewing operation, not a
  * passing one: the recorded art must be read before it is committed.
  */
 export async function checkGolden(page, name, note) {
@@ -862,7 +862,7 @@ export async function checkGolden(page, name, note) {
 
 /**
  * Take `n` server ticks. With `await`, each tick waits for the browser's own
- * input frame to arrive first — that is the tick lock: the input is still a real
+ * input frame to arrive first - that is the tick lock: the input is still a real
  * keystroke, but the tick that consumes it is taken only once it has landed.
  * Without it, the server refuses to step while an input is pending, so a lost
  * frame is reported where it happened instead of as a hash mismatch later.
@@ -894,7 +894,7 @@ export async function serverState() {
 // ElementPlayerTick switches on (inputMessageToPlayerInput; input.go:17-21), so
 // the awaited input carries both.
 // The numeric keypad's 8/4/6/2 fold into the SAME mask bits as the arrows
-// (keys.ts movementMask), which is vanilla's own vocabulary — so they produce
+// (keys.ts movementMask), which is vanilla's own vocabulary - so they produce
 // byte-identical input frames and `walk` takes either name.
 const DIRECTIONS = {
   ArrowUp: { dx: 0, dy: -1, key: 0xc8 },
@@ -963,7 +963,7 @@ export async function shootSpace(page) {
 }
 
 /**
- * Press a key that must reach the server as NOTHING — a removed binding, or a
+ * Press a key that must reach the server as NOTHING - a removed binding, or a
  * key the open modal owns. Returns the control listener's view so the caller can
  * assert on `pending`, which is the only place a stray input frame could hide.
  */

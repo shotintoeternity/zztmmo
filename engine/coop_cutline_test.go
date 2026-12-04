@@ -6,7 +6,7 @@ package zztgo
 //
 // This driver is deliberately the same shape as M16.11's: the PRODUCTION
 // zzt-server binary, a temp worlds/saves directory, and the real Vite-built
-// client — no harness, no control listener, no staged state. The cutline claims
+// client - no harness, no control listener, no staged state. The cutline claims
 // that a small group can play together on the software we ship, so anything
 // that only exists for tests would weaken it.
 //
@@ -84,7 +84,7 @@ func TestCoopCutlineThreePlayerAcceptanceJourney(t *testing.T) {
 
 	cmd := exec.Command(binPath,
 		// -world names the suite's own world (M33.1). It used to be omitted, which
-		// meant the server's DEFAULT world — and M29.1 changed that default to
+		// meant the server's DEFAULT world - and M29.1 changed that default to
 		// LOBBY, a world this harness does not ship, so the server exited before
 		// its first request. A suite should name the world it is about rather
 		// than inherit whichever one the product currently starts with.

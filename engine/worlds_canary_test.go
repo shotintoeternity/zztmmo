@@ -3,7 +3,7 @@
 // Extended-world canary tests (task M16.1).
 //
 // These round-trip large community worlds (CAVES.ZZT, CITY.ZZT) that are NOT
-// committed fixtures — they live in the engine working directory when present
+// committed fixtures - they live in the engine working directory when present
 // and are absent in a clean clone. Because they depend on untracked worlds they
 // are kept out of the required, certified `go test ./...` path and only run
 // under `go test -tags canary` (see `make parity-canaries`). The committed-TOWN

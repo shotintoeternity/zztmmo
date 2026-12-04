@@ -9,7 +9,7 @@ import (
 
 // TestGeneratedZWDWorldsCompileAndValidate compiles every ZWD world in
 // ../llmworld/generated/ and runs the M7.5-style gate (load + 200 headless
-// steps). These are LLM/hand-authored worlds — the forward direction of the
+// steps). These are LLM/hand-authored worlds - the forward direction of the
 // pipeline, where the decompiled corpus in ../llmworld/examples/ is the
 // reverse. Each compiled world is also written as <NAME>.ZZT into the engine
 // directory (gitignored) so the server's world picker can host it.

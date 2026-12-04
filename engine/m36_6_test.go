@@ -1,6 +1,6 @@
 package zztgo
 
-// M36.6 — one encoding policy at the protocol boundary.
+// M36.6 - one encoding policy at the protocol boundary.
 //
 // cp437.go names three kinds of text, and every string a protocol message
 // carries must be one of them:
@@ -303,8 +303,8 @@ func TestM366DebugCommandTextIsFolded(t *testing.T) {
 	}
 }
 
-// The seam itself: whichever way a player is named — a guest's join name or an
-// account's display name — the roster every client is sent carries the folded
+// The seam itself: whichever way a player is named - a guest's join name or an
+// account's display name - the roster every client is sent carries the folded
 // form, so a high byte cannot reach the CP437 canvas through a name.
 func TestM366RosterCarriesFoldedNames(t *testing.T) {
 	rm := NewRoomManager(townWorld(t))

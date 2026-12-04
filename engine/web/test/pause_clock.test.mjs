@@ -1,9 +1,9 @@
-// M16.14d — pauseClock must not lose the race it used to lose.
+// M16.14d - pauseClock must not lose the race it used to lose.
 //
 // The golden library freezes the page clock by reading it and then pausing it
 // one millisecond later (lib/canvas.mjs, pauseClock). Those are two round trips,
-// and Playwright's fake clock keeps advancing in between — it re-syncs itself to
-// real time on a timer of at most 100ms — so a slow round trip carries the clock
+// and Playwright's fake clock keeps advancing in between - it re-syncs itself to
+// real time on a timer of at most 100ms - so a slow round trip carries the clock
 // past the requested instant and pauseAt throws "Cannot fast-forward to the
 // past". That is not hypothetical: it took down whichever browser suite was
 // unlucky whenever the machine was loaded (NOTES.md 2026-07-31).
@@ -11,8 +11,8 @@
 // A suite that happens to pass proves nothing about a race, so this test FORCES
 // the losing case: page.evaluate is wrapped so every read is followed by a real
 // delay long enough for the clock's re-sync to fire. Under that harness the old
-// one-shot implementation is required to fail — otherwise the test would be
-// proving nothing — and the real pauseClock is required to survive.
+// one-shot implementation is required to fail - otherwise the test would be
+// proving nothing - and the real pauseClock is required to survive.
 
 import assert from "node:assert/strict";
 import { chromium } from "playwright";

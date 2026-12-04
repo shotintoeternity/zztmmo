@@ -1,24 +1,24 @@
-// M16.14 — the collaborative editor, in three real browsers.
+// M16.14 - the collaborative editor, in three real browsers.
 //
 // Driven by engine/m16_14_test.go (TestM1614CollaborativeEditorInBrowsers),
 // which hosts COLLAB (fixtures/editor.zwd) on the production server objects with
 // an AuthService wired to a hermetic identity provider on the control listener.
 //
-// THE CAST. Ada and Bob sign in for real — the browser presses G on the title
+// THE CAST. Ada and Bob sign in for real - the browser presses G on the title
 // screen and rides the whole OAuth redirect through the fake Google, which
 // checks its own PKCE challenge before it issues a code. The guest never signs
 // in. All three open the SAME editor session on the same world.
 //
 // THREE AUTHORITIES, and every claim names which one it rests on:
-//   * each browser's decoded canvas  — screens, dialogs, collaborator cursors;
-//   * /control/editor/session        — members, read-only flags, held leases;
-//   * /control/editor/board + world  — the tiles and the serialized .ZZT, which
+//   * each browser's decoded canvas - screens, dialogs, collaborator cursors;
+//   * /control/editor/session - members, read-only flags, held leases;
+//   * /control/editor/board + world - the tiles and the serialized .ZZT, which
 //     engine/m16_14_test.go re-reads with an independent vanilla-format parser.
 //
 // WHAT IT FOUND, AND WHAT M16.14a DID ABOUT IT. Three divergences, recorded
 // rather than worked around, and filed as a gap task that has since closed them.
 // The acts that pinned each one in its broken form now require the fix:
-//   (a) board- and world-scoped changes reach every member they concern — the
+//   (a) board- and world-scoped changes reach every member they concern - the
 //       frame to those watching that board, the switcher's board list to all;
 //   (b) an invited collaborator edits without re-entering the editor;
 //   (c) a stat lease is given back however the shared engine has moved.
@@ -75,7 +75,7 @@ const ECHO_CELL = { x: 45, y: 12 };
 const OBJECT_CELL = { x: 10, y: 5 };
 const LION_CELL = { x: 14, y: 5 };
 // Somewhere with nothing on it, for parking a cursor where the blink probe is
-// unambiguous — one square per browser, so two cursors never share a cell and
+// unambiguous - one square per browser, so two cursors never share a cell and
 // no browser's own white cross can hide a tile another one is being asked about.
 const PARKS = { Ada: { x: 51, y: 22 }, Bob: { x: 54, y: 22 }, Guest: { x: 57, y: 22 } };
 
@@ -84,7 +84,7 @@ const EDITOR_CURSOR_COLOR = 0x0f;
 const E_EMPTY = 0;
 // The brush every author in this run draws with. The default pattern is Solid,
 // a full block: on a flat background that decodes as a uniform cell, which the
-// canvas decoder cannot tell from empty floor (NOTES.md M16.9) — so a wall drawn
+// canvas decoder cannot tell from empty floor (NOTES.md M16.9) - so a wall drawn
 // with it could only ever be checked in the session, never on a collaborator's
 // screen. One press of P moves the brush to the Normal wall, whose 0xB2 glyph is
 // textured and therefore decodes as itself.
@@ -307,7 +307,7 @@ async function leaveEditor(ed) {
   await screen(ed, (c) => hasText(c, "E  Board editor"), "the title screen after leaving the editor");
 }
 
-/** Reload and walk all the way back into the editor — the returning-author path. */
+/** Reload and walk all the way back into the editor - the returning-author path. */
 async function returnToEditor(ed) {
   await load(ed);
   await reachTitle(ed, ed.label);
@@ -341,7 +341,7 @@ async function moveTo(ed, x, y, { rapid = false } = {}) {
  * cursors gone, a cursor assertion wants them drawn.
  *
  * The probe is the cell under this browser's OWN cursor, which every caller
- * parks on empty floor first — a tile that genuinely drew a white 0xC5 would
+ * parks on empty floor first - a tile that genuinely drew a white 0xC5 would
  * read as "shown" whatever the phase.
  */
 async function setCursorPhase(ed, shown) {
@@ -436,7 +436,7 @@ async function replaceEntry(ed, text) {
 /**
  * Escape out of an open window, and wait until the text that identified it is
  * gone. The editor's own Escape LEAVES the editor, so every caller has to be
- * sure a window really is open first — which is what `gone` is checked against.
+ * sure a window really is open first - which is what `gone` is checked against.
  */
 async function closeWindow(ed, open, describe) {
   const isOpen = typeof open === "function" ? open : (cells) => hasText(cells, open);
@@ -482,7 +482,7 @@ function boardRegion(cells) {
  *
  * Cursors are taken off the screen first. The local cursor is white and a
  * collaborator's is their own colour, so two browsers CANNOT agree on a cell a
- * cursor is sitting on — that difference is the overlay working, not the world
+ * cursor is sitting on - that difference is the overlay working, not the world
  * diverging.
  */
 async function checkpoint(label, editors) {
@@ -540,7 +540,7 @@ let failed = false;
 
 try {
   // =========================================================================
-  // Act 0 — three browsers, two real sign-ins
+  // Act 0 - three browsers, two real sign-ins
   // =========================================================================
   const ada = await openBrowser("Ada");
   const bob = await openBrowser("Bob");
@@ -559,7 +559,7 @@ try {
   await signIn(bob, "bob", "Bob Bones");
 
   // =========================================================================
-  // Act 1 — the owner publishes, and ownership lands on disk
+  // Act 1 - the owner publishes, and ownership lands on disk
   // =========================================================================
   await enterEditor(ada);
   {
@@ -594,7 +594,7 @@ try {
   }
 
   // =========================================================================
-  // Act 2 — everyone else arrives read-only, and stays that way
+  // Act 2 - everyone else arrives read-only, and stays that way
   // =========================================================================
   await enterEditor(bob);
   await enterEditor(guest);
@@ -634,7 +634,7 @@ try {
   await closeWindow(guest, "Download .ZZT", "the guest's world menu");
 
   // =========================================================================
-  // Act 3 — the invite, and the divergence it leaves behind
+  // Act 3 - the invite, and the divergence it leaves behind
   // =========================================================================
   await press(ada, "KeyS");
   await screen(ada, (c) => hasText(c, "World:"), "the world menu");
@@ -659,7 +659,7 @@ try {
 
   // M16.14a (b), closed: the invite sends the invitee a snapshot addressed to
   // them, which is the only thing their client's editorReadOnly is ever set
-  // from. So Bob draws NOW — no re-entry, no "Read-only" window — and the tile
+  // from. So Bob draws NOW - no re-entry, no "Read-only" window - and the tile
   // is read back out of the session rather than off his own canvas.
   await moveTo(bob, INVITE_CELL.x, INVITE_CELL.y);
   await press(bob, "Space");
@@ -677,7 +677,7 @@ try {
   note("the invited collaborator edited straight away, without leaving the editor and coming back");
 
   // =========================================================================
-  // Act 4 — live diffs and live cursors
+  // Act 4 - live diffs and live cursors
   // =========================================================================
   // Bob draws with the same brush in his own colour, so which of two writers won
   // a cell is a fact about the tile rather than a guess.
@@ -738,7 +738,7 @@ try {
   await checkpoint("live edits", [ada, bob, guest]);
 
   // =========================================================================
-  // Act 4b — the local echo, caught in the act
+  // Act 4b - the local echo, caught in the act
   // =========================================================================
   // Text entry paints its own cell before the server has seen the keystroke
   // (editor_input.ts optimisticEditorTextCell, applied in handleEditorTextKey).
@@ -786,7 +786,7 @@ try {
   await screen(bob, (c) => modeText(c) !== "Text entry ", "Bob leaving text-entry mode");
 
   // =========================================================================
-  // Act 5 — a reply that lands after the cursor moved on
+  // Act 5 - a reply that lands after the cursor moved on
   // =========================================================================
   // Every cursor step sends an editorInspect and every reply carries the tile it
   // was asked about. Crossing the fixture's furniture at full speed puts several
@@ -808,7 +808,7 @@ try {
   note(`eighteen cursor steps with no waiting between them still ended on ${JSON.stringify(rapidElement)}`);
 
   // =========================================================================
-  // Act 6 — per-board and per-stat leases
+  // Act 6 - per-board and per-stat leases
   // =========================================================================
   await press(ada, "KeyI");
   await screen(ada, (c) => hasText(c, "Board Information"), "Ada's Board Information");
@@ -863,7 +863,7 @@ try {
     "Bob's stat lease to be released");
 
   // =========================================================================
-  // Act 7 — a stat lease given back after a collaborator moved the engine
+  // Act 7 - a stat lease given back after a collaborator moved the engine
   //         (M16.14a (c), closed)
   // =========================================================================
   // Ada is still holding the object's stat lease. A lease key used to be
@@ -907,7 +907,7 @@ try {
   note("the released stat lease was taken by the next member to ask for it");
 
   // =========================================================================
-  // Act 7b — two collaborators on two boards
+  // Act 7b - two collaborators on two boards
   // =========================================================================
   for (const ed of [guest, bob]) {
     await press(ed, "KeyB");
@@ -983,7 +983,7 @@ try {
     "everyone back on the draft board");
 
   // =========================================================================
-  // Act 8 — two writers, one cell
+  // Act 8 - two writers, one cell
   // =========================================================================
   // Ordered first, so "last write wins" is a fact and not a race: Ada's edit is
   // waited for, then Bob's lands on top of it.
@@ -996,7 +996,7 @@ try {
   note("an ordered pair of edits on one cell leaves the later writer's tile");
 
   // Then genuinely simultaneous: both keystrokes go out with nothing awaited
-  // between them. Which one wins is the server's business — that both browsers
+  // between them. Which one wins is the server's business - that both browsers
   // and the session end up on the same answer is the invariant.
   //
   // This used to be racy under load (M16.14b): the session serialized the two
@@ -1026,10 +1026,10 @@ try {
   await checkpoint("after the race", [ada, bob, guest]);
 
   // =========================================================================
-  // Act 9 — an abrupt disconnect
+  // Act 9 - an abrupt disconnect
   // =========================================================================
   // Ada takes a stat lease and opens the stat dialog, then her browser dies
-  // without ever sending editorExit — the crash, the closed laptop, the lost
+  // without ever sending editorExit - the crash, the closed laptop, the lost
   // network. The session has to notice.
   await moveTo(ada, OBJECT_CELL.x, OBJECT_CELL.y);
   await press(ada, "Enter");
@@ -1066,12 +1066,12 @@ try {
   note("an abrupt disconnect released the lease and the presence entry, with no editorExit sent");
 
   // =========================================================================
-  // Act 10 — board- and world-scoped changes, on every screen (M16.14a (a))
+  // Act 10 - board- and world-scoped changes, on every screen (M16.14a (a))
   // =========================================================================
   // Every per-cell edit above reached the other screens; nothing board-shaped
   // used to, because serveEditorBoard and the editorProperty case replied to the
   // acting client alone. They now fan out: the frame to the members watching
-  // that board, and the world-scoped half — the switcher's board list — to
+  // that board, and the world-scoped half - the switcher's board list - to
   // everybody.
   await press(bob, "KeyI");
   await screen(bob, (c) => hasText(c, "Board Information"), "Bob's Board Information");
@@ -1140,7 +1140,7 @@ try {
   }
 
   // =========================================================================
-  // Act 11 — test play, together, on a copy
+  // Act 11 - test play, together, on a copy
   // =========================================================================
   const beforeTestPlay = await editorWorldBytes();
   files.beforeTestPlay = "before-test-play.ZZT";
@@ -1167,7 +1167,7 @@ try {
     note(`both browsers joined one test-play instance (${testWorld.name}); the editing world has no players`);
   }
 
-  // Let the copy run. The fixture is full of creatures, so its board moves —
+  // Let the copy run. The fixture is full of creatures, so its board moves -
   // and none of it may reach the world still open in the editor.
   await idle(10);
   await waitForQuiet(bob.page, 3000);
@@ -1180,7 +1180,7 @@ try {
   await checkpoint("back from test play", [bob, guest]);
 
   // =========================================================================
-  // Act 12 — publishing over a world somebody is playing
+  // Act 12 - publishing over a world somebody is playing
   // =========================================================================
   await leaveEditor(guest);
   await press(guest, "KeyP");
@@ -1224,7 +1224,7 @@ try {
     if (ed.closed) continue;
     assert.deepEqual(ed.pageErrors, [], `${ed.label}: the page must raise no uncaught errors`);
     // Chromium logs a console error when a socket the page is closing is closed
-    // by the server at the same moment — which is exactly what leaving the
+    // by the server at the same moment - which is exactly what leaving the
     // editor and starting test play both do. It is the orderly shutdown.
     const unexpected = ed.consoleErrors.filter(
       (text) => !/WebSocket connection to .* failed: Close received after close/.test(text),

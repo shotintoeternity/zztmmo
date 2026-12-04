@@ -1,4 +1,4 @@
-// M22.2 — /watch/<world> is a shareable read-only link, in a real browser.
+// M22.2 - /watch/<world> is a shareable read-only link, in a real browser.
 
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
@@ -115,7 +115,7 @@ async function closeAll(clients) {
 const clients = [];
 
 try {
-  // ACT 1 — an idle hosted world is watchable and not counted as occupied.
+  // ACT 1 - an idle hosted world is watchable and not counted as occupied.
   assert.equal(await playersIn(EMPTY_WORLD), 0, `${EMPTY_WORLD} should start empty`);
   const idleWatcher = await openClient("IdleWatcher", `/watch/${EMPTY_WORLD}`);
   clients.push(idleWatcher);
@@ -125,7 +125,7 @@ try {
   assert.equal(new URL(idleWatcher.page.url()).pathname, `/watch/${EMPTY_WORLD}`, "an idle watch link must stay shareable");
   console.log(`  - /watch/${EMPTY_WORLD}: idle board rendered, picker occupancy stayed 0`);
 
-  // ACT 2 — a player in TOWN occupies the picker once, and a watcher does not
+  // ACT 2 - a player in TOWN occupies the picker once, and a watcher does not
   // add a second occupant.
   const player = await openClient("Ada", `/play/${WORLD}`);
   clients.push(player);
@@ -149,7 +149,7 @@ try {
   assert.equal(await playersIn(WORLD), 1, "a watcher must not change the picker occupancy");
   assert.equal(new URL(watcher.page.url()).pathname, `/watch/${WORLD}`, "the live watch link must stay in the address bar");
 
-  // ACT 3 — the watcher is attached to the live room and sees the player move.
+  // ACT 3 - the watcher is attached to the live room and sees the player move.
   const beforePlayers = latestPlayerPositions(watcher);
   let afterPlayers = "";
   for (const key of ["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp"]) {

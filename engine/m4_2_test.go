@@ -11,12 +11,12 @@ import (
 	"nhooyr.io/websocket/wsjson"
 )
 
-// M4.2 — full keyboard/control parity.
+// M4.2 - full keyboard/control parity.
 //
 // These are PROTOCOL-level tests: every one drives the engine through an
 // InputMessage, the exact struct the browser puts on the wire, converted by
 // inputMessageToPlayerInput. A test that called ElementPlayerTick directly
-// would pass even if the wire format dropped the key on the floor — which is
+// would pass even if the wire format dropped the key on the floor - which is
 // precisely the bug class M4.2 exists to close ('S', 'P', 'B' and 'T' were all
 // implemented in the engine and unreachable from a browser).
 //
@@ -40,8 +40,8 @@ func stepMsg(e *Engine, statId int16, msg InputMessage) []Event {
 
 // findBullet locates the bullet fired by statId. A bullet is a stat appended to
 // the end of the list, so it takes its OWN tick within the same cycle that
-// created it and has already left the muzzle square by the time step() returns
-// — do not look for it adjacent to the player. P1 carries the owner (M2.4).
+// created it and has already left the muzzle square by the time step() returns -
+// do not look for it adjacent to the player. P1 carries the owner (M2.4).
 func findBullet(e *Engine, ownerStatId int16) (TStat, bool) {
 	for i := int16(0); i <= e.Board.StatCount; i++ {
 		stat := e.Board.Stats[i]
@@ -342,8 +342,8 @@ func TestM42CommandKeysAreCaseInsensitive(t *testing.T) {
 
 // WASD movement (a M3.5 client invention) made 'S' mean both "move down" and
 // "save game" in a single InputKeyPressed byte. The client now sends the
-// original's movement vocabulary only — arrows and numpad 8/4/6/2, both of
-// which arrive as a keymask — so a bare 'S' byte is unambiguously a save.
+// original's movement vocabulary only - arrows and numpad 8/4/6/2, both of
+// which arrive as a keymask - so a bare 'S' byte is unambiguously a save.
 // This test is the engine-side half of that contract.
 func TestM42BareSKeyIsSaveNotMovement(t *testing.T) {
 	e, p1, _ := twoPlayerBoard(t)

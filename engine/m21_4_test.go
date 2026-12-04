@@ -1,19 +1,19 @@
 package zztgo
 
-// M21.4 — a returning player is told who they have blocked.
+// M21.4 - a returning player is told who they have blocked.
 //
 // M21.1 made blocks durable for a signed-in player and enforced them from the
 // moment they join, but the client only ever learned of a block by MAKING one:
 // its mirror started empty on every connection, so the Players window showed a
-// block made last week as unmarked. Nothing was broken — blocking twice is
-// idempotent, and the enforcement was server-side either way — but the window
+// block made last week as unmarked. Nothing was broken - blocking twice is
+// idempotent, and the enforcement was server-side either way - but the window
 // misreported state the server knew.
 //
 // The three things these tests exist to stop:
 //   1. the first frame arriving with nothing to say about blocks the server is
 //      already enforcing (the feature)
 //   2. the answer being computed from the RAW stored list, which is a set of
-//      account ids the recipient has no other way to see — a block is silent,
+//      account ids the recipient has no other way to see - a block is silent,
 //      and another player's account is not theirs to learn
 //   3. the answer being computed before the returning player's stored blocks are
 //      loaded, which is right only for a player who has never blocked anybody
@@ -72,7 +72,7 @@ func m214HasID(ids []PlayerID, want PlayerID) bool {
 }
 
 // TestM214ReturningPlayerSeesTheirBlocksOnTheFirstFrame is the DoD, all three
-// clauses, in one run — because the claim is a CONTRAST between three joiners
+// clauses, in one run - because the claim is a CONTRAST between three joiners
 // arriving at the same room: the returning account is told, the account it never
 // blocked is not named, and the guest is told nothing at all.
 //
@@ -169,7 +169,7 @@ func TestM214ReturningPlayerSeesTheirBlocksOnTheFirstFrame(t *testing.T) {
 	}
 
 	// Clause 3: a guest is unaffected. Nothing was seeded for them, so there is
-	// nothing to report — and reporting somebody would mean the answer had come
+	// nothing to report - and reporting somebody would mean the answer had come
 	// from a bucket shared between connections.
 	guest, guestSnap, guestFrame := m214JoinRaw(t, ctx, wsURL2,
 		JoinMessage{Type: MessageTypeJoin, Name: "Gus", Board: 1}, nil)
@@ -187,7 +187,7 @@ func TestM214ReturningPlayerSeesTheirBlocksOnTheFirstFrame(t *testing.T) {
 // the roster is not smuggled into the answer, and a block made THIS session (on
 // a guest, so it can never be durable) is reported just the same on a later
 // frame. Both players are guests here, which is the case that has no stored
-// document at all — the answer must come from the live set, not from the store.
+// document at all - the answer must come from the live set, not from the store.
 func TestM214BlockedRosterIsScopedToWhoIsVisible(t *testing.T) {
 	server := NewWebSocketServer(testEmptyWorld(t), 1)
 	server.ChatDB = NewMemChatDatabase()

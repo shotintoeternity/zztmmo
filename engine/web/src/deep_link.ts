@@ -1,8 +1,8 @@
-// deep_link.ts — the /play/<world>, /watch/<world> and /replay/<id> deep links.
+// deep_link.ts - the /play/<world>, /watch/<world> and /replay/<id> deep links.
 //
 // A URL a player can send someone else, which lands them on that world's title
-// screen. Everything here is pure — a function of a path string and the world
-// list — and free of the DOM, in the resume.ts / preferences.ts shape: main.ts
+// screen. Everything here is pure - a function of a path string and the world
+// list - and free of the DOM, in the resume.ts / preferences.ts shape: main.ts
 // owns when the location is read, when history is rewritten, and what is drawn.
 //
 // The server needs no route: spaFileServer (cmd/zzt-server/main.go) already
@@ -11,7 +11,7 @@
 //
 // The resolution rule is the load-bearing part. A deep link must name a world
 // the way the JOIN path names it, not by string: M18.13 made /api/worlds emit
-// SanitizeSaveName(base) — the identity LoadPristineWorld will open — one entry
+// SanitizeSaveName(base) - the identity LoadPristineWorld will open - one entry
 // per world. So a link is resolved against that list rather than handed to the
 // server as typed, which is what makes /play/town and /play/TOWN one world and
 // what refuses an unjoinable name BEFORE a socket rather than after.
@@ -25,7 +25,7 @@ export const REPLAY_LINK_PREFIX = "/replay/";
 /** The reserved ambient channel route (M28.1). */
 export const WATCH_LIVE_PATH = "/watch/live";
 /** The daily challenge route (M32.1). /challenge is today's; /challenge/<id> is
- * a named one. Both are the same client — a challenge is played in the ZZT
+ * a named one. Both are the same client - a challenge is played in the ZZT
  * shell, not on a page about it. */
 export const CHALLENGE_LINK_PREFIX = "/challenge";
 
@@ -38,8 +38,8 @@ export type DeepLinkCandidate = { world: string };
  *
  * A trailing slash is tolerated (/play/TOWN/ is the same link a browser or a
  * chat client may have tidied), and percent-escapes are decoded so a link
- * pasted out of the address bar round-trips. Anything left over — a deeper path,
- * a name no world answers to — is returned as-is and refused by resolution: a
+ * pasted out of the address bar round-trips. Anything left over - a deeper path,
+ * a name no world answers to - is returned as-is and refused by resolution: a
  * name we cannot resolve must reach the player as a refusal, never as a silent
  * fall-through to the default world.
  */
@@ -131,7 +131,7 @@ export function replayLinkPath(id: string): string {
  * The match is case-insensitive because the list is already canonical: M18.13's
  * entries are SanitizeSaveName output, so `town` and `TOWN` are the same single
  * entry and the caller must not have to know which case the link was written
- * in. The value returned is always the LISTED name, never the requested one —
+ * in. The value returned is always the LISTED name, never the requested one -
  * enterWorld then selects exactly what the picker would have selected.
  */
 export function resolveDeepLinkWorld(requested: string, entries: DeepLinkCandidate[]): string {
@@ -156,8 +156,8 @@ const REFUSAL_NAME_WIDTH = 20;
 
 /**
  * deepLinkRefusalLines is what a visitor sees when their link names no world we
- * host. It says which name failed — a bare "not found" leaves them unable to
- * tell a typo from a world that has gone — and it is followed by the picker, so
+ * host. It says which name failed - a bare "not found" leaves them unable to
+ * tell a typo from a world that has gone - and it is followed by the picker, so
  * the outcome of a dead link is a usable client rather than a blank screen.
  */
 export function deepLinkRefusalLines(requested: string, reason = ""): string[] {

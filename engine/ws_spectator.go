@@ -16,11 +16,11 @@ type spectator struct {
 	// the board is idle. A watcher gets a fresh whole-screen snapshot whenever
 	// this changes: a room is created when its first player arrives and destroyed
 	// (frozen back into the world) when its last one leaves, so an incremental
-	// diff stream cannot survive that boundary — and the joining player's own
+	// diff stream cannot survive that boundary - and the joining player's own
 	// snapshot may have drained the cells that would have carried it.
 	engine *Engine
 	// sentWatchers is the count this connection was last told. It is what lets an
-	// idle board — which produces no diffs at all, because nothing is running —
+	// idle board - which produces no diffs at all, because nothing is running -
 	// still learn that someone else started or stopped watching it.
 	sentWatchers int
 }
@@ -51,9 +51,9 @@ type spectatorDelivery struct {
 // Three cases, and the middle one is the reason this is not just "hand them the
 // board diff":
 //
-//   - the room this watcher is on has appeared, or been replaced by a new engine
-//     — the first player arriving on a board builds it, the last one leaving
-//     freezes and destroys it — so the incremental stream has no past to build
+//   - the room this watcher is on has appeared, or been replaced by a new engine -
+//     the first player arriving on a board builds it, the last one leaving
+//     freezes and destroys it - so the incremental stream has no past to build
 //     on and a whole screen is sent instead;
 //   - the room is live and unchanged: the same board diff the players on it get,
 //     minus their HUD and their events;
@@ -76,7 +76,7 @@ func (inst *WorldInstance) spectatorMessagesLocked(boardDiffs map[int16]DiffMess
 			if engine == nil {
 				// The room just froze. The last frame it sent is what that board
 				// looks like now, so leaving it on screen is the truth, not a
-				// stale picture — and re-rendering the frozen bytes would be the
+				// stale picture - and re-rendering the frozen bytes would be the
 				// same cells at the cost of an engine.
 				continue
 			}
@@ -136,7 +136,7 @@ func (s *WebSocketServer) resolveWatchBoard(inst *WorldInstance, board int16) in
 //
 // Nothing here reaches RoomManager except to READ a board frame. No PlayerID is
 // minted, no stat is spawned, no resume token exists, and the connection is
-// registered in inst.Spectators rather than inst.Clients — which is what keeps a
+// registered in inst.Spectators rather than inst.Clients - which is what keeps a
 // watcher out of the roster, out of the picker's occupancy, out of the chat
 // fan-out and out of autosave, by construction rather than by remembering to
 // exclude them at each of those places.

@@ -1,7 +1,7 @@
 // M16.10's observable AudioContext.
 //
-// sound.ts reaches Web Audio through exactly one door — `window.AudioContext ||
-// window.webkitAudioContext` in ensureAudio — so replacing that constructor
+// sound.ts reaches Web Audio through exactly one door - `window.AudioContext ||
+// window.webkitAudioContext` in ensureAudio - so replacing that constructor
 // before the page loads leaves the REAL ZztSound in place: its scheduler, its
 // priority arbitration, its note table, and its gate ramps all run unmodified,
 // and every automation call they make is recorded instead of heard.
@@ -80,7 +80,7 @@ export function tones(log, since = 0) {
 /**
  * How many melodies were ACCEPTED. resetScheduleNow cancels the gain automation
  * whenever ZztSound takes a new buffer, and queue() returns before that when
- * priority arbitration rejects one — so this counts admissions, not arrivals.
+ * priority arbitration rejects one - so this counts admissions, not arrivals.
  */
 export function melodyAdmissions(log, since = 0) {
   return log.events.slice(since).filter((e) => e.name === "gain" && e.op === "cancel").length;
@@ -92,7 +92,7 @@ export function melodyAdmissions(log, since = 0) {
 // of the two it means.
 export const WALK_CLICK_HZ = 110;
 
-/** Tones with the walk click filtered out — the notes of an actual melody. */
+/** Tones with the walk click filtered out - the notes of an actual melody. */
 export function melodyTones(log, since = 0) {
   return tones(log, since).filter((hz) => hz !== WALK_CLICK_HZ);
 }

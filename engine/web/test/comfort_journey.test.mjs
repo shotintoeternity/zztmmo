@@ -1,4 +1,4 @@
-// M31.1 — comfort preferences in a real Chromium client.
+// M31.1 - comfort preferences in a real Chromium client.
 //
 // This runs through the production title/account path as a guest: settings are
 // stored only in localStorage, remapped keys still send the old wire protocol,

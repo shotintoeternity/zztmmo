@@ -8,7 +8,7 @@
 // One deliberate difference from the original: ZZT stashes the screen cells
 // under the window and blits them back on close. We can't, because the
 // simulation no longer freezes while a window is open (the M1.3 de-modal
-// deviation) — the board keeps moving underneath. So the caller renders this
+// deviation) - the board keeps moving underneath. So the caller renders this
 // window as an overlay on top of the live board each frame instead.
 
 import type { WriteText } from "./sidebar";
@@ -71,7 +71,7 @@ function drawTitle(write: WriteText, color: number, title: string) {
   write(TEXT_WINDOW_X + Math.trunc((TEXT_WINDOW_WIDTH - title.length) / 2), TEXT_WINDOW_Y + 1, color, title);
 }
 
-// drawFrame is TextWindowDrawOpen's settled state — the same writes, with the
+// drawFrame is TextWindowDrawOpen's settled state - the same writes, with the
 // open animation's Delay(25) dropped.
 //
 // Exported as renderTextWindowFrame for the one window that lays out its own
@@ -94,7 +94,7 @@ function drawFrame(write: WriteText, title: string) {
 }
 
 // drawLine is TextWindowDrawLine. withoutFormatting draws the raw source (col
-// X+4, color 0x1e) instead of interpreting !/:/$ — the state TextWindowEdit uses.
+// X+4, color 0x1e) instead of interpreting !/:/$ - the state TextWindowEdit uses.
 function drawLine(write: WriteText, state: TextWindowState, lpos: number, withoutFormatting = false) {
   const lineCount = state.lines.length;
   const lineY = TEXT_WINDOW_Y + lpos - state.linePos + Math.floor(TEXT_WINDOW_HEIGHT / 2) + 1;

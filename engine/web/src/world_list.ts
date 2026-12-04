@@ -1,4 +1,4 @@
-// world_list.ts — the title screen's world list as the server sends it.
+// world_list.ts - the title screen's world list as the server sends it.
 
 import type { WorldSearchEntry, WorldShelf } from "./modal";
 
@@ -20,7 +20,7 @@ export function normalizeWorldEntries(entries: (WorldSearchEntry | string)[]): W
         source: "local",
         // M18.9: the server's grouping. Left undefined by an older server or
         // by the bare-string list below, and the picker treats "not local" as
-        // showable, so an unknown kind fails open — a world is never hidden
+        // showable, so an unknown kind fails open - a world is never hidden
         // because the server did not say what it was.
         kind: entry.kind,
       };

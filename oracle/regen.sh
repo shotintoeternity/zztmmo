@@ -1,15 +1,15 @@
 #!/bin/sh
-# oracle/regen.sh — regenerate the committed oracle captures (M16.2, M16.3).
+# oracle/regen.sh - regenerate the committed oracle captures (M16.2, M16.3).
 #
 # EXPLICIT MAINTAINER COMMAND (make oracle-regen). Tests never run the oracle;
 # they compare the engine against the captures this script commits. Every input
 # is pinned: the Zeta emulator revision (oracle/build.sh), the vanilla ZZT.EXE
 # bytes (oracle/fetch_zzt.sh), the world files, and the scenario scripts. The
-# captures come from the real ZZT.EXE under emulation — never from zztmmo.
+# captures come from the real ZZT.EXE under emulation - never from zztmmo.
 #
 # Each fixtures/oracle/*.scn is replayed against the world named by its
 # `world NAME` directive (the committed NAME.ZZT bytes, authored as NAME.zwd
-# and compiled once — see engine/oracle_worlds_test.go).
+# and compiled once - see engine/oracle_worlds_test.go).
 #
 # Expected stderr noise from ZZT under emulation: "creat: file not found: LPT1"
 # (printer port) and "open: file not found: <WORLD>.HI" (no high-score file).

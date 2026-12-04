@@ -1,6 +1,6 @@
 package zztgo
 
-// M36.19 — session recordings are never truncated, and replays are bounded.
+// M36.19 - session recordings are never truncated, and replays are bounded.
 //
 // (a) A recording was named <instance>-<boot stamp>.jsonl and opened with
 // os.Create, so the second instance of a world in one process (after an

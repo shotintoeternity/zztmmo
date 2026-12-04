@@ -81,7 +81,7 @@ func decompileZWD(world *TWorld) string {
 func decompileBoard(b *strings.Builder, e *Engine, boardID int16, boardNames []string) {
 	board := &e.Board
 
-	// The player tile in the grid is always at Stats[0].X/Y — the compiler
+	// The player tile in the grid is always at Stats[0].X/Y - the compiler
 	// requires the "start player at" coordinate to match the Player legend
 	// symbol's position in the grid. We use Stats[0] as the canonical player
 	// position. Board.Info.StartPlayerX/Y is a respawn point that may differ
@@ -206,14 +206,14 @@ func decompileBoard(b *strings.Builder, e *Engine, boardID int16, boardNames []s
 	// Every legend key must be a printable ASCII byte (0x21..0x7E) so that
 	// it survives as a single byte in the grid without breaking line
 	// structure.  The strategy:
-	//   Phase 1 — try a preferred char for each element type (first come)
-	//   Phase 2 — try EditorShortcut
-	//   Phase 3 — allocate from the printable pool
+	//   Phase 1 - try a preferred char for each element type (first come)
+	//   Phase 2 - try EditorShortcut
+	//   Phase 3 - allocate from the printable pool
 
 	usedChars := make(map[byte]bool)
 	charForKey := make(map[compoundKey]byte)
 
-	// Preferred chars per element — hand-picked to match ZWD examples and
+	// Preferred chars per element - hand-picked to match ZWD examples and
 	// maximise readability.
 	preferredChars := map[byte]byte{
 		E_EMPTY:             '.',
@@ -298,7 +298,7 @@ func decompileBoard(b *strings.Builder, e *Engine, boardID int16, boardNames []s
 		}
 	}
 
-	// Phase 3: fallback pool — printable ASCII chars not yet used.
+	// Phase 3: fallback pool - printable ASCII chars not yet used.
 	pool := buildFallbackPool()
 	poolIdx := 0
 	for _, ck := range legendOrder {
@@ -314,7 +314,7 @@ func decompileBoard(b *strings.Builder, e *Engine, boardID int16, boardNames []s
 			usedChars[ch] = true
 			poolIdx++
 		} else {
-			// Exhausted printable ASCII — this should be extremely rare
+			// Exhausted printable ASCII - this should be extremely rare
 			// (94 distinct printable chars, typical boards use far fewer
 			// unique tiles).  Fall back to high bytes (0x80..0xFE).
 			for v := byte(0x80); v < 0xFF; v++ {
@@ -645,7 +645,7 @@ var textElementNames = [7]string{
 
 // zwdElementName returns the ZWD-format name for an element index.
 func zwdElementName(elem byte) string {
-	// Text elements have no Name in ElementDefs — use canonical ZWD names.
+	// Text elements have no Name in ElementDefs - use canonical ZWD names.
 	if elem >= E_TEXT_MIN && elem <= E_TEXT_WHITE {
 		return textElementNames[elem-E_TEXT_MIN]
 	}

@@ -1,4 +1,4 @@
-// M16.10 — sound, in a real browser, through the real client.
+// M16.10 - sound, in a real browser, through the real client.
 //
 // Driven by engine/m16_10_test.go (TestM1610BrowserAudioParity).
 //
@@ -8,7 +8,7 @@
 // gave it, that a gesture unlocked the context before the first note (M17.3's
 // bug), or that the sidebar's 'B' toggle actually silences it. Here the world
 // makes the sounds, the built client receives them over its own WebSocket, and
-// the only thing replaced is the AudioContext constructor — so every assertion
+// the only thing replaced is the AudioContext constructor - so every assertion
 // below is about automation the REAL ZztSound scheduled.
 //
 // Note bytes and their priorities, for the record:
@@ -53,7 +53,7 @@ const KEY_B = "B".charCodeAt(0);
 // its presence or absence is how a dropped melody is told from a played one.
 const GEM_FIRST_HZ = 512;
 
-// C major, one octave: c d e f g. The interval pattern is the assertion —
+// C major, one octave: c d e f g. The interval pattern is the assertion -
 // it holds whatever the base octave is, and it is what a mis-parse breaks.
 const SEMITONES_BETWEEN_CDEFG = [2, 2, 1, 2];
 const SEMITONE = Math.pow(2, 1 / 12);
@@ -99,7 +99,7 @@ try {
   await waitForQuiet(page);
 
   // =========================================================================
-  // 2. #play parses into notes — the whole way from OOP to the oscillator
+  // 2. #play parses into notes - the whole way from OOP to the oscillator
   // =========================================================================
   // Approach the band from the south along row 13, so nothing else on row 12 is
   // touched on the way: this test wants exactly one melody in flight.
@@ -161,7 +161,7 @@ try {
   // =========================================================================
   // Approach from the east so the energizer (priority 9) is touched BEFORE the
   // gem (priority 2). queue() then rejects the gem outright: no buffer swap, no
-  // reset, no note. Both halves are asserted — the admission count does not
+  // reset, no note. Both halves are asserted - the admission count does not
   // move, and the gem's opening C-4 never reaches the oscillator.
   await walk(page, "ArrowRight", 7);
   await walk(page, "ArrowUp", 1);
@@ -189,7 +189,7 @@ try {
       JSON.stringify(melodyTones(sinceGem)),
   );
 
-  // And the energizer melody is genuinely still going — otherwise the check
+  // And the energizer melody is genuinely still going - otherwise the check
   // above would pass for the boring reason that nothing was playing at all.
   assert.ok(
     melodyTones(sinceGem, beforeGem).length > 0,

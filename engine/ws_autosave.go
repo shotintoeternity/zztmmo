@@ -39,7 +39,7 @@ func (s *WebSocketServer) autosaveDir() string {
 // is written after the lock is released, so a running room never blocks on disk
 // I/O (mirroring SaveSnapshot's "a save never disturbs the game it is a save
 // of"). The snapshot carries no saver, so the vanilla one-player inventory
-// fields are zero — the server ignores them on join (M4.3a decision 1).
+// fields are zero - the server ignores them on join (M4.3a decision 1).
 func (s *WebSocketServer) Autosave() {
 	// An occupied room, or an empty one whose last players' play is not saved
 	// yet (M36.18): the reconnect grace and the window before the last leave
@@ -114,7 +114,7 @@ func (s *WebSocketServer) autosaveWhere(pick func(inst *WorldInstance) bool) {
 			continue
 		}
 		// Instance names are already sanitized on their hosting paths, but the
-		// name becomes a filename here — re-verify and skip-with-log rather than
+		// name becomes a filename here - re-verify and skip-with-log rather than
 		// guess at a safe one.
 		name, err := SanitizeSaveName(inst.Name)
 		if err != nil {
@@ -155,7 +155,7 @@ func (s *WebSocketServer) autosaveWhere(pick func(inst *WorldInstance) bool) {
 
 // RestoreAutosaves runs at boot, before serving: for every autosave whose name
 // matches a hostable world it restores that world as the instance's starting
-// state. An autosave beats the pristine .ZZT — that is what crash recovery means
+// state. An autosave beats the pristine .ZZT - that is what crash recovery means
 // (freshness policy in NOTES.md). A corrupt or truncated file is logged and
 // skipped, never a boot failure. -fresh skips this entirely (caller's choice).
 func (s *WebSocketServer) RestoreAutosaves() {
@@ -176,7 +176,7 @@ func (s *WebSocketServer) RestoreAutosaves() {
 		// GetOrCreateInstance returns the already-registered default instance for
 		// its own name, and creates any other from its autosave (falling back to
 		// the pristine world). A name with no hostable world is not ours to
-		// restore — skip it.
+		// restore - skip it.
 		inst, err := s.GetOrCreateInstance(name)
 		if err != nil {
 			log.Printf("zztgo: autosave %q has no hostable world, skipping: %v", name, err)
@@ -186,8 +186,8 @@ func (s *WebSocketServer) RestoreAutosaves() {
 			// Already restored (or logged as unrestorable) on creation.
 			continue
 		}
-		// The occupancy refusal in RestoreSnapshot is vacuous at boot — nobody has
-		// joined yet — but harmless to go through. A corrupt or truncated file may
+		// The occupancy refusal in RestoreSnapshot is vacuous at boot - nobody has
+		// joined yet - but harmless to go through. A corrupt or truncated file may
 		// error or even panic (a garbage board length reaches a make); recover so a
 		// bad autosave is skipped, never a boot failure.
 		inst.mu.Lock()

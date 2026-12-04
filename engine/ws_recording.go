@@ -118,7 +118,7 @@ func (s *WebSocketServer) createRecordingFileLocked(inst *WorldInstance) (*os.Fi
 
 // CloseRecorders flushes and closes every instance's session recorder. It runs
 // when Run's context is cancelled so a clean shutdown does not lose the buffered
-// tail of a recording. An abrupt kill can still lose buffered lines — acceptable
+// tail of a recording. An abrupt kill can still lose buffered lines - acceptable
 // for a debugging feature.
 func (s *WebSocketServer) CloseRecorders() {
 	s.mu.Lock()

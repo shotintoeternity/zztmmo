@@ -1,4 +1,4 @@
-// view3d_features.test.mjs — M35.2: the 3D view's vocabulary, end to end.
+// view3d_features.test.mjs - M35.2: the 3D view's vocabulary, end to end.
 //
 // Driven by engine/m35_2_test.go, which hosts fixtures/view3d.zwd on the
 // production server objects with the tick loop under this script's control.
@@ -103,7 +103,7 @@ async function frames(page, ms = 250) {
   await runClock(page, ms);
 }
 
-/** The server's view of our player — position, not pixels. */
+/** The server's view of our player - position, not pixels. */
 async function me() {
   const state = await serverState();
   assert.equal(state.players.length, 1, `expected exactly one player, saw ${JSON.stringify(state.players)}`);
@@ -130,7 +130,7 @@ async function cellAlpha(page, cx, cy) {
 }
 
 /**
- * A screenshot of the board region only — the window the world is drawn in.
+ * A screenshot of the board region only - the window the world is drawn in.
  *
  * Clipped to the board columns rather than the page, because the sidebar is
  * drawn by drawScreen either way and a full-page shot would call a sidebar
@@ -403,7 +403,7 @@ try {
   await boardShot(page, "05-back-at-eye-level");
 
   // =========================================================================
-  // 8. Ghosting — G leaves your body, and nothing is sent while you are out
+  // 8. Ghosting - G leaves your body, and nothing is sent while you are out
   // =========================================================================
   //
   // view3d/index.ts:97-107: "Your card stays on the board ... while the camera

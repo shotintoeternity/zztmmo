@@ -1,6 +1,6 @@
 package zztgo
 
-// M16.2 — the independent vanilla oracle seam.
+// M16.2 - the independent vanilla oracle seam.
 //
 // fixtures/oracle/*.capture.txt are recorded from the REAL ZZT.EXE v3.2 running
 // under a pinned Zeta emulator build (oracle/README.md; regenerate only via
@@ -11,7 +11,7 @@ package zztgo
 //
 // Timing model (shared contract with oracle/frontend_oracle.c):
 //   - Vanilla paces one game cycle per TickTimeDuration = TickSpeed*2 = 8
-//     *hundredths of a second* (GAME.PAS:1511,1582 via SoundHasTimeElapsed) —
+//     *hundredths of a second* (GAME.PAS:1511,1582 via SoundHasTimeElapsed) -
 //     about 2 PIT ticks (~110ms) at the default speed 4, NOT 8 PIT ticks.
 //     Measured against the real ZZT.EXE: the gem-hint message's color cycles
 //     9+(P2 mod 7) with P2 dropping 4 per 8 PIT ticks, pinning 2 ticks/cycle.
@@ -26,11 +26,11 @@ package zztgo
 //     the adapter pins to 0 for scenarios written to be phase-insensitive
 //     (settle margins longer than the largest stat cycle) and RNG-free on the
 //     compared path. A scenario that declares `phase` instead has both spans
-//     SOLVED for — see oracleSolvePhases — which is what lets M16.4 compare
+//     SOLVED for - see oracleSolvePhases - which is what lets M16.4 compare
 //     devices whose glyph and scheduling ride CurrentTick.
 //
 // Documented representation normalizations (each is a vanilla-presentation vs
-// headless-engine difference, not a simulation difference — PARITY.md "Oracle"):
+// headless-engine difference, not a simulation difference - PARITY.md "Oracle"):
 //   - pause blink: vanilla's interactive loop draws a paused player blinking
 //     (char 0x02, attr 0x1F alternating with the square's own content). The
 //     headless engine emits PauseEvent and leaves drawing to the client. At the
@@ -45,12 +45,12 @@ package zztgo
 //     compares captions and oracleTextWindow below plays the client half.
 //   - sidebar prompt line: GamePromptEndPlay's SidebarPromptYesNo and
 //     GameDebugPrompt's PromptString (M3.9/M3.11 deviations) are, like a
-//     scroll, modal calls the engine never makes — it emits QuitPromptEvent/
+//     scroll, modal calls the engine never makes - it emits QuitPromptEvent/
 //     DebugPromptEvent and keeps ticking. Unlike a scroll, both draw into the
 //     SIDEBAR (63,5), which the board-cell loop below never inspects, so a
 //     checkpoint taken while one is open is asserted purely against the
 //     oracle's own sidebar text (see the `promptLine` parameter of
-//     compareCheckpoint) — a one-sided check proving the real ZZT.EXE draws
+//     compareCheckpoint) - a one-sided check proving the real ZZT.EXE draws
 //     what M3.9/M3.11's comments claim, the same way a counter check proves
 //     against the real sidebar without expecting the headless engine to have
 //     drawn matching pixels of its own.
@@ -274,7 +274,7 @@ func soundEventFreqs(notes string) []int {
 // sounding (SOUNDS.PAS SoundQueue), so the oracle may play only a prefix of
 // any melody; and a melody can still be mid-play when a checkpoint is taken,
 // in which case its remaining onsets land in the next interval. The engine
-// has no ISR — it emits each whole melody as a SoundEvent at queue time — so
+// has no ISR - it emits each whole melody as a SoundEvent at queue time - so
 // the matcher lets a melody be cut short exactly where the next one begins,
 // and lets trailing melodies go unplayed (still sounding, or dropped by
 // vanilla's priority rule). That leniency is one-sided: every tone the
@@ -294,7 +294,7 @@ type oracleSoundMatcher struct {
 // oracleTicksPerCycle is the ISR's advance per game cycle: vanilla paces one
 // cycle per TickTimeDuration = TickSpeed*2 hundredths of a second, about two
 // 18.2 Hz timer ticks at the pinned speed 4 (the same mapping the whole harness
-// rests on — see the timing model at the top of this file).
+// rests on - see the timing model at the top of this file).
 const oracleTicksPerCycle = 2
 
 // soundEventTicks is how long a queued pattern occupies vanilla's speaker: the
@@ -322,8 +322,8 @@ func soundEventTicks(notes string) int {
 //   - Replacement. An accepted attempt overwrites the buffer, so the previous
 //     pattern loses whatever the timer ISR had not played yet.
 //
-// Within ONE cycle no ISR tick can intervene — the cycle's code runs in a single
-// burst, and at the pinned speed 4 the timer fires only about twice per cycle —
+// Within ONE cycle no ISR tick can intervene - the cycle's code runs in a single
+// burst, and at the pinned speed 4 the timer fires only about twice per cycle -
 // so every attempt but the last accepted one is overwritten before it makes a
 // single onset. M16.4's pusher train is exactly this: a moving pusher ticks the
 // pusher behind it immediately, out of cycle order, so two identical clicks are
@@ -347,11 +347,11 @@ func soundEventTicks(notes string) int {
 // dispatch order but is not queued at all: ELEMENTS.PAS's Sound(110)/NoSound
 // is a direct hardware poke gated purely by SoundIsPlaying, never by priority,
 // and NoSound cancels it before the timer ISR could ever observe it as
-// "playing" — so it never itself becomes the thing a later check in the same
+// "playing" - so it never itself becomes the thing a later check in the same
 // cycle sees as sounding. It is therefore resolved in place, reading m.playing
 // as of that point in the loop (aging carried over, plus any
 // earlier-in-this-cycle SoundEvent acceptance) without mutating any
-// arbitration state, and becomes its own one-tone melody entry when audible —
+// arbitration state, and becomes its own one-tone melody entry when audible -
 // positioned correctly relative to same-cycle SoundEvents because a melody's
 // own onsets never sound until a later cycle's ISR tick regardless.
 func (m *oracleSoundMatcher) queueCycle(events []Event) {
@@ -400,14 +400,14 @@ func (m *oracleSoundMatcher) queueCycle(events []Event) {
 // The round trip is exact and worth modelling exactly rather than fudging:
 //
 //	Turbo Pascal's Crt.Sound(Hz) programs the timer with 1193181 div Hz,
-//	truncating — so the engine's table entry becomes a divisor.
+//	truncating - so the engine's table entry becomes a divisor.
 //	Zeta reports 1193181.66 / divisor back to the frontend, which prints it
 //	rounded (oracle/frontend_oracle.c speaker_on).
 //
 // So the engine's 2048 Hz explosion note is divisor 582, which the oracle logs
 // as 2050 Hz; its 1149 Hz transporter note is divisor 1038, logged as 1150.
 // Running the trip forward and comparing what the oracle WOULD have printed
-// keeps a genuinely different note a failure — adjacent notes are always
+// keeps a genuinely different note a failure - adjacent notes are always
 // separate divisors in this range. -1 is the wildcard the drum tables use
 // (M16.3: several drum frequencies are seeded from the oracle's boot RNG).
 func sameTone(engine, oracle int) bool {
@@ -458,8 +458,8 @@ func (m *oracleSoundMatcher) match(tones []int) error {
 // oracleTextWindow is the client half of a de-modalized scroll (M1.3): the
 // engine emits a ScrollEvent and keeps ticking, so somebody has to hold the
 // window state vanilla keeps on its stack in TextWindowSelect. It models only
-// what TXTWIND.PAS:273-362 does with a keystroke — cursor up/down clamped to
-// the line range, ENTER selecting a `!label;text` line, ESCAPE rejecting — and
+// what TXTWIND.PAS:273-362 does with a keystroke - cursor up/down clamped to
+// the line range, ENTER selecting a `!label;text` line, ESCAPE rejecting - and
 // leaves the reply routing to SubmitScrollReply.
 type oracleTextWindow struct {
 	Scroll    ScrollEvent
@@ -482,7 +482,7 @@ func oracleHyperlinkLabel(line string) string {
 // oracleWindowCaption is what the oracle DRAWS for one window line
 // (TXTWIND.PAS TextWindowDrawLine): a `!label;text` or `:label;text` line
 // shows only the text after the ';'; a `$heading` line (GAME.HLP's section
-// headers, e.g. "$Getting Started.") shows the text after the '$', centered —
+// headers, e.g. "$Getting Started.") shows the text after the '$', centered -
 // the centering is a position, not content, so untracked here; everything
 // else, including a `!`/`:` line with no ';', shows verbatim.
 func oracleWindowCaption(line string) string {
@@ -550,7 +550,7 @@ func (p *oracleYesNoPrompt) key(ch byte) bool {
 // (M3.9/M4.2): the engine emits DebugPromptEvent and keeps ticking, so
 // something has to hold vanilla's PromptString(63, 5, 0x1E, 0x0F, 11,
 // PROMPT_ANY, ...) loop. Only what the prompt.scn scenario actually drives is
-// modeled — plain characters and ENTER/ESCAPE submission; PromptString's
+// modeled - plain characters and ENTER/ESCAPE submission; PromptString's
 // backspace/left-arrow editing is untested here and left unmodeled.
 type oracleDebugEntry struct {
 	StatId int16
@@ -589,7 +589,7 @@ func oracleAdapterRun(t *testing.T, scenario, capture string, mutate func(label 
 
 	// Run on a fresh Engine swapped into the package global so the adapter
 	// cannot pollute the shared E other tests (notably the replay fixture)
-	// depend on — PlayerState hint flags, world, and screen all stay isolated.
+	// depend on - PlayerState hint flags, world, and screen all stay isolated.
 	prevE := E
 	defer func() { E = prevE }()
 
@@ -609,14 +609,14 @@ func oracleAdapterRun(t *testing.T, scenario, capture string, mutate func(label 
 // drawn straight off CurrentTick, and the cycle gate
 // `CurrentTick mod Cycle = statId mod Cycle` decides which stats tick when.
 //
-// The engine side is directly settable — the headless unpause deliberately does
+// The engine side is directly settable - the headless unpause deliberately does
 // NOT re-randomize CurrentTick (a documented multiplayer deviation; re-rolling
 // it would perturb every other player's scheduling), so a phase assigned at
 // `play` survives the unpause.
 //
 // The two spans are searched one after the other rather than jointly, which
 // costs at most 100+100 replays instead of 100*100. That is sound because the
-// title checkpoint is reached before `play`, so no play phase can affect it —
+// title checkpoint is reached before `play`, so no play phase can affect it -
 // and the play search then replays the scenario from the very beginning with the
 // solved title phase, so a title span that MOVED things (a conveyor turning its
 // neighbours for the whole boot span) still hands the play span the board it
@@ -624,7 +624,7 @@ func oracleAdapterRun(t *testing.T, scenario, capture string, mutate func(label 
 //
 // This imports nothing: it recovers one scalar per span and then requires that
 // scalar to reproduce EVERY remaining checkpoint. A wrong draw or a wrong
-// stagger still fails, because no phase satisfies all of them at once — which is
+// stagger still fails, because no phase satisfies all of them at once - which is
 // why a phase-sensitive world should carry devices with different periods.
 func oracleSolvePhases(t *testing.T, scenario, world string, ops []oracleOp, checkpoints []oracleCheckpoint, mutate func(label string)) error {
 	t.Helper()
@@ -675,7 +675,7 @@ func oracleSolvePhases(t *testing.T, scenario, world string, ops []oracleOp, che
 			oraclePhaseRange-1, scenario, playErr)
 	}
 	// Logged, not asserted: a phase-sensitive scenario that many phases satisfy
-	// is not wrong, it is weak — it means the world's devices are not actually
+	// is not wrong, it is weak - it means the world's devices are not actually
 	// pinning the phase, and the scenario should carry devices whose periods
 	// disagree. Visible in `go test -v` rather than silently passing as strong.
 	t.Logf("%s: title phase %d; %d of %d play phases reproduce every checkpoint (%v)",
@@ -826,7 +826,7 @@ func oracleAdapterReplay(t *testing.T, scenario, world string, ops []oracleOp, c
 			// A key pressed while a text window is open belongs to the window,
 			// not to the game: vanilla is inside TextWindowSelect's modal loop
 			// (TXTWIND.PAS:273) and ElementPlayerTick never sees it. The engine
-			// has no modal loop — it emitted a ScrollEvent and kept running — so
+			// has no modal loop - it emitted a ScrollEvent and kept running - so
 			// the adapter plays the client the fork expects (M1.3/M17.4): move
 			// the cursor, and on ENTER/ESC send the selection back through
 			// SubmitScrollReply, which is exactly what web/src does on dismiss.
@@ -883,7 +883,7 @@ func oracleAdapterReplay(t *testing.T, scenario, world string, ops []oracleOp, c
 			if mutate != nil {
 				mutate(cp.Label)
 			}
-			// A prompt open at capture time is asserted by sidebar text — see
+			// A prompt open at capture time is asserted by sidebar text - see
 			// the "sidebar prompt line" normalization at the top of this file.
 			promptLine := ""
 			switch {
@@ -915,7 +915,7 @@ func oracleAdapterReplay(t *testing.T, scenario, world string, ops []oracleOp, c
 // `play`) compare board cells only: the sidebar shows the title menu, not
 // counters.
 // promptLine, when non-empty, is text a de-modalized sidebar prompt
-// (QuitPromptEvent/DebugPromptEvent — see the "sidebar prompt line"
+// (QuitPromptEvent/DebugPromptEvent - see the "sidebar prompt line"
 // normalization above) is expected to have drawn into the oracle's sidebar
 // row 5 (VideoWriteText(63, 5, ...) in both SidebarPromptYesNo and
 // PromptString). This is checked against the oracle capture alone: the
@@ -1107,7 +1107,7 @@ func TestOracleParityDeviceScenario(t *testing.T) {
 }
 
 // TestOracleParityMechScenario covers the devices that act on their own the
-// moment their board loads — pusher, duplicator, and bomb. They live on boards
+// moment their board loads - pusher, duplicator, and bomb. They live on boards
 // reached by walking off a board edge rather than on board 0, because the title
 // span is not a cycle-accurate model of real ZZT booting and the phase search
 // absorbs that error only for animation, never for accumulated state
@@ -1144,7 +1144,7 @@ func TestOracleParityRideScenario(t *testing.T) {
 // TestOracleParityBeastScenario covers the seeking creatures and what contact
 // costs: ruffian, lion, bear (including the bear's E_BREAKABLE attack branch and
 // its sensitivity range), and the player's own damaging touch. Every seek is
-// forced onto one axis by keeping the hunt in the player's row — see
+// forced onto one axis by keeping the hunt in the player's row - see
 // fixtures/oracle/beast.scn for why that is what makes a creature comparable.
 func TestOracleParityBeastScenario(t *testing.T) {
 	if err := oracleAdapterRun(t, "beast.scn", "beast.capture.txt", nil); err != nil {
@@ -1186,9 +1186,9 @@ func TestOracleParityPedeScenario(t *testing.T) {
 	}
 }
 
-// TestOracleParityHuntScenario covers the energizer inversion — fleeing seekers,
+// TestOracleParityHuntScenario covers the energizer inversion - fleeing seekers,
 // both BoardAttack score branches, and the CurrentTick-driven player flash that
-// M16.3 had to exclude before the phase solver existed — plus a duplicator whose
+// M16.3 had to exclude before the phase solver existed - plus a duplicator whose
 // source is a creature, so the copies hunt with the original's stat.
 func TestOracleParityHuntScenario(t *testing.T) {
 	if err := oracleAdapterRun(t, "hunt.scn", "hunt.capture.txt", nil); err != nil {
@@ -1263,7 +1263,7 @@ func TestOracleCounterComparisonFailsClosed(t *testing.T) {
 
 // The M16.6 sweep scenarios: ZZT-OOP, scrolls, sound, and modals.
 
-// TestOracleParityTalkScenario covers the talking half of ZZT-OOP — labels and
+// TestOracleParityTalkScenario covers the talking half of ZZT-OOP - labels and
 // #send, the three commands that rewrite another object's program (#zap,
 // #restore, #bind), #lock/#unlock, #restart, the 33-instruction budget, #play,
 // one-line messages vs. multi-line windows, an unknown command's ERR, and the
@@ -1282,7 +1282,7 @@ func TestOracleParityTalkScenario(t *testing.T) {
 // out of a #walk, a SEEK forced onto one axis by pulling its lever from the
 // seeker's own row, and #go/#try//dir/?dir told apart by what each does with a
 // refused move. The four random directions are pinned by SET rather than by
-// draw — see fixtures/oracle/walk.scn for the chamber design and why the draw
+// draw - see fixtures/oracle/walk.scn for the chamber design and why the draw
 // itself cannot cross this seam.
 func TestOracleParityWalkScenario(t *testing.T) {
 	if err := oracleAdapterRun(t, "walk.scn", "walk.capture.txt", nil); err != nil {
@@ -1327,7 +1327,7 @@ func TestOracleParityMorfScenario(t *testing.T) {
 // title screen's high-score list view ('H' on the monitor,
 // Engine.HighScoresDisplay) has no scenario here: it is drawn only by the
 // terminal-only GameTitleLoop (engine/zzt.go, the cmd/zztgo entry point),
-// never by GameStepWithInputs or reachable through the protocol — the
+// never by GameStepWithInputs or reachable through the protocol - the
 // browser's high-score surfaces (highScoreEntry event, /api/highscores) are a
 // different, REST/event-driven implementation that does not run vanilla's
 // TextWindowDrawOpen over this harness at all, so there is nothing for an

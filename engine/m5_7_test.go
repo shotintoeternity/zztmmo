@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-// M5.7 — ZZT-OOP authoring aids (OopAnalyze).
+// M5.7 - ZZT-OOP authoring aids (OopAnalyze).
 
 // analyzeProgram builds a one-object board carrying program and returns the
 // authoring analysis for that object.
@@ -199,7 +199,7 @@ func TestOopAnalyzeKnownCommandsAreQuiet(t *testing.T) {
 }
 
 // The analysis reaches the browser through ProgramText, and a program saved with
-// a bad send still saves — the aid is advisory, never a gate.
+// a bad send still saves - the aid is advisory, never a gate.
 func TestEditorSessionProgramAnalysisAndSaveSucceeds(t *testing.T) {
 	session := NewEditorSession("TEST", testEmptyWorld(t))
 	member := &webSocketClient{}

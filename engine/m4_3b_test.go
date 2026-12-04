@@ -2,7 +2,7 @@ package zztgo
 
 import "testing"
 
-// M4.3b — player-on-player collision and push-out.
+// M4.3b - player-on-player collision and push-out.
 //
 // The board holds one tile per square, and GameStepWithInputs dispatches a
 // stat's tick proc by reading the element of the tile that stat stands on
@@ -89,7 +89,7 @@ func TestM43bTwoPlayersReenterSameSquare(t *testing.T) {
 }
 
 // TestM43bTwoPlayersRespawnSameSquare: the death-respawn path (a fork invention,
-// M2.4) had no occupancy check at all — it assigned the destination tile
+// M2.4) had no occupancy check at all - it assigned the destination tile
 // wholesale. Two players dying with a shared entry square must not stack.
 func TestM43bTwoPlayersRespawnSameSquare(t *testing.T) {
 	e, p1, p2 := twoPlayerBoard(t)
@@ -129,7 +129,7 @@ func TestM43bTwoPlayersRespawnSameSquare(t *testing.T) {
 // TestM43bReenterOntoMonsterKeepsMonster: DamageStat used to stamp E_PLAYER over
 // the entry square and save only the *tile* into stat.Under. A lion standing
 // there kept its stat but lost its tile, so it began dispatching through
-// ElementPlayerTick — it stopped being a lion.
+// ElementPlayerTick - it stopped being a lion.
 func TestM43bReenterOntoMonsterKeepsMonster(t *testing.T) {
 	e, p1, _ := twoPlayerBoard(t)
 	e.Board.Info.ReenterWhenZapped = true
@@ -181,7 +181,7 @@ func TestM43bReenterOntoMonsterKeepsMonster(t *testing.T) {
 }
 
 // TestM43bNoOpenSquareStaysPut: with the entry square taken and every other
-// interior square walled, the re-entering player must stay where they are — the
+// interior square walled, the re-entering player must stay where they are - the
 // one place guaranteed open, because their own tile was just cleared. Never an
 // overlap, even when there is nowhere to go.
 func TestM43bNoOpenSquareStaysPut(t *testing.T) {

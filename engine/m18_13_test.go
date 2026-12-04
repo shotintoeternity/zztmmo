@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-// M18.13 — one picker entry per world a player can actually join.
+// M18.13 - one picker entry per world a player can actually join.
 //
 // The picker's identity for a world used to be the filename as written on
 // disk; the join path's identity is that name run through SanitizeSaveName.
@@ -43,7 +43,7 @@ func TestJoinableWorldNamesIdentityIsIndependentOfReadOrder(t *testing.T) {
 }
 
 // The dead-entry half. On a case-sensitive filesystem a lone town.zzt is not
-// openable as TOWN.ZZT, so it must not be offered as joinable — and it must be
+// openable as TOWN.ZZT, so it must not be offered as joinable - and it must be
 // reported rather than dropped in silence.
 func TestJoinableWorldNamesDropsAndReportsWhatTheJoinPathCannotOpen(t *testing.T) {
 	var reported []string

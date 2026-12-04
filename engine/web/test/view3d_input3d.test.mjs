@@ -1,4 +1,4 @@
-// view3d_input3d.test.mjs — the camera keys, and the frame the arrows are in.
+// view3d_input3d.test.mjs - the camera keys, and the frame the arrows are in.
 //
 // Two things live in this module and they must not be confused for each other.
 //

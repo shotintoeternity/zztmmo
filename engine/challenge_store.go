@@ -5,7 +5,7 @@ package zztgo
 // What it holds is deliberately narrow: one best run per account per challenge,
 // bounded, with the account key kept server-side and only a display summary ever
 // marshaled outward. There are no IPs, no timestamps of when somebody played,
-// and no per-input log — the run's inputs already exist exactly once, in the
+// and no per-input log - the run's inputs already exist exactly once, in the
 // recording the row cites, which is what makes the row verifiable at all.
 
 import (
@@ -82,7 +82,7 @@ type ChallengeResult struct {
 	// replaying the stimuli must reproduce this exact hash or the row is not
 	// what it claims to be.
 	Evidence string `json:"evidence,omitempty"`
-	// Seq is the opaque server order — the last tie-break, and the only one.
+	// Seq is the opaque server order - the last tie-break, and the only one.
 	// Account ids must not decide a tie, because a tie-break that reads them is
 	// a tie-break that leaks them.
 	Seq int64 `json:"seq"`

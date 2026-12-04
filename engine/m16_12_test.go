@@ -1,9 +1,9 @@
 package zztgo
 
-// M16.12 — multiplayer projection and invariants.
+// M16.12 - multiplayer projection and invariants.
 //
-// THE CLAIM THIS SWEEP MAKES. A player's `V` experience — the vanilla-behaviour
-// contract of PARITY.md §2 — must not change because other people are in the
+// THE CLAIM THIS SWEEP MAKES. A player's `V` experience - the vanilla-behaviour
+// contract of PARITY.md §2 - must not change because other people are in the
 // world. Everything multiplayer adds is either invisible to that player or is
 // one of the owner-approved deviations in PARITY.md §4, and each of those is
 // pinned here at its boundary rather than left as a general claim.
@@ -11,15 +11,15 @@ package zztgo
 // HOW IT IS TESTED. The 24 committed oracle scenarios (fixtures/oracle/*.scn)
 // are already the certified schedules: M16.3-M16.7a proved them against the
 // vanilla oracle, and M16.8 proved Engine and RoomManager agree on them. Part A
-// runs them a third time — unchanged, through the same driver (runM168RoomPass,
-// which grew an afterJoin hook for exactly this) — with one and then two more
+// runs them a third time - unchanged, through the same driver (runM168RoomPass,
+// which grew an afterJoin hook for exactly this) - with one and then two more
 // players standing in the subject's own room, and requires the subject's board,
 // HUD and events to match the certified solo run cell for cell, exempting only
 // the squares the bystanders stand on.
 //
 // Part B is the other half of the claim. Effects that reach ACROSS players in a
-// shared room cannot be identical by construction — another player is a stat,
-// occupies a square, and is a target — so each is pinned at its own boundary:
+// shared room cannot be identical by construction - another player is a stat,
+// occupies a square, and is a target - so each is pinned at its own boundary:
 // one test per listed invariant and per declared multiplayer deviation, with
 // TestM1612InvariantCoverage naming which test owns which invariant so an
 // invariant cannot quietly lose its evidence.
@@ -41,13 +41,13 @@ import (
 )
 
 // ---------------------------------------------------------------------------
-// Part A — the committed schedules, solo versus with company
+// Part A - the committed schedules, solo versus with company
 // ---------------------------------------------------------------------------
 
 // WHY THE BYSTANDERS SHARE THE SUBJECT'S BOARD. "Put them in another room" was
 // the first design, and it is not expressible here: every committed oracle
-// world runs its schedule on board 0 (`World.Info.CurrentBoard` is 0 for all 24
-// — the title monitor and the play board are the same board), ten of them have
+// world runs its schedule on board 0 (`World.Info.CurrentBoard` is 0 for all 24 -
+// the title monitor and the play board are the same board), ten of them have
 // no second board at all, and the scenarios that do cross a passage cross into
 // exactly the boards a bystander would have been parked on. So the bystanders
 // stand on the subject's own board, parked in the far corner, and the claim
@@ -57,7 +57,7 @@ import (
 // m1612Park is the square hunt: the last free floor tile scanning up from the
 // bottom-right corner, keeping well clear of the subject. Far corner, not
 // random, because these are creature worlds and the one thing a bystander must
-// not do is become the nearest player — vanilla's seek logic would then chase
+// not do is become the nearest player - vanilla's seek logic would then chase
 // them instead, and the divergence would be real rather than a fault.
 func m1612Park(engine *Engine, awayFromX, awayFromY int16, taken [][2]int16) (int16, int16, bool) {
 	const clearance = 10
@@ -128,7 +128,7 @@ func m1612Bystanders(t *testing.T, count int, parked *[][2]int16) func(rm *RoomM
 // TestM1612ProjectionUnchangedByOtherPlayers is the sweep's headline: every
 // committed schedule, replayed with one and then two more players standing in
 // the room, must give the subject the same board, the same HUD counters, and
-// the same events — the same certified single-player experience.
+// the same events - the same certified single-player experience.
 //
 // StateHash is deliberately NOT compared. It is a hash of the whole board
 // INCLUDING every stat, and a second player is a stat: a matching hash would
@@ -182,7 +182,7 @@ func TestM1612ProjectionUnchangedByOtherPlayers(t *testing.T) {
 // m1612CompareProjection is m168Compare's board/counter/event comparison with
 // two changes: the parked squares are exempted (that is where the other players
 // are standing, and seeing them is the whole of what multiplayer adds to this
-// board), and each exempted square must actually HOLD a player — otherwise the
+// board), and each exempted square must actually HOLD a player - otherwise the
 // exemption would be a licence to differ anywhere the test happened to park.
 // The comparison is exact everywhere else, glyph included. It once carried an
 // allowPlayerGlyphBlink escape hatch for nrg.scn, the one scenario that
@@ -247,7 +247,7 @@ func m1612CompareProjection(t *testing.T, scenario string, solo, shared m168Name
 // ElementPlayerTick on every player's tick: the energised branch flipped it,
 // the ordinary branch forced it back to 0x02. Vanilla had exactly one player,
 // so a single byte was harmless. With company, the unenergised player reset it
-// every tick and the energised player's square sat on 0x02 — the unmissable
+// every tick and the energised player's square sat on 0x02 - the unmissable
 // "you are invincible" signal simply stopped. M16.12a moved the phase onto
 // PlayerState, so this now asserts what vanilla shows: the same alternation
 // whether or not anyone else is in the room, and no blink on anyone else.
@@ -355,24 +355,24 @@ func TestM1612aNewcomerSquareReachesTheRoom(t *testing.T) {
 }
 
 // ---------------------------------------------------------------------------
-// Part B — the same-room invariant boundaries
+// Part B - the same-room invariant boundaries
 // ---------------------------------------------------------------------------
 //
 // Part A's claim stops at the edge of the subject's own square. Everything a
-// second player can reach ACROSS that edge — their input, their inventory, the
+// second player can reach ACROSS that edge - their input, their inventory, the
 // creature they are nearer to, the stat slot they vacate, the square they die
-// on, the passage they take, the flag they set, the tick they share — is a
+// on, the passage they take, the flag they set, the tick they share - is a
 // separate claim, and each gets its own boundary test below.
 //
 // These run at the RoomManager level on purpose. The Engine-level siblings
 // (TestTwoPlayersIndependentInput, TestDeathRespawnInventoryIsolation,
 // TestTigerChasesNearestPlayer) prove the simulation keeps players apart; what
-// is unproven above them is the ROUTING — stable PlayerIDs onto shifting stat
-// ids, per-player diffs, HUDs and event queues — which is where cross-talk
+// is unproven above them is the ROUTING - stable PlayerIDs onto shifting stat
+// ids, per-player diffs, HUDs and event queues - which is where cross-talk
 // would actually appear on a running server.
 
 const (
-	m1612SharedBoard  = 1 // "Shared Room" — where the boundary tests play
+	m1612SharedBoard  = 1 // "Shared Room" - where the boundary tests play
 	m1612PassageBoard = 2 // reached through the passage at (20,12)
 	m1612EdgeBoard    = 3 // reached over the east board edge
 
@@ -391,7 +391,7 @@ const (
 
 // m1612World is one authored world for every Part B and Part C test: a shared
 // room with one of each pickup, a passage, and a live board edge, plus the two
-// rooms they lead to. It is deliberately small and hand-placed — every test
+// rooms they lead to. It is deliberately small and hand-placed - every test
 // below names the square it means, and a shared fixture keeps those names
 // honest across tests instead of each rebuilding a board it half remembers.
 func m1612World(t *testing.T) TWorld {
@@ -402,7 +402,7 @@ func m1612World(t *testing.T) TWorld {
 	setup.WorldCreate()
 	setup.World.BoardCount = 3
 
-	// Board 1 — the shared room.
+	// Board 1 - the shared room.
 	setup.World.Info.CurrentBoard = m1612SharedBoard
 	setup.BoardCreate()
 	fillBoard(setup, TTile{Element: E_EMPTY})
@@ -425,7 +425,7 @@ func m1612World(t *testing.T) TWorld {
 	setup.Board.Name = "Shared Room"
 	setup.BoardClose()
 
-	// Board 2 — the far side of the passage.
+	// Board 2 - the far side of the passage.
 	setup.World.Info.CurrentBoard = m1612PassageBoard
 	setup.BoardCreate()
 	fillBoard(setup, TTile{Element: E_EMPTY})
@@ -440,7 +440,7 @@ func m1612World(t *testing.T) TWorld {
 	setup.Board.Name = "Passage Room"
 	setup.BoardClose()
 
-	// Board 3 — over the east edge.
+	// Board 3 - over the east edge.
 	setup.World.Info.CurrentBoard = m1612EdgeBoard
 	setup.BoardCreate()
 	fillBoard(setup, TTile{Element: E_EMPTY})
@@ -599,8 +599,8 @@ func m1612HasOwnedBullet(engine *Engine, ownerStat, fromX, fromY, dx, dy int16) 
 
 // TestM1612PerPlayerEventsAndHUDDoNotCrossTalk is the DoD's "per-player
 // screens/HUD/events cannot cross-talk", checked where it would actually break:
-// the per-player DiffMessage. Each player's HUD must describe THEM — not the
-// board's first player, and not whoever the stat ids happen to point at — and
+// the per-player DiffMessage. Each player's HUD must describe THEM - not the
+// board's first player, and not whoever the stat ids happen to point at - and
 // a per-player event queue must carry only its own player's events.
 //
 // It is also the boundary test for the manifest's `mode.identity-overlay` row:
@@ -665,7 +665,7 @@ func TestM1612PerPlayerEventsAndHUDDoNotCrossTalk(t *testing.T) {
 	}
 
 	// The per-player event queues. A and C each acted; B did not, so B's queue
-	// must be empty of sounds — a pickup sound reaching B would be the exact
+	// must be empty of sounds - a pickup sound reaching B would be the exact
 	// cross-talk deviation per-player-sound exists to prevent.
 	aEvents := rm.DrainPlayerEvents(a)
 	bEvents := rm.DrainPlayerEvents(b)
@@ -688,8 +688,8 @@ func TestM1612PerPlayerEventsAndHUDDoNotCrossTalk(t *testing.T) {
 
 // TestM1612NearestPlayerTargetingRetargets pins the one creature behaviour that
 // genuinely changes in a shared room: NearestPlayer (gamevars.go) picks the
-// closest E_PLAYER stat, so who a creature chases — and whose energizer makes
-// it flee — depends on who else is standing there.
+// closest E_PLAYER stat, so who a creature chases - and whose energizer makes
+// it flee - depends on who else is standing there.
 //
 // The tiger, both players and the seek target all share row 12, which makes
 // CalcDirectionSeek draw-free: its `e.Random(2) < 1 || target.Y == y` test takes
@@ -771,7 +771,7 @@ func TestM1612NearestPlayerTargetingRetargets(t *testing.T) {
 // (RemoveStat shifts every higher stat down one), so a player who leaves from
 // the middle of the room renumbers everybody above them. If RoomManager's
 // PlayerID→statID map did not follow, the survivors would silently inherit each
-// other's inventory — the worst possible failure, because nothing crashes.
+// other's inventory - the worst possible failure, because nothing crashes.
 func TestM1612StatReindexingKeepsEachPlayerTheirOwnState(t *testing.T) {
 	rm, ids := m1612Manager(t,
 		[2]int16{10, 12},
@@ -869,7 +869,7 @@ func TestM1612DeathIsConfinedToTheDyingPlayer(t *testing.T) {
 	}
 
 	// The survivor walks back and forth for the whole countdown. A room that
-	// froze on a death — vanilla's behaviour — would strand them.
+	// froze on a death - vanilla's behaviour - would strand them.
 	_, startX, startY := m1612At(t, rm, survivor)
 	sawRespawn := false
 	invulnAtRespawn := int16(-1)
@@ -994,7 +994,7 @@ func TestM1612PassageAndEdgeMoveOnlyTheTraveler(t *testing.T) {
 // TestM1612RoomFreezeThawPreservesTheBoard is the room freeze/thaw invariant
 // for board content. TestRoomManagerFlagSurvivesFreezeThaw already covers
 // world-scope flags; what is unproven beside it is that the BOARD a room was
-// playing survives being put away and taken out again — a freeze that dropped
+// playing survives being put away and taken out again - a freeze that dropped
 // the room's tiles would silently restock every item the moment the last player
 // stepped out.
 func TestM1612RoomFreezeThawPreservesTheBoard(t *testing.T) {
@@ -1109,7 +1109,7 @@ func TestM1612SimultaneousActionsResolveInStableOrder(t *testing.T) {
 
 // m1612Invariants maps each invariant the M16.12 DoD lists to the tests that
 // certify it. Several were already pinned by M2.x/M4.x/M7.x/M8.x and are
-// GATHERED here rather than rewritten — a second copy of an existing proof adds
+// GATHERED here rather than rewritten - a second copy of an existing proof adds
 // no evidence, but an invariant whose only proof is a test nobody remembers
 // owns it is one rename away from being unproven. TestM1612InvariantCoverage
 // turns that into a build failure.
@@ -1237,14 +1237,14 @@ func TestM1612InvariantCoverage(t *testing.T) {
 }
 
 // ---------------------------------------------------------------------------
-// Part C — deterministic randomized schedules
+// Part C - deterministic randomized schedules
 // ---------------------------------------------------------------------------
 //
 // Every test above drives a route somebody thought of. The interleavings that
 // break a shared room are the ones nobody thought of: two players entering the
 // same passage on the tick a third dies, a pause landing between a pickup and
 // its sound. These schedules go looking for those, and they stay evidence
-// rather than anecdote because the seed is part of the test name — a failure
+// rather than anecdote because the seed is part of the test name - a failure
 // names the exact `-run` that reproduces it.
 
 // m1612Rand is xorshift64*: a few lines, no dependency, and no relationship to
@@ -1292,7 +1292,7 @@ var m1612Vocabulary = []PlayerInput{
 }
 
 // m1612Schedule builds ticks x players of input from one seed. Building the
-// whole schedule up front — rather than drawing inside the run — is what makes
+// whole schedule up front - rather than drawing inside the run - is what makes
 // the two passes of a seed identical by construction rather than by luck.
 func m1612Schedule(seed uint64, players, ticks int) [][]PlayerInput {
 	r := newM1612Rand(seed)
@@ -1314,7 +1314,7 @@ func m1612Schedule(seed uint64, players, ticks int) [][]PlayerInput {
 // tick to look at.
 //
 // It also checks, on every tick, the invariants that must hold under ANY
-// schedule — which is the half a replay comparison cannot give, since two
+// schedule - which is the half a replay comparison cannot give, since two
 // identically-wrong runs agree perfectly.
 func m1612RunSchedule(t *testing.T, schedule [][]PlayerInput, check bool) []string {
 	t.Helper()
@@ -1438,8 +1438,8 @@ const (
 
 // TestM1612RandomizedSchedules is the DoD's "deterministic randomized schedules
 // that record their seed". Each seed is replayed twice through two independent
-// RoomManagers and must produce the same transcript — the same per-room
-// StateHashes, the same squares, the same HUDs and the same event order — while
+// RoomManagers and must produce the same transcript - the same per-room
+// StateHashes, the same squares, the same HUDs and the same event order - while
 // the per-tick invariants above hold throughout.
 //
 // A failure names its seed twice over: in the subtest name (so `-run

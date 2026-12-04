@@ -10,7 +10,7 @@ import (
 	"testing"
 )
 
-// M14.4 — a world's identity is separate from its display name.
+// M14.4 - a world's identity is separate from its display name.
 //
 // The 8-character stem was the primary key AND the name a player reads. Three
 // defects came out of that one conflation (M16.17b, M16.17d, M18.11) and each
@@ -25,7 +25,7 @@ import (
 // TestM144MintingIsCheckedAgainstTheDirectoryNotHashedAndHoped is the DoD's
 // "minting is collision-checked, not hash-and-hope".
 //
-// generatedFallbackSaveName is GEN%05X — 20 bits, which at ~1000 worlds is a
+// generatedFallbackSaveName is GEN%05X - 20 bits, which at ~1000 worlds is a
 // near-even-odds birthday collision. It survives as a SEED. What must not
 // survive is taking its word for it: every name minting returns is checked
 // against the hosting directory first.
@@ -118,7 +118,7 @@ func TestM144MintedNamesStayInsideTheDOSNamespace(t *testing.T) {
 // TestM144ConcurrentMintsNeverAgree is the case the birthday problem was only
 // half of. Two dreams painting at once (the shipped ZZT_GENERATION_CONCURRENCY=2)
 // can carry the same plan title, and neither writes a file for the other to see
-// for the minutes they spend painting — so checking the directory alone would
+// for the minutes they spend painting - so checking the directory alone would
 // still hand both the same name and let the second overwrite the first.
 func TestM144ConcurrentMintsNeverAgree(t *testing.T) {
 	dir := t.TempDir()
@@ -190,7 +190,7 @@ func TestM144TitleAndIdentityAreSeparatelyAddressable(t *testing.T) {
 		if entry.Author != "Ada" {
 			t.Errorf("%s: author = %q, want Ada", entry.World, entry.Author)
 		}
-		// The identity is untouched by any of that — it is still what a path,
+		// The identity is untouched by any of that - it is still what a path,
 		// a ?world= parameter and the Instances map are keyed on.
 		if _, err := SanitizeSaveName(entry.World); err != nil {
 			t.Errorf("identity %q stopped being resolvable: %v", entry.World, err)
@@ -203,7 +203,7 @@ func TestM144TitleAndIdentityAreSeparatelyAddressable(t *testing.T) {
 
 // TestM144AClassicKeepsTheMuseumsTitle guards the direction the sidecar must
 // not travel. A classic's title belongs to the Museum manifest; a sidecar
-// dropped beside it — by a restore, or by hand — must not be able to relabel
+// dropped beside it - by a restore, or by hand - must not be able to relabel
 // shipped content.
 func TestM144AClassicKeepsTheMuseumsTitle(t *testing.T) {
 	dir := t.TempDir()
@@ -264,8 +264,8 @@ func TestM144AnExistingWorldResolvesUnderItsOldName(t *testing.T) {
 // "a dream whose plan names a classic keeps the classic's bytes and needs no
 // refusal to explain".
 //
-// Before M14.4 this was M18.11's refusal followed by M16.17d's hashed fallback
-// — two patches on one seam, and a name the player could not predict. Now the
+// Before M14.4 this was M18.11's refusal followed by M16.17d's hashed fallback -
+// two patches on one seam, and a name the player could not predict. Now the
 // plan's title is a title: it seeds a stem, minting moves off the classic on
 // its own, and the world the player reads about in the picker is called what
 // the model called it.
@@ -306,7 +306,7 @@ func TestM144ADreamNamingAClassicNeedsNoRefusalToExplain(t *testing.T) {
 	}
 
 	// The title is what the plan said, recorded beside the world and shown by
-	// the picker — so the minted stem costs the player nothing to read.
+	// the picker - so the minted stem costs the player nothing to read.
 	meta, ok, err := loadWorldMeta(outDir, result.Name)
 	if err != nil {
 		t.Fatal(err)
@@ -480,7 +480,7 @@ func TestM144AnEditorPublishKeepsTheAuthoredTitle(t *testing.T) {
 // ("backups and recordings still round-trip"): a world's title now lives
 // outside its .ZZT, so a backup that copies the world and not its sidecar
 // restores a world nobody can name. Recordings and saves are unaffected by
-// construction — they key on the stem, which did not move — so this asserts the
+// construction - they key on the stem, which did not move - so this asserts the
 // one file that is new.
 func TestM144BackupsCarryTheTitleSidecar(t *testing.T) {
 	script, err := os.ReadFile(filepath.Join("..", "deploy", "zztmmo-backup.sh"))

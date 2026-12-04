@@ -24,7 +24,7 @@ assert.equal(titleCommand(key("Escape", "Escape")), "quit");
 assert.equal(titleCommand(key("KeyH", "h")), "highScores");
 assert.equal(titleCommand(key("KeyE", "e")), "editor");
 assert.equal(titleCommand(key("KeyF", "f")), "feedback");
-// M19.2: the color picker. 'C' is a title-menu key and only a title-menu key —
+// M19.2: the color picker. 'C' is a title-menu key and only a title-menu key -
 // in play mode main.ts binds the same byte to chat.
 assert.equal(titleCommand(key("KeyC", "c")), "color");
 assert.equal(titleCommand(key("KeyS", "s")), "none");
@@ -99,7 +99,7 @@ assert.match(authSidebarText, / Google sign-in/);
   assert.equal(editing.y, busy.find((write) => write.text.includes(" Playing:")).y);
 }
 
-// M19.2 — the ' C ' row, and the swatch that says what is picked.
+// M19.2 - the ' C ' row, and the swatch that says what is picked.
 {
   const draw = (color) => {
     const writes = [];
@@ -126,7 +126,7 @@ assert.match(authSidebarText, / Google sign-in/);
   }
 
   // The swatch is the player glyph itself (char 2 in 0x1F), which is what
-  // main.ts's per-cell RGB override tints — and it is drawn ONLY once something
+  // main.ts's per-cell RGB override tints - and it is drawn ONLY once something
   // is picked, since a white-on-blue smiley here would claim a pick that is not
   // one.
   const swatchOf = (writes) =>

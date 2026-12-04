@@ -50,7 +50,7 @@ func PlayerCanStandOn(element byte) bool {
 // Everything absent from this list is counted as a way out, including elements
 // that are not walkable: forest is cleared by the touch, an item is picked up,
 // a creature dies of the hit, a boulder shifts if there is room behind it, and
-// a passage takes you somewhere else entirely. Objects are absent too — one can
+// a passage takes you somewhere else entirely. Objects are absent too - one can
 // sit there like a wall, but it can also walk away or be pushed, and a board's
 // only exit being an object is not a reason to move a player somewhere else.
 // The optimistic cases cost a candidate square; they never cost a trapped
@@ -70,8 +70,8 @@ func playerSealedBy(element byte) bool {
 // four are the whole question.
 //
 // Off-board neighbours do not count as a way out. A board edge with a neighbour
-// board is a real exit, but it is one this engine cannot see from here — the
-// neighbour board lives in World.BoardData, not in Board.Tiles — and a square
+// board is a real exit, but it is one this engine cannot see from here - the
+// neighbour board lives in World.BoardData, not in Board.Tiles - and a square
 // whose only exit is off the edge of the world is a poor place to arrive
 // anyway.
 func (e *Engine) PlacementReachable(x, y int16) bool {
@@ -103,7 +103,7 @@ func (e *Engine) PlacementUnoccupied(x, y int16, exceptStatId int16) bool {
 
 // PlacementOpen reports whether a player may be placed on (x, y) outright: on
 // the board, empty, and with no other stat standing there. The stat check is
-// what makes overlap impossible — a square can read E_EMPTY and still be held
+// what makes overlap impossible - a square can read E_EMPTY and still be held
 // by a stat whose tile some earlier write clobbered.
 //
 // The cheap tile tests run first so a full board costs no stat scans.
@@ -127,7 +127,7 @@ func (e *Engine) PlacementOpen(x, y int16, exceptStatId int16) bool {
 // empty square sealed inside a wall satisfied the old single pass, which is how
 // a search whose whole job is to find somewhere to stand could answer with
 // somewhere you cannot leave. The second pass keeps the old answer for a board
-// that has nothing better — a bad square still beats overlapping another stat.
+// that has nothing better - a bad square still beats overlapping another stat.
 //
 // M42.2 (owner rule, 2026-11-26): the search is first a walk outward from
 // (x, y) one orthogonal step at a time, in the order north, east, south,

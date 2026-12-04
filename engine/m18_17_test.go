@@ -1,14 +1,14 @@
 package zztgo
 
-// M18.17 — a resume does not wait on the socket it displaces.
+// M18.17 - a resume does not wait on the socket it displaces.
 //
 // Two paths supersede a connection and close the one they took over from: the
 // game resume (M13.2's newest-wins, websocket_server.go) and the editor's
 // re-enter (M16.14f). Both used to close it GRACEFULLY, and a graceful close
 // does not return until the peer answers with a close frame of its own or
 // nhooyr's five-second timeout expires. The displaced socket is precisely the
-// one least likely to answer — a browser that has already lost the network, or
-// a tab nobody is reading — and both closes sit on the RESUMING connection's
+// one least likely to answer - a browser that has already lost the network, or
+// a tab nobody is reading - and both closes sit on the RESUMING connection's
 // own join path, before its snapshot is written. So a returning player paid up
 // to five seconds of blank screen for the drop that brought them back.
 //
@@ -70,7 +70,7 @@ func TestM1817GameResumeDoesNotWaitOnTheSocketItDisplaces(t *testing.T) {
 // m1817ExpectClosed drains conn until a read fails, which is how a closed
 // connection announces itself. It drains rather than reading once because a
 // displaced socket can still be holding messages that were queued for it before
-// it was superseded — reading one of those proves nothing either way.
+// it was superseded - reading one of those proves nothing either way.
 func m1817ExpectClosed(t *testing.T, ctx context.Context, conn *websocket.Conn, what string) {
 	t.Helper()
 	readCtx, cancel := context.WithTimeout(ctx, 2*time.Second)

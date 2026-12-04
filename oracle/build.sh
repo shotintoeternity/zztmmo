@@ -1,9 +1,9 @@
 #!/bin/sh
-# oracle/build.sh — build the zeta_oracle harness against a pinned Zeta checkout.
+# oracle/build.sh - build the zeta_oracle harness against a pinned Zeta checkout.
 #
 # Produces reference/oracle/bin/zeta_oracle (reference/ is gitignored). Needs
 # git, a C compiler, and python3 with Pillow (for Zeta's font asset generation).
-# Maintainer tooling only: tests never run this — they read committed captures.
+# Maintainer tooling only: tests never run this - they read committed captures.
 set -eu
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)

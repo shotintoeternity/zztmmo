@@ -1,12 +1,12 @@
 package zztgo
 
-// M18.9 — the world picker's first screen.
+// M18.9 - the world picker's first screen.
 //
 // Production's picker went from 65 entries to 134 when the host caught up to
 // dev, because every .ZZT in the directory is listed and only the ones the
 // museum manifest covers have a title and author. This pins the server half:
 // each world is classified, and a world this server dreamed is told apart from
-// an uncatalogued community file by the .zwd its generator wrote beside it —
+// an uncatalogued community file by the .zwd its generator wrote beside it -
 // never by a name pattern, which would misread a community world called
 // GEN-something.
 

@@ -186,7 +186,7 @@ const brush = { element: 21, character: 0xdb, color: 0x0e, copied: false };
   assert.ok(!all.includes("Plot"), "Plot label suppressed over a stat");
 }
 
-// M17.12 — the sidebar paints the board this member is viewing, never a
+// M17.12 - the sidebar paints the board this member is viewing, never a
 // collaborator's. Two people in one editor session can be on different boards;
 // an edit diff carries the board its cells and inspected tile belong to, and a
 // diff for another board is dropped before it can reach the sidebar. Without
@@ -220,7 +220,7 @@ const brush = { element: 21, character: 0xdb, color: 0x0e, copied: false };
   assert.ok(s2.text().includes("Bomb"), "a same-board diff still updates the sidebar");
 }
 
-// M17.10 — the collaborator legend. M17.9 took names off the board, so the only
+// M17.10 - the collaborator legend. M17.9 took names off the board, so the only
 // thing identifying a collaborator is their cursor colour; the W panel is what
 // maps that colour back to a name. The board itself must stay free of names.
 {

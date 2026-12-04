@@ -7,7 +7,7 @@ import "testing"
 // starting at E.CurrentTick=1, exactly 420 advances return to 1 (the counter
 // cycles 1..420), and one fewer lands on 420.
 //
-// The board is trivial (one stat with Cycle 0) so no TickProc fires — this
+// The board is trivial (one stat with Cycle 0) so no TickProc fires - this
 // isolates the loop/advance mechanics from full ElementDefs initialization,
 // which the M0.6 TOWN.ZZT replay will exercise end to end.
 func TestGameStepHeadlessLoop(t *testing.T) {
@@ -119,9 +119,9 @@ func TestShootMaxShots(t *testing.T) {
 //
 // Layout:
 //
-//	P1 at (30,13) — nearest to the tiger
-//	P2 at (30,25) — far away vertically (dist=169)
-//	P3 at (58,13) — far away horizontally (dist=529)
+//	P1 at (30,13) - nearest to the tiger
+//	P2 at (30,25) - far away vertically (dist=169)
+//	P3 at (58,13) - far away horizontally (dist=529)
 //	Tiger at (35,13), P1=10 (max aggression, always seek), P2=0 (no shooting), Cycle=1
 //
 // With P1=10, the condition int16(stat.P1) < e.Random(10) is 10 < (0..9), always
@@ -204,17 +204,17 @@ func TestTigerChasesNearestPlayer(t *testing.T) {
 	e.Board.Tiles[e.Board.Stats[0].X][e.Board.Stats[0].Y] = TTile{Element: E_EMPTY}
 	e.Board.StatCount = -1
 
-	// Spawn player 1 at (30,13) — nearest to tiger.
+	// Spawn player 1 at (30,13) - nearest to tiger.
 	e.Board.Info.StartPlayerX = 30
 	e.Board.Info.StartPlayerY = 13
 	p1 := e.SpawnPlayer() // stat 0
 
-	// Spawn player 2 at (30,25) — far vertically.
+	// Spawn player 2 at (30,25) - far vertically.
 	e.Board.Info.StartPlayerX = 30
 	e.Board.Info.StartPlayerY = 25
 	_ = e.SpawnPlayer() // stat 1
 
-	// Spawn player 3 at (58,13) — far horizontally.
+	// Spawn player 3 at (58,13) - far horizontally.
 	e.Board.Info.StartPlayerX = 58
 	e.Board.Info.StartPlayerY = 13
 	_ = e.SpawnPlayer() // stat 2
@@ -310,7 +310,7 @@ func TestGemPickupSoundEvent(t *testing.T) {
 // TestDeathRespawnInventoryIsolation is the M2.4 definition of done:
 // one player dies (health reaches 0), a DeathEvent is emitted, a RespawnEvent
 // follows after RESPAWN_TICKS, the dying player comes back at StartPlayerX/Y
-// with full health and invulnerability — and the other player's inventory is
+// with full health and invulnerability - and the other player's inventory is
 // completely untouched throughout.
 func TestDeathRespawnInventoryIsolation(t *testing.T) {
 	e := NewEngine()
@@ -342,7 +342,7 @@ func TestDeathRespawnInventoryIsolation(t *testing.T) {
 
 	// P1's respawn point is (5,5). Respawn follows the PLAYER's entry square
 	// (Engine.ReenterPoint), not Board.Info.StartPlayerX/Y: the board-global pair
-	// is the world file's stale value on the server and can be a wall — TOWN
+	// is the world file's stale value on the server and can be a wall - TOWN
 	// board 19 stores (30,25), an E_NORMAL tile. Set both so the test states the
 	// intent and would still pass if only the board value were consulted.
 	e.Board.Info.StartPlayerX = 5

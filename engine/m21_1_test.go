@@ -1,6 +1,6 @@
 package zztgo
 
-// M21.1 — block: a player can stop hearing another player.
+// M21.1 - block: a player can stop hearing another player.
 //
 // Every claim below is about what one recipient's SOCKET receives, because that
 // is the whole substance of the feature: the filter is at the fan-out on the
@@ -9,7 +9,7 @@ package zztgo
 //
 // The five things these tests exist to stop:
 //   1. a blocked line reaching the blocker anyway (the feature)
-//   2. a block leaking to anyone else — the target being told, or a third party
+//   2. a block leaking to anyone else - the target being told, or a third party
 //      losing the line (per-recipient, silent)
 //   3. a signed-in block evaporating over a restart, or a guest's pretending to
 //      survive one (durability follows identity, and the UI is told which)
@@ -67,7 +67,7 @@ func m211ReadChat(t *testing.T, ctx context.Context, conn *websocket.Conn) m211C
 // machine.
 //
 // The shape is M16.16a's, one step further. The line under test has already been
-// demonstrably fanned out — a third party received it — so if it were coming to
+// demonstrably fanned out - a third party received it - so if it were coming to
 // this recipient it is already queued on their socket. A second line is then sent
 // by a sender this recipient does NOT block; each client has one writer, so its
 // socket is FIFO. Reading the fence first is therefore proof the first line was
@@ -191,7 +191,7 @@ func TestM211BlockedLineIsDroppedAtFanOutForOneRecipient(t *testing.T) {
 	}
 }
 
-// TestM211BlockNeverSuppressesAServerAnnouncement — a shutdown warning is not
+// TestM211BlockNeverSuppressesAServerAnnouncement - a shutdown warning is not
 // chat, and it does not travel through the chat fan-out. Asserted rather than
 // assumed: this is the one message a player must not be able to lose.
 func TestM211BlockNeverSuppressesAServerAnnouncement(t *testing.T) {
@@ -243,7 +243,7 @@ func TestM211BlockNeverSuppressesAServerAnnouncement(t *testing.T) {
 	}
 }
 
-// TestM211UnknownTargetIsANoOpNotAnError — the roster a player read a moment ago
+// TestM211UnknownTargetIsANoOpNotAnError - the roster a player read a moment ago
 // is always slightly out of date, and blocking somebody who has just left must
 // not look like a failure.
 func TestM211UnknownTargetIsANoOpNotAnError(t *testing.T) {
@@ -267,7 +267,7 @@ func TestM211UnknownTargetIsANoOpNotAnError(t *testing.T) {
 		t.Fatal("a no-op still owes the player an explanation")
 	}
 
-	// The connection is still usable afterwards — a no-op, not an error that
+	// The connection is still usable afterwards - a no-op, not an error that
 	// tore anything down.
 	b, bSnap := dialJoinWithCookie(t, ctx, wsURL, JoinMessage{Type: MessageTypeJoin, Name: "Bob", Board: 1}, nil)
 	defer b.Close(websocket.StatusNormalClosure, "")
@@ -376,8 +376,8 @@ func TestM211SignedInBlockSurvivesARestartAndAGuestBlockDoesNot(t *testing.T) {
 	defer bob2.Close(websocket.StatusNormalClosure, "")
 	guest2, _ := dialJoinWithCookie(t, ctx, wsURL2, JoinMessage{Type: MessageTypeJoin, Name: "Gus", Board: 1}, nil)
 	defer guest2.Close(websocket.StatusNormalClosure, "")
-	// The history replay: Bob's persisted line is suppressed by the durable block
-	// — on his ACCOUNT, since his PlayerID did not survive the process — and the
+	// The history replay: Bob's persisted line is suppressed by the durable block -
+	// on his ACCOUNT, since his PlayerID did not survive the process - and the
 	// two lines from unblocked speakers are not. Read up to the last line session
 	// 1 wrote, which is a definite end rather than a wait for nothing.
 	var replayed []string
@@ -400,8 +400,8 @@ func TestM211SignedInBlockSurvivesARestartAndAGuestBlockDoesNot(t *testing.T) {
 		t.Fatalf("history replay to Ada = %v, want the two unblocked lines", replayed)
 	}
 
-	// And live: Bob is still blocked, and the guest — whose block could only ever
-	// have been session-scoped — is heard again. The guest's line IS the fence.
+	// And live: Bob is still blocked, and the guest - whose block could only ever
+	// have been session-scoped - is heard again. The guest's line IS the fence.
 	m211Say(t, ctx, bob2, "bob again")
 	_ = m211ReadChat(t, ctx, bob2)
 	m211Say(t, ctx, guest2, "gus again")
@@ -412,7 +412,7 @@ func TestM211SignedInBlockSurvivesARestartAndAGuestBlockDoesNot(t *testing.T) {
 	}
 }
 
-// TestM211BlocksAreNeverASharedBucket — the M19.3 guard, re-checked one field
+// TestM211BlocksAreNeverASharedBucket - the M19.3 guard, re-checked one field
 // down: an unauthenticated blocker stores nothing at all, rather than writing
 // into a document every guest would then read.
 func TestM211BlocksAreNeverASharedBucket(t *testing.T) {
@@ -462,7 +462,7 @@ func TestM211BlockRegistryRules(t *testing.T) {
 		t.Fatal("a block is per-recipient: C never blocked B")
 	}
 	// Self-blocking is refused at the WRITE, which is what keeps a mistake out of
-	// the stored document — the one place it would outlive the session. Proved on
+	// the stored document - the one place it would outlive the session. Proved on
 	// its own registry so the sets above cannot mask it.
 	var solo chatBlocks
 	if solo.set(9, 9, "google:me", true) {
@@ -482,7 +482,7 @@ func TestM211BlockRegistryRules(t *testing.T) {
 	if blocks.suppresses(1, 1, "google:ada") {
 		t.Fatal("a player must hear themselves even when their own account is in their block set")
 	}
-	// An unaddressable sender — no id, no account — is the shape of a server
+	// An unaddressable sender - no id, no account - is the shape of a server
 	// announcement AND of every history line whose id the loader cleared. Refused
 	// at the write, and the read guards it too: reach past `set` to say so, since
 	// nothing else can put a 0 in there.
@@ -535,7 +535,7 @@ func TestM211BlockRegistryRules(t *testing.T) {
 	}
 }
 
-// TestM211ChatRecordCarriesTheAuthorButNotAcrossProcessesForTheID — the record
+// TestM211ChatRecordCarriesTheAuthorButNotAcrossProcessesForTheID - the record
 // gains both ids, and the process-scoped one is deliberately dropped on load: a
 // later process re-mints the same numbers for different people, and a stale id
 // would suppress an innocent line.
@@ -579,7 +579,7 @@ func TestM211ChatRecordCarriesTheAuthorButNotAcrossProcessesForTheID(t *testing.
 	}
 }
 
-// TestM211AccountIDNeverReachesAnotherPlayersBrowser — the record keeps the
+// TestM211AccountIDNeverReachesAnotherPlayersBrowser - the record keeps the
 // author's account id so a durable block can filter history, and that id must
 // never be on the wire: a block is silent, and another player's account id is not
 // theirs to see.
@@ -637,7 +637,7 @@ func TestM211BlockRouteIsNotAnHTTPRoute(t *testing.T) {
 // the store it was told to reuse.
 //
 // PUT /api/preferences owns exactly one field, and it used to write a whole fresh
-// document — `AccountPreferences{Color: ...}` — so the first colour a player
+// document - `AccountPreferences{Color: ...}` - so the first colour a player
 // picked after blocking somebody erased every block they held. M19.3's own notes
 // predicted this shape of loss for a field that arrived later. The field arrived.
 func TestM211PickingAColourDoesNotDeleteYourBlocks(t *testing.T) {

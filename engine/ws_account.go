@@ -19,7 +19,7 @@ func (s *WebSocketServer) loadAccountPlayerState(accountID, worldName string) (P
 	// M32.1: a challenge run starts from the world's pristine state for
 	// everybody. Handing a returning account its saved inventory would make two
 	// runs of the same challenge measure different games, so the sidecar is
-	// neither read nor written on a run — here rather than at each call site, so
+	// neither read nor written on a run - here rather than at each call site, so
 	// a later caller cannot reintroduce it by forgetting.
 	if isChallengeRunKey(worldName) {
 		return PlayerState{}, false
@@ -52,7 +52,7 @@ func (s *WebSocketServer) persistAccountPlayerState(accountID, worldName string,
 // whatever this browser sent (M19.3).
 //
 // The stored preference wins over the join even when the join carries a color,
-// which is what "account-wide" means — the same player is the same color in a
+// which is what "account-wide" means - the same player is the same color in a
 // second world and in a second browser, and a pick left behind in some other
 // browser's localStorage does not follow them around. It also means an EXISTING
 // document whose Color is empty wins: that document is the picker's "No color"
@@ -65,7 +65,7 @@ func (s *WebSocketServer) persistAccountPlayerState(accountID, worldName string,
 // rather than making them pick it again. Every later change comes through
 // /api/preferences, where "no color" can be said out loud.
 //
-// Nothing here reaches the simulation — SetPlayerColor records no op, which is
+// Nothing here reaches the simulation - SetPlayerColor records no op, which is
 // the M19.1 invariant this task must not spend.
 func (s *WebSocketServer) resolveAccountPlayerColor(accountID, joinColor string) string {
 	if s.ChatDB == nil || accountID == "" {

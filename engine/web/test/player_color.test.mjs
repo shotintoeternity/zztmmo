@@ -1,4 +1,4 @@
-// M19.1 — two browsers in one room, two different smileys.
+// M19.1 - two browsers in one room, two different smileys.
 //
 // Driven by engine/m19_1_browser_test.go, which hosts ACCEPT on the production
 // zzt-server binary and runs this script against it. Two separate Chromium
@@ -6,7 +6,7 @@
 // storage per player, and no throttled timers in a background tab.
 //
 // WHAT THIS SUITE PROVES, and why it has to be a browser at all. The Go tests
-// prove the negative — that a color reaches no tile, no hash and no recording.
+// prove the negative - that a color reaches no tile, no hash and no recording.
 // Only a canvas can prove the positive: that the pixels behind one player's ☻
 // are that player's color, in BOTH players' browsers, and that they differ. The
 // glyph never changes; the whole feature is the background.
@@ -14,7 +14,7 @@
 // READING THE CANVAS. The M16.9 decoder maps a background to the nearest EGA
 // index, which is exactly what a 24-bit tint is not, so this suite reads raw
 // pixels instead: the corners of a cell, which the ☻ glyph never inks. That is
-// also the honest measurement — "what color is the square that player is
+// also the honest measurement - "what color is the square that player is
 // standing on" is a question about pixels.
 //
 // THE COLOUR ARRIVES FROM localStorage (the M19.2 picker writes it; until then a
@@ -130,7 +130,7 @@ async function joinWorld(c, world) {
 
 /**
  * The color of one cell, read from the canvas backing store. Sampled at the
- * corners, which the ☻ never inks — a mid-cell sample would read the glyph.
+ * corners, which the ☻ never inks - a mid-cell sample would read the glyph.
  */
 async function cellCorners(c, col, row) {
   return c.page.evaluate(
@@ -283,7 +283,7 @@ try {
   // 2026-08-03, reversing M19.1's auto-contrast). The reason is identification:
   // a white ☻ is the player and only the player, and a black one reads as some
   // other element on boards full of dark-on-bright tiles. Bo's yellow is the
-  // case that tells the two rules apart — auto-contrast inks it black.
+  // case that tells the two rules apart - auto-contrast inks it black.
   for (const viewer of clients) {
     for (const [label, color] of [["Ada", ADA_COLOR], ["Bo", BO_COLOR]]) {
       const entry = rosterOf(viewer, label);

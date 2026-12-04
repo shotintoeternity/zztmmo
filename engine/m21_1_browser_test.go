@@ -7,7 +7,7 @@ package zztgo
 // The same shape as M19.1's driver: the PRODUCTION zzt-server binary, a temp
 // worlds/saves directory and the real Vite-built client. m21_1_test.go already
 // proves the block at the socket, in every direction that matters; what needs a
-// browser is the half a socket cannot reach — that 'L' opens the list, that the
+// browser is the half a socket cannot reach - that 'L' opens the list, that the
 // person who just spoke is on it, that the confirmation says whether the block
 // will last, and that the lines then stop appearing on screen. A server that
 // filtered perfectly behind an unreachable window would pass every Go test in
@@ -72,7 +72,7 @@ func TestM211BlockJourney(t *testing.T) {
 	addr := l.Addr().String()
 	_ = l.Close()
 
-	// The chat database is automatic — <saves>/chat.jsonl — so the fan-out this
+	// The chat database is automatic - <saves>/chat.jsonl - so the fan-out this
 	// suite is about is live as soon as -saves is set.
 	cmd := exec.Command(binPath,
 		"-world", "ACCEPT",

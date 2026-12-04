@@ -5,12 +5,12 @@ import (
 	"strings"
 )
 
-// M5.7 — ZZT-OOP authoring aids. OopAnalyze is an advisory static pass over one
+// M5.7 - ZZT-OOP authoring aids. OopAnalyze is an advisory static pass over one
 // object/scroll program for the browser code editor: it lists the object's
 // :labels and warns about #sends to labels that do not exist and about #words
 // that are neither a known command nor a local label. It reuses the engine's own
 // tokenizer primitives (OopReadChar/OopReadWord/OopSkipLine/OopReadLineToEnd and
-// OopFindLabel — the same calls OopExecute makes) rather than a second parser, so
+// OopFindLabel - the same calls OopExecute makes) rather than a second parser, so
 // what it reports is exactly what the runtime sees. It never executes anything,
 // never mutates board state, and never blocks a save: vanilla ZZT accepts any
 // text and worlds rely on that.
@@ -60,7 +60,7 @@ func (e *Engine) OopAnalyze(statId int16) ([]OopLabelInfo, []OopWarning) {
 
 	// labelExists resolves a send target exactly as OopSend does: OopFindLabel
 	// from stat 0 with the "\r:" prefix. Unqualified labels resolve against src
-	// only; a Name:label form iterates named objects — both faithful to runtime.
+	// only; a Name:label form iterates named objects - both faithful to runtime.
 	labelExists := func(target string) bool {
 		if target == "" {
 			return false
@@ -151,7 +151,7 @@ func (e *Engine) OopAnalyze(statId int16) ([]OopLabelInfo, []OopWarning) {
 // #change is a board-wide tile substitution: OopExecute walks FindTileOnBoard and
 // calls OopPlaceTile on every match (oop.go:714-728), with no stat bookkeeping at
 // all. So `#change Object Empty` inside an Object rewrites the very tile the
-// running stat points at — the stat survives with nothing under it, and the next
+// running stat points at - the stat survives with nothing under it, and the next
 // tick draws or ticks an element that is no longer there. #die is the command
 // that removes both, and it is what the message names.
 //
@@ -160,7 +160,7 @@ func (e *Engine) OopAnalyze(statId int16) ([]OopLabelInfo, []OopWarning) {
 // color when the command names one), and only when the replacement is an element
 // that carries no stat. A generated world reached the browser with exactly this
 // line behind a :touch label and panicked on a later room tick, which is why this
-// lives here — in the analyzer both the editor and the generation gate run —
+// lives here - in the analyzer both the editor and the generation gate run -
 // rather than in a prompt instruction.
 func oopSelfErasingChange(e *Engine, statId int16, from, to TTile) string {
 	if statId < 0 || statId > e.Board.StatCount {

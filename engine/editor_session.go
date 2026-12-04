@@ -43,7 +43,7 @@ type EditorSession struct {
 	leases     map[editorLeaseKey]*webSocketClient
 	// memberBoard is each member's own current board. The session has
 	// one shared engine, so `engine.World.Info.CurrentBoard` is whichever board
-	// was last operated on — it is engine bookkeeping, not any member's view.
+	// was last operated on - it is engine bookkeeping, not any member's view.
 	// Apply switches the engine onto the acting member's board before running
 	// their operation, which is why every vanilla-derived path can keep reading
 	// the implicit current board unchanged.
@@ -51,8 +51,8 @@ type EditorSession struct {
 
 	// memberToken/tokenMember are the editor's reconnect index. Each
 	// member is handed a random token with its entry snapshot; a browser whose
-	// socket closed presents it again, and EnterResuming hands that membership
-	// — id, colour, board, cursor and leases — to the new connection instead of
+	// socket closed presents it again, and EnterResuming hands that membership -
+	// id, colour, board, cursor and leases - to the new connection instead of
 	// creating a second one. They are two views of one mapping, guarded by mu.
 	memberToken map[*webSocketClient]string
 	tokenMember map[string]*webSocketClient
@@ -100,7 +100,7 @@ func NewEditorSession(worldName string, world TWorld) *EditorSession {
 	// EditorLoop's first act is InitElementsEditor (editor.go:513), and this is
 	// the editor: a dark board is edited LIT, and an invisible wall
 	// draws 0xB0 so it can be seen and moved. InstallEditorElements rather than
-	// InitElementsEditor — rebuilding the shared ElementDefs table here would
+	// InitElementsEditor - rebuilding the shared ElementDefs table here would
 	// reach into every room ticking beside this session.
 	e.InstallEditorElements()
 	e.World = cloneWorld(world)
@@ -142,7 +142,7 @@ func (s *EditorSession) EnterNamed(member *webSocketClient, name string) (Editor
 // EnterResuming is Enter with the editor's reconnect path. token is
 // what the browser was handed with its last entry snapshot, or "" for a first
 // entry. It returns the member's presence, the token this connection must be
-// given, and the connection it displaced, if any — the caller closes that one,
+// given, and the connection it displaced, if any - the caller closes that one,
 // because a session with two members for one person shows a dead cursor and
 // counts an editor who is not there.
 //
@@ -151,8 +151,8 @@ func (s *EditorSession) EnterNamed(member *webSocketClient, name string) (Editor
 // after this returns), and a token is honoured only for the same account it was
 // issued to, so a leaked token cannot wear a signed-in collaborator's name.
 //
-// When the token names nobody — the ordinary case, because the server usually
-// notices the drop before the browser has finished backing off — this is a
+// When the token names nobody - the ordinary case, because the server usually
+// notices the drop before the browser has finished backing off - this is a
 // plain fresh entry: a new id, a new colour, and no leases.
 func (s *EditorSession) EnterResuming(member *webSocketClient, name, token string) (EditorPresence, string, *webSocketClient, error) {
 	s.mu.Lock()
@@ -258,7 +258,7 @@ func (s *EditorSession) Exit(member *webSocketClient) {
 	delete(s.memberBoard, member)
 	delete(s.readOnly, member)
 	// A displaced connection's read loop ends here too, and by then its token
-	// belongs to the connection that took over — so the token index is only
+	// belongs to the connection that took over - so the token index is only
 	// cleared when it still points at this member.
 	if token, ok := s.memberToken[member]; ok {
 		if s.tokenMember[token] == member {
@@ -338,8 +338,8 @@ func (s *EditorSession) SetWorldName(name string) {
 
 // WorldTitle is the 20-character name the world-property dialog sets
 // (SetProperty → World.Info.Name), read before a publish overwrites it with the
-// save stem. Vanilla conflates the two — GameWorldSave writes the filename into
-// Info.Name and the .HI path is built from it (game.go:910) — so the .ZZT
+// save stem. Vanilla conflates the two - GameWorldSave writes the filename into
+// Info.Name and the .HI path is built from it (game.go:910) - so the .ZZT
 // bytes keep that behaviour. The authored title is captured on its way past
 // and recorded in the world's meta sidecar, where the picker can read it and
 // no path resolver ever will.
@@ -400,7 +400,7 @@ func (s *EditorSession) MemberClients() []*webSocketClient {
 }
 
 // MemberClientsOnBoard reports the members currently editing boardID.
-// Board-shaped broadcasts — an edit diff is the only one today — go through
+// Board-shaped broadcasts - an edit diff is the only one today - go through
 // here instead of MemberClients, because sending one board's dirty cells to a
 // member viewing another board paints their screen with tiles that are not
 // there. memberBoard is guarded by s.mu, so this is the only safe way to ask.
@@ -417,8 +417,8 @@ func (s *EditorSession) MemberClientsOnBoard(boardID int16) []*webSocketClient {
 }
 
 // MemberCursor reports the cell a member's browser last told the session it was
-// inspecting (UpdatePresence). A snapshot the server sends unprompted — the
-// invite's — carries it, so telling a member something does not
+// inspecting (UpdatePresence). A snapshot the server sends unprompted - the
+// invite's - carries it, so telling a member something does not
 // drag their cursor back to the middle of the board.
 func (s *EditorSession) MemberCursor(member *webSocketClient) (int16, int16) {
 	s.mu.Lock()
@@ -444,8 +444,8 @@ func (s *EditorSession) MemberBoard(member *webSocketClient) (int16, bool) {
 
 // editorPresenceColor picks a collaborator's cursor colour. These are
 // foreground-only attributes (high nibble 0 = black background) so a remote
-// cursor renders exactly like the local one — the cross glyph over the board
-// tile — differing only in hue. A background-filled attribute would paint the
+// cursor renders exactly like the local one - the cross glyph over the board
+// tile - differing only in hue. A background-filled attribute would paint the
 // whole cell as a block and hide the tile underneath.
 //
 // Entries must be visibly distinct from the local cursor's white (0x0F), which
@@ -511,7 +511,7 @@ func (s *EditorSession) ReleaseLease(member *webSocketClient, request EditorLeas
 }
 
 // leaseKeyLocked names the thing a lease request is about. Both kinds resolve
-// against the board that was ASKED FOR, falling back to the asker's own board —
+// against the board that was ASKED FOR, falling back to the asker's own board -
 // never against the shared engine's current board, which is whichever board the
 // member who acted last was on (Apply → focusMemberBoardLocked). Resolving
 // against the engine would let a collaborator's board switch move a held
@@ -578,8 +578,8 @@ func (s *EditorSession) Apply(member *webSocketClient, fn func(*Engine)) error {
 	}
 	s.focusMemberBoardLocked(member)
 	fn(s.engine)
-	// The operation itself may have moved the engine to another board — a board
-	// add, or an edge/passage transition during test-play — so the member
+	// The operation itself may have moved the engine to another board - a board
+	// add, or an edge/passage transition during test-play - so the member
 	// follows it. Without this, the next Apply would drag them back to the board
 	// they were on before, undoing an engine-driven move.
 	if s.engine != nil {
@@ -1003,7 +1003,7 @@ func editorElementMenus() []EditorElementMenu {
 				ElementID: byte(el),
 				Name:      def.Name,
 				// This list only ever describes the editor, where the editor
-				// element table is installed, so the glyph is that table's —
+				// element table is installed, so the glyph is that table's -
 				// an "Invisible" row that showed a blank would be the one row
 				// you could not see.
 				Character:    editorElementCharacter(el),
@@ -1329,8 +1329,8 @@ func (s *EditorSession) SaveProgram(member *webSocketClient, statId int16, lines
 }
 
 // AddBoard appends a new named board and makes it current, mirroring
-// EditorAppendBoard (EDITOR.PAS:51). Board names are free text in vanilla — only
-// .BRD filenames are sanitized — so Name is only trimmed to the record width.
+// EditorAppendBoard (EDITOR.PAS:51). Board names are free text in vanilla - only
+// .BRD filenames are sanitized - so Name is only trimmed to the record width.
 // At MAX_BOARD it is a no-op that returns the unchanged frame, exactly as the
 // Pascal guard does. The reply is a full snapshot: a new board repaints all of it.
 func (s *EditorSession) AddBoard(member *webSocketClient, name string) (EditorSnapshotMessage, error) {
@@ -1424,7 +1424,7 @@ func (s *EditorSession) NewWorld(member *webSocketClient) (EditorSnapshotMessage
 			return
 		}
 		// ZZT-QUIRK: WorldCreate runs InitElementsGame, so this drops the
-		// editor element table the session installed — a dark board made after
+		// editor element table the session installed - a dark board made after
 		// N is edited dark, and its invisible walls stop showing. EditorLoop's
 		// 'N' (EDITOR.PAS:777) has exactly the same hole; re-entering the editor
 		// is what puts the table back, there and here.
@@ -1433,7 +1433,7 @@ func (s *EditorSession) NewWorld(member *webSocketClient) (EditorSnapshotMessage
 		e.BoardOpen(e.World.Info.CurrentBoard)
 		e.GenerateTransitionTable()
 		e.TransitionDrawToBoard()
-		// A new world is world-scoped — the board every other
+		// A new world is world-scoped - the board every other
 		// member was looking at no longer exists. Put them all on the only board
 		// there is, so the repaint the server broadcasts is a repaint of the
 		// board each of them is on.
@@ -1538,7 +1538,7 @@ func validateEditorWorldBoards(world TWorld) error {
 	return nil
 }
 
-// safeBoardOpen runs BoardOpen under a recover. BoardOpen has no bounds checks —
+// safeBoardOpen runs BoardOpen under a recover. BoardOpen has no bounds checks -
 // a truncated or internally inconsistent .BRD would slice past its data and
 // panic. The editor session is isolated and never ticked, so recovering here
 // only rejects a bad import; it cannot affect any live room or the sim.
@@ -1574,7 +1574,7 @@ func editorUnbindSharers(e *Engine, statId int16) {
 }
 
 // WorldBytes serializes the whole session world to vanilla .ZZT bytes through
-// worldWriteTo — the same seam WorldSave and SaveSnapshot use — so the file loads
+// worldWriteTo - the same seam WorldSave and SaveSnapshot use - so the file loads
 // in DOS ZZT/zeta and through WorldLoad here alike. BoardClose flushes the open
 // board's edits into BoardData first, then BoardOpen restores the in-memory board
 // exactly as WorldSave does. When name is non-empty it is written into

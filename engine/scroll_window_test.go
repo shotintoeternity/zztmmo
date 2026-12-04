@@ -238,7 +238,7 @@ func TestScrollFreezesReaderUntilDismissed(t *testing.T) {
 }
 
 // scrollHyperlinkWorldZWD is a one-board world with a Scroll whose reward is
-// gated behind a `!go` hyperlink — the M17.4 regression fixture. The `#end`
+// gated behind a `!go` hyperlink - the M17.4 regression fixture. The `#end`
 // after the hyperlink halts the initial run so `#give ammo 9` is reachable only
 // via the reply, exactly like a shop object's `:label` branch.
 const scrollHyperlinkWorldZWD = `zwd 1

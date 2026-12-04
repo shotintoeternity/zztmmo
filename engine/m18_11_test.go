@@ -13,13 +13,13 @@ import (
 	"time"
 )
 
-// M18.11 — the canonical Museum of ZZT worlds are the main world, and
+// M18.11 - the canonical Museum of ZZT worlds are the main world, and
 // player-authored content never overwrites one (owner decision 2026-07-31).
 //
 // The hole this closes was left open on purpose by M16.17b: a world with no
 // .access.json "belongs to nobody and stays open", which is what keeps the ~100
 // shipped worlds, every pre-M16.17b dream and every guest reachable. The
-// shipped classics are exactly that population — no access file — so to the
+// shipped classics are exactly that population - no access file - so to the
 // ownership guard they read as unowned and writable, and a dream or an editor
 // publish that landed on TOWN replaced the canonical bytes as soon as nobody
 // was standing in that world. The backups (M18.6/M18.10) archive player-created
@@ -28,8 +28,8 @@ import (
 //
 // The one path that must NOT be gated is the Museum's own: writing a classic's
 // canonical bytes into the hosting directory is that cache doing its job.
-// TestMuseumServicePlayDownloadsCachesValidatesAndHosts already hosts TEEN — a
-// classic — so it fails if this guard ever reaches that path; the assertion
+// TestMuseumServicePlayDownloadsCachesValidatesAndHosts already hosts TEEN - a
+// classic - so it fails if this guard ever reaches that path; the assertion
 // below says so on purpose rather than leaving it to another file's test.
 
 // TestM1811WorldIsCanonicalKnowsTheShippedWorlds pins the predicate itself. It
@@ -127,7 +127,7 @@ func TestM1811DreamNeverOverwritesACanonicalWorld(t *testing.T) {
 	// M14.4 changed the SHAPE of that name and not the protection above it.
 	// Until then the fallback was generatedFallbackSaveName's GEN%05X hash;
 	// now the plan's title only seeds a family and minting takes the first free
-	// member, so a plan naming TOWN lands on TOWN2 — checked against the
+	// member, so a plan naming TOWN lands on TOWN2 - checked against the
 	// directory rather than hashed and hoped. TOWN's bytes are what matters, and
 	// they are asserted either way.
 	if !strings.HasPrefix(result.Name, "TOWN") || result.Name == "TOWN" {

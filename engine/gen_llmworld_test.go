@@ -22,7 +22,7 @@ import (
 //
 // "Representative" means the board with the most non-empty tiles plus a heavy
 // bonus for stats (objects, scrolls, text elements), which selects boards that
-// are visually composed AND have authored text — exactly the style targets for
+// are visually composed AND have authored text - exactly the style targets for
 // few-shot LLM prompting. Board 0 (title screen) is skipped; it is sparse by
 // design and not a useful layout example.
 //
@@ -93,7 +93,7 @@ func formatZWDDecompileDiagnostics(diagnostics []ZWDDecompileDiagnostic) string 
 
 // pickRepresentativeBoards returns the indices of the n boards in e.World that
 // make the best few-shot examples: visually dense (many non-empty tiles),
-// authored (many stats — objects, scrolls, passages carry story and design
+// authored (many stats - objects, scrolls, passages carry story and design
 // intent), with text elements and color variety (shading, composed scenes).
 // Board 0 (title screen) is always skipped.
 func pickRepresentativeBoards(e *Engine, n int) []int {

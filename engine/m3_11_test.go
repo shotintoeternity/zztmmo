@@ -217,7 +217,7 @@ func TestM311DeathDoesNotUnmute(t *testing.T) {
 // and the player became uncontrollable.
 //
 // Cause: DamageStat clears the old tile to E_EMPTY, moves stat.X/Y to the start
-// position, and never sets the destination tile to E_PLAYER — faithful to
+// position, and never sets the destination tile to E_PLAYER - faithful to
 // GAME.PAS:1163, which relies on GamePlayLoop's terminal-only pause branch to
 // redraw and restore E_PLAYER on unpause. Headless, nothing restores it, and
 // GameStepWithInputs dispatches tick procs BY TILE ELEMENT, so the player stat
@@ -311,7 +311,7 @@ func TestReenterUsesPlayerEntrySquareNotStaleBoardValue(t *testing.T) {
 			staleX, staleY, E_NORMAL, got)
 	}
 
-	// Put a player on a real, walkable square — as a transfer or join would.
+	// Put a player on a real, walkable square - as a transfer or join would.
 	//
 	// M4.3b: this used to be (5,24), which is where board 19's own stat 0 stands.
 	// Dropping a second player stat there manufactured the very overlap M4.3b

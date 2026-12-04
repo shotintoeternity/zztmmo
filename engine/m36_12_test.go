@@ -2,7 +2,7 @@ package zztgo
 
 import "testing"
 
-// Task M36.12 — a key of any colour is safe to touch.
+// Task M36.12 - a key of any colour is safe to touch.
 //
 // ElementKeyTouch takes the key's colour from the foreground nibble mod 8 and
 // indexed the zero-based Keys/ColorNames with key-1. A black (0x00) or

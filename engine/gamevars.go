@@ -1,5 +1,5 @@
 // GAMEVARS.PAS, machine-converted by pas2go: the world, board and stat records
-// that every other file reads. These layouts are not free to tidy — they mirror
+// that every other file reads. These layouts are not free to tidy - they mirror
 // the on-disk .ZZT format that serialize.go reads and writes byte for byte, so
 // field order and widths are part of the file format rather than a style
 // choice. Fields ZZTMMO added for multiplayer sit at the end. See doc.go.
@@ -167,11 +167,11 @@ type (
 		TickTimeCounter        int16
 		// TimerTicks is the engine's virtual 18.2 Hz PIT counter (M16.3).
 		// Vanilla paces the per-board time limit through SoundHasTimeElapsed
-		// over the BIOS day clock (SOUNDS.PAS:167 — UseSystemTimeForElapsed
+		// over the BIOS day clock (SOUNDS.PAS:167 - UseSystemTimeForElapsed
 		// is true on any machine with a working clock, and under the pinned
 		// Zeta oracle); headless there is no ISR, so GameStepWithInputs
 		// advances this by the ticks one game cycle consumes (2 at the
-		// pinned speed 4 — M16.2 timing model) and BoardTimeElapsed converts
+		// pinned speed 4 - M16.2 timing model) and BoardTimeElapsed converts
 		// ticks to clock hundredths. uint32, not vanilla's word: the word
 		// counter only feeds the no-clock fallback path, while the day clock
 		// this models does not wrap hourly (its minute wrap is the mod 6000
@@ -205,7 +205,7 @@ type (
 		// LastIOError is where DisplayIOError puts the error it cannot show
 		// when Headless is set (M18.14): its text window ends in
 		// TextWindowSelect, which waits on a keypress no headless process
-		// feeds. Observability, not simulation state — never serialized,
+		// feeds. Observability, not simulation state - never serialized,
 		// hashed or snapshotted, and the interactive path never sets it.
 		LastIOError       error
 		videoDirty        []dirtyCell
@@ -268,7 +268,7 @@ type (
 	ScrollEvent struct {
 		Title string
 		Lines []string
-		// StatId is the OBJECT running the code — the target a hyperlink reply
+		// StatId is the OBJECT running the code - the target a hyperlink reply
 		// must be sent back to, not the player who read it.
 		StatId int16
 		// PlayerStatId is the player who triggered the scroll, or -1 if unknown.
@@ -298,7 +298,7 @@ type (
 	// QuitEvent reports that a player CONFIRMED the quit prompt. Only the
 	// multi-room caller sees it: single-player sets GamePlayExitRequested and
 	// falls out of GamePlayLoop instead, exactly as vanilla does. The engine
-	// cannot remove the player itself — RoomManager owns the roster — so it
+	// cannot remove the player itself - RoomManager owns the roster - so it
 	// announces the decision the same way TransferEvent announces a passage.
 	QuitEvent struct {
 		StatId int16
@@ -356,7 +356,7 @@ type (
 		StatId   int16
 	}
 	// WalkClickEvent is vanilla's direct speaker poke on every attempted player
-	// step (Sound(110) then NoSound, ELEMENTS.PAS:1393-1402) — the one sound in
+	// step (Sound(110) then NoSound, ELEMENTS.PAS:1393-1402) - the one sound in
 	// the whole game that bypasses SoundQueue entirely, so it carries its own
 	// frequency rather than a note index into SoundFreqTable. Its audibility is
 	// gated purely by whatever is already sounding (SoundIsPlaying), never by
@@ -408,7 +408,7 @@ type (
 		// ElementPlayerTick's flash between '\x01' and '\x02' while energized,
 		// and the steady '\x02' it settles back to otherwise.
 		//
-		// Vanilla kept one byte for it — ElementDefs[E_PLAYER].Character, which
+		// Vanilla kept one byte for it - ElementDefs[E_PLAYER].Character, which
 		// M1.1 documented as "immutable after init" and M16.8a corrected to
 		// Engine.PlayerCharacter after two Engines in one process stomped each
 		// other's glyph. One byte per Engine is still one byte too few: with two
@@ -454,7 +454,7 @@ type (
 		// Vanilla keeps one Board.Info.StartPlayerX/Y and rewrites it in
 		// BoardEnter every time its single player enters a board, so the value
 		// stored in the world file is never used. RoomManager never calls
-		// BoardEnter, so on the server that stale file value survived — and on
+		// BoardEnter, so on the server that stale file value survived - and on
 		// TOWN board 19 ("The Mixer") it is (30,25), an E_NORMAL wall tile.
 		// Re-entering teleported the player inside the wall.
 		//
@@ -503,8 +503,8 @@ var (
 // elementDefsOnce builds ElementDefs exactly once per process (M16.17a).
 //
 // ElementDefs is one table shared by every live room and by every ZWD compile.
-// Vanilla's InitElementDefs BLANKS entries 0..MAX_ELEMENT — Name "", Cycle -1,
-// TickProc ElementDefaultTick — before repopulating them, and this fork used to
+// Vanilla's InitElementDefs BLANKS entries 0..MAX_ELEMENT - Name "", Cycle -1,
+// TickProc ElementDefaultTick - before repopulating them, and this fork used to
 // run that from a throwaway engine on each compile: a second compile reading
 // the table mid-rewrite failed with a nonsense `unknown element name "Empty"`
 // or panicked on a torn string, and a room ticking beside it read elements that
@@ -554,8 +554,8 @@ func (e *Engine) PlayerFor(statId int16) *PlayerState {
 
 // PlayerGlyph is the character the player at statId is currently drawn with:
 // their own energizer-blink phase (M16.12a). A PlayerState that has not ticked
-// yet — or one restored from an account sidecar, which carries inventory rather
-// than presentation state — has a zero byte here and renders as the steady
+// yet - or one restored from an account sidecar, which carries inventory rather
+// than presentation state - has a zero byte here and renders as the steady
 // '\x02' until ElementPlayerTick sets the phase.
 func (e *Engine) PlayerGlyph(statId int16) byte {
 	if ch := e.PlayerFor(statId).PlayerCharacter; ch != 0 {

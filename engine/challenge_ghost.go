@@ -3,8 +3,8 @@ package zztgo
 // Ghost tracks (M32.1).
 //
 // A ghost is presentation, and this file is where that boundary is enforced. A
-// track is extracted by REPLAYING a finished recording on the server — the same
-// deterministic playback /replay/<id> uses — and reduced to a list of positions.
+// track is extracted by REPLAYING a finished recording on the server - the same
+// deterministic playback /replay/<id> uses - and reduced to a list of positions.
 // It never joins a room: no PlayerID is minted, no stat is spawned, nothing
 // enters StateHash, nothing is recorded, and the live run a player races against
 // it is not told it exists. The browser draws the positions over its own canvas
@@ -165,7 +165,7 @@ func (s *WebSocketServer) extractChallengeGhost(def ChallengeDefinition, result 
 }
 
 // ghostPointAt reads the single recorded player's position out of a replayed
-// room. It READS the manager and mutates nothing — the same discipline the
+// room. It READS the manager and mutates nothing - the same discipline the
 // recorder itself follows.
 func ghostPointAt(rm *RoomManager, tick int) (ChallengeGhostPoint, bool) {
 	if rm == nil {

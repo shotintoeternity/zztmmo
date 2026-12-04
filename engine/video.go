@@ -4,7 +4,7 @@ package zztgo
 // than ported: upstream it drove a terminal directly, and a server cannot.
 //
 // video.go is the headless screen buffer. Every Video* call the simulation
-// makes lands here — in the 80x25 e.Screen array, never in a terminal. The
+// makes lands here - in the 80x25 e.Screen array, never in a terminal. The
 // tcell presenter (present_tcell.go) reads e.Screen and draws it, and only when
 // !e.Headless. This is the M0.2 seam swap: thousands of VideoWriteText /
 // BoardDrawTile call sites are unchanged; only where the bytes *go* changed
@@ -79,7 +79,7 @@ type VideoCell struct {
 }
 
 func (e *Engine) VideoMoveToVideo(x, y, width int16, cells []VideoCell) {
-	// ZZT-QUIRK: the loop bound is x+width, not width — a zztgo conversion
+	// ZZT-QUIRK: the loop bound is x+width, not width - a zztgo conversion
 	// oddity preserved verbatim (M0 = no behavior change). Save/restore use
 	// the same bound so it stays symmetric; the extra columns land off the
 	// window and are clipped by videoPut.

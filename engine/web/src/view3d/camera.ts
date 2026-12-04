@@ -1,4 +1,4 @@
-// camera.ts — two ways of looking at the board, and one continuous way of
+// camera.ts - two ways of looking at the board, and one continuous way of
 // moving between them.
 //
 //   world    the board with depth. One camera on one zoom axis (zoom.ts): pull
@@ -13,8 +13,8 @@
 //            not somewhere you land before you have asked for anything.
 //
 // Overhead, chase and diorama used to be three of five modes on the V key.
-// They were never three things — one orbit camera at three distances, with the
-// wheel already moving between them — so they are gone as modes and kept as
+// They were never three things - one orbit camera at three distances, with the
+// wheel already moving between them - so they are gone as modes and kept as
 // presets the ?view= parameter can still name. What is left on V is the only
 // difference that was ever real: a world you look into, or a screen you read.
 //
@@ -70,7 +70,7 @@ const ORBIT_PITCH_STEP = 0.12;
  * clampTarget keeps a following camera from looking off the board: when the
  * player nears an edge the view stops scrolling rather than showing half a
  * screen of nothing, the way a scrolling map does. The margin is what the view
- * covers, roughly, from its distance — so far enough out, the two margins meet
+ * covers, roughly, from its distance - so far enough out, the two margins meet
  * and the camera settles on the middle of the board.
  */
 function clampTarget(goal: THREE.Vector3, dist: number) {

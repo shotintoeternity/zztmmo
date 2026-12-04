@@ -1,10 +1,10 @@
-// M16.9 — the tick-locked acceptance run.
+// M16.9 - the tick-locked acceptance run.
 //
 // This is M16.11's carried-over DoD clause (NOTES.md M18.0b): "the
 // acceptance-world run is deterministic and catches a client/server tick-order
 // change". M16.11's journey could not be, because a browser driving real keys
 // against a 110ms wall-clock ticker lands its inputs on whichever tick happens
-// to be next — the behaviour was right, the StateHash was different every run.
+// to be next - the behaviour was right, the StateHash was different every run.
 //
 // Here nothing is injected: every input below is a real keystroke in a real
 // browser, delivered by the client's own sampler over the real socket. What
@@ -12,7 +12,7 @@
 // for that tick has arrived (walk()/command() in lib/canvas.mjs, /control/step's
 // `await` in engine/m16_9_test.go), and the page's clock is a fake one, so the
 // 55ms sampler fires only when this script advances it. One browser frame, one
-// tick — and therefore one StateHash, run after run.
+// tick - and therefore one StateHash, run after run.
 //
 // The route's per-room hashes are committed in
 // fixtures/browser-goldens/tick-locked-run.json. Change how the client encodes a
@@ -124,7 +124,7 @@ try {
 
   // A boardChange makes the client drop whatever is held (main.ts applyMessage
   // calls stopHeldInput), so the next keystroke must not be pressed until that
-  // message has actually been applied — otherwise the keydown is cancelled by a
+  // message has actually been applied - otherwise the keydown is cancelled by a
   // zero frame arriving behind it and the tick lock desynchronises. Run the fade
   // out on the fake clock and wait for the dark board to be on screen: that hatch
   // can only appear once the new board's snapshot has been drawn.

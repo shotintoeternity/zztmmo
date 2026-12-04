@@ -9,7 +9,7 @@ package zztgo
 // harness with a control listener would weaken it.
 //
 // Only ACCEPT is hosted. The color is drawn over whatever the server sent for
-// a player's square, so one deterministic board is enough — the interesting
+// a player's square, so one deterministic board is enough - the interesting
 // cases (darkness, the energizer blink, a roster ahead of the screen) are the
 // pure rule's, and web/test/player_tint.test.mjs covers those without a browser.
 

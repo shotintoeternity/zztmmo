@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-// Task M36.28 — a world tile above the last element does not drop the room.
+// Task M36.28 - a world tile above the last element does not drop the room.
 //
 // ElementDefs held MAX_ELEMENT+1 entries, so drawing, touching or testing a
 // tile whose element byte is above 53 panicked and stepRoom dropped the room.

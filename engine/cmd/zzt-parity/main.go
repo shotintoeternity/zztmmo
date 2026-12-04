@@ -1,8 +1,8 @@
 // Command zzt-parity is the single repo command for M16 parity certification.
 //
 // It runs the clean gates the project relies on, in the order PARITY.md §8
-// fixes — npm ci, the pinned Playwright engines, npm run build, npm test, then
-// go build, go vet, go test and go test -race — and emits a deterministic JSON
+// fixes - npm ci, the pinned Playwright engines, npm run build, npm test, then
+// go build, go vet, go test and go test -race - and emits a deterministic JSON
 // + Markdown report keyed by the M16 traceability manifest
 // (fixtures/parity/manifest.json), plus a run record (run.json) carrying the
 // tool versions, commit and per-gate wall clock the report deliberately
@@ -81,7 +81,7 @@ func main() {
 	}
 
 	// M16.18's device/browser matrix travels with the report. A missing file is
-	// not fatal — the report says so and refuses to certify (deviceMatrixBlockers)
+	// not fatal - the report says so and refuses to certify (deviceMatrixBlockers)
 	// rather than failing the command that was asked to write it.
 	devices, err := loadDeviceMatrix(filepath.Join(root, "fixtures", "parity", "device-matrix.json"))
 	if err != nil {
@@ -185,9 +185,9 @@ func loadDeviceMatrix(path string) (*deviceMatrix, error) {
 // engine package runs the whole real-browser family inside this gate: M33.1's
 // run finished at 592s of that 600s budget, and M33.2's verification run died
 // on the clock with a browser suite three seconds in. A timeout panic is
-// indistinguishable, at a glance, from a hung suite — so the certification run,
+// indistinguishable, at a glance, from a hung suite - so the certification run,
 // whose entire job is to be believed, must not be one added suite away from
-// reporting a wall clock as a gate failure — it was already past it. Measured
+// reporting a wall clock as a gate failure - it was already past it. Measured
 // on this workstation, 2026-08-09: the baseline run WAS killed at 600.88s with
 // no verdict, and with the timeout below the same gate PASSES at 635.5s. The
 // `-race` gate, which M33.2 filed as the slower of the two, is in fact the
@@ -202,8 +202,8 @@ const goTestTimeout = "30m"
 // does not track (NOTES.md 2026-07-15), so a cached pass could otherwise mask a
 // manifest edit.
 //
-// ORDER MATTERS (task M16.20). The browser track — `npm ci`, the pinned
-// Playwright engines and the built client — comes FIRST, because the real-
+// ORDER MATTERS (task M16.20). The browser track - `npm ci`, the pinned
+// Playwright engines and the built client - comes FIRST, because the real-
 // browser suites live inside `go test ./...` and skip themselves when the
 // harness is absent. Running the Go gates first, as this list used to, meant a
 // clean clone certified itself with every browser suite silently skipped: the
@@ -351,7 +351,7 @@ func runGoTestJSON(gate, dir string, args []string, requireBrowser bool) ([]skip
 			// panic the test binary prints when it exceeds -timeout arrives
 			// against the running test on some runs and against the package on
 			// others, and it is echoed here because the fail branch below only
-			// prints test-attributed output — a timeout would otherwise be a
+			// prints test-attributed output - a timeout would otherwise be a
 			// bare "FAIL" with nothing said about why (task M33.3).
 			if isTimeoutPanic(ev.Output) {
 				timedOut = true

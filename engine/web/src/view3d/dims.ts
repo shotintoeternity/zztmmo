@@ -1,4 +1,4 @@
-// dims.ts — the screen's shape, and the structural types the 3D view reads.
+// dims.ts - the screen's shape, and the structural types the 3D view reads.
 //
 // These mirror main.ts's own COLS/ROWS/BOARD_COLS rather than importing them:
 // main.ts is the entry point, not a module anyone imports, and a view that

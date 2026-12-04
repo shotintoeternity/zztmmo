@@ -7,7 +7,7 @@ import (
 	"unicode/utf8"
 )
 
-// Task M36.3 — a high-score name is typed text, so it is admitted as ASCII.
+// Task M36.3 - a high-score name is typed text, so it is admitted as ASCII.
 //
 // HighScoreNameMessage.Name arrives as UTF-8 and was stored as-is, while
 // HighScoreLines goes out one CP437 byte per glyph (CP437Lines). A typed

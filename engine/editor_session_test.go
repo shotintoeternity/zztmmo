@@ -415,7 +415,7 @@ func TestEditorSessionProgramTextEditRoundTrip(t *testing.T) {
 	// @name, a #command and a :label (stat 1), and a duplicate object that shares
 	// its Data via a negative DataLen (stat 2), so ProgramText must resolve the
 	// binding. The bear proves a non-text element is refused. Stat 0 can never be
-	// a bind target — BoardClose's dedup loop starts at index 1 — so the object
+	// a bind target - BoardClose's dedup loop starts at index 1 - so the object
 	// with the program must not be stat 0.
 	program := "@Vendor\r#end\r:shop\r\"Hello\"\r"
 	var bearID, objectID, sharedID int16
@@ -616,7 +616,7 @@ func TestEditorSessionAddBoardAndCrossBoardsInPlay(t *testing.T) {
 	}
 }
 
-// M5.5: EditorTransferBoard — export a board to .BRD bytes and re-import them
+// M5.5: EditorTransferBoard - export a board to .BRD bytes and re-import them
 // into a different world's editor session. The board contents travel; the
 // destination board's edge exits are cleared, matching the Pascal import.
 func TestEditorSessionBoardExportImportRoundTrip(t *testing.T) {
@@ -756,8 +756,8 @@ func TestEditorSessionEditedWorldRoundTripsThroughVanillaFormat(t *testing.T) {
 	}
 }
 
-// M5.5: an imported .BRD comes from a client file. A malformed one — wrong
-// length prefix, or well-sized but internally garbage — must be rejected without
+// M5.5: an imported .BRD comes from a client file. A malformed one - wrong
+// length prefix, or well-sized but internally garbage - must be rejected without
 // panicking the server or disturbing the current board.
 func TestEditorSessionImportRejectsMalformedBoard(t *testing.T) {
 	session := NewEditorSession("TEST", testMultiplayerSmokeWorld(t))
@@ -804,7 +804,7 @@ func TestEditorSessionImportRejectsMalformedBoard(t *testing.T) {
 // TestEditorSessionMembersEditDifferentBoards is the M17.12 core claim: two
 // members of one session hold their own current board. Before M17.12 the
 // session had a single shared board, so whoever switched dragged everyone with
-// them — and each member's sidebar/palette state came from whichever board the
+// them - and each member's sidebar/palette state came from whichever board the
 // shared engine happened to have open, which is how phantom elements appeared.
 func TestEditorSessionMembersEditDifferentBoards(t *testing.T) {
 	session := NewEditorSession("TEST", testEmptyWorld(t))
@@ -882,7 +882,7 @@ func TestEditorSessionMembersEditDifferentBoards(t *testing.T) {
 // against the bug that shipped with it: bright cyan 0x0B is #55ffff in the
 // client's EGA palette, white minus the red channel, and on the thin cross
 // cursor glyph it is indistinguishable from the local cursor's white 0x0F. It
-// was the second colour, so a two-person session hit it immediately — the first
+// was the second colour, so a two-person session hit it immediately - the first
 // player saw the second's cursor as white while the second saw yellow.
 func TestEditorPresenceColorsAreDistinctFromTheLocalCursor(t *testing.T) {
 	const localCursorColor = 0x0f // EDITOR_CURSOR_COLOR in editor_cursor.ts

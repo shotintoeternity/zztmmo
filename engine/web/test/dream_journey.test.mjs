@@ -1,23 +1,23 @@
-// M16.17 — the Dream journey, in a real browser.
+// M16.17 - the Dream journey, in a real browser.
 //
 // Drives the Vite-built client in headless Chromium against a real zzt-server
 // subprocess whose model is a scripted fake (engine/m16_17_test.go): D on the
 // title screen, the premise typed into the "Dream a world" window, the
-// "Dreaming a world" progress window, and then the world itself — entered
+// "Dreaming a world" progress window, and then the world itself - entered
 // through the client's own title screen and played over a real WebSocket.
 //
 // WHAT THIS SUITE IS EVIDENCE FOR:
-//   input.title-dream — D is what opens the flow
-//   mode.modal-dream  — the prompt window and the progress window, read off
+//   input.title-dream - D is what opens the flow
+//   mode.modal-dream - the prompt window and the progress window, read off
 //                       the canvas rather than out of the module under Node
 //                       (web/test/dream.test.mjs already does the latter)
-//   service.dream     — the browser half of the journey: a premise becomes a
+//   service.dream - the browser half of the journey: a premise becomes a
 //                       world this same browser plays
 //
 // AND FOR THE SALVAGED DREAM'S REPAINT OFFER (M16.17c, landed). The scripted
 // model refuses to paint the START board on its first call, so the server
 // salvages it into a stub room and marks the job `complete` AND `retryable`
-// with `stubbedBoards: ["Start"]` — M17.13's contract, whose stated purpose is
+// with `stubbedBoards: ["Start"]` - M17.13's contract, whose stated purpose is
 // "so the client can repaint the missing rooms". Acts 4 and 4b are the browser
 // half that was missing: the world arrives, the offer arrives with it, the
 // offer is accepted, and act 5 plays the room the repaint gave back.
@@ -33,7 +33,7 @@
 //   1. "Dream a world" is ALSO the title sidebar's own menu row (title.ts).
 //      Every search here is confined to the 60-column board area, where the
 //      modals live, so a sidebar match can never stand in for a window.
-//   2. `go test` caches this test and the .mjs is not a tracked dependency —
+//   2. `go test` caches this test and the .mjs is not a tracked dependency -
 //      iterate with -count=1 or you will read a stale pass.
 
 import assert from "node:assert/strict";
@@ -308,7 +308,7 @@ assert.ok(
 //
 // Down is tried first on purpose. The repainted room starts the player at 1,1
 // with the board's object immediately to its right, and that object's :touch is
-// `#endgame` — walking east would end the game and every later press with it.
+// `#endgame` - walking east would end the game and every later press with it.
 const before = { x: seen.you.x, y: seen.you.y };
 for (const code of ["ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight"]) {
   await page.keyboard.down(code);

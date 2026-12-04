@@ -1,6 +1,6 @@
 package zztgo
 
-// M16.17 — ZWD, publishing, and Dream service journey.
+// M16.17 - ZWD, publishing, and Dream service journey.
 //
 // WHAT THIS ADDS. Every stage of the generation pipeline already has unit
 // coverage: M12.4's plan/paint/repair loop, M12.5's browser flow module,
@@ -8,8 +8,8 @@ package zztgo
 // M17.13's salvage, M18.4's spend ceiling, M18.8's prelude audit. All of it
 // drives a GenerationService or a WebAPI *object* in the test process, with a
 // flat queue of canned model replies. None of it proves that the shipped
-// binary — configured out of the environment, hosting into the directory the
-// world picker actually reads, with a live room ticking beside it — turns a
+// binary - configured out of the environment, hosting into the directory the
+// world picker actually reads, with a live room ticking beside it - turns a
 // premise into a world a second browser can join, or that a generation running
 // in that process leaves the room already being played bit-for-bit alone.
 //
@@ -21,20 +21,20 @@ package zztgo
 // at an httptest server on loopback.
 //
 // EVIDENCE MAP (the manifest rows this file certifies):
-//   route.api.generate  — …GenerateRouteAnswersEveryDocumentedOutcome: the
+//   route.api.generate - …GenerateRouteAnswersEveryDocumentedOutcome: the
 //                         whole matrix, 200/202/400/404/405/409/422/429/503,
 //                         plus the async job and retry through the binary
-//   service.dream       — …DreamJourneyThroughTheShippedBinary: premise →
+//   service.dream - …DreamJourneyThroughTheShippedBinary: premise →
 //                         plan → paint → salvage → retry-in-place → validate →
 //                         persist → host → a second player joins and plays,
 //                         with the live room's recording replaying exactly;
 //                         and …ZWDLimits…, …GeneratedWorldPassesTheGates…,
 //                         …AdversarialModelOutput…, …ConcurrencySemaphore…,
 //                         …PublishedAndDreamedWorldsShareOneHostingDirectory
-//   mode.modal-dream    — TestM1617BrowserDreamJourney (web/test/
+//   mode.modal-dream - TestM1617BrowserDreamJourney (web/test/
 //                         dream_journey.test.mjs), plus
 //                         …GenerationStagesAreAllRenderedByTheClient
-//   input.title-dream   — the same browser journey (the key that opens it)
+//   input.title-dream - the same browser journey (the key that opens it)
 //
 // THREE DEFECTS WERE PINNED HERE ON PURPOSE, each asserting the wrong behaviour
 // so that the day its fix lands the test goes red and gets inverted (the
@@ -90,7 +90,7 @@ type m1617Call struct {
 
 // m1617Model is a scripted Anthropic endpoint routed by request CONTENT.
 // Responses are queued per key; the LAST queued response repeats forever, so a
-// test never has to predict how many repair rounds the pipeline will run — it
+// test never has to predict how many repair rounds the pipeline will run - it
 // only says what the model answers for a board, and in what order it changes
 // its mind.
 type m1617Model struct {
@@ -260,12 +260,12 @@ const m1617Premise = "a lighthouse that keeps the tide's diary"
 
 // m1617Plan is the two-board plan (title + START) whose shape the M12.4 suite
 // already proves survives the whole pipeline. The journey's interest is not in
-// planning exotic topologies — M12.19/M12.23 own cross-board repair — but in
+// planning exotic topologies - M12.19/M12.23 own cross-board repair - but in
 // what the shipped server does with a plan that works.
 func m1617Plan() string { return generationPlan("1. start: begin. #endgame") }
 
 // m1617Junk is what an unusable model answer looks like: prose with no board in
-// it at all. The marker is deliberate — it is grepped for on disk.
+// it at all. The marker is deliberate - it is grepped for on disk.
 const m1617Junk = "Certainly! Here is your board. M1617-MODEL-PROSE-CANARY (I could not follow the format.)"
 
 // m1617ScriptedDream points a fresh model at the standard plan and gives each
@@ -373,8 +373,8 @@ func (m *m1617Model) holdAnswers() func() {
 // TestM1617ConcurrencySemaphoreAdmitsOnlyMaxConcurrent proves the MaxConcurrent
 // semaphore bounds GENERATIONS in flight, not merely requests, and that the
 // ones it holds back are QUEUED rather than refused. M18.4 pinned the daily
-// ceiling and M12.4 the per-client pace; the semaphore — the guard that stops a
-// room full of players from opening one API conversation each — had no test.
+// ceiling and M12.4 the per-client pace; the semaphore - the guard that stops a
+// room full of players from opening one API conversation each - had no test.
 //
 // Four distinct clients, so the per-client pace can never be what queues them.
 // The planner answers junk and the attempt budget is one, so each generation is
@@ -436,15 +436,15 @@ func TestM1617ConcurrencySemaphoreAdmitsOnlyMaxConcurrent(t *testing.T) {
 }
 
 // TestM1617aConcurrentGenerationsShareTheElementTableSafely is M16.17a,
-// inverted. M16.17 filed it as a PINNED DEFECT — it asserted the wrong
+// inverted. M16.17 filed it as a PINNED DEFECT - it asserted the wrong
 // behaviour on purpose so that the day the compile paths stopped rewriting the
 // shared element table it would go red and be flipped (the
 // M16.13a/M16.14a/M16.15a convention). This is that flip.
 //
 // WHAT WAS WRONG. `ElementDefs` is a package-level global (gamevars.go). Every
 // ZWD compile built a throwaway engine and called `InitElementsGame` →
-// `InitElementDefs` (zwd.go CompileZWDWorld), which BLANKS all 256 entries —
-// `Name = ""`, `Cycle = -1`, `TickProc = ElementDefaultTick` — and only then
+// `InitElementDefs` (zwd.go CompileZWDWorld), which BLANKS all 256 entries -
+// `Name = ""`, `Cycle = -1`, `TickProc = ElementDefaultTick` - and only then
 // repopulated them. So a second compile running at the same time read the
 // blanked table: it failed with a nonsense "unknown element name" for a
 // perfectly good board, or dereferenced a torn string and panicked. Measured
@@ -472,7 +472,7 @@ func TestM1617aConcurrentGenerationsShareTheElementTableSafely(t *testing.T) {
 	// valid document from several goroutines, which is exactly what two players
 	// dreaming at the same time does. The pin needed repeated bursts to catch
 	// the window; the inverted test needs volume, and every compile must
-	// succeed — the interleaving that used to fail is now no interleaving at
+	// succeed - the interleaving that used to fail is now no interleaving at
 	// all, because nothing writes the table.
 	const workers, rounds = 4, 60
 	failures := make(chan error, workers*rounds)
@@ -513,7 +513,7 @@ func TestM1617aConcurrentGenerationsShareTheElementTableSafely(t *testing.T) {
 // TestM1617aCompileBesideATickingRoomLeavesItUnmoved is M16.17a's other half:
 // the table a compile used to blank is the one every live room reads each tick,
 // so the damage was never confined to the player who was dreaming. TOWN is
-// stepped twice — once alone, once with compiles running flat out beside it —
+// stepped twice - once alone, once with compiles running flat out beside it -
 // and both runs must end on the same per-room StateHash.
 //
 // Under -race this is also the test that proves the write is gone: it is
@@ -577,8 +577,8 @@ func TestM1617aCompileBesideATickingRoomLeavesItUnmoved(t *testing.T) {
 
 // TestM1617aElementTableIsBuiltAtBoot is the third leg: with the compile paths
 // no longer initializing anything, the table has to be there before any of them
-// runs. A process whose first act is to load a world from bytes and step it —
-// no compile, no WorldCreate, no InitElementsGame — must find tick procs rather
+// runs. A process whose first act is to load a world from bytes and step it -
+// no compile, no WorldCreate, no InitElementsGame - must find tick procs rather
 // than the nils that made a fresh test process panic before this landed.
 func TestM1617aElementTableIsBuiltAtBoot(t *testing.T) {
 	if ElementDefs[E_PLAYER].Name == "" || ElementDefs[E_EMPTY].Name != "Empty" {
@@ -640,7 +640,7 @@ func m1617Post(t *testing.T, handler http.Handler, body string) *httptest.Respon
 
 // TestM1617GenerateRouteAnswersEveryDocumentedOutcome walks the route's full
 // answer matrix in one place. Individual pipeline behaviours have their own
-// tests (M12.4/M12.22/M18.4); what this pins is the ROUTE — that each way a
+// tests (M12.4/M12.22/M18.4); what this pins is the ROUTE - that each way a
 // request can be wrong gets its own status code, and that a refusal costs
 // neither a model call nor a file.
 func TestM1617GenerateRouteAnswersEveryDocumentedOutcome(t *testing.T) {
@@ -890,9 +890,9 @@ func m1617FilesUnder(t *testing.T, root string) []string {
 
 // TestM1617AdversarialModelOutputNeverBecomesCodeOrFiles is the DoD's
 // "malformed/adversarial model output" clause. The claim under test is the one
-// generation.go opens with — "LLM responses remain text until they have passed
+// generation.go opens with - "LLM responses remain text until they have passed
 // the same compiler and headless validator used for authored ZWD; no model
-// output is ever interpreted as code" — so every case here asserts against the
+// output is ever interpreted as code" - so every case here asserts against the
 // FILESYSTEM and the instance table, not against an error string.
 func TestM1617AdversarialModelOutputNeverBecomesCodeOrFiles(t *testing.T) {
 	t.Run("a planner that never returns a plan writes nothing and hosts nothing", func(t *testing.T) {
@@ -1708,7 +1708,7 @@ func m1617FirstIndex(stages []string, want string) int {
 //	a premise → an async job → the progress stages the browser renders →
 //	a board that will not paint, salvaged into a stub → the retry-in-place
 //	that repaints it → the world persisted with its three sidecars, listed by
-//	the picker as a dream, and joined and played by a second connection —
+//	the picker as a dream, and joined and played by a second connection -
 //	while the room that was already being played goes on ticking, and its
 //	recording replays to the same StateHash it put on the wire.
 func TestM1617DreamJourneyThroughTheShippedBinary(t *testing.T) {
@@ -1891,7 +1891,7 @@ func m1617ReplayCheckpoints(t *testing.T, path string) map[int16][]m1617Checkpoi
 	out := map[int16][]m1617Checkpoint{}
 	_, err = ReplaySession(file, func(tick int, rm *RoomManager) {
 		// The room's own CurrentTick and StateHash, which is exactly what a
-		// diff frame carries (protocol.go) — not the recording's line number.
+		// diff frame carries (protocol.go) - not the recording's line number.
 		for _, boardID := range rm.roomIDs() {
 			room := rm.rooms[boardID]
 			if room == nil {
@@ -1960,8 +1960,8 @@ func m1617WalkUntilStopped(c *m1617Conn) func() {
 
 // TestM1617PublishedAndDreamedWorldsShareOneHostingDirectory pins the
 // relationship the two creation paths have with each other. They are certified
-// separately — M5.6/M16.13/M16.14 for the editor's publish and download, this
-// file for the dream — but nothing asserted that they land on the same shelf,
+// separately - M5.6/M16.13/M16.14 for the editor's publish and download, this
+// file for the dream - but nothing asserted that they land on the same shelf,
 // which is the assumption the world picker, the backup script (AWS.md "Which
 // worlds are player-created") and M18.9's `dreamed` label all rest on.
 func TestM1617PublishedAndDreamedWorldsShareOneHostingDirectory(t *testing.T) {
@@ -2053,8 +2053,8 @@ func TestM1617PublishedAndDreamedWorldsShareOneHostingDirectory(t *testing.T) {
 // people are playing must move no byte and write no sidecar.
 //
 // THE DEFECT IT PINNED. paintAndFinish persisted before it hosted
-// (generation.go): it called persistGeneratedWorld — which writes NAME.ZZT and
-// its three sidecars — and only then HostGeneratedWorld, which refuses a world
+// (generation.go): it called persistGeneratedWorld - which writes NAME.ZZT and
+// its three sidecars - and only then HostGeneratedWorld, which refuses a world
 // that people are currently playing. So a generation aimed at an occupied name
 // reported "already occupied" to the caller with the occupied world's file
 // ALREADY REPLACED on disk. The players in the room kept playing the copy in
@@ -2063,14 +2063,14 @@ func TestM1617PublishedAndDreamedWorldsShareOneHostingDirectory(t *testing.T) {
 //
 // The fix asks the editor's question at the editor's moment: saveEditorWorld
 // refuses "before writing anything if the target world is occupied", and
-// refuseIfOccupied now does the same for a dream — once when the name is known
+// refuseIfOccupied now does the same for a dream - once when the name is known
 // and again in paintAndFinish, immediately before the first write.
 //
 // The name is still client-supplied (`{"name":"..."}` on /api/generate) and
 // still only passes through SanitizeSaveName, which has no opinion about
 // whether it already belongs to somebody: an UNOCCUPIED world of that name is
 // still replaced, and generation still ignores the .access.json ownership the
-// editor writes (deliberate, pending an owner decision — NOTES.md 2026-07-31).
+// editor writes (deliberate, pending an owner decision - NOTES.md 2026-07-31).
 func TestM1617bDreamOverwritesAWorldItIsRefusedPermissionToHost(t *testing.T) {
 	model := m1617ScriptedDream(t)
 	outDir := t.TempDir()
@@ -2144,7 +2144,7 @@ func TestM1617bDreamOverwritesAWorldItIsRefusedPermissionToHost(t *testing.T) {
 // TestM1617bDreamHonoursTheOwnershipTheEditorWrites is the second half of
 // M16.17b, added by the owner's decision of 2026-07-31: generation was the one
 // creation path that ignored the .access.json the editor writes, so any name a
-// tester could type was a name they could take — as long as nobody happened to
+// tester could type was a name they could take - as long as nobody happened to
 // be standing in it. It now asks WorldAccess.CanEdit the same question
 // saveEditorWorld asks, before the first byte, and a signed-in dreamer owns
 // what they dreamed.
@@ -2253,7 +2253,7 @@ func TestM1617bDreamHonoursTheOwnershipTheEditorWrites(t *testing.T) {
 
 // m1617PlanNamed is m1617Plan with the plan's own world name replaced, which is
 // what generatedSaveName derives a dream's filename from when the client sends
-// no name — the production path, since the browser never sends one.
+// no name - the production path, since the browser never sends one.
 func m1617PlanNamed(worldName string) string {
 	return strings.Replace(m1617Plan(), "# World Plan: Dream", "# World Plan: "+worldName, 1)
 }
@@ -2262,7 +2262,7 @@ func m1617PlanNamed(worldName string) string {
 //
 // The browser sends a premise and no name, so the world's name comes from the
 // plan the model wrote. After M16.17b a plan that happened to name an owned
-// world was refused — the right refusal on the wrong subject: the player did
+// world was refused - the right refusal on the wrong subject: the player did
 // not choose the name, could not see the conflict, and had nothing to fix but
 // "try again and hope". A DERIVED name now falls back to the minted one; a name
 // the player TYPED is still refused, because they chose it and can choose
@@ -2306,8 +2306,8 @@ func TestM1617dDerivedNameFallsBackWhereATypedNameIsRefused(t *testing.T) {
 	// M14.4 changed the shape of the fallback and not this test's subject: the
 	// plan's title now seeds a family and minting takes the first free member,
 	// so the dream lands on OWNED2 rather than a GEN%05X hash. What M16.17d
-	// asserts — that a DERIVED name falls back where a TYPED one is refused, and
-	// that Ada's bytes and ownership survive both — is unchanged below.
+	// asserts - that a DERIVED name falls back where a TYPED one is refused, and
+	// that Ada's bytes and ownership survive both - is unchanged below.
 	if !strings.HasPrefix(result.Name, "OWNED") || result.Name == "OWNED" {
 		t.Errorf("minted name = %q, want a free member of OWNED's family", result.Name)
 	}
@@ -2319,7 +2319,7 @@ func TestM1617dDerivedNameFallsBackWhereATypedNameIsRefused(t *testing.T) {
 	if _, statErr := os.Stat(filepath.Join(outDir, result.Name+".ZZT")); statErr != nil {
 		t.Errorf("the dream did not persist under its fallback name %q: %v", result.Name, statErr)
 	}
-	// The player is told which world is theirs — they chose neither name.
+	// The player is told which world is theirs - they chose neither name.
 	named := ""
 	for _, event := range progress {
 		if event.Stage == "naming" {
@@ -2362,18 +2362,18 @@ func TestM1617dDerivedNameFallsBackWhereATypedNameIsRefused(t *testing.T) {
 
 // TestM1617BrowserDreamJourney is the DoD's real-browser journey. The client is
 // the built Vite bundle, the server is the shipped binary, and the model is the
-// same scripted endpoint the rest of this file uses — so the browser walks the
+// same scripted endpoint the rest of this file uses - so the browser walks the
 // whole flow (D → premise → progress window → the world) without a line of it
 // being staged.
 //
 // It also carries this sweep's third finding, now closed. The scripted model
 // refuses the START board on its first call, so the server salvages it and
-// marks the job complete AND retryable with stubbedBoards — M17.13's contract,
+// marks the job complete AND retryable with stubbedBoards - M17.13's contract,
 // which exists (its own words) "so the client can repaint the missing rooms
 // while the player is already in the world". M16.17c built the browser half:
 // the world arrives, the offer to repaint the lost room arrives with it, and
 // the browser script accepts it and plays the room the repaint gave back. So
-// the model's second answer for that board is a good one — the retry the
+// the model's second answer for that board is a good one - the retry the
 // browser drives has to be able to succeed.
 func TestM1617BrowserDreamJourney(t *testing.T) {
 	m169Parallel(t)

@@ -2,7 +2,7 @@ package zztgo
 
 import "testing"
 
-// Task M36.9 — a player's tick survives a lower stat's removal.
+// Task M36.9 - a player's tick survives a lower stat's removal.
 //
 // Vanilla's player was always stat 0, so nothing could ever be removed below
 // it, and ElementPlayerTick (ELEMENTS.PAS:1315) could hold its stat across a

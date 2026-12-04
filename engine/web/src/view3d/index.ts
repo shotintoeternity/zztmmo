@@ -1,4 +1,4 @@
-// view3d/index.ts — the 3D view as one object the client can switch on.
+// view3d/index.ts - the 3D view as one object the client can switch on.
 //
 // The client already has a model and a view: `cells` is the 80x25 text screen,
 // and drawScreen paints it. This is a second painter for the board half of that

@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-// M35.3 — a runthrough of the 3D view in worlds nobody authored for it.
+// M35.3 - a runthrough of the 3D view in worlds nobody authored for it.
 //
 // M35.2 drives the vocabulary on a board built to be stood in: one walking row,
 // a sign placed where the script can reach it, nothing that moves. That proves

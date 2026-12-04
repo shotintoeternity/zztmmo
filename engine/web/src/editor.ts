@@ -1,4 +1,4 @@
-// M5.0 — browser editor chrome.
+// M5.0 - browser editor chrome.
 //
 // This is intentionally not the play sidebar: it is transcribed from
 // EditorDrawSidebar (editor.go), row for row.
@@ -197,7 +197,7 @@ const PRESENCE_ROW_LAST = 20;
 // renderSidebarPresence paints the M17.10 colour↔name legend over the command
 // block. Each member is the cursor glyph they draw on the board plus their name,
 // both in that cursor's colour, so a colour on the board is read straight off
-// this list. Names never go back onto the board itself — that is what M17.9
+// this list. Names never go back onto the board itself - that is what M17.9
 // removed.
 function renderSidebarPresence(write: WriteText, list: SidebarPresenceList) {
   const total = list.here.length + list.elsewhere.length;
@@ -250,8 +250,8 @@ function paintPresenceRows(write: WriteText, list: SidebarPresenceList, lastRow:
 // editorMessageIsForBoard decides whether a board-shaped editor message applies
 // to the board this client is viewing (M17.12). Session members edit different
 // boards of one world, so an edit diff carries the board its cells belong to;
-// painting another board's cells — or feeding its tile into the sidebar's
-// element row — is how a collaborator's board leaked into a viewer's screen.
+// painting another board's cells - or feeding its tile into the sidebar's
+// element row - is how a collaborator's board leaked into a viewer's screen.
 // The server already addresses diffs to the right members; this is the client
 // re-checking, so a message in flight across a board switch cannot land late on
 // the wrong board. Either side undefined means an older peer that does not
@@ -356,8 +356,8 @@ export function drawEditorSidebar(
   write(68, 24, modeColor, modeText);
 
   // F1/F2/F3 category picker (EDITOR.PAS:808-842): clear rows 3-20 and list the
-  // category's elements — a shortcut badge (alternating shade by row parity), the
-  // name, and the glyph — over the command block, leaving the title and the
+  // category's elements - a shortcut badge (alternating shade by row parity), the
+  // name, and the glyph - over the command block, leaving the title and the
   // selector/mode rows below untouched, exactly as EditorLoop overlays them.
   if (categoryMenu) {
     for (let y = 3; y <= 20; y += 1) {

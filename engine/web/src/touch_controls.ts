@@ -2,8 +2,8 @@
 // no physical keyboard on a phone, so this bar gives the essential keys as tap
 // targets: a direction pad (menu navigation AND in-game movement), Enter, an
 // explicit soft-keyboard toggle, the title-menu World / Play / Color / Editor commands,
-// and — the
-// M16.18a half — the gameplay controls a phone had no way to reach at all: Fire,
+// and - the
+// M16.18a half - the gameplay controls a phone had no way to reach at all: Fire,
 // Torch and Pause. Each button drives the SAME key handlers a physical key would
 // (see main.ts), so there is one input path, not two, and no vocabulary reaches
 // the simulation that a keyboard could not already produce.
@@ -23,13 +23,13 @@
 //
 // A BUTTON IS ONLY ON SCREEN WHERE IT MEANS SOMETHING (`modes`). That is not
 // tidiness: Fire is a space, and behind an open text surface a space belongs in
-// the buffer, not in the game — a gameplay control that is not on screen cannot
+// the buffer, not in the game - a gameplay control that is not on screen cannot
 // leak a tap into it.
 //
 // THE BAR RESERVES ITS OWN HEIGHT (M16.18b). It is `position: fixed`, so left to
 // itself it is drawn ON the board: on a landscape phone the letterboxed screen
 // fills the viewport's height and the controls land on the bottom seven text
-// rows — the end of the board and the sidebar's Save/Pause/Quit block. The bar
+// rows - the end of the board and the sidebar's Save/Pause/Quit block. The bar
 // therefore publishes its measured height as the `--touch-bar-h` custom
 // property, which style.css subtracts from the screen's box so the screen
 // letterboxes ABOVE the bar. Measured rather than declared as a constant,
@@ -38,13 +38,13 @@
 // phone (a 150px bar, against 96px for the two the title screen needs) and stay
 // on one at 844px landscape.
 //
-// M39.1 — THE ☰ MENU IS WHERE THE REST OF THE KEYBOARD LIVES. The bar is already
+// M39.1 - THE ☰ MENU IS WHERE THE REST OF THE KEYBOARD LIVES. The bar is already
 // three rows tall on a portrait phone, so the less-used commands (Save, Help,
 // Quit, and the 3D view's controls) sit in a panel the `more` button opens. The
 // panel is appended beside the bar, never inside it, so `--touch-bar-h` keeps
 // measuring the bar alone and opening the menu cannot move the board.
 //
-// M39.2 — THE EDITOR'S ☰ MENU holds the editor's key commands, because the
+// M39.2 - THE EDITOR'S ☰ MENU holds the editor's key commands, because the
 // editor's bar is only the pad, ⌨ and Enter. The editor is driven on the client
 // (main.ts handleEditorKey switches on event.code), so every editor row taps
 // the key exactly as the 3D rows do; there is no command byte to send. Three of
@@ -99,11 +99,11 @@ const IDLE_EDITOR: TouchEditorView = { drawing: false, picker: null, busy: false
 // What the player is looking at. `modal` wins over the others: an open window
 // owns the keys whichever screen it is drawn over. `prompt` is the one modal told
 // apart from the rest (M21.5), because a yes/no prompt answers to three keys and
-// none of them is Enter — see PROMPT_ONLY below.
+// none of them is Enter - see PROMPT_ONLY below.
 //
 // `watching` is the read-only room (M22.1). It is the one mode with no direction
 // pad: a watcher's input sampler is off and the server drops anything it sends,
-// so every movement control would be a button that does nothing — and a bar full
+// so every movement control would be a button that does nothing - and a bar full
 // of dead buttons is how a phone learns to distrust the whole bar.
 export type TouchControlMode = "title" | "playing" | "editor" | "modal" | "prompt" | "watching";
 
@@ -122,7 +122,7 @@ const WATCHING_ONLY: readonly TouchControlMode[] = ["watching"];
 type ButtonSpec =
   | {
       // `id` reaches the DOM as data-touch, so a test (and CSS) can name a
-      // control without matching a glyph — "Play" and "Pause" are one key byte
+      // control without matching a glyph - "Play" and "Pause" are one key byte
       // apart and ▲ is not a thing a selector should have to spell.
       id: string;
       label: string;
@@ -140,8 +140,8 @@ type ButtonSpec =
 
 // Data-driven so a test can assert the mapping without a real DOM.
 //
-// The action row is in DOM order and laid out flush right (style.css), so Fire
-// — the one control a player holds rather than pokes — ends up nearest the
+// The action row is in DOM order and laid out flush right (style.css), so Fire -
+// the one control a player holds rather than pokes - ends up nearest the
 // thumb while a room is being played.
 export const TOUCH_BUTTONS: ButtonSpec[] = [
   { id: "up", label: "▲", kind: "key", code: "ArrowUp", key: "ArrowUp", hold: true, group: "dpad", modes: EVERY_MODE },
@@ -150,7 +150,7 @@ export const TOUCH_BUTTONS: ButtonSpec[] = [
   { id: "down", label: "▼", kind: "key", code: "ArrowDown", key: "ArrowDown", hold: true, group: "dpad", modes: EVERY_MODE },
   { id: "keyboard", label: "⌨", kind: "keyboard", group: "action", modes: EVERY_MODE },
   { id: "enter", label: "⏎", kind: "key", code: "Enter", key: "Enter", hold: false, group: "action", modes: EVERY_MODE },
-  // M19.2: the color picker's 'C'. TITLE_ONLY is load-bearing, not tidiness —
+  // M19.2: the color picker's 'C'. TITLE_ONLY is load-bearing, not tidiness -
   // in play mode that same key byte opens chat, and the window this button is
   // for is only reachable from the title menu. Once it is open the picker is
   // driven by the d-pad and Enter, which are in EVERY_MODE.
@@ -162,7 +162,7 @@ export const TOUCH_BUTTONS: ButtonSpec[] = [
   // means nothing on the other screens' bars.
   { id: "editor", label: "Editor", kind: "key", code: "KeyE", key: "e", hold: false, group: "action", modes: TITLE_ONLY },
   // M21.5: the two windows a phone had no way to open. Both are letter keys
-  // main.ts handles in its play-mode branch and nowhere else — 'C' is the color
+  // main.ts handles in its play-mode branch and nowhere else - 'C' is the color
   // picker on the title screen, which is why Chat is PLAYING_ONLY like Pause
   // rather than sharing the Color button above.
   { id: "chat", label: "Chat", kind: "key", code: "KeyC", key: "c", hold: false, group: "action", modes: PLAYING_ONLY },
@@ -173,7 +173,7 @@ export const TOUCH_BUTTONS: ButtonSpec[] = [
   { id: "pause", label: "Pause", kind: "key", code: "KeyP", key: "p", hold: false, group: "action", modes: PLAYING_ONLY },
   { id: "torch", label: "Torch", kind: "key", code: "KeyT", key: "t", hold: false, group: "action", modes: PLAYING_ONLY },
   // hold: the shoot bit must still be set when the tick that consumes it runs,
-  // and holding is also how Space repeats — one shot per tick while ammo lasts.
+  // and holding is also how Space repeats - one shot per tick while ammo lasts.
   { id: "fire", label: "Fire", kind: "key", code: "Space", key: " ", hold: true, group: "action", modes: PLAYING_ONLY },
   // M39.1: the door to everything the bar has no room for. Last in play mode's
   // row, after Fire, so the thumb that holds Fire is not the one that reaches it.
@@ -189,18 +189,18 @@ export const TOUCH_BUTTONS: ButtonSpec[] = [
   { id: "google", label: "Google", kind: "key", code: "Tab", key: "Tab", hold: false, group: "action", modes: ["modal"], needsSignIn: true },
   { id: "esc", label: "Esc", kind: "key", code: "Escape", key: "Escape", hold: false, group: "action", modes: ANY_WINDOW },
   // A yes/no prompt takes Y, N or Escape and nothing else (yesNoKey mirrors
-  // SidebarPromptYesNo) — so without these two a phone reaches the block
+  // SidebarPromptYesNo) - so without these two a phone reaches the block
   // confirmation the Players window opens and can only decline it.
   { id: "yes", label: "Yes", kind: "key", code: "KeyY", key: "y", hold: false, group: "action", modes: PROMPT_ONLY },
   { id: "no", label: "No", kind: "key", code: "KeyN", key: "n", hold: false, group: "action", modes: PROMPT_ONLY },
   // M22.1: the only control a watcher gets, and the only one it needs. A room
   // you can enter on a phone and not leave is a dead end, and Escape is what
-  // main.ts's watching branch answers to — the same key that closes a window,
+  // main.ts's watching branch answers to - the same key that closes a window,
   // because both mean "put me back where I was".
   { id: "leave", label: "Leave", kind: "key", code: "Escape", key: "Escape", hold: false, group: "action", modes: WATCHING_ONLY },
 ];
 
-// M39.1: the ☰ menu's rows. A row is a command byte (Save, Help, Quit — see
+// M39.1: the ☰ menu's rows. A row is a command byte (Save, Help, Quit - see
 // TouchControlHandlers.command) or a key main.ts handles itself before any
 // command lookup (3 toggles the 3D view, F stands up or steps back, G ghosts).
 // `needs3d` rows mean nothing on the text screen, so they are hidden there; the

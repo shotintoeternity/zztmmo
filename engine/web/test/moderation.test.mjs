@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { build } from "esbuild";
 
-// M21.2 — what the Players window offers an operator, under Node (the blocks.ts
+// M21.2 - what the Players window offers an operator, under Node (the blocks.ts
 // pattern). Every one of these actions is performed and authorized on the
 // SERVER; engine/m21_2_test.go is what proves that. What is proved here is the
 // menu, and the two things about it that are easy to get quietly wrong:

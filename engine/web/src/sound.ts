@@ -1,8 +1,8 @@
-// sound.ts — the PC speaker, rebuilt in the browser.
+// sound.ts - the PC speaker, rebuilt in the browser.
 //
 // The server sends ZZT's own note stream, unchanged from what the 1991 engine
 // produced (see sounds.go). This file plays it: one square-wave oscillator
-// gated by a gain node — no envelope, because a PC speaker had none — stepping
+// gated by a gain node - no envelope, because a PC speaker had none - stepping
 // through notes on ZZT's clock. TICK_SEC is 1/18.2065, the DOS timer tick, so a
 // tune runs at the speed it ran at on a 386 rather than at whatever a modern
 // audio API would prefer.
@@ -67,9 +67,9 @@ export class ZztSound {
   }
 
   // A Web Audio context starts "suspended" until a user gesture resumes it.
-  // unlock() does that on ANY gesture — even while sound is disabled (the title
+  // unlock() does that on ANY gesture - even while sound is disabled (the title
   // screen mutes, main.ts) and even when the gesture landed on the hidden mobile
-  // text-input overlay (M15.1) rather than the canvas — so the context is already
+  // text-input overlay (M15.1) rather than the canvas - so the context is already
   // running by the time startPlay enables sound and the first note is queued.
   // Unlike resume(), it never touches the note scheduler; a resumed idle context
   // is silent (gain stays 0) until scheduleTone/scheduleDrum gate a note on.
@@ -143,7 +143,7 @@ export class ZztSound {
 
   // click plays vanilla's direct Sound(110)/NoSound footstep poke
   // (ELEMENTS.PAS:1393-1402): unlike queue(), it never touches the melody
-  // buffer or its priority arbitration — it is gated purely by whether a
+  // buffer or its priority arbitration - it is gated purely by whether a
   // melody is already sounding, exactly as SoundIsPlaying gated the original
   // hardware call, so a currently-playing queue preempts it.
   click(freqHz: number) {

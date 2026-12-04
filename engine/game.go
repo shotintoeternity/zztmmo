@@ -321,7 +321,7 @@ func (e *Engine) TileToColorAndChar(x, y int16) (color, char byte) {
 			return tile.Color, ch
 		} else if tile.Element == E_PLAYER {
 			// M16.8a: the energizer-blink glyph is not the shared ElementDefs
-			// table. M16.12a: nor is it one byte per Engine — it belongs to the
+			// table. M16.12a: nor is it one byte per Engine - it belongs to the
 			// player standing here, so this square shows THEIR blink phase.
 			//
 			// pId is that player: a square holding an E_PLAYER tile is distance
@@ -589,19 +589,19 @@ func (e *Engine) PauseOnError() {
 }
 
 // DisplayIOError shows GAME.PAS's OS-error window and reports whether there
-// was an error at all. Headless there is nothing to show it on and — worse —
+// was an error at all. Headless there is nothing to show it on and - worse -
 // nothing to close it: the window ends in TextWindowSelect, which waits on
 // InputReadWaitKey, and a headless process has no key poller feeding that
 // channel, so the Go runtime aborts with "all goroutines are asleep" (M18.14).
 // Headless it therefore records the error and returns without drawing. The
-// bool is unchanged in both paths — true means "there was an error", which is
+// bool is unchanged in both paths - true means "there was an error", which is
 // what WorldLoad and the rest read it for, so a headless caller still fails
 // where an interactive one does. The interactive path below is untouched.
 // displayIOErrorTitle is the window's title line. The 40-byte truncation is the
 // machine conversion's own invention, not ZZT's: GAME.PAS:664 builds the title
 // with Str(IOResult, ...) from an error *number* and truncates no message at
 // all. The conversion wrote it as an unclamped Go slice, so every message
-// shorter than 40 bytes panicked instead of opening the window — including
+// shorter than 40 bytes panicked instead of opening the window - including
 // "write TOWN.ZZT: no space left on device" (38), the disk-full case this
 // window's own text is about (M18.15). Long messages still cut at 40 exactly as
 // before; there is no vanilla behavior here to be faithful to either way.
@@ -656,7 +656,7 @@ func (e *Engine) WorldUnload() {
 var ErrWorldVersion = errors.New("you need a newer version of ZZT")
 
 // ErrWorldCorrupt is a world file whose header lies about its own shape (a
-// board count outside 0..MAX_BOARD, or a board whose bytes fail to decode —
+// board count outside 0..MAX_BOARD, or a board whose bytes fail to decode -
 // see validateWorldBoards). Vanilla has no such guard (GAME.PAS trusts the
 // header unconditionally, since a bad file just crashes that one DOS
 // session); this fork refuses instead, because the same file can otherwise
@@ -733,7 +733,7 @@ func (e *Engine) worldReadFrom(f io.Reader, titleOnly bool, progress func()) err
 // validateWorldBoards decodes every board in world once, under recover, so a
 // truncated or internally inconsistent board (a lying RLE run count, or a
 // StatCount past MAX_STAT) is refused here instead of panicking a later, real
-// BoardOpen — room creation and board transfers on the multiplayer path both
+// BoardOpen - room creation and board transfers on the multiplayer path both
 // assume a board they open has already decoded cleanly once. It runs against
 // a disposable scratch engine (newSnapshotEngine, snapshot.go), never the
 // caller's live board, and reuses safeBoardOpen (editor_session.go), the same
@@ -1445,7 +1445,7 @@ func (e *Engine) SubmitDebugCommand(statId int16, text string) {
 // refuses the save. Applied at the top of the next GameStepWithInputs.
 //
 // This is the TERMINAL's save path: it writes name+".SAV" straight to the
-// process working directory, and it writes this engine's world — on a server
+// process working directory, and it writes this engine's world - on a server
 // that is one room's board with every other room stale. The server never calls
 // it. Browser saves go through RoomManager.SaveSnapshot, which snapshots every
 // room and sanitizes the client's filename (M4.3a).
@@ -1484,8 +1484,8 @@ func (e *Engine) DisplayMessage(time int16, message string) {
 //
 // Shared by DamageStat's health-reaches-zero branch and #endgame (oop.go
 // ENDGAME), which forces death directly rather than through health
-// subtraction. Both routes go through mp-respawn (PARITY.md §4) — this fork's
-// replacement for vanilla's single-player game-over — rather than each
+// subtraction. Both routes go through mp-respawn (PARITY.md §4) - this fork's
+// replacement for vanilla's single-player game-over - rather than each
 // inventing its own ending (NOTES.md M16.6a).
 func (e *Engine) killPlayer(statId int16) {
 	pState := e.PlayerFor(statId)
@@ -1523,10 +1523,10 @@ func (e *Engine) DamageStat(attackerStatId int16) {
 					e.BoardDrawTile(oldX, oldY)
 					// Per-player entry square, not Board.Info.StartPlayerX/Y. On
 					// the server that board-global pair is the world file's stale
-					// value, because RoomManager never calls BoardEnter — and on
+					// value, because RoomManager never calls BoardEnter - and on
 					// TOWN board 19 ("The Mixer") it is (30,25), an E_NORMAL wall.
 					reX, reY := e.ReenterPoint(attackerStatId)
-					// M4.3b: another stat may be standing on that entry square — a second
+					// M4.3b: another stat may be standing on that entry square - a second
 					// player who entered there, or a monster that wandered onto it.
 					// Stamping E_PLAYER over it orphans that stat: GameStepWithInputs
 					// dispatches tick procs by tile element, so the loser of the square
@@ -1550,7 +1550,7 @@ func (e *Engine) DamageStat(attackerStatId int16) {
 					// tile as-is here and lets GamePlayLoop's pause branch redraw
 					// the player, restoring E_PLAYER only on unpause. That branch
 					// is terminal-only, so headless the player's tile stayed
-					// E_EMPTY forever — and because GameStepWithInputs dispatches
+					// E_EMPTY forever - and because GameStepWithInputs dispatches
 					// tick procs by tile element, the player stopped ticking:
 					// invisible and uncontrollable. Restore the tile immediately.
 					// The room keeps running for other players, so a re-entering
@@ -1648,7 +1648,7 @@ func (e *Engine) BoardShoot(element byte, tx, ty, deltaX, deltaY int16, source i
 		// shot and 1 for an enemy one, so `Boolean(source)` reads "the shooter is
 		// an enemy": an enemy shot damages the player, a player shot damages
 		// anything BUT a player. The port translated it as
-		// `== (source >= SHOT_SOURCE_PLAYER_BASE)` — "the shooter is a player" —
+		// `== (source >= SHOT_SOURCE_PLAYER_BASE)` - "the shooter is a player" -
 		// which is its negation, so every point-blank outcome was inverted (a
 		// player could not shoot an adjacent monster, a monster could not shoot
 		// the player, and an enemy shot damaged whatever creature it landed on,
@@ -1659,7 +1659,7 @@ func (e *Engine) BoardShoot(element byte, tx, ty, deltaX, deltaY int16, source i
 		// ElementBulletTick: `(Element = E_PLAYER) or (P1 = 0)`), which is
 		// vanilla's rule PLUS the one case vanilla's exclusive test rejects:
 		// a player-owned shot at a player. That case cannot arise in single
-		// player — the fork's own player is never on the square it shoots into —
+		// player - the fork's own player is never on the square it shoots into -
 		// so single-player parity is exact; in multiplayer it is deviation
 		// `friendly-fire-policy`, gated immediately below exactly as a bullet in
 		// flight is.
@@ -1787,7 +1787,7 @@ func (e *Engine) BoardPassageTeleport(x, y int16, sourceStatId int16) {
 }
 
 // GameDebugPrompt is the interactive '?' flow: it blocks on PromptString for
-// the typed command, then applies it. Terminal and editor callers only — the
+// the typed command, then applies it. Terminal and editor callers only - the
 // simulation emits DebugPromptEvent instead (PromptString waits on a key
 // channel that nothing feeds when headless, which would hang the server tick).
 func (e *Engine) GameDebugPrompt() {
@@ -1800,7 +1800,7 @@ func (e *Engine) GameDebugPrompt() {
 
 // GameApplyDebugCommand is everything GameDebugPrompt does once it has the
 // text. Split out so a networked client can supply the text without the modal
-// wait. statId identifies the player who typed it — vanilla ZZT always meant
+// wait. statId identifies the player who typed it - vanilla ZZT always meant
 // stat 0, but a debug cheat must credit the player who asked for it.
 func (e *Engine) GameApplyDebugCommand(statId int16, input string) {
 	var (
@@ -1861,18 +1861,18 @@ func GameAboutScreen() {
 // BoardTimeElapsed is vanilla's SoundHasTimeElapsed (SOUNDS.PAS:156-181) over
 // the engine's virtual PIT clock, on the system-time branch vanilla takes on
 // any machine with a working BIOS clock (UseSystemTimeForElapsed flips true
-// during boot — SOUNDS.PAS:144-154 — and stays true under the pinned Zeta
+// during boot - SOUNDS.PAS:144-154 - and stays true under the pinned Zeta
 // oracle): GetTime's sec*100+hSec is the day clock in hundredths modulo one
 // minute, i.e. (ms/10) mod 6000, with the word-wrap difference arithmetic
 // ported exactly. Milliseconds derive from PIT ticks at the 8253's rate
-// (65536000/1193181.66 ms per tick — the same constant the pinned Zeta uses),
+// (65536000/1193181.66 ms per tick - the same constant the pinned Zeta uses),
 // so one board second elapses every 19 ticks (~9.5 cycles at speed 4), never
 // the fallback path's 17. The package-level SoundHasTimeElapsed stays the
 // always-true stub the interactive loop's pacing relies on (NOTES
 // 2026-07-09); only the per-board time limit consumes this port.
 // ZZT-QUIRK: BoardEnter resets BoardTimeSec but not the hundredths counter,
 // so the first board-second elapses on the first player tick whenever the
-// clock has advanced ≥100 hundredths since the counter last rebased —
+// clock has advanced ≥100 hundredths since the counter last rebased -
 // exactly as a freshly-entered timed board behaves in vanilla after boot.
 func (e *Engine) BoardTimeElapsed(counter *int16, duration int16) bool {
 	ms := int64(float64(e.TimerTicks) * (65536000.0 / 1193181.66))
@@ -1889,11 +1889,11 @@ func (e *Engine) BoardTimeElapsed(counter *int16, duration int16) bool {
 // Before ticking each E_PLAYER stat, the matching PlayerInput from inputs is
 // loaded into the engine's input fields (e.InputDeltaX etc.); for non-player
 // stats those fields are zeroed so no player's movement leaks into another element's tick
-// (ANALYSIS.md §3d — the scratch-var trap: InputDeltaX/Y are also used as
+// (ANALYSIS.md §3d - the scratch-var trap: InputDeltaX/Y are also used as
 // dummy pointer params in TouchProc calls, so we must only zero them between
 // player ticks, never mid-tick).
 //
-// Faithfulness notes (this must not change behavior — ANALYSIS.md §3g):
+// Faithfulness notes (this must not change behavior - ANALYSIS.md §3g):
 //   - It iterates the GLOBAL e.CurrentStatTicked, not a fresh loop variable,
 //     because RemoveStat/DamageStat decrement e.CurrentStatTicked when they
 //     remove a stat mid-tick (GAME.PAS 942-943, 1233-1234); a local index
@@ -1938,7 +1938,7 @@ func (e *Engine) GameStepWithInputs(inputs map[int16]PlayerInput) {
 			// an object alike. Vanilla reaches the same place by being modal:
 			// the window is opened from inside the sender's own OopExecute, and
 			// OOP.PAS:847-849 answers a hyperlink with `OopSend(statId, ...)`
-			// followed by `goto StartParsing` — the label is executed in that
+			// followed by `goto StartParsing` - the label is executed in that
 			// same call, with no tick, and therefore no player movement, in
 			// between.
 			//
@@ -1947,7 +1947,7 @@ func (e *Engine) GameStepWithInputs(inputs map[int16]PlayerInput) {
 			// at all. An OBJECT was left to run it on its own next tick, and
 			// that gap is a bug a player finds by walking: they are still
 			// holding the arrow that touched the vendor, the reply lands, and
-			// the tick loop moves them into the object before it has run — the
+			// the tick loop moves them into the object before it has run - the
 			// touch sends TOUCH, DataPos is rewound to `:touch`, the scroll
 			// reopens and `:ba` never runs. What the owner sees is a hyperlink
 			// that does nothing, in any world with a vendor, in either view.
@@ -1970,7 +1970,7 @@ func (e *Engine) GameStepWithInputs(inputs map[int16]PlayerInput) {
 				}
 			}
 		}
-		// Consume the scroll now that its reply (label or dismiss) has run — the
+		// Consume the scroll now that its reply (label or dismiss) has run - the
 		// RemoveStat ElementScrollTouch deferred. Its own label code may have
 		// already removed or transformed it, so re-check the tile.
 		if scrollX >= 0 && e.Board.Tiles[scrollX][scrollY].Element == E_SCROLL {
@@ -1988,7 +1988,7 @@ func (e *Engine) GameStepWithInputs(inputs map[int16]PlayerInput) {
 
 	for _, save := range saveFilenames {
 		// An empty Name means cancelled or refused (the server refuses all
-		// saves today — see NOTES.md 2026-07-09). WorldSave is a plain file
+		// saves today - see NOTES.md 2026-07-09). WorldSave is a plain file
 		// write with no prompt, so it cannot block the sim.
 		if save.Name != "" && save.StatId >= 0 && save.StatId <= e.Board.StatCount {
 			e.SavedGameFileName = save.Name
@@ -2015,7 +2015,7 @@ func (e *Engine) GameStepWithInputs(inputs map[int16]PlayerInput) {
 
 	// Advance the virtual PIT clock by the ticks one cycle consumes at the
 	// current speed: vanilla's cycle gate rebases its counter each cycle, so
-	// the per-cycle tick count is the constant ceil(TickTimeDuration/6) — 2
+	// the per-cycle tick count is the constant ceil(TickTimeDuration/6) - 2
 	// at the pinned speed 4, matching the real ZZT.EXE cadence the M16.2
 	// oracle measured. Only the per-board time limit reads this clock.
 	e.TimerTicks += uint32((e.TickTimeDuration + 5) / 6)
@@ -2053,11 +2053,11 @@ func (e *Engine) GameStepWithInputs(inputs map[int16]PlayerInput) {
 			// Per-player pause (M3.11): a paused player's stat turn is vanilla's
 			// pause branch (GAME.PAS:1519-1567, mirrored from the interactive
 			// port above): the touched element acts even while paused, and the
-			// player unpauses only when the move actually succeeds — never via
+			// player unpauses only when the move actually succeeds - never via
 			// PlayerTick, so torch/energizer/time counters do not tick on the
 			// unpausing cycle. When the stat stands on a non-player tile (after
 			// a passage teleport erased it, GAME.PAS:1346) the move stamps a
-			// fresh player tile instead of MoveStat — without this else-branch a
+			// fresh player tile instead of MoveStat - without this else-branch a
 			// headless single-engine player could never unpause after a passage
 			// (NOTES 2026-07-18, fixed here in M16.3). Unlike vanilla's global
 			// unpause, the room keeps running for everyone else and CurrentTick
@@ -2108,7 +2108,7 @@ func (e *Engine) GameStepWithInputs(inputs map[int16]PlayerInput) {
 				// A successful unpause falls through to a no-input player tick:
 				// vanilla's cycle gate is stale after any pause, so the same
 				// timer window that carries the unpausing move also runs a full
-				// stat cycle — the pause loop's InputUpdate has already consumed
+				// stat cycle - the pause loop's InputUpdate has already consumed
 				// the keypress, so that cycle's PlayerTick sees no input but
 				// does advance torch/energizer/board-time counters (pinned by
 				// the ORCLTIME oracle captures' message flash phase).
@@ -2330,7 +2330,7 @@ func (e *Engine) GamePlayLoop(boardChanged bool) {
 		} else { // not paused
 			// Pace, then run one full game step (M0.5). Delay is a no-op when
 			// e.Headless (M0.4); SoundHasTimeElapsed still gates the step so it
-			// keeps pacing interactive play (currently stubbed to true — see
+			// keeps pacing interactive play (currently stubbed to true - see
 			// NOTES.md 2026-07-09). The per-cycle advance and input read now live
 			// in GameStep. The pause branch keeps its own input handling and sets
 			// e.CurrentTick on unpause, which the next GameStep's advance picks up,

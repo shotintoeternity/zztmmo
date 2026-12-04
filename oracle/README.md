@@ -4,7 +4,7 @@ An independent ground-truth runner for ZZT 3.2 behavior: the **real ZZT.EXE**
 executing under the [Zeta](https://github.com/asiekierka/zeta) 8086 emulator,
 driven headless by a scripted keyboard schedule over a virtual clock, with
 checkpoints read straight out of the emulated text VRAM (0xB8000) and every
-PC-speaker transition logged. Nothing in a capture was produced by zztmmo — the
+PC-speaker transition logged. Nothing in a capture was produced by zztmmo - the
 whole point is comparing this engine against state it did not generate.
 
 ## Pieces
@@ -19,9 +19,9 @@ whole point is comparing this engine against state it did not generate.
 
 ## The committed fixtures (`fixtures/oracle/`)
 
-- `*.zwd` / `*.ZZT` — the micro-worlds. Each is authored as ZWD and compiled
+- `*.zwd` / `*.ZZT` - the micro-worlds. Each is authored as ZWD and compiled
   **once**; the committed `.ZZT` bytes are the pinned input to *both* the
-  oracle and the engine (the oracle never depends on zztmmo's correctness —
+  oracle and the engine (the oracle never depends on zztmmo's correctness -
   identical world bytes feed two independent interpreters).
   `engine/oracle_worlds_test.go` locks each `.ZZT` to its `.zwd` source;
   re-pinning after an edit is `ZZT_PARITY_REGEN=1` plus `make oracle-regen`.
@@ -39,14 +39,14 @@ whole point is comparing this engine against state it did not generate.
   messages, windows and hyperlinks), ORCLWALK (every direction word and the
   commands that take one), ORCLCOND (conditions, flags and the six counters),
   and ORCLMORF (the commands that rewrite tiles, fire, and retime a stat).
-- `*.scn` — scenario scripts, the shared contract between
+- `*.scn` - scenario scripts, the shared contract between
   `frontend_oracle.c` and `engine/oracle_parity_test.go` (directives documented
   in both). Each names its world in a `world NAME` directive that `regen.sh`
   reads.
-- `*.capture.txt` — the oracle's checkpoints: `checkpoint LABEL` followed by
+- `*.capture.txt` - the oracle's checkpoints: `checkpoint LABEL` followed by
   25 rows × 80 cells of `chattr` hex, with `sound on FREQ @MS` / `sound off`
   lines interleaved between checkpoints.
-- `provenance.json` — every hash that pins a capture: Zeta commit, frontend
+- `provenance.json` - every hash that pins a capture: Zeta commit, frontend
   source, `zzt.zip`/`ZZT.EXE`/`ZZT.DAT`, world bytes, scenario scripts.
 
 ## Rules
@@ -63,12 +63,12 @@ whole point is comparing this engine against state it did not generate.
 ## Timing model
 
 Vanilla paces one game cycle per `TickTimeDuration = TickSpeed*2` hundredths of
-a second (`GAME.PAS:1511,1582`) — at the default speed 4 that is ~2 PIT ticks
+a second (`GAME.PAS:1511,1582`) - at the default speed 4 that is ~2 PIT ticks
 (~110ms) per cycle. The oracle's `move`/`shoot`/`key` directives (keypress + 8
 PIT ticks) are therefore 4 cycles: one consuming the keypress, three idle. The
 per-board time limit runs on the BIOS day clock (`SOUNDS.PAS`
 `UseSystemTimeForElapsed`), which Zeta derives from the same PIT at
-65536000/1193181.66 ms per tick — one board second every 19 ticks at speed 4;
+65536000/1193181.66 ms per tick - one board second every 19 ticks at speed 4;
 `Engine.BoardTimeElapsed` ports that arithmetic over the engine's virtual
 `TimerTicks`. The Go adapter in `engine/oracle_parity_test.go` documents the
 full mapping, the representation normalizations (pause blink, modal scrolls,

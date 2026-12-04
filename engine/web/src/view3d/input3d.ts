@@ -1,4 +1,4 @@
-// input3d.ts — the camera keys, and the frame the arrows are read in.
+// input3d.ts - the camera keys, and the frame the arrows are read in.
 //
 // THE ARROWS ALWAYS MOVE YOU. That is the oldest promise this game makes and
 // nothing here breaks it: an arrow has meant "walk" since 1991, and a view is

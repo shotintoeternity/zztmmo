@@ -6,7 +6,7 @@ package zztgo
 // The sign-in is a MINTED cookie rather than a driven OAuth round trip: the
 // session cookie is signed with ZZT_AUTH_COOKIE_SECRET, so a test that knows
 // the secret can produce exactly the cookie the server would have set. That
-// keeps this suite about the challenge — the OAuth flow itself already has a
+// keeps this suite about the challenge - the OAuth flow itself already has a
 // real-browser suite of its own (M16.16).
 
 import (

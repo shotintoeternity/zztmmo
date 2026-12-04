@@ -3,8 +3,8 @@ package zztgo // unit: the friendly-fire policy, from the flag to the recording
 // The friendly-fire deviation (PARITY.md §4, "friendly-fire-policy") has three
 // live surfaces, and only one of them was ever a world's business:
 //
-//  1. Engine.FriendlyFire gates damage in BoardShoot's point-blank branch —
-//     covered by m8_1_test.go — and in ElementBulletTick's moving-bullet
+//  1. Engine.FriendlyFire gates damage in BoardShoot's point-blank branch -
+//     covered by m8_1_test.go - and in ElementBulletTick's moving-bullet
 //     branch, which nothing else exercises.
 //  2. RoomManager.FriendlyFire is the policy for a whole world, and rooms are
 //     created lazily: it has to reach a room thawed long after the manager was
@@ -16,8 +16,8 @@ package zztgo // unit: the friendly-fire policy, from the flag to the recording
 //
 // M30.1 owned all three through the ARENA world, whose identity implied the
 // policy. That world and its tests were deleted on 2026-08-11; the mechanism
-// was kept on purpose. These tests drive it the way anything drives it now —
-// by setting the flag — so the deviation stays covered without a world to
+// was kept on purpose. These tests drive it the way anything drives it now -
+// by setting the flag - so the deviation stays covered without a world to
 // stand in for it.
 
 import (
@@ -131,8 +131,8 @@ func TestFriendlyFireReachesEveryRoomTheManagerMakes(t *testing.T) {
 	rm.LeavePlayer(rejoined)
 }
 
-// A recording carries the policy. Nothing at playback can re-derive it — the
-// world identity that used to imply it is gone — so an unrecorded flag would
+// A recording carries the policy. Nothing at playback can re-derive it - the
+// world identity that used to imply it is gone - so an unrecorded flag would
 // replay a friendly-fire session with the damage silently switched off.
 func TestFriendlyFireRoundTripsThroughARecording(t *testing.T) {
 	world := twoBoardPassageWorld(t)
@@ -188,7 +188,7 @@ func TestFriendlyFireRoundTripsThroughARecording(t *testing.T) {
 // to change it on a running server. -friendly-fire does: it is applied after
 // NewWebSocketServer has already built the default instance, and hosted worlds
 // are created lazily long afterwards. Assigning RoomManager.FriendlyFire alone
-// reaches neither — ensureRoom copies the flag onto each Engine as the room is
+// reaches neither - ensureRoom copies the flag onto each Engine as the room is
 // made, so a room that already exists keeps the old policy forever.
 //
 // Both directions are driven here. Friendly fire is the default (owner

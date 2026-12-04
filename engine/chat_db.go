@@ -16,14 +16,14 @@ import (
 
 // ChatAuthor is who said a line, in the three names a chat line can be
 // addressed by (M21.1). Before this, a line carried a display name and nothing
-// else — and display names are neither unique nor claimed, so nothing
+// else - and display names are neither unique nor claimed, so nothing
 // addressable travelled with a chat line at all.
 //
 // Which of the two ids is usable depends on how long you need it for:
 //
 //   - PlayerID is unique among everyone connected, and only for as long as the
 //     process lives (mintPlayerID is an in-memory counter). It is what a guest's
-//     block keys on, and it is the id that rides the wire — an account id must
+//     block keys on, and it is the id that rides the wire - an account id must
 //     never reach another player's browser.
 //   - AccountID is durable and exists only for a signed-in player. It is what a
 //     signed-in blocker's block keys on, so their block survives a restart and a
@@ -56,8 +56,8 @@ type ChatRecord struct {
 
 // AccountPreferences is what one signed-in player has chosen, once, for every
 // world they play (M19.3). It is deliberately a struct with named fields rather
-// than a map[string]string: the next preference — a profile blurb, a pronoun, a
-// default nickname — is a field with a type and an edge validation, not a
+// than a map[string]string: the next preference - a profile blurb, a pronoun, a
+// default nickname - is a field with a type and an edge validation, not a
 // convention two callers have to agree on out of band. Adding one is a line
 // here plus a line where it is validated; a document written before the field
 // existed loads with its zero value, and a document written after it exists
@@ -74,12 +74,12 @@ type AccountPreferences struct {
 	// stale localStorage pick exactly as a non-empty color does.
 	Color string `json:"color,omitempty"`
 	// BlockedAccounts are the accounts whose chat this player has asked not to
-	// receive (M21.1) — the second caller this store was shaped for, and a field
+	// receive (M21.1) - the second caller this store was shaped for, and a field
 	// rather than a new store. Only durable identities can live here: a block on
 	// a guest has no id to key on and stays in memory for the session.
 	//
 	// It is per-RECIPIENT, so it never affects what anyone else sees, and the
-	// blocked player is never told — a block that announces itself invites the
+	// blocked player is never told - a block that announces itself invites the
 	// retaliation it exists to prevent.
 	BlockedAccounts []string `json:"blockedAccounts,omitempty"`
 	// Hints are the one-shot newcomer lessons the browser has already shown
@@ -121,7 +121,7 @@ type AccountHintPreferences struct {
 // other guest reads back, which is worse than losing the preference.
 var ErrNoAccountID = errors.New("zztgo: account preferences require an account id")
 
-// accountPreferencesKey is the id itself — unlike playerStateKey there is no
+// accountPreferencesKey is the id itself - unlike playerStateKey there is no
 // second dimension, which is the whole reason this store exists. It refuses
 // rather than substituting a default.
 func accountPreferencesKey(accountID string) (string, error) {

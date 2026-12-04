@@ -1,21 +1,21 @@
-// M16.9 — the browser visual-parity golden suite.
+// M16.9 - the browser visual-parity golden suite.
 //
 // Driven by engine/m16_9_test.go (TestM169BrowserCanvasGoldens), which hosts the
 // GOLDEN world on the production server objects with the tick loop under this
 // script's control. Everything below is captured from the real client canvas
-// through the production title screen and world picker — no test hooks in the
+// through the production title screen and world picker - no test hooks in the
 // client, no state staging, no direct calls into the client's modules.
 //
 // The goldens live in fixtures/browser-goldens/*.json. Each carries the cell
 // truth (character + DOS attribute per cell, in hex) and an ASCII-art rendering
-// for the reviewer. Record with GOLDEN_UPDATE=1 — and then READ the art before
+// for the reviewer. Record with GOLDEN_UPDATE=1 - and then READ the art before
 // committing it; a recorded golden is a claim about what the player sees.
 //
 // Alongside the goldens are two kinds of assertion the goldens cannot make:
 //   * semantic checks (the CP437 sweep really is 0..255 in order, the colour
-//     sweep really is every fg/bg pair) — these would still hold if someone
+//     sweep really is every fg/bg pair) - these would still hold if someone
 //     re-recorded a wrong golden;
-//   * animation invariants (transition, pause blink, energizer) — checked as
+//   * animation invariants (transition, pause blink, energizer) - checked as
 //     properties across frames rather than as whole-frame goldens, because the
 //     transition's cell order is a local Math.random shuffle and pinning a
 //     mid-fade frame would be pinning noise.
@@ -129,7 +129,7 @@ try {
   // --- semantic checks the golden cannot make for itself --------------------
   // A re-recorded-but-wrong golden would still match itself; these would not.
   // CP437 0x00..0xFF, in order, as Text-White tiles. Four codes render as a
-  // single flat colour — 0x00/0x20/0xFF are blank and 0xDB is the full block —
+  // single flat colour - 0x00/0x20/0xFF are blank and 0xDB is the full block -
   // so the canvas cannot say which glyph painted them, and the decoder reports
   // a uniform cell rather than inventing one. That set is itself an assertion:
   // it is a property of the font the client ships.
@@ -198,7 +198,7 @@ try {
   // =========================================================================
   // Player identity overlay: two browsers, one board
   // =========================================================================
-  // The board cells are identical for both players — what makes a canvas
+  // The board cells are identical for both players - what makes a canvas
   // "yours" is the overlay the client draws at YOUR player's square (the pause
   // blink, GAME.PAS:1518-1533) and the HUD it draws from YOUR stats. Two pages
   // on the same board must therefore differ exactly there and nowhere else.
@@ -248,8 +248,8 @@ try {
 
   // The blink is client-side and clock-driven (250ms, GAME.PAS:1520's
   // SoundHasTimeElapsed(TickTimeCounter, 25)). Advance the fake clock rather
-  // than sleeping, and assert the property — the glyph alternates with a blank
-  // while "Pausing..." stays put — instead of pinning a frame.
+  // than sleeping, and assert the property - the glyph alternates with a blank
+  // while "Pausing..." stays put - instead of pinning a frame.
   const blinkGlyphs = new Set();
   for (let i = 0; i < 4; i += 1) {
     await runClock(page, 250);
@@ -270,7 +270,7 @@ try {
   );
 
   // Vanilla unpauses on a MOVE, not on a second P (GAME.PAS's paused branch,
-  // ported at game.go:1871-1900) — so this both lifts the pause and starts the
+  // ported at game.go:1871-1900) - so this both lifts the pause and starts the
   // walk east.
   await walk(page, "ArrowRight", 1);
   await waitForGrid(page, (cells) => !hasText(cells, "Pausing..."), "the pause to lift on a move");
@@ -344,7 +344,7 @@ try {
 
   // Every window below is opened by the SERVER (ElementPlayerTick's command
   // switch emits HelpEvent / DebugPromptEvent / SavePromptEvent / the quit
-  // prompt), so each command key needs the tick that runs it — pressing and
+  // prompt), so each command key needs the tick that runs it - pressing and
   // then merely waiting would wait forever in a harness where nothing ticks.
   // The predicates name text only the window itself has: "H  Help" and
   // "S  Save game" are already on the sidebar, and matching those would have
@@ -396,7 +396,7 @@ try {
   // =========================================================================
   // The passage is at tile (24,20); the player is west of the vendor at (17,20),
   // and the vendor blocks row 20, so the route is up, east, and back down onto
-  // the passage — that last step is the transfer.
+  // the passage - that last step is the transfer.
   await walk(page, "ArrowUp", 1);
   await walk(page, "ArrowRight", 7);
 
@@ -407,9 +407,9 @@ try {
 
   // The client fades the old board into the new one over TRANSITION_DURATION_MS
   // of *animation clock*. The cell order is a local Math.random shuffle, so what
-  // is asserted mid-fade is the invariant — the purple fill is present but has
-  // not taken the whole board — rather than a golden of shuffled noise.
-  // The fill is a full block (0xDB) in purple on black — a flat purple cell,
+  // is asserted mid-fade is the invariant - the purple fill is present but has
+  // not taken the whole board - rather than a golden of shuffled noise.
+  // The fill is a full block (0xDB) in purple on black - a flat purple cell,
   // which is exactly what the decoder reports it as: uniform, foreground 5.
   const isFill = (cell) => cell.uniform && (cell.color & 0x0f) === 0x05;
   await runClock(page, 40);
@@ -454,7 +454,7 @@ try {
   await command(page, "KeyQ", KEY_Q);
   await tickUntilGrid(page, (cells) => hasText(cells, "End this game?"), "the quit prompt");
   // Answering the prompt sends a quitReply message, which the room drains at
-  // the top of a tick — so what follows needs ticks, not patience.
+  // the top of a tick - so what follows needs ticks, not patience.
   await page.keyboard.press("KeyY");
   await tickUntilGrid(page, (cells) => hasText(cells, "New high score"), "the high-score placement window");
   const placement = await checkGolden(

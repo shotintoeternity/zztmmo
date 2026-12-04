@@ -1,4 +1,4 @@
-// M16.10 — the input surfaces that are not keys on the board.
+// M16.10 - the input surfaces that are not keys on the board.
 //
 // Driven by engine/m16_10_test.go (TestM1610BrowserFocusAndProtocol).
 //
@@ -13,7 +13,7 @@
 //   * IME COMMIT AND DELETE. mobile_text_input.test.mjs drives the bridge's
 //     pure adapter under Node. The bridge's actual job is to own a hidden
 //     native control and translate ITS events, and composition is the case
-//     where a keydown reports keyCode 229 and is useless — so the events have
+//     where a keydown reports keyCode 229 and is useless - so the events have
 //     to be real ones on a real element, in a context that reports touch.
 //
 //   * A DROPPED CONNECTION RESUMES, AND STILL TAKES INPUT. M16.11 proved the
@@ -57,7 +57,7 @@ async function joinAndPlay(page, name) {
   await waitForGrid(page, (cells) => hasText(cells, "Type your name"), "the launch name prompt");
   await page.keyboard.type(name);
   await page.keyboard.press("Enter");
-  // M20.1: the picker only opens when the URL does not already name a world —
+  // M20.1: the picker only opens when the URL does not already name a world -
   // after the reload below the address bar says /play/CONTROL, and this load
   // lands on CONTROL's title screen directly.
   if (launchOpensPicker(page)) {
@@ -160,7 +160,7 @@ try {
   await field.waitFor({ state: "attached", timeout: 5000 });
 
   // A composing IME reports keydown keyCode 229 and mutates the field, so the
-  // committed text arrives ONLY as composition events. Fire the real ones — and
+  // committed text arrives ONLY as composition events. Fire the real ones - and
   // fire the `input` event the browser emits right behind compositionend in the
   // SAME task, because that is when it happens and because the guard that
   // swallows it (skipCommittedText) clears itself on a microtask. Splitting
@@ -199,7 +199,7 @@ try {
   const stillPut = await me();
   assert.deepEqual({ x: stillPut.x, y: stillPut.y }, { x: 9, y: 12 }, "composition must not move the player");
 
-  // The hidden control has the focus now — that is its whole point — so the
+  // The hidden control has the focus now - that is its whole point - so the
   // keyboard shortcut has to be aimed back at the canvas, exactly as a tap on
   // the board would do on a phone.
   await page.locator("canvas[data-screen]").focus();
@@ -207,11 +207,11 @@ try {
   await waitForGrid(page, (cells) => !hasText(cells, "Global Chat"), "the chat window to close again");
 
   // =========================================================================
-  // 3. A dropped connection resumes — and the resumed client still takes input
+  // 3. A dropped connection resumes - and the resumed client still takes input
   // =========================================================================
   const beforeDrop = await me();
   await page.reload(); // a hard disconnect; the resume token lives in sessionStorage
-  // The reload lands on the launch sequence again — the client always asks for
+  // The reload lands on the launch sequence again - the client always asks for
   // a name and a world (promptNicknameOnLaunch), and it is the JOIN that then
   // carries the stored token. So this is the production path a returning player
   // actually walks, not a back door.

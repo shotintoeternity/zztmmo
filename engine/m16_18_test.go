@@ -1,11 +1,11 @@
 package zztgo
 
-// M16.18 — the mobile and browser-platform contract.
+// M16.18 - the mobile and browser-platform contract.
 //
 // WHAT THIS TASK CERTIFIES. Every other browser sweep drives one Chromium at one
 // desktop size with no touch. This one drives the same built client across the
-// declared device/browser matrix — three engines, portrait and landscape phone
-// screens, deviceScaleFactor 3 — and asks the platform's questions rather than
+// declared device/browser matrix - three engines, portrait and landscape phone
+// screens, deviceScaleFactor 3 - and asks the platform's questions rather than
 // the game's: does the 80x25 screen still fit and stay undistorted, does the
 // phone keyboard come up, does a composed character arrive exactly once, does a
 // deletion delete one, and does none of it leak into gameplay. Every text
@@ -13,8 +13,8 @@ package zztgo
 // that declares it.
 //
 // THE MATRIX IS A COMMITTED DECLARATION, NOT A RUN LOG. fixtures/parity/
-// device-matrix.json names each profile, its screen, the surfaces it covers, and
-// — for anything it does not cover — the reason. The parity report renders that
+// device-matrix.json names each profile, its screen, the surfaces it covers, and -
+// for anything it does not cover - the reason. The parity report renders that
 // file (cmd/zzt-parity/report.go) and refuses to certify while a skip carries no
 // reason, which is the DoD's "no unexplained skip". This test is the other half
 // of the pincer: it runs what the file declares and fails if the run covered
@@ -34,13 +34,13 @@ package zztgo
 // m1618CheckObservation holds that run to the same claim-versus-evidence rule
 // the text surfaces get. TestM1618ProductCopyMakesNoTouchGameplayClaim needs no
 // change to follow: it required the desktop-only disclaimer only while the row
-// was `gap`, so the requirement lifted itself when the row did — which is the
+// was `gap`, so the requirement lifted itself when the row did - which is the
 // property it was written for.
 //
 // M21.5 (2026-08-04) added the acts a MULTIPLAYER phone needs: the same profiles
 // now open and close the Players window and answer a yes/no prompt with taps
 // alone. They are declared here rather than in the surface list because neither
-// is a text surface — the point is which controls exist, not what can be typed
+// is a text surface - the point is which controls exist, not what can be typed
 // into them.
 
 import (
@@ -88,13 +88,13 @@ type m1618Profile struct {
 	Reason   string `json:"reason,omitempty"`
 	Evidence string `json:"evidence,omitempty"`
 
-	// Surfaces this profile exercises, and — for any text surface it leaves out
-	// — why. Together they must account for every surface in the inventory.
+	// Surfaces this profile exercises, and - for any text surface it leaves out -
+	// why. Together they must account for every surface in the inventory.
 	Surfaces        []string          `json:"surfaces,omitempty"`
 	SurfacesOmitted map[string]string `json:"surfacesOmitted,omitempty"`
 
-	// TouchPlay declares that this profile certifies touch GAMEPLAY (M16.18a) —
-	// move, shoot, torch, pause through the on-screen bar with no keyboard —
+	// TouchPlay declares that this profile certifies touch GAMEPLAY (M16.18a) -
+	// move, shoot, torch, pause through the on-screen bar with no keyboard -
 	// and not only text entry. It can only be true where a bar is built at all,
 	// which is the maxTouchPoints gate; the browser script runs
 	// certifyTouchGameplay exactly when it is set, and records what it did.
@@ -332,7 +332,7 @@ func TestM1618PlatformMatrix(t *testing.T) {
 
 // m1618CheckObservation reads what the browser script recorded and holds it
 // against the declaration. The script asserts its own invariants as it goes;
-// this is the claim-versus-evidence check — a profile that ran but covered a
+// this is the claim-versus-evidence check - a profile that ran but covered a
 // different set of surfaces, or recorded a check with no finding, fails here.
 func m1618CheckObservation(t *testing.T, matrix m1618Matrix, profile m1618Profile) {
 	t.Helper()
@@ -414,7 +414,7 @@ func m1618CheckObservation(t *testing.T, matrix m1618Matrix, profile m1618Profil
 	}
 
 	// Touch gameplay (M16.18a): every act the DoD names must have happened, and
-	// a profile that does not claim it must not have quietly done it either —
+	// a profile that does not claim it must not have quietly done it either -
 	// the matrix is a declaration, and that rule runs in both directions here as
 	// it does for the text surfaces above.
 	if profile.TouchPlay {
@@ -460,7 +460,7 @@ func m1618RequireEngine(t *testing.T, engine string) {
 //
 // While mode.mobile-touchplay is `gap`, the README must say the product is for
 // desktop browsers and must not offer phones as supported. When M16.18a lands
-// and the row stops being `gap`, this test stops requiring the disclaimer — so
+// and the row stops being `gap`, this test stops requiring the disclaimer - so
 // it pins the claim to the evidence in both directions rather than freezing one
 // sentence forever.
 func TestM1618ProductCopyMakesNoTouchGameplayClaim(t *testing.T) {
@@ -514,18 +514,18 @@ func TestM1618ProductCopyMakesNoTouchGameplayClaim(t *testing.T) {
 }
 
 // ---------------------------------------------------------------------------
-// M16.18c — the harness's own page error
+// M16.18c - the harness's own page error
 // ---------------------------------------------------------------------------
 
 // TestM1618cPauseClockAccountsForItsOwnPageError covers the browser harness
-// rather than the product, the way M16.14d's test does — and closes the hole
+// rather than the product, the way M16.14d's test does - and closes the hole
 // M16.14d left.
 //
 // M16.14d made web/test/lib/canvas.mjs's pauseClock retry the "Cannot
 // fast-forward to the past" that a slow round trip provokes, and the retry
 // cannot lose. What it did not do is stop the FAILED first attempt reaching
 // page.on("pageerror"), the channel every browser suite ends by asserting is
-// empty — so a loaded machine still reddened runs that had recovered (twice
+// empty - so a loaded machine still reddened runs that had recovered (twice
 // during M16.18a, on firefox-desktop, at 132s and 187s against a stable 60s).
 //
 // The mechanism is Firefox-specific and now named. Playwright evaluates the
@@ -541,7 +541,7 @@ func TestM1618ProductCopyMakesNoTouchGameplayClaim(t *testing.T) {
 // The script forces the losing attempt instead of waiting for load to supply
 // one, and holds the fix to all four halves of the claim: the run is green, the
 // error was actually provoked (a green that provoked nothing would prove
-// nothing — M16.18a found exactly that kind of measurement), an unaccounted-for
+// nothing - M16.18a found exactly that kind of measurement), an unaccounted-for
 // rewind still lands, and a real page fault raised while the accounting is
 // outstanding still lands.
 //

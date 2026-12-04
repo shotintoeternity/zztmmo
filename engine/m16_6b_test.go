@@ -2,7 +2,7 @@ package zztgo
 
 import "testing"
 
-// M16.6b — the walk click is never heard.
+// M16.6b - the walk click is never heard.
 //
 // Vanilla pokes the PC speaker directly on every attempted player step
 // (`if SoundEnabled and not SoundIsPlaying then Sound(110)`, then `NoSound`
@@ -13,7 +13,7 @@ import "testing"
 // replaces the stubbed call with WalkClickEvent, the same shape every other
 // presentation-only event already takes (SoundEvent, DeathEvent, ...): never
 // entering StateHash, never routed through SoundQueue's priority arbitration,
-// and — unlike SoundEvent, whose StatId can be -1 for a room-wide sound —
+// and - unlike SoundEvent, whose StatId can be -1 for a room-wide sound -
 // always attributed to the mover, because vanilla's Sound(110) has no
 // "somebody else's object" case.
 //
@@ -96,7 +96,7 @@ func TestWalkClickSuppressedWhenSoundDisabled(t *testing.T) {
 // element whose TouchProc zeroes the deltas outright (refusing the step
 // before the click check, not merely being unwalkable) suppresses the click
 // too. ElementPassageTouch does exactly this for a passage tile with no
-// matching stat (elements.go) — simpler to construct than a real transporter.
+// matching stat (elements.go) - simpler to construct than a real transporter.
 func TestWalkClickNotEmittedWhenTouchProcBlocksMovement(t *testing.T) {
 	e := newWalkClickTestEngine(t)
 	e.Board.Tiles[16][15] = TTile{Element: E_PASSAGE} // no AddStat: GetStatIdAt returns -1

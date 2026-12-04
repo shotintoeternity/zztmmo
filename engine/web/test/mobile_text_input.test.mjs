@@ -69,7 +69,7 @@ const mirror = (modal) => (input) => handleModalTextInput(modal, input);
 
 // The overlay is native and focusable, but its text is mirrored into the modal
 // buffer; it never becomes a rendered source of truth itself. A cold open does
-// NOT focus — iOS raises the keyboard only inside a user gesture, and focusing an
+// NOT focus - iOS raises the keyboard only inside a user gesture, and focusing an
 // already-active field is what makes the keyboard flicker. The gesture (canvas
 // touchstart → noteTouchStart) is the sole place we focus and raise it.
 bridge.sync(entry, mirror(entry));
@@ -126,7 +126,7 @@ chatInput.dispatch("input", { inputType: "insertLineBreak", data: "\n" });
 assert.equal(chat.submitted, "hello from touch");
 
 // M17.6: the iOS soft-keyboard Return does not mutate a single-line <input>, so
-// no `input` event fires — only `beforeinput` reports the line break. The bridge
+// no `input` event fires - only `beforeinput` reports the line break. The bridge
 // must route it to the same submit path desktop Enter uses, or the name popup /
 // editor prompts can never be submitted from the on-screen keyboard.
 const enterEntry = {
@@ -182,7 +182,7 @@ enterChatInput.dispatch("beforeinput", { inputType: "insertParagraph", data: nul
 assert.equal(enterChat.submitted, "gg");
 
 // The source-code editor keeps a native <textarea> where Return is real newline
-// content, so it must NOT get the beforeinput submit shortcut — its newline
+// content, so it must NOT get the beforeinput submit shortcut - its newline
 // still flows through the `input` path as document text.
 const editor = {
   kind: "programEditor",
@@ -206,7 +206,7 @@ assert.equal(body.children.length, 0);
 assert.equal(dreamInput.blurred, 1);
 assert.equal(chatInput.blurred, 1);
 
-// toggleKeyboard — the on-screen ⌨ button. It raises the keyboard when down,
+// toggleKeyboard - the on-screen ⌨ button. It raises the keyboard when down,
 // dismisses it when up, and no-ops when there is nothing to type into.
 bridge.toggleKeyboard(); // no editable modal open: must not throw, nothing focused
 const kbEntry = { kind: "entry", label: "Name:", suffix: "", width: 20, buffer: "", charset: "any", onSubmit() {} };
@@ -221,7 +221,7 @@ bridge.toggleKeyboard();
 assert.equal(kbInput.focused, 2); // raised again
 bridge.close();
 
-// The ⌨ button's other end — the bar itself, its key mapping and its mode gate —
+// The ⌨ button's other end - the bar itself, its key mapping and its mode gate -
 // is engine/web/test/touch_controls.test.mjs. What belongs here is only that the
 // bar's toggle drives THIS bridge, which the toggleKeyboard block above covers.
 

@@ -1,8 +1,8 @@
-// blocks.ts — who this player can stop hearing, and what the rows say (M21.1).
+// blocks.ts - who this player can stop hearing, and what the rows say (M21.1).
 //
 // Pure logic, free of the DOM and of module state (the preferences.ts /
 // deep_link.ts shape): main.ts owns the window, the keys and the socket. The
-// block itself is enforced on the SERVER, at the chat fan-out — nothing here
+// block itself is enforced on the SERVER, at the chat fan-out - nothing here
 // filters anything, and nothing here could, which is the point.
 //
 // Two facts decide the shape of this list.
@@ -35,7 +35,7 @@ const UNKNOWN_NAME = "player";
  * blockCandidates lists everyone this player could block, roster first.
  *
  * `self` is excluded: nobody needs to block themselves, and the server refuses
- * it anyway. So is anything with no id — an old server's chat line carries no
+ * it anyway. So is anything with no id - an old server's chat line carries no
  * `playerId`, and a row that cannot be addressed must not be offered rather than
  * silently blocking the wrong person.
  */
@@ -49,7 +49,7 @@ export function blockCandidates(input: {
   const byID = new Map<number, BlockCandidate>();
 
   // The roster arrives in whatever order the room walked it, so it is put into id
-  // order here — which is arrival order, since ids are minted in sequence.
+  // order here - which is arrival order, since ids are minted in sequence.
   const arrived = [...input.roster].sort((a, b) => a.id - b.id);
   for (const player of arrived) {
     if (!player.id || player.id === input.self) {
@@ -87,7 +87,7 @@ export function blockCandidates(input: {
 
   const candidates = [...byID.values()];
   // Everyone in the room first, then everyone else, and NOTHING else: the sort is
-  // stable, so each half keeps the order it was inserted in — the room in arrival
+  // stable, so each half keeps the order it was inserted in - the room in arrival
   // order, the rest most-recent-speaker first. Sorting the second half by id too
   // would undo the point of walking the backlog backwards.
   candidates.sort((a, b) => (a.here === b.here ? 0 : a.here ? -1 : 1));
@@ -99,7 +99,7 @@ const ROW_WIDTH = 40;
 
 /**
  * blockRowLabel is one row of the window, and doubles as the value the text
- * window's hyperlink form hands back — which is why the id is in it and not just
+ * window's hyperlink form hands back - which is why the id is in it and not just
  * decoration: it is what makes two players called "bob" two distinguishable
  * rows, and what lets main.ts map a pick back to an address.
  */
@@ -123,7 +123,7 @@ export function blockRowLabel(candidate: BlockCandidate): string {
  *
  * It only ever ADDS. The server's list is scoped to the players this client can
  * currently see, so an id missing from it means "not in your roster", not "not
- * blocked" — treating the list as authoritative would quietly unmark somebody
+ * blocked" - treating the list as authoritative would quietly unmark somebody
  * who walked off the board. Removal has exactly one source, and it is the same
  * one that adds: a `blockResult` the player asked for.
  *

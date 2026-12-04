@@ -1,4 +1,4 @@
-# TASKS — working protocol and task list
+# TASKS - working protocol and task list
 
 This file is the project's engineering ledger: one dated spec per task, with a
 checked box when its definition-of-done was met. It is long because the project
@@ -8,7 +8,7 @@ done.
 It is also a **test input, not just a record.** The parity certification suite
 parses the `- [x] **M<n>.<n>` boxes below and derives one row per completed task,
 then checks those rows against the committed manifest in
-`fixtures/parity/manifest.json` — see `deriveTaskRows` in
+`fixtures/parity/manifest.json` - see `deriveTaskRows` in
 `engine/parity_manifest_test.go`. That is why this file is committed rather than
 kept local like the other planning notes: without it,
 `TestParityManifest`, `TestParityManifestIsCanonical` and
@@ -17,7 +17,7 @@ file is the authority it is checked against.
 
 Consequence for editors: the checkbox lines are parsed by a line-anchored regexp.
 Prose around them is free, but do not reformat a `- [x] **M…` line, and do not
-tick a box for work that was not done — the certification gate reads it.
+tick a box for work that was not done - the certification gate reads it.
 
 ## Protocol (every task)
 
@@ -25,7 +25,7 @@ tick a box for work that was not done — the certification gate reads it.
    sections it cites. Reread the house rules in CONTRIBUTING.md if it has been a while.
 2. Do only that task. Where a spec asks for a design review, get a second
    opinion on the approach *before* editing.
-3. Verify: `cd engine && go build ./... && go test ./...` — all green.
+3. Verify: `cd engine && go build ./... && go test ./...` - all green.
 4. Commit `M<n>.<n>: <summary>` including the checked box in this file. Stop.
 5. Blocked after two honest attempts → append findings to NOTES.md, revert to
    clean tree, stop. Do not push past a red replay test by editing fixtures.
@@ -38,64 +38,64 @@ Baseline verified 2026-07-09: `engine/` builds and its tests pass on go1.26.5.
 
 Ranked 2026-07-30 (owner decision, recorded in NOTES.md): the next goal is a
 **PoC beta for a small set of ZZT-community testers**. The full M16
-certification suite is NOT the beta gate — only its safety-relevant subset
+certification suite is NOT the beta gate - only its safety-relevant subset
 is; the rest resumes after the invite goes out. Work top-down; skip the
-deferred tail unless the owner asks. (The 2026-07-14 list — M17.9–M17.13,
-M12.23, M17.1–M17.7, M16.0–M16.8a — has fully landed.)
+deferred tail unless the owner asks. (The 2026-07-14 list - M17.9–M17.13,
+M12.23, M17.1–M17.7, M16.0–M16.8a - has fully landed.)
 
-0. M17.8 — **owner action, not an ordinary task**: verify
+0. M17.8 - **owner action, not an ordinary task**: verify
    `https://dev.zztmmo.com` from a real browser with a generated local world,
    then check the box. Deploy, AWS.md docs, and NOTES.md evidence already
    landed; the box is deliberately owner-gated per NOTES.md 2026-07-20/30
    (the M17.3/M17.7 no-self-certification lesson).
    **Verified and ticked by the owner 2026-07-30** against deployed commit
-   `0745214` — page, world join, and a Dream generation, all in a real
+   `0745214` - page, world join, and a Dream generation, all in a real
    browser. Evidence in NOTES.md 2026-07-30.
-1. M16.16a — chat admission + Museum cache-commit hardening. Direct abuse
+1. M16.16a - chat admission + Museum cache-commit hardening. Direct abuse
    surface the moment strangers join; small and fully specced.
-2. M16.19 — production-boundary, security, and load validation. The
+2. M16.19 - production-boundary, security, and load validation. The
    traversal/malformed-input/panic-isolation half protects the beta; the
    30-network-client load run is exactly beta scale.
-3. M16.11 — browser end-to-end player journeys. Stand up only the minimal
+3. M16.11 - browser end-to-end player journeys. Stand up only the minimal
    real-browser harness this needs (pinned Playwright Chromium + built client
-   + production Go server — the infrastructure slice of M16.9, WITHOUT the
+   + production Go server - the infrastructure slice of M16.9, WITHOUT the
    golden-image suite): the journey coverage doubles as the beta smoke test.
-4. M18.0–M18.4 — beta-readiness cleanup and operational gaps (specced below,
+4. M18.0–M18.4 - beta-readiness cleanup and operational gaps (specced below,
    after M16). **Landed 2026-07-30.**
-5. M18.5 — carry M18.4's backup timer and generation ceiling to production.
+5. M18.5 - carry M18.4's backup timer and generation ceiling to production.
    Filed 2026-07-30: M18.4 verified both on the dev host only, so the guards
    that protect the beta are not where the beta will be. Needs an owner
    decision (the production ceiling) and owner confirmation before touching
    the live host.
-5a. M18.11 — canonical Museum worlds are never overwritten by a dream or a
+5a. M18.11 - canonical Museum worlds are never overwritten by a dream or a
    publish (owner decision 2026-07-31). Ranked here, above the invite: it is the
    one remaining way a tester destroys shipped content, the ~100 classics have
    no `.access.json` to protect them, and the backups deliberately do not cover
-   them. Takes M16.17d with it — without the derived-name fallback the guard
+   them. Takes M16.17d with it - without the derived-name fallback the guard
    refuses names the player never chose. **Both landed 2026-08-01.** One piece
    is still owner-gated: the dev and production hosting directories have not
    been audited for a classic that was already replaced (the workstation was,
-   and is clean). Filed **M14.4** on the way through — the name is doing double
+   and is clean). Filed **M14.4** on the way through - the name is doing double
    duty as identity and display title, which is what generates this whole class
    of collision problem; that is the post-beta fix, not a pre-invite one.
 6. *(The beta invite used to be ranked here. Removed 2026-08-03 at the owner's
-   request — it is the owner's own action and does not need tracking in this
+   request - it is the owner's own action and does not need tracking in this
    file. Later entries that rank work "above the invite" or "below the beta
    invite" are preserved as the record of when those calls were made.)*
-7. M18.6 — back up player-created worlds, not just `saves/`. The one
+7. M18.6 - back up player-created worlds, not just `saves/`. The one
    data-loss hole M18.4 left open; it widens with every day of the beta, so
    take it early rather than with the certification tail. **Landed 2026-07-30
    on dev; carried to production by M18.10 the same day (owner chose the
    no-redeploy shortcut). Both hosts now archive player-made worlds daily.**
-8. M18.7 — the stray `à` at the cut of over-width "Dreaming a world" progress
+8. M18.7 - the stray `à` at the cut of over-width "Dreaming a world" progress
    lines (owner-reported 2026-07-30). Cosmetic and a few lines, but it is on
    the screen testers watch for two minutes straight; take it before the
    invite if anything else delays that, since it costs almost nothing.
-9. M18.8 — dreamed objects firing their program at board load instead of on
+9. M18.8 - dreamed objects firing their program at board load instead of on
    `:touch` (owner-reported 2026-07-30). Ranked below M18.7 only because it is
    the larger job; it is the more damaging of the two. Dreaming is the feature
    testers will reach for first, and a world whose NPCs all monologue at once
-   the moment a board opens reads as broken rather than quirky — and a `#give`
+   the moment a board opens reads as broken rather than quirky - and a `#give`
    or `#endgame` in that prelude is not cosmetic at all.
 10. Resume certification in file order: M16.9/M16.10 golden suites, M16.12–
    M16.15, M16.17, M16.18, M16.18a, M16.20. **M16.9, M16.9a, M16.10 and M16.12
@@ -113,60 +113,60 @@ M12.23, M17.1–M17.7, M16.0–M16.8a — has fully landed.)
    2026-07-31**, and filed M16.14b on its way through: the diff fan-out happens
    outside the session's lock, so two members writing one cell can leave a third
    screen holding the tile the session threw away. M16.14b needs a design review and
-   ranks BELOW M16.15 — it needs load to show at all, and both candidate fixes
+   ranks BELOW M16.15 - it needs load to show at all, and both candidate fixes
    trade something. M16.14a also verified `go test -race` for the first time
    since the sweep landed and found it RED on M16.14's own harness, filed as
    M16.14c and pre-existing at `c8c9552`: take that one FIRST, it is test-only
-   and a required CI job is red. **M16.14c landed 2026-07-31** — the harness now
+   and a required CI job is red. **M16.14c landed 2026-07-31** - the harness now
    binds both ports before it serves, and the full `-race` suite reports no data
-   race. It filed **M16.14d** on its way through — a 1ms margin in the browser
+   race. It filed **M16.14d** on its way through - a 1ms margin in the browser
    harness's `pauseClock` that made ALL FOUR browser suites (M16.9, M16.10,
-   M16.13, M16.14) fail under load, on an unmodified checkout too — and
+   M16.13, M16.14) fail under load, on an unmodified checkout too - and
    **M16.14d landed 2026-07-31** as well: the pause now retries once, which
    cannot lose. **M16.15 landed 2026-07-31** and filed **M16.15a**: the account
    sidecar inventory a returning signed-in player is joined with is never
    recorded, so replaying any production session that contains a returning
-   account diverges from the first tick — silently. **M16.15a landed
+   account diverges from the first tick - silently. **M16.15a landed
    2026-07-31**: the restore is recorded as its own op, `recordVersion` is 2, and
    a v1 recording is refused rather than mis-replayed. **M16.17 landed
    2026-07-31** and filed **three** gap tasks on its way through, all pinned by
-   inverted-on-fix tests: **M16.17a** — every ZWD compile rewrites the
+   inverted-on-fix tests: **M16.17a** - every ZWD compile rewrites the
    process-global `ElementDefs`, so two players dreaming at once (the shipped
    `ZZT_GENERATION_CONCURRENCY=2`) make each other fail with a nonsense
    "unknown element name" or panic in a goroutine whose panic is not recovered,
-   and that table is the one every live room reads each tick; **M16.17b** — a
+   and that table is the one every live room reads each tick; **M16.17b** - a
    generation persists before it hosts, so one aimed at a world people are
    playing replaces that world's file and only then reports "already occupied";
-   **M16.17c** — a salvaged dream is `complete` and `retryable` with
+   **M16.17c** - a salvaged dream is `complete` and `retryable` with
    `stubbedBoards` and no client reads either field, so M12.22's repaint is
-   unreachable from a browser. **M16.17a landed 2026-07-31** — the owner chose
+   unreachable from a browser. **M16.17a landed 2026-07-31** - the owner chose
    the narrow fix (nobody rewrites the table: it is built once at boot and the
    compile paths only read it), which closed the editor's `N` doing the same
    thing on its way through. **M16.17b landed 2026-07-31**, both halves: the
-   occupancy check now precedes the first byte, and — owner decision the same
-   day — generation honours the `.access.json` ownership the editor writes, so
+   occupancy check now precedes the first byte, and - owner decision the same
+   day - generation honours the `.access.json` ownership the editor writes, so
    it is no longer the one creation path that lets a tester take any name they
    can type. It filed **M16.17d**: the browser never sends a name, so a
    plan-derived collision with an owned world now fails where it used to
-   overwrite — a UX hole, not a data-loss one, and it ranks below M16.17c.
+   overwrite - a UX hole, not a data-loss one, and it ranks below M16.17c.
    **M16.17c landed 2026-07-31**: a complete job's salvage state now reaches the
    browser, which enters the world and then offers to repaint the rooms the
-   dream lost — offered at the world's title screen, because a repaint cannot
+   dream lost - offered at the world's title screen, because a repaint cannot
    overwrite a world its own player is occupying. M16.17d is the last of
-   M16.17's gap tasks still open. **M16.20a landed 2026-08-01** — regenerating
+   M16.17's gap tasks still open. **M16.20a landed 2026-08-01** - regenerating
    the parity manifest no longer deletes landed rows or overwrites hand edits,
    and a test asserts the regeneration is a no-op diff, so M16.20 can reconcile
    against a manifest the documented workflow cannot corrupt.
-   **M16.16 landed 2026-08-01** — the auth/chat/Museum service journey its
+   **M16.16 landed 2026-08-01** - the auth/chat/Museum service journey its
    2026-07-14 audit deferred, including the real-browser sign-in → picker →
    Museum search → select → host → join → chat run; it filed nothing.
-   **M16.18 landed 2026-08-01** — the device/browser matrix (Chromium, Firefox
+   **M16.18 landed 2026-08-01** - the device/browser matrix (Chromium, Firefox
    and WebKit; desktop and phone screens at DPR 3), every text surface certified
    on every covered profile, and the matrix itself rendered into the parity
    report with an unexplained skip as a blocker. It filed **M16.18b** (the
    on-screen control bar covers the bottom seven text rows on a landscape phone),
    which ranks with M16.18a below the beta.
-   **M16.18a landed 2026-08-01** — the touch gameplay controls the owner chose on
+   **M16.18a landed 2026-08-01** - the touch gameplay controls the owner chose on
    2026-07-15 to build rather than narrow the claim: Fire (the space bar, which is
    why one button carries both of vanilla's firing shapes), Torch and Pause beside
    the direction pad, each on screen only where it means something so a Fire tap
@@ -175,91 +175,91 @@ M12.23, M17.1–M17.7, M16.0–M16.8a — has fully landed.)
    is `pass`. It found M16.18's `modal-help` measurement never opening a modal,
    fixed that, and filed **M16.18c** (a load-sensitive `pauseClock` page-error that
    all eleven browser suites assert on) and **M16.10a** (`shootSpace` firing
-   nothing under load) — both reproduced on an unmodified checkout, so neither is
+   nothing under load) - both reproduced on an unmodified checkout, so neither is
    M16.18a's doing.
-   **M16.18b landed 2026-08-01** — the control bar reserves its own height
+   **M16.18b landed 2026-08-01** - the control bar reserves its own height
    (`--touch-bar-h`, measured and republished on rotation and mode change), so a
    landscape phone letterboxes the whole screen above the bar instead of drawing
    seven text rows under it; all four covered-row declarations are empty and the
    matrix now asserts the reservation, not only the numbers.
-   **M16.18c landed 2026-08-01** — the failed first `pauseAt` reaches the
+   **M16.18c landed 2026-08-01** - the failed first `pauseAt` reaches the
    page-error channel only on Firefox, and as an unhandled promise rejection
    rather than anything the injected clock raises; `pauseClock` now tells
    `launchGoldenBrowser` about the one error it caused, on a one-shot credit
    matched to that exact string, and a test forces the losing attempt instead of
    waiting for load to supply one.
-   **M16.10a landed 2026-08-01** — `shootSpace` was firing every time; §4's
+   **M16.10a landed 2026-08-01** - `shootSpace` was firing every time; §4's
    bare `readGrid` was photographing the frame before the shot, which reads
    identically to a shot that never happened. The shot is now asserted at the
    server and only its placement on the canvas, from the frame that carries it,
    with the bullet assertion itself untouched.
-   **M16.14b landed 2026-08-01** — the editor's diff fan-out now goes out
+   **M16.14b landed 2026-08-01** - the editor's diff fan-out now goes out
    through the session's ordering gate, in the order the session applied the
    edits, so two members writing one cell leave every screen and the session on
    one tile; M16.14's act 8 is no longer a known flake.
    Next in file order after those is M16.20, whose implementation work landed
-   2026-08-01 and was **blocked on M16.14e** — a collaborator dropped to the
+   2026-08-01 and was **blocked on M16.14e** - a collaborator dropped to the
    title screen when the server's write to it times out, found by the
    clean-clone certification run and pre-existing. **M16.14e landed 2026-08-02**:
    the cause was instrumented rather than argued (a write that runs past its
    one-second deadline closes the connection, so a browser busy for one second
    loses its editor socket), and every client now has a bounded outbound queue
-   drained by its own writer goroutine, so no broadcast — and no tick — waits on
+   drained by its own writer goroutine, so no broadcast - and no tick - waits on
    a browser. Act 11 is green 5 of 5 under the load that used to fail it.
    **M16.20 landed 2026-08-02**: two clean clones of `95982bd` each certified
-   with 8/8 gates green and rendered byte-identical reports, and the owner —
+   with 8/8 gates green and rendered byte-identical reports, and the owner -
    reading them, approving the five deviations and nine out-of-scope rows, and
-   waiving the independent review that has not been possible since M16.0 — ticked
+   waiving the independent review that has not been possible since M16.0 - ticked
    the box. **The certification milestone is closed.** **M16.14f landed
    2026-08-02**: the editor socket reconnects with the game path's backoff and a
    membership token, so a drop repaints the editor instead of the title screen.
-   **M14.4 landed 2026-08-03** — the last substantive task in this file, and the
+   **M14.4 landed 2026-08-03** - the last substantive task in this file, and the
    one the M16.17 family kept pointing at. On the owner's 2026-08-02 shape: the
    identity stays the 8-character stem, so nothing on disk moves and every
    existing world, save, high-score file, recording, backup and `?world=` URL
-   resolves unchanged — but a stem nobody chose is now MINTED against the
+   resolves unchanged - but a stem nobody chose is now MINTED against the
    hosting directory instead of derived from a title and hoped to be free, and
    the title moved to a `NAME.meta.json` sidecar the picker reads and no path
    resolver ever will. M16.17d's 20-bit `GEN%05X` survives only as a seed.
    **M14.3 was closed as SKIPPED 2026-08-03** on the owner's decision and on
-   its own DoD-if-skipped path — measured, not asserted, and NOTES.md records
+   its own DoD-if-skipped path - measured, not asserted, and NOTES.md records
    the three conditions that re-open it. **M12.15d landed 2026-08-03** on the
    owner's request. Two tasks were filed the same day out of the backlog and
-   the README verification: **M18.13** (one picker entry per joinable world —
+   the README verification: **M18.13** (one picker entry per joinable world -
    tester-visible, take it before or with the invite) and **M18.14** (a missing
-   startup world deadlocks the server rather than reporting it —
-   contributor-facing, take it after). **M18.13 landed 2026-08-03** — the picker
+   startup world deadlocks the server rather than reporting it -
+   contributor-facing, take it after). **M18.13 landed 2026-08-03** - the picker
    is keyed on the identity the join path resolves, so the owner's duplicate
    card is gone and a file only the wrong case of which exists is no longer
-   offered as joinable. **M18.14 landed 2026-08-03** — a missing startup world
+   offered as joinable. **M18.14 landed 2026-08-03** - a missing startup world
    now prints `load <NAME>.ZZT failed` and exits non-zero instead of aborting
    with a runtime deadlock trace, because `DisplayIOError` records rather than
    opens a window it cannot close when `Headless` is set. It filed **M18.15**
    (that same window's title slices an error message to 40 bytes with no clamp,
-   so a shorter message panics the terminal build) — low-ranked, terminal-only,
+   so a shorter message panics the terminal build) - low-ranked, terminal-only,
    and the last open ordinary task in this file. **M18.15 landed 2026-08-03**:
    the title is clamped, so a short error opens the window instead of killing
    the process, and no ordinary task in this file is open. **M18.16 landed
    2026-08-03** as well, filed by the module-identity backlog bullet that found
-   `go test -race` red on M18.15's own harness — and on M18.14's too. With the
+   `go test -race` red on M18.15's own harness - and on M18.14's too. With the
    milestones closed, execution continues out of the backlog bullets at the foot
    of this file: **"Open selected worlds to their title screen before play"
    landed 2026-08-03**, where the behaviour turned out to have shipped in
-   `715b498` and what actually landed is the proof that it stays — a picker
+   `715b498` and what actually landed is the proof that it stays - a picker
    selection now has to show that world's own title board and join nothing.
    **"Set and protect the co-op product cutline" landed 2026-08-03** as well:
    three browsers, one shared world, four claims each watched failing against a
    deliberately broken server, plus `CUTLINE.md` for the manual run and the
-   policy that keeps it green. That leaves **one** unchecked bullet in this file
-   — "Evaluate server scaling for 20–30 concurrent players", which needs
+   policy that keeps it green. That leaves **one** unchecked bullet in this file -
+   "Evaluate server scaling for 20–30 concurrent players", which needs
    measurements on the real production instance and is therefore owner-gated.
-   **M19 was filed 2026-08-03** (tell players apart — RGB smiley backgrounds,
+   **M19 was filed 2026-08-03** (tell players apart - RGB smiley backgrounds,
    promoted from the idea backlog and specced as M19.1–M19.3) and is deliberately
    **unranked**: the owner ranks it. Two idea-backlog entries were filed the same
-   day at the owner's request — private messages, and player profiles viewable in
-   game — and are not tasks until the owner promotes them.
+   day at the owner's request - private messages, and player profiles viewable in
+   game - and are not tasks until the owner promotes them.
    **M16.11b landed 2026-08-04**, filing **M16.11c**; **M16.18d landed
-   2026-08-04** as well — the device matrix's battery now knows what each surface
+   2026-08-04** as well - the device matrix's battery now knows what each surface
    accepts, so the color picker is exercised on all six covered profiles instead
    of explained away, and no profile omits any surface. It filed **M16.11d** on
    the way through, from its own rule-3 full-suite run: ACT 3 of the co-op
@@ -271,30 +271,30 @@ M12.23, M17.1–M17.7, M16.0–M16.8a — has fully landed.)
    the cutline is green in the full browser family. It filed nothing. **M16.11c
    landed 2026-08-04**: journey 1's `walkOnto` carries the growing hold too, so
    the swing that was only ever watched in the cutline's copy is closed in both.
-   It filed **M16.11e** at the owner's request — the four M16.11a–d entries are
+   It filed **M16.11e** at the owner's request - the four M16.11a–d entries are
    four fixes to one cause, and M16.11e is the cause: drive the walks by observed
    movement instead of by guessing the hold. Unranked; not beta-gating.
    **M22 and M23 were filed 2026-08-05** at the owner's request for the next
    round of features: M22 (spectate live, watch a recording back, share a
-   moment as a GIF postcard — the viewer the determinism backlog has wanted
+   moment as a GIF postcard - the viewer the determinism backlog has wanted
    since the recorder shipped without one) and M23 (the newcomer's first five
    minutes: multiplayer-vocabulary hints, a first-party welcome world, and a
    first-visit landing). Both deliberately **unranked**: the owner ranks them.
-   Four backlog bullets were filed with them as the third batch —
-   friends/presence, the picker front page, comfort/access, and ZZT TV — and
+   Four backlog bullets were filed with them as the third batch -
+   friends/presence, the picker front page, comfort/access, and ZZT TV - and
    are not tasks until the owner promotes them. A **fourth batch of
-   moonshots** followed the same day — fork-the-timeline, gravestone ghosts,
+   moonshots** followed the same day - fork-the-timeline, gravestone ghosts,
    the robot arena, the ZZT Gazette, the treasure hunt, dream duels, the
-   relay run, hide-and-seek, and the TAS workbench — same rule.
+   relay run, hide-and-seek, and the TAS workbench - same rule.
    **M22.1a landed 2026-08-05**, so the required `go test -race ./...` gate is
    green again on the one write the detector named. It filed **M16.15b** on its
    way through: a load-sensitive exact-count assertion in M16.15's journey that
    reddens the same gate intermittently under `-count>1`, unrelated to the race
-   and of the M16.11e family — an assertion resting on a guessed walk length.
+   and of the M16.11e family - an assertion resting on a guessed walk length.
 
-11. **M18.17 — the next task (owner decision 2026-08-06).** A displaced socket is
+11. **M18.17 - the next task (owner decision 2026-08-06).** A displaced socket is
    closed gracefully on the resume path, so the server waits up to five seconds
-   for a close frame from a connection that has already gone away — on the
+   for a close frame from a connection that has already gone away - on the
    RESUMING player's own join, before their first frame. Filed out of the owner's
    question about why test runs take so long: the two tests that sit in that wait
    are 10 of the 52 seconds `go test ./...` costs, and chasing the seconds found
@@ -309,7 +309,7 @@ M12.23, M17.1–M17.7, M16.0–M16.8a — has fully landed.)
    checked against the run's own HUD at the moment of the drop instead of a
    sample taken four acts earlier, so the assertion stays exact and stops
    depending on how far a guessed hold walked. It filed nothing, and it
-   regenerated the parity manifest, which M18.17 had left missing its own row —
+   regenerated the parity manifest, which M18.17 had left missing its own row -
    `TestParityManifest` was red at `4ab6c7a`. **No ranked ordinary task is open.**
    Execution continues out of the backlog bullets at the foot of this file
    (the one unchecked bullet there, 20–30-player scaling, is owner-gated on
@@ -372,7 +372,7 @@ M12.23, M17.1–M17.7, M16.0–M16.8a — has fully landed.)
        listed order as its ranking and said the owner could re-rank cheaply by
        saying so; this is that. The Gazette (M34) was the only item that order
        had already closed, and nothing below it depended on the rest of the
-       sequence. **Not being built yet** — the owner ranked it without opening
+       sequence. **Not being built yet** - the owner ranked it without opening
        it, so the next working session still needs an M-style spec first, and
        still needs the owner to ask for one.
    **M24.1 landed 2026-08-08**: signed-in accounts now have public profile
@@ -417,15 +417,15 @@ M12.23, M17.1–M17.7, M16.0–M16.8a — has fully landed.)
    nothing. Cheat prompts, saves and transit gates are refused inside a run, and
    a guest plays the same run without creating a public row. It shipped the
    first-party GEMDASH course, and filed **M33.1** on its way through: its rule-3
-   full `ZZT_BROWSER=1` run found SEVEN browser suites red — including the co-op
-   cutline — and a stashed clean tree at `bd859b0` reproduces every one of them,
+   full `ZZT_BROWSER=1` run found SEVEN browser suites red - including the co-op
+   cutline - and a stashed clean tree at `bd859b0` reproduces every one of them,
    so they are pre-existing rather than M32.1's. M33.1 is the next task, because
    CUTLINE.md's policy keeps the cutline green before another roadmap system is
    promoted. **M33.1 landed 2026-08-09** and corrected its own premise: the seven
-   were not one client regression but five shipped product changes — the default
+   were not one client regression but five shipped product changes - the default
    world (M29.1), the first-visit welcome (M23.3), the Account menu and the
    player action list (M24.1/M25.1/M26.1/M31.1) and the picker's reworded search
-   line (M27.1) — each of which added a journey for itself and ran none of the
+   line (M27.1) - each of which added a journey for itself and ran none of the
    suites it moved. No client source changed; the suites now name their world,
    start as returning guests, and walk menus to the row they want instead of
    counting arrow presses. The cutline is green again, so the roadmap queue is
@@ -437,7 +437,7 @@ M12.23, M17.1–M17.7, M16.0–M16.8a — has fully landed.)
    verdict.
    **M34 was filed 2026-08-10** from the roadmap queue's tenth and last ranked
    line, community-event moonshots, taking that line's listed order as its
-   ranking — which puts the ZZT Gazette first, and is also the order the
+   ranking - which puts the ZZT Gazette first, and is also the order the
    treasure hunt and dream duels assume, since both award it. **M34.1 landed
    2026-08-10**: the day's ledger the newspaper has to be written from, because
    nothing in this service recorded a happening. Four kinds (a dream dreamed, a
@@ -450,11 +450,11 @@ M12.23, M17.1–M17.7, M16.0–M16.8a — has fully landed.)
    LLM's edition) and M34.3 (the lobby board) deliberately unspecced until there
    was a real ledger to write from, and it filed **M34.1a**, which **landed
    2026-08-10**: the dream hook now covers the retry goroutine as well as
-   `runGenerationJob` — exactly once per job, credited to whoever asked for the
-   dream rather than to whoever POSTed the retry — and a clean shutdown files
+   `runGenerationJob` - exactly once per job, credited to whoever asked for the
+   dream rather than to whoever POSTed the retry - and a clean shutdown files
    the paper instead of losing up to a flush cadence of counts to a deploy.
    **M34.2 was filed 2026-08-10** now that there is a real ledger to write from:
-   the edition itself — a day turned into a headline and a few short lines, with
+   the edition itself - a day turned into a headline and a few short lines, with
    the model never shown a name (the prompt and the stored edition carry opaque
    actor tokens, and the consented name is substituted at read time), a
    deterministic server-written fallback so a refused reply is never an outage,
@@ -468,9 +468,9 @@ M12.23, M17.1–M17.7, M16.0–M16.8a — has fully landed.)
    2026-08-10**, and with it M34 is closed: the lobby has a newsstand under a
    sign, touching it opens the day's paper in an ordinary ZZT text window, and
    the world's own scroll is suppressed by a server-owned tile table keyed
-   exactly as M29.1's transit gates are. It filed **M34.3a** — an unnamed title
+   exactly as M29.1's transit gates are. It filed **M34.3a** - an unnamed title
    fetch is still answered from a hardcoded TOWN, which 500s on a host that does
-   not have one — and that is the only unchecked box left anywhere in this file.
+   not have one - and that is the only unchecked box left anywhere in this file.
    Everything else is ticked, including the 20–30-player scaling bullet the entry
    at the head of this list still describes as open (it landed 2026-08-07), and
    the roadmap queue's ten ranked lines are spent. After M34.3a, the next
@@ -478,12 +478,12 @@ M12.23, M17.1–M17.7, M16.0–M16.8a — has fully landed.)
    unnamed title fetch is answered from the world the server was actually
    started with rather than from a second hardcoded name, and a world nobody
    hosts is a 404 with a message instead of a 500 carrying a filesystem path.
-   It filed **M34.3b** — the same stale TOWN default and the same 500 survive
+   It filed **M34.3b** - the same stale TOWN default and the same 500 survive
    in `handleRestore` and `handleHighScores`, which no shipped client reaches
-   unnamed — and that is now the only unchecked box in this file. It is a
+   unnamed - and that is now the only unchecked box in this file. It is a
    latent copy of a bug already fixed, not a ranked one; the owner still owns
    what comes next.
-   **Owner decision 2026-08-11 — the TAS workbench is the top of the
+   **Owner decision 2026-08-11 - the TAS workbench is the top of the
    community-event line**, recorded at ranked line 10 above. It is a ranking,
    **not a start**: nothing is specced, nothing is being built, and the next
    working session does not pick it up without the owner asking for the spec.
@@ -493,11 +493,11 @@ M12.23, M17.1–M17.7, M16.0–M16.8a — has fully landed.)
    currently accepts stimuli that a player-submitted log must not be allowed to
    carry. A `*` bullet went into Architecture follow-ups the day before,
    2026-08-10, about the production auth cookie secret.
-   **Owner decision 2026-08-11 — the three first-party worlds are removed.**
+   **Owner decision 2026-08-11 - the three first-party worlds are removed.**
    WELCOME, LOBBY and ARENA are deleted, classics sort above recent dreams in
    the picker, and the server always starts on TOWN. This reverts the shipped
    product half of **M23.2, M23.3, M29.1, M30.1 and M34.3**, whose boxes now read
-   `[removed 2026-08-11]` rather than `[x]` — their DoDs no longer hold, and the
+   `[removed 2026-08-11]` rather than `[x]` - their DoDs no longer hold, and the
    parity manifest is regenerated without their five task rows. What went: the
    three `.zwd` sources and `.ZZT` builds, `engine/lobby.go` whole (transit gate
    tables, notice tiles, `friendlyFireForWorldIdentity`), the three pinned picker
@@ -505,7 +505,7 @@ M12.23, M17.1–M17.7, M16.0–M16.8a — has fully landed.)
    `-world LOBBY` default in `cmd/zzt-server`, `deploy/zztmmo.service` and AWS.md.
    What deliberately stayed: `Engine.FriendlyFire` and
    `RoomManager.TransitGates`/`NoticeTiles` are engine capability rather than
-   world content, so they survive **unwired** — the pre-M30.1 state — and
+   world content, so they survive **unwired** - the pre-M30.1 state - and
    `GazetteNoticeKind` moved to `gazette_board.go` beside the `postNotice` that
    reads it. M34.1 and M34.2 are untouched: `/api/gazette` and
    `/api/gazette/edition` still write and serve the day. **Two consequences worth
@@ -514,11 +514,11 @@ M12.23, M17.1–M17.7, M16.0–M16.8a — has fully landed.)
    its eight surviving unit tests each needed a world with an object standing on
    a keyed tile, which only LOBBY had, and building a replacement fixture would
    have been adding a world in a task about removing them. And the Gazette has no
-   in-game reader at all now — the paper exists, the newsstand does not. Verified
+   in-game reader at all now - the paper exists, the newsstand does not. Verified
    `go test -count=1 ./...` and the full `make browser` family green, the co-op
    cutline included.
 
-12. **M37 — after the M36 deploy (filed 2026-11-03).** The M36 batch is on
+12. **M37 - after the M36 deploy (filed 2026-11-03).** The M36 batch is on
    production at `5502194`, and every box above it is ticked. M37 numbers what
    is left in the order to take it. M37.1, production sign-in, is **deferred**:
    the owner is undecided about the Google setup (2026-11-03). **M37.2, the
@@ -533,24 +533,24 @@ M12.23, M17.1–M17.7, M16.0–M16.8a — has fully landed.)
    **M37.6 landed 2026-11-04**: the TAS workbench is specced as **M38**. Its
    first box, M38.0, is four owner decisions, and no M38 task opens until they
    are answered.
-13. **M39 — the touch ☰ menu (filed 2026-11-04, owner request).** Save, Quit,
+13. **M39 - the touch ☰ menu (filed 2026-11-04, owner request).** Save, Quit,
    Help and the 3D controls for phones (M39.1), then the editor's commands
    (M39.2). Ranked above M38, which waits on M38.0.
    **M39.1 landed 2026-11-04**: ☰ in play mode opens Save, Help, Quit, the
    3D toggle and, in 3D, Eye level / Step back and Ghost. M39.2 is next.
 
 **Optional / deferred (bottom):**
-- M14.3 — package split — **closed as skipped 2026-08-03**, see NOTES.md
-- M12.15d — mined style priors — **landed 2026-08-03**, see NOTES.md
+- M14.3 - package split - **closed as skipped 2026-08-03**, see NOTES.md
+- M12.15d - mined style priors - **landed 2026-08-03**, see NOTES.md
 
 ---
 
-## M0 — Headless & deterministic (NO behavior changes)
+## M0 - Headless & deterministic (NO behavior changes)
 
 Goal: the game simulates identically, but all I/O goes through replaceable seams
 and every run is reproducible. ANALYSIS.md §3g, §3h, §5.
 
-- [x] **M0.1 — Seeded RNG.** In `engine/lib.go`, replace `Random(end)`
+- [x] **M0.1 - Seeded RNG.** In `engine/lib.go`, replace `Random(end)`
   (currently Go's global `math/rand`, line ~129) with the Turbo Pascal generator:
   package-level `var RandSeed uint32`; `RandSeed = RandSeed*0x08088405 + 1`;
   `Random(end) = int16((uint32(RandSeed>>16) * uint32(end)) >> 16)`. Add
@@ -560,7 +560,7 @@ and every run is reproducible. ANALYSIS.md §3g, §3h, §5.
   (generate the table from your implementation, then verify by hand-computing the
   first 3 values from the formula). Grep for any other `rand.` use and remove it.
 
-- [x] **M0.2 — Screen buffer.** Rewrite `engine/video.go` so all Video* functions
+- [x] **M0.2 - Screen buffer.** Rewrite `engine/video.go` so all Video* functions
   write into `var Screen [80][25]struct{ Ch, Color byte }` plus a dirty-cell list,
   instead of tcell. Move tcell to a new `engine/present_tcell.go` that *reads*
   `Screen` and draws it (called from the main loop only, behind a
@@ -569,39 +569,39 @@ and every run is reproducible. ANALYSIS.md §3g, §3h, §5.
   DoD: game still playable via `go run .`; with `Headless = true` nothing
   touches tcell (unit test: run `BoardDrawTile` headless, assert Screen contents).
 
-- [x] **M0.3 — Injected input.** In `engine/input.go`, put keyboard polling behind
+- [x] **M0.3 - Injected input.** In `engine/input.go`, put keyboard polling behind
   `type InputSource interface { Poll() (dx, dy int16, shift bool, key byte) }`
   with two impls: the existing tcell keyboard, and `ScriptedInput` (a slice of
   per-tick inputs). `InputUpdate()` reads from the active source into the existing
   globals. Do NOT rename `InputDeltaX/Y` (the input-globals rule). DoD: a test drives 20
   scripted ticks without a terminal.
 
-- [x] **M0.4 — No sleeps in sim.** Remove `time.Sleep` from `GamePlayLoop`
+- [x] **M0.4 - No sleeps in sim.** Remove `time.Sleep` from `GamePlayLoop`
   (`engine/game.go:1490`) and make `Delay()` (`engine/lib.go`) a no-op when
   `Headless`. Pacing belongs to the caller. DoD: interactive game speed unchanged
   (the `SoundHasTimeElapsed` check still paces interactive mode); headless test
   runs 1000 ticks in <1s.
 
-- [x] **M0.5 — Extract Step().** Restructure `GamePlayLoop`
+- [x] **M0.5 - Extract Step().** Restructure `GamePlayLoop`
   (`engine/game.go:1431-1502`) so its body calls a new
   `func GameStep()` = "tick stats 0..StatCount with the cycle stagger at
   game.go:1479, advance CurrentTick (wrap >420 → 1), call InputUpdate". The
   interactive loop becomes: pace, then `GameStep()`. Keep the GamePaused branch
   inside the interactive wrapper, NOT inside GameStep. No behavior change
-  interactively. DoD: play TOWN.ZZT manually — feels identical; headless test can
+  interactively. DoD: play TOWN.ZZT manually - feels identical; headless test can
   call GameStep in a loop.
 
-- [x] **M0.6 — Replay harness + fixtures.** New `engine/replay_test.go`:
+- [x] **M0.6 - Replay harness + fixtures.** New `engine/replay_test.go`:
   `StateHash()` = FNV-1a over Board.Tiles, all Stats fields, World.Info, and
   RandSeed. Test: `RandomSeed(42)`, load `TOWN.ZZT`, start play (GameStateElement
   = E_PLAYER, unpaused), drive 600 GameSteps with a fixed ScriptedInput sequence,
   record StateHash every 100 steps into `fixtures/town.replay.json` (write file if
   absent, compare if present). Run twice to prove determinism; commit the fixture.
-  This test is the project's safety net — from now on it gates every commit.
+  This test is the project's safety net - from now on it gates every commit.
 
-## M1 — Instance & de-modal
+## M1 - Instance & de-modal
 
-- [x] **M1.1 — Globals → Engine struct, part 1 (state).** Move `Board`, `World`,
+- [x] **M1.1 - Globals → Engine struct, part 1 (state).** Move `Board`, `World`,
   and the ~50 mutable globals in `engine/gamevars.go:137-189` into
   `type Engine struct`, with a package-level `var E *Engine` and mechanical
   `Board.` → `E.Board.` rewrites (ANALYSIS.md §3a). ElementDefs (immutable after
@@ -609,38 +609,38 @@ and every run is reproducible. ANALYSIS.md §3g, §3h, §5.
   `package main` working via `E = NewEngine()` at startup. DoD: builds, replay
   fixture hash UNCHANGED (this proves the refactor was pure).
 
-- [x] **M1.2 — Two engines, one process.** Replace remaining direct uses of `E`
+- [x] **M1.2 - Two engines, one process.** Replace remaining direct uses of `E`
   inside sim functions with methods on `*Engine` (mechanical; editor.go may keep
   using `E`). DoD: test constructs two Engines on different boards of TOWN.ZZT,
   interleaves 100 GameSteps each, both replay-deterministic, no cross-talk (their
   StateHashes match single-engine runs with same seeds).
 
-- [x] **M1.3 — De-modal scrolls.** `OopExecute` displays text windows
+- [x] **M1.3 - De-modal scrolls.** `OopExecute` displays text windows
   modally (`engine/oop.go:798-800`); `ElementScrollTouch` similar (ANALYSIS.md
   §3e). Convert: engine gains `Events []Event` drained by the caller each step;
   scroll display becomes `ScrollEvent{Lines []string}` (single-player: the
-  interactive wrapper shows the same TextWindow — behavior preserved; headless:
-  event captured). Hyperlink selection (`!label;text`) re-enters as an OOP send —
+  interactive wrapper shows the same TextWindow - behavior preserved; headless:
+  event captured). Hyperlink selection (`!label;text`) re-enters as an OOP send -
   route the selection through a new `PendingScrollReply` input field. DoD: TOWN
   scroll objects readable interactively as before; headless test captures a
   ScrollEvent and sends a reply label that triggers the right OOP branch.
-  DEVIATION allowed: the sim no longer freezes while a scroll is open — replay
+  DEVIATION allowed: the sim no longer freezes while a scroll is open - replay
   fixture will change; regenerate it and say so in the commit.
 
-- [x] **M1.4 — De-modal remaining prompts.** Quit confirm inside player tick
+- [x] **M1.4 - De-modal remaining prompts.** Quit confirm inside player tick
   (`engine/elements.go:1148`), help viewer (`elements.go:1281`), high-score entry
-  (`game.go:1505-1511`), `GamePromptEndPlay` — all become events or move to the
+  (`game.go:1505-1511`), `GamePromptEndPlay` - all become events or move to the
   interactive wrapper. Sim code must contain zero TextWindow/SidebarPrompt/
   InputReadWaitKey calls (grep proves it). DoD: grep clean + replay green.
 
-- [x] **M1.5 — Sound to events.** Wire `sounds.go`'s queue into
+- [x] **M1.5 - Sound to events.** Wire `sounds.go`'s queue into
   `SoundEvent{Notes string, Priority int16}` emitted per step instead of the
   stubbed `Sound()/NoSound()` (ANALYSIS.md §3j). DoD: headless test sees the
   gem-pickup sound event when the player steps on a gem.
 
-## M2 — Multiple players
+## M2 - Multiple players
 
-- [x] **M2.1 — PlayerState split.** New `type PlayerState struct` holding Health,
+- [x] **M2.1 - PlayerState split.** New `type PlayerState struct` holding Health,
   Ammo, Gems, Torches, TorchTicks, EnergizerTicks, Score, Keys[7], and the
   MessageXxxNotShown hint flags (ANALYSIS.md §3b, §4.2). Engine gets
   `Players map[int16]*PlayerState` (key = stat index) + `PlayerFor(statId)`.
@@ -650,7 +650,7 @@ and every run is reproducible. ANALYSIS.md §3g, §3h, §5.
   player's health. World.Info.Flags stay SHARED (ANALYSIS.md §4.1). DoD: replay
   fixture unchanged (single player, same numbers, same order).
 
-- [x] **M2.2 — N player stats.** `SpawnPlayer() int16` /
+- [x] **M2.2 - N player stats.** `SpawnPlayer() int16` /
   `RemovePlayer(statId)`: spawn adds an E_PLAYER stat (AddStat) at
   Board.Info.StartPlayerX/Y, despawn removes it. Replace hardcoded `Stats[0]` /
   `MoveStat(0,…)` in player paths with the ticked statId
@@ -661,81 +661,81 @@ and every run is reproducible. ANALYSIS.md §3g, §3h, §5.
   DoD: single-player replay unchanged; test with 3 spawned players shows a tiger
   chasing the nearest one.
 
-- [x] **M2.3 — Per-player input.** `Step(inputs map[int16]PlayerInput)`:
+- [x] **M2.3 - Per-player input.** `Step(inputs map[int16]PlayerInput)`:
   before ticking a player stat, load that player's input into the existing
-  globals; zero them otherwise (ANALYSIS.md §3d — remember the scratch-var trap).
+  globals; zero them otherwise (ANALYSIS.md §3d - remember the scratch-var trap).
   PlayerDirX/Y become PlayerState fields. DoD: test moves two players
   independently in one step.
 
-- [x] **M2.4 — Ownership, death, respawn.** Bullets/stars carry owner statId
-  (extend SHOT_SOURCE, gamevars.go:253) — player bullets don't damage players;
+- [x] **M2.4 - Ownership, death, respawn.** Bullets/stars carry owner statId
+  (extend SHOT_SOURCE, gamevars.go:253) - player bullets don't damage players;
   DamageStat on a player emits `DeathEvent`, respawns at entry point after N
   ticks with score penalty + 50-tick invulnerability (reuse EnergizerTicks
   mechanics), replacing game-over (ANALYSIS.md §3i). Per-player touch semantics:
   keys/doors/gems/give/take act on the triggering player (verify each TouchProc
-  uses sourceStatId, not stat 0). DoD: two-player test — one dies, respawns;
+  uses sourceStatId, not stat 0). DoD: two-player test - one dies, respawns;
   the other's inventory untouched.
 
-- [x] **M2.5 — Transfer events.** Passage/edge touches (`elements.go:957,1057`,
+- [x] **M2.5 - Transfer events.** Passage/edge touches (`elements.go:957,1057`,
   `game.go:1237-1268`) emit `TransferEvent{statId, toBoard, entry}` instead of
   swapping the global board when >1 player present, or when Engine.MultiRoom is
   set (ANALYSIS.md §3f). A `RoomManager` test type owns two Engines and moves a
   player between them. DoD: player walks through a passage from board A to
   board B while another player keeps playing board A undisturbed.
 
-## M3 — Network
+## M3 - Network
 
-- [x] **M3.0 — Importable engine package.** Convert `engine/` from terminal-only
+- [x] **M3.0 - Importable engine package.** Convert `engine/` from terminal-only
   `package main` into an importable engine package. Move the terminal runner under
   `cmd/zztgo`, and add a headless smoke command that can be run locally without
   opening tcell. DoD: `go build ./...`, `go test ./...`, replay green, and
   `go run ./cmd/zzt-smoke` loads TOWN and steps the sim.
 
-- [x] **M3.1 — Production RoomManager.** Lift the M2.5 test RoomManager into real
+- [x] **M3.1 - Production RoomManager.** Lift the M2.5 test RoomManager into real
   server-side code: one room per board, join/leave, spawn/despawn, transfer
   routing, stable tick order, occupied rooms simulate, empty rooms freeze. DoD:
   integration test with two rooms and two players crossing boards.
 
-- [x] **M3.2 — Snapshot protocol.** Define JSON protocol structs for `join`,
+- [x] **M3.2 - Snapshot protocol.** Define JSON protocol structs for `join`,
   `input`, `snapshot`, `diff`, `event`, and `boardChange`. Snapshot includes board
   ID, tick, seed/hash, 80x25 screen cells, player ID/stat ID, HUD state, and
   visible events. DoD: round-trip tests and a snapshot generated from TOWN.
 
-- [x] **M3.3 — Dirty diffs.** Expose screen dirty cells and event drains cleanly
+- [x] **M3.3 - Dirty diffs.** Expose screen dirty cells and event drains cleanly
   from the engine/room boundary. DoD: one tick produces only changed cells plus
   events, with full snapshot fallback.
 
-- [x] **M3.4 — WebSocket server.** Add a fixed-110ms tick server that accepts
+- [x] **M3.4 - WebSocket server.** Add a fixed-110ms tick server that accepts
   browser clients, maps incoming keymasks to `PlayerInput`, and broadcasts
   snapshots/diffs over JSON WebSockets. DoD: a test WebSocket client can join,
   move, and receive deterministic diffs.
 
-- [x] **M3.5 — Browser terminal client.** Add a Vite/TS client that renders
+- [x] **M3.5 - Browser terminal client.** Add a Vite/TS client that renders
   CP437-style 80x25 cells on canvas, sends inputs, and handles snapshots, diffs,
   scroll/sound/message events. DoD: one browser can play against the server.
 
-- [x] **M3.6 — Multiplayer browser smoke.** Two browsers or bot clients on one
+- [x] **M3.6 - Multiplayer browser smoke.** Two browsers or bot clients on one
   board move independently, pick up items, transfer rooms, and receive
   per-player events/HUD. DoD: scripted multi-client test passes.
 
-- [x] **M3.7 — Soak/drift test.** Run 20 bot clients for a shorter CI duration
+- [x] **M3.7 - Soak/drift test.** Run 20 bot clients for a shorter CI duration
   first, then the 1-hour target manually/nightly. DoD: no drift, no panic, no
   runaway memory.
 
-- [x] **M3.8 — Authentic ZZT sidebar.** Replace the temporary web HUD with a
+- [x] **M3.8 - Authentic ZZT sidebar.** Replace the temporary web HUD with a
   ZZT-styled 20x25 sidebar rendered from protocol HUD data, using CP437 glyphs,
   DOS colors, key slots, torch meter, and sound toggle styling without letting
   legacy engine sidebar writes corrupt the playable board. DoD: browser layout
   visually matches the original board+sidebar split while remaining protocol
   driven.
 
-- [x] **M3.9 — Browser debug/help windows.** Restore browser access to modal
+- [x] **M3.9 - Browser debug/help windows.** Restore browser access to modal
   keyboard flows such as the `?` debug window, help screens, and other legacy
   text-window prompts through protocol events and client-side CP437 windows.
   DoD: pressing `?` in the browser opens an interactive debug/help-style window
   without disconnecting or corrupting gameplay input.
 
-- [x] **M3.10 — ZZT scroll message windows.** Render all `scroll` events from
+- [x] **M3.10 - ZZT scroll message windows.** Render all `scroll` events from
   object interactions and other gameplay text prompts as in-world ZZT text
   windows instead of sidebar text, including selectable `!label;text` choices
   and replies back to the engine. Include vendor-style dialogue as one required
@@ -749,13 +749,13 @@ and every run is reproducible. ANALYSIS.md §3g, §3h, §5.
   window over the board, and selecting an option sends the expected reply
   without corrupting movement input.
 
-- [x] **M3.11 — De-modal save; per-player pause and sound.** Three play-mode
+- [x] **M3.11 - De-modal save; per-player pause and sound.** Three play-mode
   keys are unsafe or wrong on a server. All three block M4.2. Verified against
   the code 2026-07-09:
   * **`S` (save) would hang the whole server.** `ElementPlayerTick` case 'S'
     (`elements.go:1401`) calls `GameWorldSave` → `SidebarPromptString` →
     `PromptString` → `InputReadWaitKey`, which blocks on a key channel nothing
-    feeds when headless — identical to the `?` bug fixed in M3.9, and dormant
+    feeds when headless - identical to the `?` bug fixed in M3.9, and dormant
     only because the client does not send 'S' yet. Fix it the same way: the sim
     emits `SavePromptEvent{StatId}` and returns; the caller replies via
     `Engine.SubmitSaveFilename(statId, name)`, applied at the top of the next
@@ -763,7 +763,7 @@ and every run is reproducible. ANALYSIS.md §3g, §3h, §5.
     Decide and write down the multiplayer policy for saving a *shared* world.
   * **`P` (pause) is a silent no-op headless.** `GamePaused` is set
     (`elements.go:1404`, and `game.go:1243` on ReenterWhenZapped damage) but
-    `GameStepWithInputs` never reads it. Do NOT pause the room — that freezes
+    `GameStepWithInputs` never reads it. Do NOT pause the room - that freezes
     every other player (no global pause, ANALYSIS.md §3i). Make it per-player: a
     `PlayerState.Paused` flag that skips only that player's stat tick and input,
     plus a `PauseEvent` so the client can draw vanilla's blinking "Pausing..."
@@ -777,25 +777,25 @@ and every run is reproducible. ANALYSIS.md §3g, §3h, §5.
   is reachable from simulation code; a headless test has one of two players
   press 'S', 'P' and 'B' while the other keeps stepping normally; replay green.
 
-## M4 — Browser ZZT UI and playability parity
+## M4 - Browser ZZT UI and playability parity
 
 Goal: the browser client should feel like complete ZZT, not just a multiplayer
 terminal viewport. Preserve original CP437/DOS presentation and interaction
 semantics while keeping the server authoritative.
 
-- [x] **M4.0 — ZZT screen shell parity.** Render the board and sidebar as the
+- [x] **M4.0 - ZZT screen shell parity.** Render the board and sidebar as the
   original 60x25 board plus 20x25 sidebar, using CP437 cells, DOS colors, blink
   behavior where relevant, and fixed text-mode geometry. DoD: TOWN in the
   browser visually matches the original board/sidebar split with no temporary
   web-dashboard panels.
 
-- [x] **M4.1 — Modal text-window system.** Implement the reusable browser
+- [x] **M4.1 - Modal text-window system.** Implement the reusable browser
   CP437 text-window layer used by scrolls, help, prompts, high scores, debug
   windows, save/load confirmations, and editor dialogs. DoD: a single renderer
   and input router handles read-only text, selectable links, yes/no prompts,
   text entry, and paged help without gameplay input leaking through.
 
-- [x] **M4.2 — Full keyboard/control parity.** Requires M3.11. Today the browser
+- [x] **M4.2 - Full keyboard/control parity.** Requires M3.11. Today the browser
   sends only movement, Shift/Space, Enter, Escape, `?` and `H`; everything else
   in `ElementPlayerTick`'s key switch (`elements.go:1376-1419`) is unreachable
   from a browser. Route the rest through the protocol:
@@ -808,7 +808,7 @@ semantics while keeping the server authoritative.
   | `T` | light torch | done |
   | `P` | pause | done (per-player + "Pausing..." overlay) |
   | `B` | sound toggle | done (per-player) |
-  | `S` | save game | done (emits `SavePromptEvent`; the server saves — M4.3a) |
+  | `S` | save game | done (emits `SavePromptEvent`; the server saves - M4.3a) |
   | `Q` / Esc | quit prompt | done (client answers locally; routing is M4.3) |
   | `H` | help window | done (M3.9) |
   | `?` | debug prompt | done (M3.9) |
@@ -816,17 +816,17 @@ semantics while keeping the server authoritative.
 
   DoD: browser key behavior matches the terminal client for common TOWN flows,
   and each row above has a protocol-level test.
-  DEVIATION: WASD movement (a M3.5 client invention) was removed — it made `S`
+  DEVIATION: WASD movement (a M3.5 client invention) was removed - it made `S`
   ambiguous between "move down" and ZZT's save key, which arrive as the same
   `InputKeyPressed` byte. The client now sends the original's vocabulary only:
   arrows plus numpad `8/4/6/2` (`INPUT.PAS:217-234`). See NOTES.md.
 
-- [x] **M4.3 — Title, world, save, and high-score flows.** Restore the original
+- [x] **M4.3 - Title, world, save, and high-score flows.** Restore the original
   non-gameplay UI paths in the browser, including title screen/start flow,
   save/load prompts, quit confirmation, and high-score entry/display. Note
   `QuitPromptEvent` carries no `StatId` and `GamePromptEndPlay`
   (`elements.go:1239`) still reads `PlayerFor(0)`, so a quit prompt currently
-  belongs to nobody and reads the wrong player's health — fix both here, the way
+  belongs to nobody and reads the wrong player's health - fix both here, the way
   M3.9 did for `HelpEvent`. `HighScoreEntryEvent` and `HighScoresAdd`
   (`game.go:1803` passes `PlayerFor(0).Score`) likewise assume a single player. DoD: a player can start, save,
   load, quit, die, enter a score, and restart without falling back to
@@ -836,25 +836,25 @@ semantics while keeping the server authoritative.
   `RoomManager` removes only that player; the high-score list moved off `Engine`
   (one per board) onto `RoomManager` (one per world); browser title screen with
   start/restart, quit confirmation, and high-score entry + display.
-  DEVIATION: a score is entered on **quit**, not on death — M2.4 already made
+  DEVIATION: a score is entered on **quit**, not on death - M2.4 already made
   death a respawn, so death is no longer an ending. The title board is a static
   render, and the monitor menu omits `S` (game speed: the server owns the tick)
   and `E` (editor: M5). See NOTES.md.
   Deferred by design to **M4.3a**, which owns them: `R` Restore game and save
-  persistence — "player B loads that snapshot by name and joins it" is M4.3a's
+  persistence - "player B loads that snapshot by name and joins it" is M4.3a's
   own DoD, and needs its sanitized `-saves` directory.
   Deferred to a future task: real world select (`W` lists the one hosted world;
   multi-world needs server-scoped client ids, because each `RoomManager` mints
   `PlayerID`s from 1 and two would collide in `WebSocketServer.clients`).
 
-- [x] **M4.3a — Savable, rejoinable room snapshots.** Requires M3.11 (which
+- [x] **M4.3a - Savable, rejoinable room snapshots.** Requires M3.11 (which
   builds the `SavePromptEvent`/`SubmitSaveFilename` seam but has the server
   refuse saves). Make a save snapshot the whole room and let other players load
   it and join later. `RoomManager.world` (`room_manager.go:10`) is already the
   authoritative `TWorld`, synced at `room_manager.go:417-419`, and `WorldSave`
   (`game.go:684`) already writes the vanilla format; loading one back is
   `NewRoomManager(loadedWorld)`. Three things this task must not hand-wave:
-  * **The filename comes from the client.** Sanitize it — reject path
+  * **The filename comes from the client.** Sanitize it - reject path
     separators, `..`, absolute paths, and anything outside a configured
     snapshot directory. A `-saves` flag like `-web`/`-help`. This is the reason
     the work is not folded into M3.11.
@@ -884,20 +884,20 @@ semantics while keeping the server authoritative.
   puzzle progress, which is the only coherent reading of a shared save.
   DEVIATION (both restore fidelity to the Pascal, neither touches simulation):
   `StoreWorldInfo` never wrote `World.Info.Flags` at all, though `LoadWorldInfo`
-  has always read them — every world this fork saved lost its puzzle progress.
+  has always read them - every world this fork saved lost its puzzle progress.
   And `WorldSave` zeroed its 512-byte header one byte at a time (`ptr[0]` in a
   512-iteration loop), leaking `BoardClose`'s scratch buffer into every file.
   See NOTES.md.
   Deferred: `WorldSave`/`WorldLoad` still write player 0's stats for the
-  terminal, and the server ignores them on join — a snapshot restores the world,
+  terminal, and the server ignores them on join - a snapshot restores the world,
   not anybody's keys.
 
-- [x] **M4.3b — Player-on-player collision and push-out.** Two players can end up
+- [x] **M4.3b - Player-on-player collision and push-out.** Two players can end up
   on the same square, and the board holds only one tile per square: the second
   player's `E_PLAYER` tile overwrites the first's, and thereafter one stat is
   standing on a tile that does not describe it. Because `GameStepWithInputs`
   dispatches tick procs **by tile element**, whichever stat loses the square can
-  stop ticking entirely — the same class of failure as the ReenterWhenZapped bug
+  stop ticking entirely - the same class of failure as the ReenterWhenZapped bug
   (NOTES.md 2026-07-09). Detect the overlap and push one player to a free
   adjacent square. Known ways to produce it today:
   * Two players re-entering or respawning onto the same entry square.
@@ -911,18 +911,18 @@ semantics while keeping the server authoritative.
   the pushed player lands on a walkable adjacent square (or stays put if the
   board is full, never overlapping); replay green.
 
-  Landed: `engine/placement.go` — one placement policy (`StatAt`,
+  Landed: `engine/placement.go` - one placement policy (`StatAt`,
   `PlacementUnoccupied`, `PlacementOpen`, `FindPlacement`) with `roomSpawn`'s ring
   search lifted into it; `isSpawnOpen`/`isSpawnUnoccupied` became room-scoped
   wrappers, so join, re-enter (`DamageStat`) and respawn (`ElementPlayerTick`) now
   pick a landing square the same way. The arriving player is pushed, never the
   incumbent. Because the arriving stat's tile is cleared before the search, its own
-  square is open ground, so "nowhere to go" means re-entering in place — never an
+  square is open ground, so "nowhere to go" means re-entering in place - never an
   overlap.
   DEVIATION (the push triggers on a *stat* holding the square, not on the square
   being non-empty): the spec's "reuse `isSpawnOpen`" reads as "require `E_EMPTY`",
   but that makes M3.11's `stat.Under` save on re-enter dead code and breaks
-  `TestReenterWhenZappedPreservesUnder` — landing on terrain and stashing the tile
+  `TestReenterWhenZappedPreservesUnder` - landing on terrain and stashing the tile
   is deliberate M3.11 behavior, and all three DoD routes involve a stat. The landing
   square is still chosen by the shared `PlacementOpen` search. See NOTES.md.
   DEVIATION (both are fork-only paths; vanilla has no respawn and never writes the
@@ -935,32 +935,32 @@ semantics while keeping the server authoritative.
   the overlap this task fixes and asserting the overlapping outcome. Its stale-wall
   assertions are unchanged.
 
-- [x] **M4.4 — Browser sound synthesis.** Convert `SoundEvent` notes into
+- [x] **M4.4 - Browser sound synthesis.** Convert `SoundEvent` notes into
   WebAudio playback with priority/queue behavior close to ZZT, plus a visible
   sound toggle in the authentic sidebar. DoD: pickups, shots, doors, damage,
   and object sounds are audible and can be toggled.
 
-- [x] **M4.5 — Rendering compatibility pass.** Audit CP437 glyphs, colors,
+- [x] **M4.5 - Rendering compatibility pass.** Audit CP437 glyphs, colors,
   dark-room/torch behavior, player blinking, text elements, transition effects,
   and dirty-cell updates against terminal output. DoD: a scripted visual smoke
   covers TOWN landmarks, dark rooms, torches, gems, passages, text signs, and
   player damage/respawn without stale cells or missing glyphs.
 
-- [x] **M4.6 — Full TOWN playthrough smoke.** Add a scripted or semi-scripted
+- [x] **M4.6 - Full TOWN playthrough smoke.** Add a scripted or semi-scripted
   browser/protocol playthrough that exercises the core original game loop:
   collecting keys, buying/using items, crossing boards, opening scroll windows,
   taking damage, and reaching the Palace path. DoD: TOWN is playable end to end
   in the browser without terminal UI.
 
-## M7 — Live-game quality (deliberately placed before M5/M6)
+## M7 - Live-game quality (deliberately placed before M5/M6)
 
 Goal: fix everything that makes the *current* multiplayer game feel broken
-before building new feature surface. The working protocol is positional —
-"first unchecked task below" — so this section sits between M4 and the
+before building new feature surface. The working protocol is positional -
+"first unchecked task below" - so this section sits between M4 and the
 remaining feature milestones on purpose. Ranked by player impact
 (2026-07-10 planning session; see NOTES.md).
 
-- [x] **M7.1 [URGENT] — Spawn at the vanilla start point, not the nearest blank
+- [x] **M7.1 [URGENT] - Spawn at the vanilla start point, not the nearest blank
   square.**
   A player joining a board whose floor is carpeted in fake walls spawns in
   whatever stray empty square the search finds, far from where the world author
@@ -972,7 +972,7 @@ remaining feature milestones on purpose. Ranked by player impact
   truly empty tile. Every walkable non-empty tile (fake wall, floor art,
   invisible wall) has the same effect.
   **Wanted:** the vanilla spawn point is used unconditionally *unless another
-  player already stands there* — the tile's element is irrelevant, since ZZT
+  player already stands there* - the tile's element is irrelevant, since ZZT
   simply writes the player over whatever was on the start square. Fall back to
   `FindPlacement` only on player-occupied. Note `PlacementUnoccupied`
   (`placement.go:34-39`) tests only `Element != E_PLAYER`; a square can read
@@ -984,25 +984,25 @@ remaining feature milestones on purpose. Ranked by player impact
   start square; a second player joining the same square still gets displaced;
   `go test ./...` green, replay fixture unchanged.
 
-- [x] **M7.2 — Torch light must arrive with the player in dark rooms.**
+- [x] **M7.2 - Torch light must arrive with the player in dark rooms.**
   Reported as "torches only illuminate the player's path". The full lit circle
   is painted only by `DrawPlayerSurroundings` (`engine/elements.go:1202`),
   which runs when a torch is lit (`elements.go:1409-1414`), when it expires
   (`elements.go:1463-1466`), on respawn/re-enter (`elements.go:1303,1326`),
   and on a *non-adjacent* move (`game.go:1136-1139`). An adjacent move
-  repaints only the ring whose lit-state changed (`game.go:1123-1135`) —
+  repaints only the ring whose lit-state changed (`game.go:1123-1135`) -
   correct in vanilla only because the full circle is already on screen. Both
   M4.5 torch tests pass (`m4_5_test.go:142,189`), so lighting-in-place works;
   the unpainted-circle paths are the *arrival* ones: `roomSpawn`
   (`room_manager.go:296`) and `transferPlayer` (`room_manager.go:600`) put a
   stat on a board with no surroundings draw. So a player who lights a torch
   and then takes the passage into a dark room (the normal TOWN vault flow)
-  sees only the moving delta-ring trail — the reported symptom.
+  sees only the moving delta-ring trail - the reported symptom.
   **Write the failing test first**: via `RoomManager`, a torch-lit player
   (`PlayerState.TorchTicks > 0`) transfers into TOWN's dark board (find it as
   `m4_5_test.go:144` does), and separately joins it fresh; assert every board
-  tile within `TORCH_DIST_SQR` of the player renders lit — not the dark shade
-  `0x07`/`'\xb0'` (`game.go:320`) — in that room's Screen/snapshot. Then fix:
+  tile within `TORCH_DIST_SQR` of the player renders lit - not the dark shade
+  `0x07`/`'\xb0'` (`game.go:320`) - in that room's Screen/snapshot. Then fix:
   on arrival into a dark board, call `DrawPlayerSurroundings(x, y, 0)` for the
   arriving stat, mirroring the respawn paths. While there, note in NOTES.md
   (do not fix here) the multiplayer wrinkle: `TileToColorAndChar`
@@ -1011,53 +1011,53 @@ remaining feature milestones on purpose. Ranked by player impact
   DoD: new tests fail before the fix, pass after; `go test ./...` green;
   replay fixture unchanged (the 600-step fixture never leaves Room One).
 
-- [x] **M7.3 — Fix the pending-input data race (NOTES.md 2026-07-10).**
+- [x] **M7.3 - Fix the pending-input data race (NOTES.md 2026-07-10).**
   `Engine.SubmitScrollReply` (`game.go:2298`) appends to
   `PendingScrollReplies` from the WebSocket goroutine while
   `GameStepWithInputs` (`game.go:1597-1633`) reads and truncates the same
   slice from the tick goroutine; `WorldInstance.mu` and `s.mu` never exclude
   each other. Same shape: `PendingDebugCommands` (`game.go:1237`),
   `PendingSaveFilenames` (`game.go:1249`), `PendingQuitReplies`
-  (`game.go:1622`) — audit `gamevars.go:187-206` for any sibling added since.
+  (`game.go:1622`) - audit `gamevars.go:187-206` for any sibling added since.
   Fix: one `sync.Mutex` on `Engine` guarding exactly those reply slices; the
   `Submit*` methods lock it; the drain at the top of `GameStepWithInputs`
   swaps each slice out under the lock into locals and processes them unlocked,
   so the sim never runs holding it. Presentation/networking only: no sim-state
   change, the mutex must not enter `StateHash` or serialization, and `go vet`
-  must stay clean (copylocks — Engine must never be copied by value).
+  must stay clean (copylocks - Engine must never be copied by value).
   DoD: `go test -race -run TestWebSocketServerScrollReplyBuysFromVendor ./...`
   passes (it fails on a clean tree today, verified 2026-07-10); run the full
   `go test -race ./...` and record in NOTES.md if any *other* race remains;
   replay fixture unchanged.
 
-- [x] **M7.4 — Per-player sound attribution.** Every client in a room hears
-  every player's pickups/shots/damage — accepted in M4.4 ("sound events are
+- [x] **M7.4 - Per-player sound attribution.** Every client in a room hears
+  every player's pickups/shots/damage - accepted in M4.4 ("sound events are
   room-wide", NOTES.md), now superseded. Add `StatId int16` to `SoundEvent`
   (`gamevars.go:308`), `-1` = room-wide. Engine gains a presentation-only
   `ActingPlayerStatId int16` (init/reset `-1`): set it in
   `GameStepWithInputs`' stat loop while the ticked stat is an `E_PLAYER`
-  (`game.go:1656-1694`, restore after that stat's tick — touch procs for
+  (`game.go:1656-1694`, restore after that stat's tick - touch procs for
   pickups/doors/keys run inside it), and around `DamageStat` (`game.go:1271`)
   when the damaged stat is a player. `SoundQueue` (`sounds.go:28`) stamps it
-  into the event. It must never influence a simulation decision — grep-proof
+  into the event. It must never influence a simulation decision - grep-proof
   that only `SoundQueue` reads it. Routing in `RoomManager.StepDiffs`
   (`room_manager.go:407-434`): `StatId >= 0` resolves via `playerIDForStat` →
   `pendingPlayerEvents` for that player only; `StatId < 0` stays in
-  `roomEvents`. Fix the TransferEvent double-path at `room_manager.go:411-415`
-  — the passage sound currently goes to both the whole room and the traveller;
+  `roomEvents`. Fix the TransferEvent double-path at `room_manager.go:411-415` -
+  the passage sound currently goes to both the whole room and the traveller;
   make it traveller-only. Sounds emitted during an object's own tick (`#play`)
   keep `-1` and stay room-wide; record that decision in NOTES.md.
-  DoD: headless two-player test — A steps on a gem: the gem sound reaches only
+  DoD: headless two-player test - A steps on a gem: the gem sound reaches only
   A; an object `#play` reaches both; `go test ./...` green; replay fixture
   unchanged (events are not hashed).
 
-- [x] **M7.5 — Next batch of ZZT games.** Requires M7.1 (joiners must land on
-  authors' start squares — fake-wall floors are common in these worlds). The
+- [x] **M7.5 - Next batch of ZZT games.** Requires M7.1 (joiners must land on
+  authors' start squares - fake-wall floors are common in these worlds). The
   server already discovers hostable worlds by scanning a directory for `.ZZT`
   (`ListWorlds`, `web_api.go:340-351`) and lists them at `/api/worlds`; the
   M6.1 world picker consumes that. Add: (1) a fetch script (or small Go cmd)
   that downloads and unpacks the requested titles from the Museum of ZZT
-  (museumofzzt.com) into the worlds directory — Teen Priest, Teen Priest 2,
+  (museumofzzt.com) into the worlds directory - Teen Priest, Teen Priest 2,
   Inedible Vomit, the other bongo/wynand games, Freedom, Apparitions of the
   City (kev-san); (2) a validation gate: for each fetched world, headless
   `WorldLoad` + 200 `GameStep`s with no panic and a non-empty board render,
@@ -1067,57 +1067,57 @@ remaining feature milestones on purpose. Ranked by player impact
   DoD: the script fetches whichever named titles the Museum actually hosts,
   validation passes for each, and the world picker lists them.
 
-## M12 — LLM world creator (owner priority 2026-07-10: first feature after M7)
+## M12 - LLM world creator (owner priority 2026-07-10: first feature after M7)
 
 Goal: type a prompt, get a playable, *good-looking* ZZT world. Architecture
 decision (see NOTES.md): the LLM never emits `.ZZT` binary. It writes **ZWD**
-("ZZT World Description") — a textual format with per-board ASCII-art grids,
-a legend, board/world properties, and stats with inline ZZT-OOP — and a Go
+("ZZT World Description") - a textual format with per-board ASCII-art grids,
+a legend, board/world properties, and stats with inline ZZT-OOP - and a Go
 compiler produces the real world through the existing structs and
 `worldWriteTo`. A matching decompiler turns existing worlds INTO ZWD, which
 yields few-shot style examples from real games, round-trip tests, and repair
-context. Generation is server-side (Claude API, key via env — never in the
+context. Generation is server-side (Claude API, key via env - never in the
 repo), fully outside the sim: the output is just world bytes, so determinism
 and replay are untouched.
 
-- [x] **M12.0 — Design the ZWD format.** A spec document
+- [x] **M12.0 - Design the ZWD format.** A spec document
   (`ZWD.md`, repo root) defining: world header (name, flags off-limits);
-  per-board sections — name, properties (dark, exits by board name, time
+  per-board sections - name, properties (dark, exits by board name, time
   limit, max shots, reenter), a 60x25 grid of legend characters, a legend
   mapping char → element + fg/bg DOS color, and a stats list (`at X,Y`,
   element, cycle, P1-P3/step by *name* per `ElementDefs`, `Under`, and
   fenced ZZT-OOP code blocks). Ground every field in `fileformat.html` and
   the structs in `gamevars.go:60-135`; write the limits table (≤150 stats,
-  board RLE ≤~20000 bytes, OOP length, 16 colors, one player start) — the
+  board RLE ≤~20000 bytes, OOP length, 16 colors, one player start) - the
   compiler will enforce it, the generation prompt will quote it. Include
   two hand-written example boards in the doc. DoD: the doc; a reviewer can
   hand-write a board from it; no code yet.
 
-- [x] **M12.1 — ZWD compiler.** `zwd.go` (+`zwd_test.go`): parse ZWD →
+- [x] **M12.1 - ZWD compiler.** `zwd.go` (+`zwd_test.go`): parse ZWD →
   populate `TWorld`/`TBoard`/`TStat` exactly as `serialize.go` expects →
   bytes via `worldWriteTo` (`game.go`, the M4.3a seam). Errors carry
   line/column and say what's legal ("board 2, row 7, col 61: grid row wider
-  than 60") — they are the repair-loop's food, so precision is the feature.
+  than 60") - they are the repair-loop's food, so precision is the feature.
   Enforce every M12.0 limit; reject unknown elements/params rather than
   guessing. DoD: both M12.0 example boards compile; the compiled world
   passes the M7.5 gate (headless `WorldLoad` + 200 steps); property-based
   test: no ZWD input may panic the compiler.
 
-- [x] **M12.2 — ZWD decompiler + round-trip.** `TWorld` → ZWD text, picking
+- [x] **M12.2 - ZWD decompiler + round-trip.** `TWorld` → ZWD text, picking
   legend chars sensibly (element defaults first, then digits). DoD:
   TOWN/CAVES/CITY decompile → recompile → reload, and board tiles, stats,
   properties, and OOP survive semantically (StateHash of a fresh load
   matches after 0 steps); the decompiled TOWN board 1 is committed as a
   fixture and doubles as documentation.
 
-- [x] **M12.3 — Style corpus and prompt kit.** The raw material landed
+- [x] **M12.3 - Style corpus and prompt kit.** The raw material landed
   2026-07-10: `llmworld/examples/` (200 decompiled boards from ~100 Museum
   games) and `llmworld/STYLE.md` (the distilled idiom analysis: composed
   scenes, gray-family shading, fake-wall floors, monumental text lettering,
   the three OOP rituals). Remaining work: assemble the generation system
   prompt from STYLE.md + the M12.0 limits table verbatim + 3-5 few-shots
   hand-picked from `examples/` for archetype spread (action arena, interior
-  scene, texture showcase, story board — CUTLASS_board27, ONAMOON_board19,
+  scene, texture showcase, story board - CUTLASS_board27, ONAMOON_board19,
   SEWERS_board17, OBELISK_board59 are strong candidates), loadable from Go.
   Proof of the register already exists: `llmworld/generated/MOSSGATE.zwd`
   was authored from the corpus idioms and compiled + validated first try
@@ -1125,17 +1125,17 @@ and replay are untouched.
   manual run against a real LLM produced at least one compiling world
   (record the transcript path in NOTES.md).
 
-- [x] **M12.3a — World planner (plan-then-paint, phase 1).** A
+- [x] **M12.3a - World planner (plan-then-paint, phase 1).** A
   whole game cannot be one-shot (a single dense board is 8-65KB of ZWD) and
   independently generated boards cannot cohere (exits, keys, theme). So
-  generation is two-phase: the LLM first emits a compact **world plan** —
+  generation is two-phase: the LLM first emits a compact **world plan** -
   premise, palette rules, board table (id, name, one-line concept, dark,
   exits/links), progression spine (which keys/doors/flags/passages gate
-  what, in order), and generation order (hub-first) — and only then are
+  what, in order), and generation order (hub-first) - and only then are
   boards painted one at a time against that plan.
   `llmworld/plans/LASTLITE.md` is the reference plan and format exemplar.
   This task builds the plan **validator**: parse the board table and spine,
-  then check mechanically — board count within limits, exit reciprocity
+  then check mechanically - board count within limits, exit reciprocity
   (A→E→B implies B→W→A), passage targets exist, graph connected from the
   start board, and the spine solvable (walking the graph in spine order,
   every key/flag is reachable before the door/gate it opens, the finale is
@@ -1144,31 +1144,31 @@ and replay are untouched.
   an orphan board, a key behind its own door, and a missing passage target
   each fail with the right message. No LLM call in this task.
 
-- [x] **M12.4 — Board-by-board generation service (plan-then-paint, phase
+- [x] **M12.4 - Board-by-board generation service (plan-then-paint, phase
   2).** Server endpoint `/api/generate` (pattern of `web_api.go`): prompt in
   → Claude API call for the world plan (model/key/max-tokens via env; refuse
   politely if unset) → M12.3a plan validation, with plan-level repair on
   precise errors → then for each board in the plan's generation order: one
-  LLM call with system prompt + few-shots (identical across calls — use
+  LLM call with system prompt + few-shots (identical across calls - use
   prompt caching) + the world plan + the **edge rows of already-generated
   adjacent boards** (so paths meet across board seams) → extract ZWD →
   M12.1 compile → per-board M7.5 validate → feed compiler/validator errors
   back for up to K repair attempts (K=3 default; a failed board costs one
   board's regeneration, never the world's) → assemble all boards into one
   ZWD document → full-world compile → cross-board checks (exit reciprocity,
-  passage targets, the spine's promised keys/flags actually placed —
+  passage targets, the spine's promised keys/flags actually placed -
   regenerate the offending board with the omission named in the error) →
   name via `SanitizeSaveName`, host as an instance like M11.1 does, return
   the world name. Rate-limit per client and cap concurrent generations;
   persist accepted worlds plus their prompt+plan+ZWD sidecars. Tests use a
   faked LLM (httptest): success, plan-repair-then-success, board-repair-
   then-success, exhausted-repairs, spine-omission-caught, and injection
-  resistance (a prompt that tries to escape ZWD is just bad ZWD — the
+  resistance (a prompt that tries to escape ZWD is just bad ZWD - the
   compiler is the security boundary; nothing from the LLM is ever executed,
   only compiled). DoD: all paths tested; `go test ./...` green; replay
   unchanged.
 
-- [x] **M12.5 — Browser "Dream a world" flow.** A CP437 window (M4.1 style)
+- [x] **M12.5 - Browser "Dream a world" flow.** A CP437 window (M4.1 style)
   from the title/world-picker: multi-line prompt entry (M6.1 input capture),
   a progress state that narrates the plan-then-paint pipeline ZZT-style
   ("Imagining the world...", then per-board "Painting board 7 of 12: The
@@ -1178,28 +1178,28 @@ and replay are untouched.
   client against the faked LLM goes prompt → playing with per-board
   progress events; failure path renders its window; node-driven TS tests.
 
-## M12 cleanup — Known errors (deliberately after the MVP)
+## M12 cleanup - Known errors (deliberately after the MVP)
 
 Bugs and quality gaps discovered during M7.5/M12 that do NOT block the
-plan-then-paint MVP (M12.4 uses the forward compile path, which is green —
+plan-then-paint MVP (M12.4 uses the forward compile path, which is green -
 MOSSGATE and ARCHIVE compile + validate first try). Positioned here on
 purpose: owner priority (2026-07-10) is to get a fully AI-created world
 generated and played end-to-end ASAP, then pay these down. The working
 protocol is positional, so these sit just after M12.5 and before M5.
 
-- [x] **M12.6 — Decompiler emits only compiler-legal ZWD.** `DecompileZWD`
+- [x] **M12.6 - Decompiler emits only compiler-legal ZWD.** `DecompileZWD`
   (`zwd_decompile.go`) currently emits tokens the compiler rejects, so a
   decompiled board is not guaranteed to recompile (a corpus scan found only
   45/200 examples recompile cleanly, and the few-shot picks ONAMOON_board19 /
   OBELISK_board59 had to be swapped out in M12.3 for this reason). Known
   offenders: (1) nameless raw elements written as `element 33` / `element 43`
-  for element ids whose `ElementDefs[N].Name == ""` — the compiler's
+  for element ids whose `ElementDefs[N].Name == ""` - the compiler's
   `elementByZWDName` (`zwd.go:871`) refuses them; decide whether to map them to
   a safe drawable element, skip them, or extend the legend grammar. (2)
   Off-board stat coordinates written as `respawn 98,98` and `at 0,0` centipede
-  sentinels — the compiler's coordinate check (`1..60,1..25`) rejects them;
+  sentinels - the compiler's coordinate check (`1..60,1..25`) rejects them;
   either drop off-board stats on decompile (as the corpus run already drops
-  (0,0) sentinels — STYLE.md §4) or teach the format to carry them. DoD: the
+  (0,0) sentinels - STYLE.md §4) or teach the format to carry them. DoD: the
   clean-recompile rate over `llmworld/examples/` rises markedly (target: all
   200, or a documented list of genuinely un-expressible boards); a test
   compiles every decompiled example (wrapped as a one-board world, exits
@@ -1211,7 +1211,7 @@ protocol is positional, so these sit just after M12.5 and before M5.
   generator uses that boundary and skips rejected worlds. A separate forensic
   format is future work; it must not be presented as compilable ZWD.
 
-- [x] **M12.7 — Green the three ZWD round-trip tests (or re-scope them
+- [x] **M12.7 - Green the three ZWD round-trip tests (or re-scope them
   honestly).** `TestZWDRoundTrip{TOWN,CAVES,CITY}` (`zwd_decompile_test.go`)
   have been committed red since M12.2. NOTES.md (2026-07-10 M7.5) diagnoses the
   StateHash mismatches as systematic, not per-world corruption: `World.Info`
@@ -1221,29 +1221,29 @@ protocol is positional, so these sit just after M12.5 and before M5.
   format a world-level `current-board`, accept that `Flags` stay unauthored),
   OR narrow the round-trip `StateHash` to exactly the board/stat/OOP fields ZWD
   is defined to preserve and document each by-design exclusion. The three tests
-  must end green with no `known-red baseline` — the safety net cannot include a
+  must end green with no `known-red baseline` - the safety net cannot include a
   test the repo ships failing. DoD: `go test ./...` fully green; NOTES.md states
   which fields are preserved vs excluded and why; replay fixture unchanged.
 
-- [x] **M12.8 — Fix `cmd/zzt-validate`'s "board render is empty" false
+- [x] **M12.8 - Fix `cmd/zzt-validate`'s "board render is empty" false
   negatives.** The M7.5 validation command reports "board render is empty" for
   50 of 108 worlds that load fine via `WorldLoad` in the corpus run
   (`cmd/zzt-validate/main.go`, NOTES.md 2026-07-10 M7.5 "Open"). It is a harness
   bug, not a world defect. Because M12.4 runs a per-board M7.5 validate in its
   repair loop, a false "empty render" would make the generator reject good
-  boards — so confirm M12.4 uses the working `validateCompiledZWD`
+  boards - so confirm M12.4 uses the working `validateCompiledZWD`
   (`gen_generated_test.go`) path, not this broken one, and fix the standalone
   command to agree with it (likely a Screen/VideoInstall or headless-render
   ordering bug). DoD: `zzt-validate` passes the same worlds the corpus run
   loads; a test covers a known-good world that currently false-fails.
 
-- [x] **M12.9 — Enforce non-stat-backed elements are excluded from stats in compiler validation.** `zwd.go` now rejects a `stats` entry for elements such as Gem, Ammo, Key, or Door with a precise diagnostic.
+- [x] **M12.9 - Enforce non-stat-backed elements are excluded from stats in compiler validation.** `zwd.go` now rejects a `stats` entry for elements such as Gem, Ammo, Key, or Door with a precise diagnostic.
 
-- [x] **M12.10 — Prevent LLM from using stat-backed Object elements for static art.** The authoritative ZWD spec and embedded generation prompt now require Objects to be interactive and direct decorative shapes to Text, Solid, Normal, or Fake tiles.
+- [x] **M12.10 - Prevent LLM from using stat-backed Object elements for static art.** The authoritative ZWD spec and embedded generation prompt now require Objects to be interactive and direct decorative shapes to Text, Solid, Normal, or Fake tiles.
 
-- [x] **M12.11 — Dream-a-world fixes: prose-in-grid tolerance, prompt hardening, progress window.** The top Dream failure was the LLM drawing prose straight into the grid, where every letter is an undefined legend key the compiler rejects one-per-compile (never converging within K=3 repairs). `preprocessZWDGrid` now injects a legend entry for every undefined grid char (space → Empty; else → white on-board Text via `cp437:0xNN`), deriving the exclusion set from a correct legend-key tokenization rather than the lossy `legendMap` (which drops the `=` key and pre-existing `cp437:` keys). The generation prompt was hardened against prose-in-grid. Client: Dream progress lines are clamped to the window inner width, and the progress modal updates in place with `linePos` auto-following instead of reopening each poll (which snapped the scroll to the top). Generation is outside the sim; replay fixture unchanged. See NOTES.md.
+- [x] **M12.11 - Dream-a-world fixes: prose-in-grid tolerance, prompt hardening, progress window.** The top Dream failure was the LLM drawing prose straight into the grid, where every letter is an undefined legend key the compiler rejects one-per-compile (never converging within K=3 repairs). `preprocessZWDGrid` now injects a legend entry for every undefined grid char (space → Empty; else → white on-board Text via `cp437:0xNN`), deriving the exclusion set from a correct legend-key tokenization rather than the lossy `legendMap` (which drops the `=` key and pre-existing `cp437:` keys). The generation prompt was hardened against prose-in-grid. Client: Dream progress lines are clamped to the window inner width, and the progress modal updates in place with `linePos` auto-following instead of reopening each poll (which snapped the scroll to the top). Generation is outside the sim; replay fixture unchanged. See NOTES.md.
 
-- [x] **M12.12 — Door with a 0/8 background nibble crashes the whole server.**
+- [x] **M12.12 - Door with a 0/8 background nibble crashes the whole server.**
   Discovered 2026-07-11: playing a *generated* world, a player touched a Door
   whose color had a background nibble of 0, and `ElementDoorTouch`
   (`elements.go:1058`) computed `key = Color/16 % 8 == 0` then indexed
@@ -1255,12 +1255,12 @@ protocol is positional, so these sit just after M12.5 and before M5.
   `ColorNames[key]`), so a `key==0` door harmlessly reads `Keys[0]`; the Go port
   shifted every access to `key-1` for 0-based arrays and so underflows instead.
   Two independent problems to weigh (write the decision in NOTES.md):
-  (1) **Robustness** — the compiler is the security boundary for generated
+  (1) **Robustness** - the compiler is the security boundary for generated
   worlds (M12.4), so decide whether `zwd.go` should reject a `Door` legend
   entry / tile whose background nibble is 0 or 8 (no vanilla key color), or the
   sim should guard `key==0` (matching vanilla's tolerant read), or both. A DOS
   ZZT world could also carry such a door, so a sim guard is the safer floor.
-  (2) **Server survivability** — a single sim panic should never kill the
+  (2) **Server survivability** - a single sim panic should never kill the
   process. Wrap `WorldInstance.Tick`/`RoomManager.StepDiffs`
   (`websocket_server.go:188`, `room_manager.go:430`) in a per-room recover that
   isolates or drops the offending room and logs, so one bad world cannot take
@@ -1269,7 +1269,7 @@ protocol is positional, so these sit just after M12.5 and before M5.
   proves one room's panic does not stop the others; `go test ./...` green;
   replay fixture unchanged.
 
-- [x] **M12.13 — Auto-synthesize stats for orphan grid glyphs (kill the dominant
+- [x] **M12.13 - Auto-synthesize stats for orphan grid glyphs (kill the dominant
   Dream failure).** The single most common generation failure (2026-07-11 log
   taxonomy in NOTES.md; Saga Archive burned all 3 repair attempts on it) is
   `grid contains stat-backed element X but no matching stat is defined at (x,y)`
@@ -1283,7 +1283,7 @@ protocol is positional, so these sit just after M12.5 and before M5.
   appended (~`generation.go:1187`). This task adds the missing reverse direction:
   **after stat alignment, for every stat-backed glyph left unclaimed in the final
   25-row grid, synthesize a minimal valid `stat at <gridX>,<gridY> element <name>`
-  so the coordinate is DERIVED from where the glyph sits — the model never writes
+  so the coordinate is DERIVED from where the glyph sits - the model never writes
   it.** Requirements:
   * The stat-backed set is `elementNeedsStat` (`zwd.go:817`): Object, Scroll,
     Passage, Transporter, Pusher, Bomb, BlinkWall, Duplicator, Bear, Ruffian,
@@ -1302,24 +1302,24 @@ protocol is positional, so these sit just after M12.5 and before M5.
   * Emit the synthesized `stat`/`oop`/`end` lines into the board's `stats` block
     (create the block if absent), mirroring how the undefined-char fix injects
     into the legend. Determinism: iterate glyphs in row-major order.
-  Purely preprocessing/generation — outside the sim; replay fixture unchanged.
+  Purely preprocessing/generation - outside the sim; replay fixture unchanged.
   DoD: a regression built from the real Saga Archive failure (an Object glyph in
   the grid with no stat) compiles + validates after preprocess, with the
   synthesized Object at the glyph's exact coordinate and an empty `#end`; a
   Passage-glyph case gets a valid destination; `go test ./...` green.
 
-- [x] **M12.14 — Compiler/preprocessor tolerance for the remaining recurring
+- [x] **M12.14 - Compiler/preprocessor tolerance for the remaining recurring
   Dream rejections.** After M12.13, the next tier of repair-round causes
   (NOTES.md taxonomy) are still hard errors that bounce a whole board through the
   LLM. Absorb each deterministically instead, following the "derive, don't
   require" principle and the M12.11 precedent (fix in preprocess where possible;
   the compiler stays the security boundary and still rejects the genuinely
   unrepresentable):
-  * `duplicate legend key` (`zwd.go:348`) — keep the first entry, drop the
+  * `duplicate legend key` (`zwd.go:348`) - keep the first entry, drop the
     duplicate, and surface a warning rather than failing.
-  * `unknown stat field <name>` (`zwd.go:612`) — drop the unknown field and warn,
+  * `unknown stat field <name>` (`zwd.go:612`) - drop the unknown field and warn,
     rather than rejecting the whole stat/board.
-  * `board <name> missing end` (`zwd.go:204`) — have `preprocessZWDGrid`
+  * `board <name> missing end` (`zwd.go:204`) - have `preprocessZWDGrid`
     structurally auto-close an unterminated board/section (the model truncates),
     rather than the compiler rejecting it.
   Warnings should flow where `generatedGridDiagnostics` (`generation.go:557`)
@@ -1328,19 +1328,19 @@ protocol is positional, so these sit just after M12.5 and before M5.
   minimal board per case above and asserts it compiles + validates after
   preprocess with the expected warning; `go test ./...` green.
 
-## M13 — Ship-shape: hygiene, CI, and service survivability
+## M13 - Ship-shape: hygiene, CI, and service survivability
 
 Goal: protect the game that already works. Added 2026-07-12 (see NOTES.md):
 the replay fixture only guards commits that run it, and the live service can
 still lose every player's run to a crash, a Wi-Fi blip, or a known data race.
-Deliberately positioned before the remaining M12 generation tasks — losing a
+Deliberately positioned before the remaining M12 generation tasks - losing a
 player's evening outranks improving a generated board's palette. Order note
 (2026-07-12): after M13, execute **M12.16** before the remaining M12.15
-slices — procedural repair raises generation *yield*, which the corpus/style
+slices - procedural repair raises generation *yield*, which the corpus/style
 work then builds on. Every task in this section is presentation/server-layer
 only: no simulation change, replay fixture unchanged throughout.
 
-- [x] **M13.0 — Working-tree and log hygiene: STARGEN strays, the misplaced
+- [x] **M13.0 - Working-tree and log hygiene: STARGEN strays, the misplaced
   engine/NOTES.md, and the stale touch_race_test.go header.** No new code.
   * `engine/STARGEN.zwd`, `engine/STARGEN.plan.md`, `engine/STARGEN.prompt.txt`
     are Dream-pipeline outputs sitting untracked at the engine root
@@ -1348,7 +1348,7 @@ only: no simulation change, replay fixture unchanged throughout.
     `BAKERY.plan.md`, `BAKERY.prompt.txt`) is git-tracked at the same
     location. Gate before adopting: `CompileZWD` on `STARGEN.zwd` must
     succeed and the compiled world must pass the M7.5 gate (headless load +
-    200 `GameStep`s, no panic — reuse the validation path
+    200 `GameStep`s, no panic - reuse the validation path
     `gen_generated_test.go` uses). If it passes, commit the trio like
     BAKERY's; if it fails, record the exact failure in NOTES.md (it is
     generation-failure evidence, useful to M12.16) and add `STARGEN.*` to
@@ -1356,15 +1356,15 @@ only: no simulation change, replay fixture unchanged throughout.
     it were a good example (the M12.6 lesson).
   * `engine/NOTES.md` (45 lines: the 2026-07-11 Dream failure taxonomy and
     the M12.12 door/panic-containment entry) is escalation-log content that
-    landed in the wrong file — the project log is the repo-root `NOTES.md`
+    landed in the wrong file - the project log is the repo-root `NOTES.md`
     (the doc map). First check whether root NOTES.md already carries
     either entry (the taxonomy is cited by M12.13's spec); merge whatever is
     missing into root NOTES.md as new entries under their original dates,
-    noting they were moved (append-only file — never rewrite around them),
+    noting they were moved (append-only file - never rewrite around them),
     then delete `engine/NOTES.md`.
   * `engine/touch_race_test.go` still claims in its header comments to guard
     a `#end`/`:touch` tick race; that diagnosis was disproven (Future Tasks
-    "MISDIAGNOSIS" entry — the real cause was ZWD compiler stat-default
+    "MISDIAGNOSIS" entry - the real cause was ZWD compiler stat-default
     garbage, since fixed and guarded by `TestZWDObjectDefaultsAreZZTNeutral`
     in `engine/zwd_test.go`). Rewrite the file's header comment to state
     what the test actually verifies: an unlocked object (P2=0) runs `:touch`
@@ -1375,26 +1375,26 @@ only: no simulation change, replay fixture unchanged throughout.
   engine root; `engine/NOTES.md` gone with its content preserved in root
   NOTES.md; commit `M13.0: ...`.
 
-- [x] **M13.1 — CI: a GitHub Actions gate on every push and PR.** Verified
-  2026-07-12: `.github/workflows/` does not exist, so the replay fixture —
-  the project's stated safety net (the testing rule) — only protects commits
+- [x] **M13.1 - CI: a GitHub Actions gate on every push and PR.** Verified
+  2026-07-12: `.github/workflows/` does not exist, so the replay fixture -
+  the project's stated safety net (the testing rule) - only protects commits
   whose author remembered to run it. Create `.github/workflows/ci.yml` at the
   repo root with three jobs:
-  * **engine** — `actions/checkout@v4`, `actions/setup-go@v5` with
+  * **engine** - `actions/checkout@v4`, `actions/setup-go@v5` with
     `go-version: '1.26.x'`. Do NOT use `go-version-file`: `engine/go.mod`
     says `go 1.16`, which is the language floor `go:embed` required (NOTES.md
     M12.3 entry), not the toolchain; the baseline was verified on go1.26.5
     (this file, line 14). Steps, all with `working-directory: engine`:
     `go build ./...`, `go vet ./...`, `go test ./...`.
-  * **engine-race** — same setup, `go test -race ./...`, with
+  * **engine-race** - same setup, `go test -race ./...`, with
     `continue-on-error: true` and a YAML comment citing the known race in
     `TestWebSocketServerTwentyBotSoak` (NOTES.md 2026-07-10 M7.3 entry).
     M13.4 removes the `continue-on-error`.
-  * **web** — `actions/setup-node@v4` (LTS), `working-directory: engine/web`.
+  * **web** - `actions/setup-node@v4` (LTS), `working-directory: engine/web`.
     If `engine/web/package-lock.json` does not exist, run `npm install` once
     locally and COMMIT the lockfile in this task (deterministic CI needs
     it); the job then uses `npm ci`. Steps: `npm ci`, `npm test` (runs
-    `node test/dream.test.mjs && node test/modal.test.mjs` —
+    `node test/dream.test.mjs && node test/modal.test.mjs` -
     `web/package.json` scripts), and `npm run build` (runs `tsc && vite
     build`, so type errors fail CI).
   * **Clean-clone proof.** CI runs on a fresh checkout, so every test must
@@ -1403,32 +1403,32 @@ only: no simulation change, replay fixture unchanged throughout.
     `.ZZT` worlds are NOT (gitignored). Before pushing, prove it locally:
     `git clone . /tmp/zztmmo-clean && cd /tmp/zztmmo-clean/engine &&
     go test ./...`. Any test that needs an untracked world must `t.Skip`
-    when the file is absent, following the `testhelpers_test.go:19` pattern
-    — list in NOTES.md every test you had to guard.
+    when the file is absent, following the `testhelpers_test.go:19` pattern -
+    list in NOTES.md every test you had to guard.
   DoD: the workflow file is committed; a pushed run shows the engine and web
   jobs green (engine-race may be red-but-allowed); NOTES.md records any skip
   guards added; `go test ./...` green locally.
 
-- [x] **M13.2 — Reconnect grace: a dropped WebSocket must not delete the
+- [x] **M13.2 - Reconnect grace: a dropped WebSocket must not delete the
   run.** Today the read loop's exit path calls
   `s.removeClientFromInstance(inst, playerID)` unconditionally
   (`websocket_server.go:426`; also the join-failure paths at `:325` and
   `:329`), which calls `RoomManager.LeavePlayer` (`room_manager.go:371`) and
   removes the player's stat immediately. A browser refresh or a Wi-Fi blip
-  therefore destroys the run — position, keys, score, everything. Backlog
+  therefore destroys the run - position, keys, score, everything. Backlog
   item promoted with a full spec.
   * **Resume token.** Mint on join (`ServeHTTP`'s join path,
     `websocket_server.go:307-322`): 16 bytes from `crypto/rand`, hex-encoded,
     stored in a new `inst.ResumeTokens map[string]PlayerID`. Send it to the
     client by adding `ResumeToken string` (json `resumeToken,omitempty`) to
     `SnapshotMessage` (`protocol.go:382-393`), set only on the join/resume
-    snapshot. `crypto/rand` is fine here — this is the network layer;
+    snapshot. `crypto/rand` is fine here - this is the network layer;
     the determinism rule governs simulation state only.
   * **Detach, don't leave.** On read-loop exit, when the player still
     exists: remove them from `inst.Clients`/`inst.Inputs` (so broadcast and
     input application skip them) but do NOT call `LeavePlayer`. Instead set
     `inst.Detached map[PlayerID]int` = `ReconnectGraceTicks` (new const; 545
-    ticks ≈ 60s at the fixed 110ms tick — count ticks, never wall-clock, so
+    ticks ≈ 60s at the fixed 110ms tick - count ticks, never wall-clock, so
     tests can step it deterministically). The stat stays on the board and
     keeps ticking with zeroed input, exactly like an idle player.
   * **Expiry runs on the tick goroutine.** `WorldInstance.Tick`
@@ -1440,25 +1440,25 @@ only: no simulation change, replay fixture unchanged throughout.
     shape that race fix wants anyway.
   * **Resume.** `JoinMessage` (`protocol.go:82-87`) gains
     `ResumeToken string` (json `resumeToken,omitempty`). If it maps to a
-    detached PlayerID in this instance: reattach — put the new client in
+    detached PlayerID in this instance: reattach - put the new client in
     `inst.Clients[playerID]`, delete the `Detached` entry, send a fresh full
     `Snapshot(playerID)`. Unknown or expired token: fall through to a normal
-    fresh join — never an error, never a dead client.
+    fresh join - never an error, never a dead client.
   * **Decisions to record in NOTES.md before coding** (the M4.3a pattern):
     (1) a second live connection presenting a token whose player is NOT
-    detached — recommend newest-wins: detach the old socket and hand the
+    detached - recommend newest-wins: detach the old socket and hand the
     stat to the new connection (also the fix for "my tab froze, I opened a
     new one"); (2) `pendingPlayerEvents` (`room_manager.go:34`) accumulate
     unboundedly for a detached player because only connected clients drain
-    them (`DrainPlayerEvents`, `room_manager.go:203`) — recommend clearing
+    them (`DrainPlayerEvents`, `room_manager.go:203`) - recommend clearing
     on detach and accepting the loss (events are presentation-only);
     (3) a detached player holding a scroll open (`roomPlayer.scrollOpen`)
-    stays frozen until expiry — acceptable, but say so.
+    stays frozen until expiry - acceptable, but say so.
   * **Client.** `web/src/main.ts`: store the token in `sessionStorage` keyed
     by world name; on an unexpected socket close during play, auto-reconnect
     with capped backoff, presenting the token; repaint from the resume
     snapshot. An explicit confirmed quit clears the stored token.
-  DoD: Go tests — (a) disconnect + resume within grace reclaims the same
+  DoD: Go tests - (a) disconnect + resume within grace reclaims the same
   PlayerID/statId with inventory intact (collect a key first, assert it
   survives); (b) expiry removes the stat, frees the square, and
   `freezeRoomIfEmpty` still fires when the room empties; (c) an unknown
@@ -1466,26 +1466,26 @@ only: no simulation change, replay fixture unchanged throughout.
   the client reconnect state machine (the M4.1 pattern). `go test ./...`
   green; replay fixture unchanged (all changes are server-layer).
 
-- [x] **M13.3 — Autosave and restore-on-boot.** Verified gap (idea backlog
-  2026-07-10): nothing snapshots automatically — `SaveSnapshot` runs only
-  when a player presses 'S' (`websocket_server.go:745,768`) — so a crash or
+- [x] **M13.3 - Autosave and restore-on-boot.** Verified gap (idea backlog
+  2026-07-10): nothing snapshots automatically - `SaveSnapshot` runs only
+  when a player presses 'S' (`websocket_server.go:745,768`) - so a crash or
   restart loses every live room. The single worst UX event the service can
   produce is currently unguarded.
   * **Cadence.** A `-autosave <seconds>` flag on `cmd/zzt-server` (default
     60; 0 disables). Drive it from the existing tick loop by counting ticks
-    (`seconds*1000/110`), not a new timer — one clock, deterministic tests.
+    (`seconds*1000/110`), not a new timer - one clock, deterministic tests.
     Each firing snapshots every *occupied* instance: `s.DefaultInstance`
     plus every `s.Instances` entry with `len(inst.Clients) > 0` (empty
     rooms are already frozen into `rm.world` and have nothing new to say).
   * **Write path.** `RoomManager.SaveSnapshot(dir, name, playerID)` takes
     the saving player (their inventory is written into `World.Info`,
     M4.3a). Autosave has no saver: add an internal variant that writes
-    zero-value inventory and document the choice — the server already
+    zero-value inventory and document the choice - the server already
     ignores those fields on join (M4.3a decision 1). Files go to
     `SavesDir/autosave/<INSTANCENAME>.SAV`. Instance names already passed
     `SanitizeSaveName` on their hosting paths, but re-verify each name at
     save time and skip-with-log rather than guess. Write atomically:
-    create `*.tmp`, then `os.Rename` — a crash mid-write must never corrupt
+    create `*.tmp`, then `os.Rename` - a crash mid-write must never corrupt
     the previous good autosave.
   * **Restore-on-boot.** At server startup, before serving: for each
     `SavesDir/autosave/*.SAV` whose name matches a hostable world, restore
@@ -1498,14 +1498,14 @@ only: no simulation change, replay fixture unchanged throughout.
   * **Concurrency.** Snapshot from a copy exactly as `SaveSnapshot` already
     does (M4.3a: "a save never disturbs the game it is a save of"); hold
     `inst.mu` only long enough to take the copy, never during file I/O.
-  DoD: test — join, collect items, step, fire the autosave seam directly,
+  DoD: test - join, collect items, step, fire the autosave seam directly,
   construct a fresh `WebSocketServer` over the same directories, and assert
   board contents and flags survived; players are dropped from the snapshot
-  (M4.3a decision 1 — reuse its assertion); a corrupt/truncated autosave
+  (M4.3a decision 1 - reuse its assertion); a corrupt/truncated autosave
   file is skipped with a log line, not a boot failure; `-fresh` skips
   restore; `go test ./...` green; replay fixture unchanged.
 
-- [x] **M13.4 — Kill the room-lifecycle race; make `-race` a required CI
+- [x] **M13.4 - Kill the room-lifecycle race; make `-race` a required CI
   job.** `go test -race ./...` fails `TestWebSocketServerTwentyBotSoak`
   (recorded 2026-07-10, M7.3 entry): an HTTP disconnect path (`ServeHTTP` →
   `removeClientFromInstance` `websocket_server.go:1038` → `LeavePlayer`
@@ -1514,7 +1514,7 @@ only: no simulation change, replay fixture unchanged throughout.
   * **Diagnose before fixing.** `removeClientFromInstance` holds `inst.mu`
     and `WorldInstance.Tick` holds `inst.mu` (`websocket_server.go:186`),
     but the DEFAULT world runs through `removeClient` (`:1027`) under `s.mu`
-    with `WebSocketServer.Tick` (`:113`) — map exactly which reader/writer
+    with `WebSocketServer.Tick` (`:113`) - map exactly which reader/writer
     pair the race detector reports. It may be the soak test itself calling
     `StateHash` unlocked; then the production fix is a locked accessor the
     test uses, not new locking in the tick path. Write the actual pair down
@@ -1526,7 +1526,7 @@ only: no simulation change, replay fixture unchanged throughout.
     beats more locks. If M14.1 (one instance model) lands first, this
     collapses to a single code path.
   * **Constraints.** No mutex may enter `Engine` simulation state or
-    `StateHash` inputs (M7.3 precedent); `go vet` stays clean (copylocks —
+    `StateHash` inputs (M7.3 precedent); `go vet` stays clean (copylocks -
     Engine must never be copied by value); determinism untouched.
   * Then run the full `go test -race ./...` at least 5 times; fix or file
     (NOTES.md) every distinct race reported; remove `continue-on-error`
@@ -1535,19 +1535,19 @@ only: no simulation change, replay fixture unchanged throughout.
   NOTES.md names the racing pair that was actually found; replay fixture
   unchanged.
 
-## M12 continued — world-style adapter and procedural repair (after M13)
+## M12 continued - world-style adapter and procedural repair (after M13)
 
 (2026-07-12: these tasks sat above M13 before it was inserted; they keep
 their M12 numbering. Execution order within this section: **M12.16 first**,
-then the M12.15 slices — procedural repair raises generation yield, which
+then the M12.15 slices - procedural repair raises generation yield, which
 the corpus/style work builds on. The specs below are unchanged.)
 
-- [x] **M12.16 — Error-driven procedural repair layer (compiler
+- [x] **M12.16 - Error-driven procedural repair layer (compiler
   self-heals before the LLM).** (Order note 2026-07-12: execute this
-  directly after M13, BEFORE the remaining M12.15 slices — yield first, then
+  directly after M13, BEFORE the remaining M12.15 slices - yield first, then
   style; see NOTES.md. Extended the same day with three folded Future-Tasks
   bullets, marked below.) Owner priority: maximize what the
-  compiler/decompiler fixes itself before resending to the model — LLM repair
+  compiler/decompiler fixes itself before resending to the model - LLM repair
   rounds are slow, cost tokens, and don't always converge (Saga Archive burned
   all 3 attempts and blanked to a placeholder). Generalize the ad-hoc procedural
   fixers (M12.11 undefined-char, M12.13 orphan-glyph, M12.14 dup-key /
@@ -1561,10 +1561,10 @@ the corpus/style work builds on. The specs below are unchanged.)
     `fixers[err.code]` → apply → re-parse → repeat until success, no fixer
     matches, or no progress (byte-identical output / recurring error → hand to
     LLM). Never spin.
-  * **The bucket boundary (load-bearing).** Bucket 1 — bookkeeping/syntactic
+  * **The bucket boundary (load-bearing).** Bucket 1 - bookkeeping/syntactic
     (undefined char, orphan glyph, dup key, unknown field, missing `end`, row
     width, off-board coords, out-of-range color, the M12.12 door nibble) →
-    procedurally fix; these are the entire dominant failure taxonomy. Bucket 2 —
+    procedurally fix; these are the entire dominant failure taxonomy. Bucket 2 -
     semantic/intent (exit to a nonexistent board, missing passage target, key
     behind its own door) → NEVER procedurally guess; a silent wrong guess yields
     a compiling-but-broken world (worse than a repair round). Route bucket 2 to
@@ -1574,13 +1574,13 @@ the corpus/style work builds on. The specs below are unchanged.)
     `generatedGridDiagnostics`, `generation.go:557`); feed diagnostics forward
     into the next board's context / prompt-hardening so the model drifts toward
     correctness without a round trip.
-  * **Folded from Future Tasks (2026-07-12) — register these in the same
+  * **Folded from Future Tasks (2026-07-12) - register these in the same
     dispatch table:**
     (1) *Passage-stat synthesis from the legend.* A legend entry like
     `p = Passage color 0x0F to "BOARD"` already names the destination
     (`parseLegendEntry`, `zwd.go:442`); when the orphan check (`zwd.go:842`)
     fires for a Passage tile whose legend entry carries a `to` destination,
-    synthesize the stat — coordinate AND target are both derived, never
+    synthesize the stat - coordinate AND target are both derived, never
     guessed, so this is bucket 1.
     (2) *Aggregate orphan reporting.* `compileBoard` stops at the FIRST
     orphan stat-backed tile (`zwd.go:842`), costing one repair round per
@@ -1590,14 +1590,14 @@ the corpus/style work builds on. The specs below are unchanged.)
     passage's destination board has no matching-color return passage
     (vanilla `BoardPassageTeleport` lands on the first color-matched
     passage, else the start square). This one is bucket 2: DETECT with a
-    precise message routed to the LLM/plan repair — never re-color
-    procedurally — and add the authoring rule to `ZWD.md` and
+    precise message routed to the LLM/plan repair - never re-color
+    procedurally - and add the authoring rule to `ZWD.md` and
     `engine/promptkit_assets/spec.md` (wording already drafted in the
     Future Tasks bullet).
-  This subsumes the *mechanism* of M12.13/M12.14 — implement those as the first
+  This subsumes the *mechanism* of M12.13/M12.14 - implement those as the first
   fixers registered in the dispatch table rather than as standalone preprocessor
   special cases; whoever reaches the first of {M12.13, M12.14, M12.16} should
-  build the framework here. Purely generation/compile-time — outside the sim;
+  build the framework here. Purely generation/compile-time - outside the sim;
   replay fixture unchanged. DoD: typed error codes; a fixer table with the
   bucket-1 fixers above; a table-driven test that feeds one broken board per
   bucket-1 error class and asserts it compiles after procedural repair with the
@@ -1605,15 +1605,15 @@ the corpus/style work builds on. The specs below are unchanged.)
   through to the LLM path unchanged; `go test ./...` green. Get a design review
   of the error-code taxonomy and the bucket boundary before building.
 
-- [x] **M12.15 — Offline "world-style adapter": mine every board of
+- [x] **M12.15 - Offline "world-style adapter": mine every board of
   curated worlds into corpus-derived priors + retrieval few-shots (a LoRA we
   can't train, done as offline RAG).** (Landed via slices a/b/c: curation-first
   title-screen few-shots, static visual caption sidecars, and deterministic
-  few-shot metadata + retrieval. Slice **d** — mined style priors — was deferred
+  few-shot metadata + retrieval. Slice **d** - mined style priors - was deferred
   2026-07-12 by owner call as optional and landed 2026-08-03 when the owner
   asked for it. See M12.15d below.) Owner framing (2026-07-11): we cannot
   fine-tune a closed API model, so the offline, no-LLM equivalent of a LoRA is
-  *corpus-mined priors + retrieval-augmented few-shots* — everything a LoRA would
+  *corpus-mined priors + retrieval-augmented few-shots* - everything a LoRA would
   bake into weights, we instead compute deterministically from real worlds and
   inject at prompt time (and, where it fits "derive don't require", bake into the
   compiler as defaults). Two problems with today's few-shot setup this fixes:
@@ -1622,16 +1622,16 @@ the corpus/style work builds on. The specs below are unchanged.)
   few-shots from older games** (`fewShotArchetypes`, `promptkit.go:41`;
   `SystemPrompt` at `promptkit.go:107`), so the model never sees how a whole world
   coheres (title→hub→branches, reciprocal exits, shared palette, a progression
-  spine). All mining is pure Go over the decompiled corpus — **no LLM request
+  spine). All mining is pure Go over the decompiled corpus - **no LLM request
   anywhere in this task**. Raw material is all offline-available: `NeighborBoards`
   (`gamevars.go:87`) gives the exit graph; `DecompileZWDAuthorable`
   (`zwd_decompile.go`) gives every board's tiles/colors/stats/OOP.
   Build on M12.6's decompiler boundary: `DecompileZWDAuthorable` returns
-  `[]ZWDDecompileDiagnostic` (`zwd_decompile.go:12`, `Severity` "warn"/"error")
-  — the per-board "status updates" that flag safe lowerings vs. non-representable
+  `[]ZWDDecompileDiagnostic` (`zwd_decompile.go:12`, `Severity` "warn"/"error") -
+  the per-board "status updates" that flag safe lowerings vs. non-representable
   boards. Curation must consult these: prefer worlds that decompile with no
   `error`-severity diagnostics, and per phase 1 record/skip any board a world
-  cannot express cleanly (do not silently emit invalid few-shot ZWD — the M12.3
+  cannot express cleanly (do not silently emit invalid few-shot ZWD - the M12.3
   reason ONAMOON/OBELISK were dropped).
   Phases (may split into M12.15a–d):
   1. **Whole-world corpus.** A curated allowlist of well-constructed (prefer
@@ -1640,24 +1640,24 @@ the corpus/style work builds on. The specs below are unchanged.)
      mechanically-derived plan: board table with names + the `NeighborBoards`
      graph, so the plan format M12.3a defined is grounded in real topologies).
      Extend/parametrize the M12.3 corpus generator rather than forking it.
-     **Board-quality filter (required — the current selection actively picks the
+     **Board-quality filter (required - the current selection actively picks the
      wrong boards).** `pickRepresentativeBoards` scores
      `nonEmpty + stats*25 + textCells*3 + colors*20`
      (`gen_llmworld_test.go:127`), which *rewards* exactly the boards we must
      exclude. Add a reject pass, all computed offline from the decompiled board,
      before scoring/sampling:
-     * **Blank / border-only rooms** — a framed empty room (e.g. only a
+     * **Blank / border-only rooms** - a framed empty room (e.g. only a
        yellow/CP437 border, empty interior). Reject when interior (non-border)
        non-empty tiles fall below a floor, or one element/color dominates ~all
        tiles with ~0 stats.
-     * **"Toolkit" / palette rooms** — an author's stash of one-of-every
+     * **"Toolkit" / palette rooms** - an author's stash of one-of-every
        element/color for copy-paste. Reject on abnormally high *distinct* element
        and color counts combined with low spatial coherence: many singleton stat
        types (one of each creature/object), high per-tile variety / low
-       contiguous-region structure — the tell that a board is a swatch sheet, not
+       contiguous-region structure - the tell that a board is a swatch sheet, not
        a scene. Note this is the direct opposite failure from blank rooms and is
        precisely what the `stats*25 + colors*20` terms currently over-reward.
-     * **Otherwise low-value rooms** — boards that read as neither a composed
+     * **Otherwise low-value rooms** - boards that read as neither a composed
        scene nor authored content. Prefer a *balanced* signal (structure AND
        content AND some authored OOP/text) over any single dimension maxed out;
        a good board is not the densest or most colorful one.
@@ -1675,7 +1675,7 @@ the corpus/style work builds on. The specs below are unchanged.)
   3. **Retrieval few-shots (the LoRA-equivalent core).** Tag every corpus board
      offline (archetype/theme/palette/density); at generation time
      *deterministically* select the few-shots nearest the requested premise/board
-     concept (keyword/tag match — no LLM) instead of 4 static boards. Feeds the
+     concept (keyword/tag match - no LLM) instead of 4 static boards. Feeds the
      per-board painter (`generation.go` board request) and the plan step.
   4. **Whole-world cohesion example.** Because whole worlds are too large to embed
      verbatim (token/prompt-cache budget), teach cohesion with at least one
@@ -1683,7 +1683,7 @@ the corpus/style work builds on. The specs below are unchanged.)
      own boards (same world, so exits/palette actually line up), not unrelated
      single boards.
   5. **Visual captions (optional enrichment; one-time build step, not runtime).**
-     The generation model never "understands" — its whole knowledge of a board is
+     The generation model never "understands" - its whole knowledge of a board is
      whatever fits in one bounded prompt, so its behavior is dictated by the few
      (limited) few-shot slots. Raw ZWD hides the *rendered* look behind legend
      indirection; a short visual caption packs design intent into each scarce slot
@@ -1696,7 +1696,7 @@ the corpus/style work builds on. The specs below are unchanged.)
        corpus-build time*, with a **structured** caption prompt (composition,
        palette, focal point, archetype, and a good/bad quality read), and commit
        the captions as static text sidecars per corpus board. This is the only
-       LLM use in M12.15 and it is build-time, not per-generation — the runtime
+       LLM use in M12.15 and it is build-time, not per-generation - the runtime
        pipeline consumes the committed captions with zero LLM calls (the same
        shape as labeling LoRA training data offline). Cross-check each caption
        against the phase-2 deterministic tile stats to ground it and catch vision
@@ -1707,7 +1707,7 @@ the corpus/style work builds on. The specs below are unchanged.)
   Constraints: few-shots must be valid, recompilable ZWD (M12.6/M12.3); keep the
   prompt cacheable (mined artifacts are stable across a run; only the retrieved
   subset varies per request, so order it deterministically); **no LLM calls at
-  generation runtime** — phase 5's captioning is a one-time corpus-build step
+  generation runtime** - phase 5's captioning is a one-time corpus-build step
   whose output is committed static text; no sim changes; replay fixture
   unchanged. DoD (per phase): the whole-world corpus
   builds under `go test`; miners emit their artifacts and a test asserts non-empty
@@ -1717,8 +1717,8 @@ the corpus/style work builds on. The specs below are unchanged.)
   committed sidecars; `go test ./...` green. Get a
   design review of the artifact shapes and the retrieval/budget design before building.
 
-- [x] **M12.15a — Curation-first title-screen few-shots from hand-selected
-  worlds.** The curation-first slice of M12.15 (taste over statistics — the
+- [x] **M12.15a - Curation-first title-screen few-shots from hand-selected
+  worlds.** The curation-first slice of M12.15 (taste over statistics - the
   `pickRepresentativeBoards` scorer picks toolkit rooms; the owner hand-picks
   excellent boards). Ten owner-selected worlds with excellent title screens /
   lettering (zips in `~/Downloads`: `winter`, `On_A_Distant_Moon`, `scorchede`,
@@ -1739,7 +1739,7 @@ the corpus/style work builds on. The specs below are unchanged.)
   candidate one-shot assembled for owner review; `go test ./...` green; replay
   fixture unchanged.
 
-- [x] **M12.15b — Static visual caption sidecars for curated few-shots.**
+- [x] **M12.15b - Static visual caption sidecars for curated few-shots.**
   Commit a structured, consistent caption alongside every registered curated
   example (title lettering, pictorial art, and gameplay scene): title/board,
   archetype, lettering or tile technique, palette families, composition/focal
@@ -1747,12 +1747,12 @@ the corpus/style work builds on. The specs below are unchanged.)
   summary. Store source sidecars under `llmworld/captions/` and embedded copies
   under `engine/promptkit_assets/captions/`; `LoadPromptKit` must load them and
   fail if any registered few-shot lacks one. Show each summary beside its ZWD
-  example in the system prompt. Captions are authored/offline labels only — no
+  example in the system prompt. Captions are authored/offline labels only - no
   runtime vision or LLM calls. Tests must guard source/embedded drift, complete
   coverage, JSON validity, and prompt inclusion; `go test ./...` green; replay
   fixture unchanged.
 
-- [x] **M12.15c — Deterministic few-shot metadata and retrieval.**
+- [x] **M12.15c - Deterministic few-shot metadata and retrieval.**
   Tag every authorable corpus board offline with stable archetype/theme/palette/
   density metadata, then select a bounded, deterministic, premise-and-board-
   concept-relevant subset for generation instead of embedding every static
@@ -1762,8 +1762,8 @@ the corpus/style work builds on. The specs below are unchanged.)
   relevance for lettering/art/gameplay premises, budget enforcement, and the
   no-LLM runtime boundary.
 
-- [x] **M12.15d — Mined style priors (the offline adapter weights)
-  (deferred 2026-07-12 as optional — "skip unless the owner asks for it";
+- [x] **M12.15d - Mined style priors (the offline adapter weights)
+  (deferred 2026-07-12 as optional - "skip unless the owner asks for it";
   the owner asked on 2026-08-03, and it landed the same day).**
   Mine deterministic compact artifacts from the authorable whole-world corpus:
   palette/tile frequencies and shading pairings, world-architecture/topology
@@ -1778,8 +1778,8 @@ the corpus/style work builds on. The specs below are unchanged.)
   (mined by `engine/stylepriors.go` from the 134 committed corpus boards plus
   that topology file; re-mine with `ZZT_MINE_PRIORS=1 go test -run
   TestStylePriorsRegenerateFromCorpus`). The 3.8 KB rendered block sits in the
-  cached system prompts only — `BlueprintSystemPrompt`, `SystemPrompt`, and a
-  new `PlannerSystemPrompt` that gets the architecture section alone — with a
+  cached system prompts only - `BlueprintSystemPrompt`, `SystemPrompt`, and a
+  new `PlannerSystemPrompt` that gets the architecture section alone - with a
   test asserting the per-request retrieval block never carries it. Two mining
   decisions are recorded in NOTES.md 2026-08-03: Text elements are measured
   separately from terrain (their color byte is a glyph, not a color) and
@@ -1787,12 +1787,12 @@ the corpus/style work builds on. The specs below are unchanged.)
   so the prompt cannot teach `#b` as a command. No independent
   review was available; the owner's request to work the task is the sign-off.
 
-- [x] **M12.17 — Generation prompting-quality evaluation harness.**
-  The generation prompts have grown — planner (`plannerSystemPrompt`), board
+- [x] **M12.17 - Generation prompting-quality evaluation harness.**
+  The generation prompts have grown - planner (`plannerSystemPrompt`), board
   painting (`boardRequest`), `ZWD.md` spec + `STYLE.md` idiom, retrieval few-shots
   (M12.15a–c), the board-0 title-screen brief (`titleScreenBrief` +
   `TitleRetrievalContext`), and opt-in web grounding (`groundingInstruction` /
-  `callGrounded`) — but we have no repeatable way to tell whether the prompting
+  `callGrounded`) - but we have no repeatable way to tell whether the prompting
   actually produces *good* worlds, only whether they compile. The M7.5 gate and
   M12.16 repair prove a world is mechanically valid; they say nothing about
   whether the title screen is a clean legible wordmark (the "GAFFHA + stray G +
@@ -1805,15 +1805,15 @@ the corpus/style work builds on. The specs below are unchanged.)
      never the `.ZZT`) asserting the objective properties the prompt is supposed
      to guarantee, especially for board 0: exactly one contiguous horizontal Text
      wordmark band spelling the world name; no creatures/items/enemy stats on the
-     title; exactly one `start player`; plus whole-world checks — every board
+     title; exactly one `start player`; plus whole-world checks - every board
      compiles and headlessly validates (`WorldLoad` + 200 steps, no panic),
      reachable `#endgame`, within the Limits table, and no orphan stat-backed art
      (M12.10). Cheap, deterministic, catches regressions.
   2. **Live quality pass (owner-run, spends API).** A `zzt-eval` command building
      on `cmd/run-generation` + the `Screen→PNG` renderer (M12.15a) + `cmd/zzt-shot`:
      for a documented premise set spanning a real-world grounded topic, an
-     abstract theme, and a genre pastiche — each run with and without the grounding
-     opt-in — generate the world, render board 0 and two gameplay boards to PNG,
+     abstract theme, and a genre pastiche - each run with and without the grounding
+     opt-in - generate the world, render board 0 and two gameplay boards to PNG,
      and score each against a **written rubric** (title-screen cleanliness/
      legibility, visual composition, OOP voice/originality, and grounding accuracy
      when opted in). Scoring is the tier-1 objective gate plus an LLM-judge over
@@ -1821,29 +1821,29 @@ the corpus/style work builds on. The specs below are unchanged.)
      Emit a scored Markdown report embedding the screenshots.
   DoD: the premise set and rubric are documented; tier-1 runs under `go test` and
   fails on a title-screen/structural regression; `zzt-eval` produces a scored
-  report + screenshots for the premise set (owner-run, not in CI — it spends API);
+  report + screenshots for the premise set (owner-run, not in CI - it spends API);
   a baseline report is captured in NOTES.md so later prompt edits compare against
   it; `go build ./... && go test ./...` and `npm test` / `npm run build` green;
   replay fixture unchanged (generation is outside the sim). Get a design review of
   the rubric and LLM-judge design before building the live tier.
 
-- [x] **M12.18 — Dream-a-World progress scroll duplicates written lines.**
+- [x] **M12.18 - Dream-a-World progress scroll duplicates written lines.**
   Owner-reported 2026-07-14: writes to the Dream a World progress scroll are
-  duplicating — progress lines appear more than once as generation advances.
+  duplicating - progress lines appear more than once as generation advances.
   Client-side: suspect the M12.11 change that switched the progress modal to
-  updating in place with `linePos` auto-follow (`web/src/dream.ts`) — check how
+  updating in place with `linePos` auto-follow (`web/src/dream.ts`) - check how
   poll results are appended vs. replacing the window's line buffer, and dedupe
   by progress-event identity rather than by string. Presentation only; no
   engine or protocol change expected. DoD: a node-driven TS test replays a
   polled progress sequence (including repeated polls of the same stage) and
   asserts each progress line renders exactly once; `npm test` green.
 
-- [x] **M12.19 — Close the three generation-pipeline gaps the M12.17 baseline
+- [x] **M12.19 - Close the three generation-pipeline gaps the M12.17 baseline
   exposed.** Evidence: `llmworld/eval/baseline/report.md` (2026-07-14) and the
   NOTES.md M12.17 entry. Three mechanical gaps, all reproduced by real runs:
   1. **Undefined legend key survived the M12.11 absorber.** The Apollo grounded
      run died exhausting 5 repairs on `grid uses 1 legend key(s) with no legend
-     entry: "."` (board "Pacific Splashdown") — `preprocessZWDGridWithWarnings`
+     entry: "."` (board "Pacific Splashdown") - `preprocessZWDGridWithWarnings`
      is supposed to inject a legend entry for every undefined grid char, so
      either this path bypasses preprocess or the tokenization misses this case.
      Find why with the failing candidate and absorb it.
@@ -1855,30 +1855,30 @@ the corpus/style work builds on. The specs below are unchanged.)
      this error impossible; the repeat-verbatim pattern suggests the fix is
      applied then lost, or the coordinates fall outside the claimed/gridElements
      bookkeeping. Extra clue from the dream-grounded retry: "The Fading
-     Gardens" reported orphan `Passage at (60,11)` and `(60,12)` — glyphs in
-     the LAST grid column — so check for an off-by-one excluding x=60 in the
+     Gardens" reported orphan `Passage at (60,11)` and `(60,12)` - glyphs in
+     the LAST grid column - so check for an off-by-one excluding x=60 in the
      synthesis walk. Reproduce from the debug transcripts
      (`llmworld/eval/baseline*/run.log.gz`, the `[DEBUG PREPROCESSED ZWD]`
      blocks) and fix.
   3. **Nothing enforces the spine's #endgame is placed.** CASTLERA shipped with
-     zero `#endgame` in any OOP — an unwinnable world accepted by every check.
+     zero `#endgame` in any OOP - an unwinnable world accepted by every check.
      Add it to `crossBoardProblems` (the spine names a finale; the assembled
-     world must contain a reachable `#endgame` — reuse the eval walk in
+     world must contain a reachable `#endgame` - reuse the eval walk in
      `evalReachableEndgame`), with a repair message naming the omission.
   DoD: a regression test per gap (failing candidates as fixtures); the M12.17
   fixture `CASTLERA.expect.txt` line `reachable-endgame` becomes removable on a
   fresh generation; `go test ./...` green; replay fixture unchanged.
 
-- [x] **M12.20 — Legible title wordmarks: the #1 finding of the
+- [x] **M12.20 - Legible title wordmarks: the #1 finding of the
   M12.17 baseline.** Every world that generated successfully failed
   `title-wordmark`, and the vision judge independently scored every title 0-2
-  (reads "SSHY" / "MMSS OONN CCC OOO UU NN TTT" — evidence:
+  (reads "SSHY" / "MMSS OONN CCC OOO UU NN TTT" - evidence:
   `llmworld/eval/baseline*/report.md` + `shots/*-board0.png`, NOTES.md
   2026-07-14). The failure mode is specific: the model *attempts* the wordmark
-  (the `titleScreenBrief` stopped creature-scatter — `title-no-creatures-or-
+  (the `titleScreenBrief` stopped creature-scatter - `title-no-creatures-or-
   items` passed everywhere) but draws letter-SHAPED clusters, duplicated
   strokes, and asterisk noise instead of one row of literal Text glyphs. Two
-  candidate fixes — weigh both before building:
+  candidate fixes - weigh both before building:
   1. **Deterministic wordmark stamp (recommended; the M12.13 "derive, don't
      require" principle).** The pipeline already knows the world name; the
      model should never have to spell it. In board-0 preprocessing (or
@@ -1888,27 +1888,27 @@ the corpus/style work builds on. The specs below are unchanged.)
      the model drew there and stripping stray text rows beyond the brief's
      one-subtitle allowance. Prompt keeps asking for the wordmark (the model
      composes AROUND it); the stamp guarantees it. Mind the 60-col width:
-     names longer than the band need a two-line split or font-free fallback —
+     names longer than the band need a two-line split or font-free fallback -
      decide before building.
   2. **Prompt-only iteration.** Rework `titleScreenBrief` to demand literal
      one-tile-per-letter glyph text keyed by the letter itself, with a worked
-     grid example; audit the M12.15a curated title few-shots — they are
+     grid example; audit the M12.15a curated title few-shots - they are
      monumental letter-ART titles, which likely TEACH the letter-shaped-
-     cluster failure — and re-caption or swap them for literal-glyph titles.
+     cluster failure - and re-caption or swap them for literal-glyph titles.
      Measure each edit against the M12.17 harness before keeping it.
   Measured, not eyeballed: iterate with `go test -run TestEvalGateFixtures`
   plus fresh `zzt-eval` runs at the recorded baseline config (`-attempts 5`,
-  same model — NOTES.md 2026-07-14). DoD: a fresh generation per premise
+  same model - NOTES.md 2026-07-14). DoD: a fresh generation per premise
   passes `title-wordmark`; a new fixture is recorded WITHOUT a
   `title-wordmark` expectation line (and existing fixtures' expectations are
   left as history unless regenerated); a comparison `zzt-eval` report against
   the baseline is linked in NOTES.md; `go test ./...` green; replay fixture
   unchanged.
 
-- [x] **M12.21 — Cache the world plan across per-board calls.** The plan is
+- [x] **M12.21 - Cache the world plan across per-board calls.** The plan is
   byte-identical for every board of a world but was embedded in each board's
   user message (`boardRequest`/`batchBoardRequest`), so it was re-uploaded and
-  re-billed on every paint/repair call — the largest repeated per-world input.
+  re-billed on every paint/repair call - the largest repeated per-world input.
   Fix: move the plan into a second `cache_control: ephemeral` system block via a
   new `callWithPlan`, giving two cache breakpoints (static system prompt shared
   across all worlds; plan shared across this world's boards); drop the plan from
@@ -1920,7 +1920,7 @@ the corpus/style work builds on. The specs below are unchanged.)
   rides a cached system block and no longer appears in the board user message.
   Owner-directed 2026-07-14.
 
-- [x] **M12.22 — Retry a failed board instead of losing the world (owner
+- [x] **M12.22 - Retry a failed board instead of losing the world (owner
   request 2026-07-14).** When a board exhausts its attempt budget (default
   `maxAttempts` 3), `generate` threw away the plan and every board already
   painted: the player got "Dream failed" and had to pay for a whole fresh run.
@@ -1933,7 +1933,7 @@ the corpus/style work builds on. The specs below are unchanged.)
   is continuing one admitted generation, not starting another) but still taking
   a concurrency slot. Async jobs keep the resume state: a failed job's status
   JSON gains `retryable` and `failedBoard`, and `POST /api/generate
-  {"retry": "<job id>"}` flips the job back to running in place — refused with
+  {"retry": "<job id>"}` flips the job back to running in place - refused with
   409 unless the job is failed with resume state, so a double retry cannot
   race. Plan-stage and assembled-compile failures stay non-retryable. Client:
   `runDreamGeneration` rejects with a `DreamFailure` carrying
@@ -1944,7 +1944,7 @@ the corpus/style work builds on. The specs below are unchanged.)
   test covers the retry request and resumed polling; `go test ./...` and
   `npm test` green; replay fixture unchanged.
 
-- [x] **M12.23 — Generated-world acceptance and targeted repair hardening
+- [x] **M12.23 - Generated-world acceptance and targeted repair hardening
   (owner-reported 2026-07-19).** A live generated `BAKERY` world exposed three
   acceptance gaps: the blueprint prompt did not make `operations[].kind`
   unambiguous; the local-world picker hid generated files without Museum
@@ -1969,8 +1969,8 @@ the corpus/style work builds on. The specs below are unchanged.)
      object execution.
   4. Run the same generated-world quality checks used by `zzt-build` (exact
      title wordmark, title has no creatures/items, reachability, orphan stats,
-     and OOP analysis) before persistence. Map each failure to its owning board
-     — title failures to board 0, local OOP/render failures to that board — and
+     and OOP analysis) before persistence. Map each failure to its owning board -
+     title failures to board 0, local OOP/render failures to that board - and
      repaint only those boards using the existing retry/resume machinery.
   5. Keep generated and editor-published `.ZZT` files visible in the local
      picker with safe fallback metadata (for example title=filename,
@@ -1985,17 +1985,17 @@ the corpus/style work builds on. The specs below are unchanged.)
   A successful live generation loads and plays across every generated board;
   `go test ./...`, web tests, and the replay fixture remain green.
 
-## M15 — Mobile browser support
+## M15 - Mobile browser support
 
 Goal: the browser client is playable on phones and tablets. Today it is
-keyboard-only — `canvas.addEventListener("keydown", ...)`
+keyboard-only - `canvas.addEventListener("keydown", ...)`
 (`engine/web/src/main.ts:641`) is the sole input path and no focusable input
-element exists — so touch devices can neither move nor type.
+element exists - so touch devices can neither move nor type.
 
-- [x] **M15.1 — Text entry must pop the on-screen keyboard on mobile
-  (owner-reported 2026-07-14).** Every text-entry surface — the Dream premise
+- [x] **M15.1 - Text entry must pop the on-screen keyboard on mobile
+  (owner-reported 2026-07-14).** Every text-entry surface - the Dream premise
   window (`multilineEntry`, `modal.ts:121`), save/name prompts (`entry`,
-  `modal.ts:89`), editor OOP editing, chat — is fed only by canvas `keydown`
+  `modal.ts:89`), editor OOP editing, chat - is fed only by canvas `keydown`
   events, so mobile browsers never raise the on-screen keyboard and text
   cannot be entered at all. Fix: when an entry-capable modal opens on a touch
   device (`navigator.maxTouchPoints > 0`, plus a `touchstart` heuristic for
@@ -2011,22 +2011,22 @@ element exists — so touch devices can neither move nor type.
   the overlay→modal mirroring seam; `npm test` green; replay fixture
   untouched (client-only).
 
-## M17 — Owner-reported live browser fixes (2026-07-14)
+## M17 - Owner-reported live browser fixes (2026-07-14)
 
 Goal: four things the owner hit while playing the browser build on 2026-07-14,
 filed verbatim from the session so none is lost. All are presentation/service
-bugs in the web client and its APIs — none touches the simulation, so the replay
+bugs in the web client and its APIs - none touches the simulation, so the replay
 fixture must stay unchanged for every one. Ranked ahead of the M16 parity audit:
 these are live breakage in front of the player.
 
-- [x] **M17.1 — Launch name popup: center it and widen the box to fit the
+- [x] **M17.1 - Launch name popup: center it and widen the box to fit the
   prompt.** The first-launch name dialog `LAUNCH_NAME_PROMPT = "Welcome to
   ZZTMMO! Type your name and press Enter."` (`engine/web/src/main.ts:609`) is 50
   characters. It renders through `renderPopupEntry`
   (`engine/web/src/modal.ts:630`) as a `popupEntry` box at `POPUP_X = 3` whose
-  interior is only `TEXT_WINDOW_WIDTH - 5 = 45` columns wide, so the question —
+  interior is only `TEXT_WINDOW_WIDTH - 5 = 45` columns wide, so the question -
   centered by `POPUP_X + 1 + floor((TEXT_WINDOW_WIDTH - qlen)/2) = 4` and drawn
-  50 wide — spills past the right border (col 50) out to col 53. The box also
+  50 wide - spills past the right border (col 50) out to col 53. The box also
   left-anchors at vanilla's column 3 instead of centering on the 80-column title
   screen it floats over. This launch prompt is a ZZTMMO addition drawn atop the
   animated title board (no sidebar to avoid) and already passes
@@ -2037,7 +2037,7 @@ these are live breakage in front of the player.
   horizontally on the 80-column screen, and center the question and the input
   field inside it. The vanilla high-score popup (`openHighScoreName`,
   `main.ts:1964`, no `y`) is `PopupPromptString` and must stay byte-for-byte at
-  `POPUP_X = 3` — branch so its path is untouched. DoD: the launch box is
+  `POPUP_X = 3` - branch so its path is untouched. DoD: the launch box is
   horizontally centered and the full 50-char prompt sits inside the borders with
   at least one column of padding each side; the high-score popup render is
   unchanged (assert both in `modal.test.mjs`); `npm test` and `npm run build`
@@ -2052,7 +2052,7 @@ these are live breakage in front of the player.
   box spans cols 12–67 with the full 50-char prompt inside the borders; the
   high-score box is unchanged at col 3. `npm test` + `tsc` green.
 
-- [x] **M17.2 — "Choose a World" picker: list all worlds, restore metadata, and
+- [x] **M17.2 - "Choose a World" picker: list all worlds, restore metadata, and
   stop the count from overlapping the header.** Three faults, all visible at once
   in the picker:
   * **(a) Count collides with the instruction.** `renderWorldSearchCount`
@@ -2062,13 +2062,13 @@ these are live breakage in front of the player.
     (`worldSearchLines`, `modal.ts:417`), so the two overprint into
     `muse6 matches`. Move the count off the header row (the line below it is
     blank) or otherwise guarantee no overlap. The existing test
-    (`modal.test.mjs:225`) pins the count at `x:42,y:11` — update it to the
+    (`modal.test.mjs:225`) pins the count at `x:42,y:11` - update it to the
     corrected position; it encoded the bug.
   * **(b) Metadata is missing for most worlds.** 84 of the 117 local `.ZZT`
     files render `by Unknown ????`. Server `WorldListEntries`
     (`engine/world_metadata.go:44`) fills Author/Created only when a world name
     matches an entry in the embedded `worlds.manifest.json` (51 Museum entries);
-    the other ~66 — including built-in TOWN/CAVES/CITY/DUNGEONS — fall back to
+    the other ~66 - including built-in TOWN/CAVES/CITY/DUNGEONS - fall back to
     `Author:"Unknown", Created:""`. Decide and implement the metadata source:
     extend the manifest to cover the worlds actually shipped (built-ins plus the
     Museum titles present but unlisted), and/or read title/author from each
@@ -2086,7 +2086,7 @@ these are live breakage in front of the player.
   tests updated/added; `npm test`, `npm run build`, `go build ./...`,
   `go test ./...` green; replay fixture untouched.
 
-  Landed: **(a)** the count overlap was fixed earlier — `renderWorldSearchCount`
+  Landed: **(a)** the count overlap was fixed earlier - `renderWorldSearchCount`
   (`modal.ts`) draws the count on the blank line below the instruction (y=12, was
   y=11 where it overprinted "museum!"). **(b)** owner chose "read `.ZZT` headers
   AND fetch Museum authors": `WorldListEntriesInDir` (`world_metadata.go`) reads
@@ -2096,25 +2096,25 @@ these are live breakage in front of the player.
   display-metadata-only entries (empty `zip`, so `zzt-fetch` skips them) verified
   against the Museum of ZZT REST API, plus the four Tim Sweeney built-ins
   (owner-confirmed 1991); real-author coverage of the hosted set rose 33 → 61.
-  `ListWorlds` (`web_api.go`) now drops entries that can't be joined — names
+  `ListWorlds` (`web_api.go`) now drops entries that can't be joined - names
   outside `SanitizeSaveName`'s charset (`_DEATH_`, `DOG!`, `CAT_TRAP`) and
-  pure-separator junk (`-`…`----`) — so 117 → 110 listed, none broken. **(c)**
+  pure-separator junk (`-`…`----`) - so 117 → 110 listed, none broken. **(c)**
   the empty-query view lists every hosted world (scrollable, lobby first) instead
   of a featured handful. TOWN gets author/year but no title override, preserving
   the client's "(ZZTMMO Lobby)" relabel.
   DEVIATION (metadata, not simulation): the pre-existing `esp` manifest entry
   credited "Commodore"; the Museum API and the owner both give ESP (Evil
-  Sorcerers' Party) as Bob Pragt / Funk / John W. Wells / Zenith Nadir — corrected
+  Sorcerers' Party) as Bob Pragt / Funk / John W. Wells / Zenith Nadir - corrected
   here along with the new `espfiles` entry. Genuinely unidentifiable worlds (49)
   stay `Unknown` rather than risk a misattribution (a `dungeons.zip` filename
   collision on the Museum is an unrelated "Dungeons of Doom", not our built-in).
   `go build`/`go test`/`npm test`/`npm run build` green; replay fixture untouched.
 
-- [x] **M17.3 — Audio stopped working entirely (owner-reported regression).**
+- [x] **M17.3 - Audio stopped working entirely (owner-reported regression).**
   Symptom: "Music isn't working anymore at all." `sound.ts`'s `ZztSound` is
   unchanged since M4.4 (`d53ff01`), and the current uncommitted edits to
   `main.ts` do not touch any `zztSound`/`setEnabled`/`resume` call, so the break
-  is elsewhere in the trigger chain — **git-bisect the regression first, then fix
+  is elsewhere in the trigger chain - **git-bisect the regression first, then fix
   the specific cause.** Surgical map of the chain: `startPlay` enables + resumes
   (`main.ts:780-781`); `showTitle` mutes (`main.ts:704`); `updateSidebar`
   re-syncs `enabled` from `hud.soundEnabled` on *every* snapshot
@@ -2130,7 +2130,7 @@ these are live breakage in front of the player.
 
   Landed: the AudioContext was never leaving `"suspended"`. `resume()` fired only
   from canvas gestures and early-returns while sound is disabled (the title screen
-  mutes), and the launch name popup opens on load — so on touch devices M15.1's
+  mutes), and the launch name popup opens on load - so on touch devices M15.1's
   hidden input steals focus and no canvas gesture ever reaches `resume()`, while
   `startPlay()`'s later `resume()` runs after an `await` (outside a gesture, which
   browsers reject). New `ZztSound.unlock()` (`sound.ts`) resumes the context on any
@@ -2138,9 +2138,9 @@ these are live breakage in front of the player.
   it is wired to document-level, capture-phase `pointerdown`/`keydown`/`touchstart`
   listeners in `main.ts`, so the first interaction anywhere unlocks audio before a
   note plays. `tsc` + all web tests green. Not yet audibly confirmed in a real
-  browser — verify `zztSound`'s context reads `"running"` in the console.
+  browser - verify `zztSound`'s context reads `"running"` in the console.
 
-- [x] **M17.4 — Scroll object hyperlinks do nothing when selected
+- [x] **M17.4 - Scroll object hyperlinks do nothing when selected
   (owner-reported).** Selecting an `!label;text` option inside an in-world object
   scroll (the M3.10 vendor dialogue) has no effect. No task was on file for this;
   this captures the report. **Reproduce first** (touch a vendor object, arrow the
@@ -2160,33 +2160,33 @@ these are live breakage in front of the player.
   was broken; replay fixture untouched unless an engine fix requires a documented
   `DEVIATION:`.
 
-  Landed: the break was **not** the vendor (a persistent Object — that path works
+  Landed: the break was **not** the vendor (a persistent Object - that path works
   at every layer: modal fires `onSelect`, the reply reaches `OopSend`, the item is
-  bought — verified in default AND `?world=`-picked instances). It was **E_SCROLL
+  bought - verified in default AND `?world=`-picked instances). It was **E_SCROLL
   elements**. `ElementScrollTouch` (`elements.go:970`) ran `OopExecute` then
   `RemoveStat(statId)` immediately; in the de-modal design `OopExecute` only emits
   the `ScrollEvent`, so by the time the hyperlink reply arrived the scroll stat was
   gone (and renumbered) and the reply was dropped by the drain's
   `StatId <= StatCount` guard. Objects persist, so they survive; consumed scrolls
-  did not — every world using scroll pickups with `!label` choices was broken
+  did not - every world using scroll pickups with `!label` choices was broken
   ("multiple worlds with hyperlinks"). Fix (engine-only): `ElementScrollTouch`
   DEFERS the scroll's removal when it opened a window (`scrollWindowEmittedFor`);
-  the scroll-reply drain in `GameStepWithInputs` runs the selected `:label` — via
+  the scroll-reply drain in `GameStepWithInputs` runs the selected `:label` - via
   `OopSend` **then** an inline `OopExecute`, because a Scroll never runs its OOP on
-  tick (`ElementScrollTick` only shimmers) the way an Object does — and then
+  tick (`ElementScrollTick` only shimmers) the way an Object does - and then
   consumes the scroll, located by POSITION so stat renumbering can't misfire. This
   mirrors vanilla, whose modal `OopExecute` runs `:label` inline before
   `RemoveStat`. Regression tests: `TestScrollHyperlinkReplyGrantsRewardThenConsumes`
   and `TestScrollDismissConsumesWithoutReward` (`scroll_window_test.go`); the
   vendor/object test still passes. No client change (the client already sends the
-  reply). Replay fixture UNCHANGED — the 600-step TOWN fixture never touches a
-  windowed scroll — so no `DEVIATION:` is required, though the removal timing for
+  reply). Replay fixture UNCHANGED - the 600-step TOWN fixture never touches a
+  windowed scroll - so no `DEVIATION:` is required, though the removal timing for
   windowed scrolls now trails the reply by design. Known edge: a scroll whose
   `:label` opens a *further* window, and two players reading scrolls on one board
   under heavy stat churn, inherit the same de-modal statId fragility objects
   already have (NOTES.md 2026-07-15).
 
-- [x] **M17.5 — Sidebar "ZZTMMO" banner off-centre (owner-reported 2026-07-15).**
+- [x] **M17.5 - Sidebar "ZZTMMO" banner off-centre (owner-reported 2026-07-15).**
   The "ZZTMMO" wordmark and its dash decoration sat left of the sidebar centre.
   Centre the 6-letter word on the sidebar interior (cols 61-79, centre 70) in both
   the in-game HUD (`web/src/sidebar.ts`) and the title screen (`web/src/title.ts`).
@@ -2199,7 +2199,7 @@ these are live breakage in front of the player.
   cell boundary, so they could never share a centre without changing the dash count.
   Client-only; `npm run build` green.
 
-- [x] **M17.6 — Mobile-browser responsiveness (owner-reported 2026-07-15).**
+- [x] **M17.6 - Mobile-browser responsiveness (owner-reported 2026-07-15).**
   Make the client usable on a phone browser: layout scales to the viewport, touch
   controls are reachable, and on-screen-keyboard interactions work. Concrete defect
   to fix and regression-test first: on **iPhone** the soft keyboard's Return/Enter
@@ -2217,9 +2217,9 @@ these are live breakage in front of the player.
   (Safari + Chrome), not a desktop emulator.
 
   Landed: the bridge's single-line `<input>` (entry/popupEntry/multilineEntry/chat/
-  worldSearch — everything except the `programEditor` textarea) now listens for
+  worldSearch - everything except the `programEditor` textarea) now listens for
   `beforeinput`. A single-line input rejects newlines, so on iOS the soft-keyboard
-  Return mutates nothing and fires **no** `input` event — only `beforeinput` reports
+  Return mutates nothing and fires **no** `input` event - only `beforeinput` reports
   `insertLineBreak`/`insertParagraph`. The bridge routes that straight to the
   existing `handleModalTextInput` commit path (which already maps a line break to
   the Enter key), so the name popup, chat, and single-line editor prompts submit
@@ -2227,7 +2227,7 @@ these are live breakage in front of the player.
   cancels the no-op default action and suppresses the `input` event some keyboards
   chase it with, so Enter is delivered exactly once. Each single-line input also
   gets an `enterKeyHint` ("send" for chat, "go" otherwise) so its Return key reads
-  as a submit. The `programEditor` textarea is deliberately excluded — there Enter
+  as a submit. The `programEditor` textarea is deliberately excluded - there Enter
   is real newline content, still committed through the `input` path. New regression
   assertions in `test/mobile_text_input.test.mjs` prove a `beforeinput` line break
   submits entry and chat and calls `preventDefault`, and that the textarea gets no
@@ -2242,13 +2242,13 @@ these are live breakage in front of the player.
   "Return fires beforeinput, no input event" behavior. A real iPhone (Safari +
   Chrome) check is still owed before this is trusted in the field.
 
-- [x] **M17.7 — Sound not working properly in the client (owner-reported).**
+- [x] **M17.7 - Sound not working properly in the client (owner-reported).**
   Owner reports that in-game audio still does not behave correctly in the browser
   client. This is distinct from M17.3, which fixed audio being silent *entirely*
   (AudioContext stuck `"suspended"`) but whose landing note flagged it "NOT yet
-  audibly confirmed in a real browser" — so treat M17.3 as unverified and this as
+  audibly confirmed in a real browser" - so treat M17.3 as unverified and this as
   the follow-up field report. **Reproduce and characterize first**: play in a real
-  browser, note exactly what "not working properly" is — no sound at all, some
+  browser, note exactly what "not working properly" is - no sound at all, some
   sound categories missing (pickups/shots/doors/damage vs object `#play`), wrong
   pitch/tempo, notes cut off or overlapping, the sidebar toggle out of sync, or
   audio that drifts/stops after a while. Ask the owner to pin the symptom if it is
@@ -2261,7 +2261,7 @@ these are live breakage in front of the player.
   `"running"` on first gesture. Server side: per-player `SoundEnabled` defaults
   `true` (`gamevars.go:435`), surfaced in the HUD (`protocol.go:657`); per-player
   sound attribution (M7.4) stamps `SoundEvent.StatId`. Rule in/out along that
-  chain — is the event emitted, does it arrive over the protocol, does the client
+  chain - is the event emitted, does it arrive over the protocol, does the client
   queue it, does the synth actually schedule it, and does the toggle track the
   acting player only. DoD: the specific misbehavior is identified and fixed; the
   M4.4 audible behaviors (pickups/shots/doors/damage and object `#play`) and the
@@ -2270,7 +2270,7 @@ these are live breakage in front of the player.
   `"running"`) and record the confirmation, since M17.3's gap was precisely the
   missing real-browser check; replay fixture untouched.
 
-- [x] **M17.8 — Branch-backed AWS development environment (owner request
+- [x] **M17.8 - Branch-backed AWS development environment (owner request
   2026-07-20).** Provision a separate AWS EC2 environment for validating the
   newest committed revision of `feature/structured-world-generation` without
   touching the production `zztmmo.com` host. Use the existing deployment's
@@ -2299,8 +2299,8 @@ these are live breakage in front of the player.
   Verify from a browser with a generated local world, then record the deployed
   commit and smoke-test result in `NOTES.md`. Replay fixture unchanged.
 
-- [x] **M17.9 — Collaborator editor cursors: standard glyph, colour-only
-  identity (owner request 2026-07-20, URGENT — take before M12.23).** When two
+- [x] **M17.9 - Collaborator editor cursors: standard glyph, colour-only
+  identity (owner request 2026-07-20, URGENT - take before M12.23).** When two
   or more players edit a world at once, each remote collaborator's cursor is
   drawn as a full-cell marker plus their name spilling across the board. The
   name is what the owner objects to: `Player 2` consumes up to ten board cells
@@ -2312,16 +2312,16 @@ these are live breakage in front of the player.
   solid down-triangle) at the member's cell in `member.color`, and a second cell
   at `x+1` carrying `member.name.slice(0, 10)`. The name originates server-side
   at `engine/editor_session.go:77` (`fmt.Sprintf("Player %d", s.nextMember)`).
-  Per-member colour already exists — `editorPresenceColor`
+  Per-member colour already exists - `editorPresenceColor`
   (`engine/editor_session.go:196-199`) assigns from
-  `{0x1e, 0x2f, 0x3e, 0x4f, 0x5e, 0x6f, 0x9e, 0x0f}` — so this is a rendering
+  `{0x1e, 0x2f, 0x3e, 0x4f, 0x5e, 0x6f, 0x9e, 0x0f}` - so this is a rendering
   change, not a protocol change. Do not alter `EditorPresence`
   (`protocol.go:114`); `Name` stays on the wire for the collaborator list.
 
   1. Drop the name cell from the overlay entirely. Identity on the board becomes
      colour-only.
   2. Draw a remote collaborator with **the same glyph as the ordinary ZZT editor
-     cursor** — `EDITOR_CURSOR_CHAR` (CP437 0xC5, `editor_cursor.ts:22`) — and
+     cursor** - `EDITOR_CURSOR_CHAR` (CP437 0xC5, `editor_cursor.ts:22`) - and
      change only the colour. Replace the `"\x1f"` marker; the collaborator
      cursor should be indistinguishable from the local one except in hue, so it
      reads as an editor cursor rather than a separate kind of annotation.
@@ -2330,16 +2330,16 @@ these are live breakage in front of the player.
      background), so a remote cursor paints as a solid block and hides the tile
      beneath it, unlike the local cursor's `0x0F` (white on black). Respecify
      `editorPresenceColor` (`engine/editor_session.go:196-199`) as black-
-     background attributes — `0x0E`, `0x0B`, `0x0A`, `0x0D`, `0x0C`, `0x09`,
-     `0x06`, `0x05` or similar — so every cursor renders the same way and only
+     background attributes - `0x0E`, `0x0B`, `0x0A`, `0x0D`, `0x0C`, `0x09`,
+     `0x06`, `0x05` or similar - so every cursor renders the same way and only
      the colour differs. Exclude `0x0F`: the current palette's eighth entry is
      exactly `EDITOR_CURSOR_COLOR`, which would make the eighth collaborator
      indistinguishable from the local player's own cursor.
   4. Identity on the board is now colour-only, and there is **no colour↔name
      legend anywhere**: `editorPresence` (`main.ts:584`) is consumed only by the
      overlay (`main.ts:1820`), so `EditorPresence.Name` arrives over the wire and
-     is displayed nowhere else. For two-person editing this is unambiguous — the
-     other cursor is the other person — which is the owner's stated case, so a
+     is displayed nowhere else. For two-person editing this is unambiguous - the
+     other cursor is the other person - which is the owner's stated case, so a
      legend is deliberately **out of scope here** to keep the fix small. Filed as
      a follow-up instead: with three or more collaborators, colours become
      anonymous. See M17.10.
@@ -2356,13 +2356,13 @@ these are live breakage in front of the player.
   background fill); a unit test covers `editorCursorOverlay` emitting exactly
   one cell per remote member (and none on phase 0); `go test ./...` and the web
   tests are green; replay fixture untouched. Verify in two real browsers, not
-  only in unit tests — per the M17.3/M17.7 lesson.
+  only in unit tests - per the M17.3/M17.7 lesson.
 
-- [x] **M17.12 — Per-board editing isolation: two editors, two boards (owner
+- [x] **M17.12 - Per-board editing isolation: two editors, two boards (owner
   request 2026-07-20, URGENT).** Two people editing the same world could not work
   on different boards: whoever switched dragged everyone with them, because the
   session shares one engine and one current board. The owner traced a second
-  symptom to the same root — the editor sidebar naming elements that do not exist
+  symptom to the same root - the editor sidebar naming elements that do not exist
   on the board being viewed (`Element 53`, keys/solids/breakables/fakes that are
   not there, bombs where there are none) in the rows above `Mode: Drawing off`.
 
@@ -2370,27 +2370,27 @@ these are live breakage in front of the player.
   records it, seeded on entry and cleared on exit, and `Apply` focuses the shared
   engine onto the acting member's board before running their operation, under the
   lock it already holds. Every converted-from-Pascal path that reads the implicit
-  current board — `Edit`, `leaseKeyLocked`, `hasCurrentBoardLeaseLocked`,
-  `editorSnapshot`, the sidebar's pattern/copied-tile state — then operates on the
+  current board - `Edit`, `leaseKeyLocked`, `hasCurrentBoardLeaseLocked`,
+  `editorSnapshot`, the sidebar's pattern/copied-tile state - then operates on the
   right board unchanged, which is ugly-but-faithful over threading an explicit
   board through all of it (hard rule 4). The switch is lossless and is exactly
   what vanilla does on a board change: `BoardChange` RLE-serialises the open board
   back into `BoardData` and opens the target. `Apply` also adopts any board the
-  operation itself moved to — a board add, or an edge/passage transition during
-  test-play — so an engine-driven move is not undone by the next `Apply`.
+  operation itself moved to - a board add, or an edge/passage transition during
+  test-play - so an engine-driven move is not undone by the next `Apply`.
   `SwitchBoard` records the switch against the member instead of the session.
 
   Delivery is board-scoped too, which is what made the difference visible. An edit
   diff carries the board it landed on (`EditorDiffMessage.BoardID`), and
   `broadcastEditorBoard` sends it only to the members viewing that board via
-  `EditorSession.MemberClientsOnBoard` — previously every member received every
+  `EditorSession.MemberClientsOnBoard` - previously every member received every
   diff, so board 2's dirty cells were painted over the board 1 a collaborator was
   looking at, and its inspected tile fed their sidebar's element row. The client
   re-checks with `editorMessageIsForBoard` so a diff in flight across a board
   switch cannot land late on the wrong board. Session-wide messages (presence,
   test play) still broadcast to everyone. Cursors are board-scoped as well:
   `EditorPresence` carries `BoardID` and the overlay draws only collaborators on
-  the viewer's board — presentation-only, with edit authorisation still resting on
+  the viewer's board - presentation-only, with edit authorisation still resting on
   the lease system, whose keys were already board-scoped and so keep same-board
   conflict behaviour unchanged.
 
@@ -2409,7 +2409,7 @@ these are live breakage in front of the player.
   collaboration and lease conflicts. The two-browser acceptance run itself is the
   owner's to make: this repo has no real-browser harness until M16.9.
 
-- [x] **M17.11 — Show how many people are playing or editing each world (owner
+- [x] **M17.11 - Show how many people are playing or editing each world (owner
   request 2026-07-20).** A player choosing a world now sees where other people
   actually are, and how busy the server is before they open the picker.
 
@@ -2420,8 +2420,8 @@ these are live breakage in front of the player.
   lock and asks each session for `MemberCount()` under its own lock; nothing
   outside `EditorSession` ever reads the mutex-guarded `Members` map.
 
-  Picker. Each entry's occupancy is its own line beneath the byline — "(2
-  players currently online, 3 editors)", or either half alone — clamped to the
+  Picker. Each entry's occupancy is its own line beneath the byline - "(2
+  players currently online, 3 editors)", or either half alone - clamped to the
   entry width, so it cannot collide with the title/author columns at any
   supported width (the M17.2 regression). Zeros print nothing, and
   `worldSearchHasOccupancy` keeps the selection highlight's line accounting in
@@ -2432,8 +2432,8 @@ these are live breakage in front of the player.
   counts clear of the labels. A zero draws nothing rather than "0", and the rows
   collapse upward so a lone count never floats.
 
-  Live, not a join-time snapshot. `refreshOccupancy` re-reads `/api/worlds` —
-  the path the picker already uses, so no new route — every five seconds while
+  Live, not a join-time snapshot. `refreshOccupancy` re-reads `/api/worlds` -
+  the path the picker already uses, so no new route - every five seconds while
   the title screen is up, which is also the whole time the picker can be open.
   It updates the title total and rewrites the counts of the entries on screen in
   place (`applyWorldOccupancy`), leaving titles, authors, and Museum provenance
@@ -2443,13 +2443,13 @@ these are live breakage in front of the player.
   Determinism: occupancy is server-observed presentation state. It never enters
   the simulation, a replay, or the parity oracle, and no fixture or hash was
   touched. No parity manifest row was added: no route is new, and the manifest's
-  dimensions are routes and surfaces rather than JSON fields — `route.api.worlds`,
+  dimensions are routes and surfaces rather than JSON fields - `route.api.worlds`,
   `mode.modal-picker`, and `service.world-picker` already cover these surfaces.
 
   Verified by `TestM1711WorldsAPIReportsLiveEditingOccupancy` (playing and
   editing occupancy reported separately per world through `/api/worlds`, falling
   as people leave, with the counts read concurrently against a churning editor
-  session — clean under `go test -race`), `TestWorldListEntriesReportEditors`
+  session - clean under `go test -race`), `TestWorldListEntriesReportEditors`
   (the entry-level contract including omitempty), and web tests covering the
   picker's editors-only and combined lines with their line accounting, the
   title-screen totals (stacking, collapse, no overprinting, nothing past column
@@ -2457,7 +2457,7 @@ these are live breakage in front of the player.
   acceptance run is the owner's to make: this repo has no real-browser harness
   until M16.9.
 
-- [x] **M17.10 — Collaborator colour↔name legend in the editor.** M17.9 removed
+- [x] **M17.10 - Collaborator colour↔name legend in the editor.** M17.9 removed
   the on-board name label, so a collaborator's identity was conveyed by cursor
   colour alone with nothing mapping colour back to a name: `EditorPresence`
   carried `Name` over the wire but the client consumed `editorPresence` only in
@@ -2484,14 +2484,14 @@ these are live breakage in front of the player.
   care about but a list does. A session larger than the panel reports `+N more`
   rather than silently truncating.
 
-  The panel is not modal — arrows and edits keep working while it is up, so a
+  The panel is not modal - arrows and edits keep working while it is up, so a
   coloured cursor can be watched and named at once. Escape closes it before it
   means "leave the editor"; opening the element picker or a sidebar menu closes
   it, since they overlay the same rows.
 
   Browser-only chrome, like "S World" (M5.6) and "T Transfer board" (M5.5):
   `engine/editor.go`'s `EditorDrawSidebar` is untouched and stays a faithful
-  transcription of EDITOR.PAS:89-186. Client-only change — no engine, protocol,
+  transcription of EDITOR.PAS:89-186. Client-only change - no engine, protocol,
   or fixture edit, so no replay hash moved. `editor_cursor.test.mjs` covers the
   legend builder (sectioning, self-as-white, order-independence, board switch,
   boardless peers) and `editor.test.mjs` covers the rendering (names in their
@@ -2499,11 +2499,11 @@ these are live breakage in front of the player.
   the picker taking precedence). The three-browser acceptance run is the
   owner's: this repo has no real-browser harness until M16.9.
 
-- [x] **M17.13 — Dreaming a world salvages the boards that worked (owner-requested
+- [x] **M17.13 - Dreaming a world salvages the boards that worked (owner-requested
   2026-07-20).** Previously any board that exhausted its paint attempts failed the
   whole generation, so one bad room threw away a world the player had waited
-  minutes for. Now a failed board is replaced by a *traversable* stub —
-  `generatedStubBoard` in `engine/generation.go` — that re-declares the plan's
+  minutes for. Now a failed board is replaced by a *traversable* stub -
+  `generatedStubBoard` in `engine/generation.go` - that re-declares the plan's
   edge exits (cutting a doorway in each matching border) and places a real
   Passage tile per planned passage link, with two centered Text rows reading
   "THIS BOARD FAILED GENERATION" / "PLEASE PROCEED TO THE NEXT BOARD". The world
@@ -2513,7 +2513,7 @@ these are live breakage in front of the player.
   paint exhaustion, batch paint failure (only boards that produced no section are
   stubbed), and cross-board validation exhausting its repair rounds (the assembly
   already compiled, so the remaining problems are dangling exits and unmet
-  progression — reported via a `salvaging` progress event, then accepted). A
+  progression - reported via a `salvaging` progress event, then accepted). A
   repair paint that fails keeps the board's existing section. Stubbed boards are
   excluded from the repair loop so they cannot burn attempts they have already
   exhausted. Assembly compile/validate failure still hard-fails: a world that does
@@ -2536,7 +2536,7 @@ these are live breakage in front of the player.
   exit. So `stubPassageColor` parses the destination's painted section and
   adopts the color of the passage pointing back, making the round trip land on
   the facing tile in both directions. Because a stub is built at the moment its
-  board fails — when later boards are not painted yet — every stub is re-derived
+  board fails - when later boards are not painted yet - every stub is re-derived
   once painting finishes, so the color match sees the complete section map.
   `TestM179StubPassageTransportsPlayerToNextBoard` drives the compiled world
   through the RoomManager and asserts the arrival tile, so a stub that merely
@@ -2555,7 +2555,7 @@ these are live breakage in front of the player.
   stub we generated ourselves and never reaches the assembled world. No replay
   fixture or hash was touched.
 
-## M16 — Whole-product feature-parity proof
+## M16 - Whole-product feature-parity proof
 
 Goal: replace “the completed milestones probably compose” with an auditable,
 independent proof of everything the product claims to do so far. This is one
@@ -2565,14 +2565,14 @@ an entire feature family, and an engine replay can faithfully preserve a bug.
 
 “Perfect feature parity” has three explicit meanings here:
 
-1. **Vanilla (`V`)** — single-player simulation and file behavior match ZZT
+1. **Vanilla (`V`)** - single-player simulation and file behavior match ZZT
    3.2. The reconstructed Pascal in `reference/reconstruction-of-zzt/SRC` is
    the semantic authority; committed captures must come from an independent
    executable implementation of that authority, never from this Go engine.
-2. **Projection (`P`)** — given the same authoritative engine state, the
+2. **Projection (`P`)** - given the same authoritative engine state, the
    RoomManager, JSON protocol, real browser client, renderer, controls, modals,
    and sound expose the same playable result as the terminal path.
-3. **Extension (`E`)** — multiplayer, persistence, accounts/chat, editor
+3. **Extension (`E`)** - multiplayer, persistence, accounts/chat, editor
    collaboration, Museum, and Dream features have no vanilla counterpart, so
    they must satisfy their completed task contracts and preserve the `V`
    projection for each player except where an owner-approved deviation says
@@ -2587,7 +2587,7 @@ M16 gap-fix task before M16.20; it does not hide the defect in a golden, weaken
 the oracle, or perform an unrelated fix. M16.20 cannot land until every such
 gap task has landed.
 
-- [x] **M16.0 — Define the parity contract and traceability
+- [x] **M16.0 - Define the parity contract and traceability
   manifest.** Create `PARITY.md` plus a machine-readable manifest under
   `fixtures/parity/`. Inventory, with stable IDs: every checked non-hygiene
   task in M0–M15; every `ElementDef` draw/tick/touch surface; every ZZT-OOP
@@ -2610,15 +2610,15 @@ gap task has landed.
 
   Landed: `PARITY.md` (the V/P/E contract, status vocabulary, nine inventory
   dimensions, seeded 14-deviation catalog, and the two owner scope decisions);
-  `fixtures/parity/manifest.json` (339 rows — 111 tasks, 53 elements, 59 OOP
+  `fixtures/parity/manifest.json` (339 rows - 111 tasks, 53 elements, 59 OOP
   words + 8 structural, 44 protocol types, 16 routes, 21 inputs, 15 browser
-  modes, 12 services — plus the deviation catalog); and the validator/scaffold
+  modes, 12 services - plus the deviation catalog); and the validator/scaffold
   `engine/parity_manifest_test.go`. The validator **derives** five mechanical
   dimensions from code (checked `[x]` tasks in TASKS.md; `ElementDefs` procs by
   reflection over the E_ constant set; `OopWord` literals scanned + classified;
   `MessageType*`/`ProtocolEvent{Type}` scanned; `mux.HandleFunc` routes + `/ws`)
   so a newly added element/command/route/task reddens `go test` until a row is
-  added — it cannot be silently unlisted. It enforces one-row-per-item, no
+  added - it cannot be silently unlisted. It enforces one-row-per-item, no
   duplicate/orphan ids, no stale test/fixture references, the deviation-catalog
   cross-check, and the `unverified`-only-if-assigned-to-a-later-M16-task rule.
   `PARITY_SCAFFOLD=1 go test -run TestParityManifestScaffold` regenerates the
@@ -2628,11 +2628,11 @@ gap task has landed.
   is recorded here (that is M16.2+). Owner decisions (2026-07-15): mobile
   playability → **gap task M16.18a** (touch movement/shoot/torch/pause; blocks
   M16.20); the four **M17** live fixes are in scope as `task` rows. The
-  design review could not run — no independent reviewer was available;
+  design review could not run - no independent reviewer was available;
   the owner is the approval gate. Generation/manifest are outside the
   sim; replay fixture unchanged. See NOTES.md.
 
-- [x] **M16.1 — Make required parity evidence immutable and runnable.** Add one
+- [x] **M16.1 - Make required parity evidence immutable and runnable.** Add one
   repo command that runs the existing clean gates (`go build`, `go vet`,
   `go test`, `go test -race`, `npm ci`, `npm test`, `npm run build`) and emits
   a deterministic JSON/Markdown report keyed by the M16 manifest. Required
@@ -2645,25 +2645,25 @@ gap task has landed.
   verified row, and CI stores the report as an artifact without treating
   aggregate line coverage as proof of parity.
 
-  Landed: **`make parity`** (`cmd/zzt-parity`) — the single certification
+  Landed: **`make parity`** (`cmd/zzt-parity`) - the single certification
   command. `main.go` runs the seven clean gates in order (with `-count=1` on the
   Go gates, since the manifest validator reads files the test cache does not
-  track — NOTES.md 2026-07-15) and `report.go` renders a deterministic
+  track - NOTES.md 2026-07-15) and `report.go` renders a deterministic
   JSON+Markdown report keyed by `fixtures/parity/manifest.json`: status tallies
-  per dimension, the verdict, the certification blockers, and — the DoD's key
-  clause — every `pass` row with the exact test that certifies it (zero today;
+  per dimension, the verdict, the certification blockers, and - the DoD's key
+  clause - every `pass` row with the exact test that certifies it (zero today;
   all 338 behavioral rows are `unverified`, 1 `gap`). No timestamps/durations/
   map-order leak in, so the artifact is byte-stable run to run
   (`report_test.go` locks determinism + verdict logic). The report writes only
   to the gitignored `fixtures/parity/report.{json,md}`, so a run leaves the tree
   clean; CI's new `parity` job uploads it and asserts `git status --short`
-  empty. Line coverage is never computed — parity is proven row by row. Exit
+  empty. Line coverage is never computed - parity is proven row by row. Exit
   policy: a failed/skipped gate is a hard failure; not-yet-certified is expected
   pre-M16.20 and only fails under `-require-certified` (the M16.20 gate).
 
   Fail-closed hygiene on the required path: the core replay fixture
   (`town.replay.json`) and `town_board1.zwd` no longer auto-write a fresh
-  baseline when absent — they `t.Fatal` and regenerate only under
+  baseline when absent - they `t.Fatal` and regenerate only under
   `ZZT_PARITY_REGEN=1`. Every `t.Skip("...unavailable")` over a committed
   fixture (TOWN, `fixtures/gen/*`, `llmworld/examples`, EVAL.md) became a hard
   failure via `requireFixture`; `zzt-shot`/`zzt-validate`/the TOWN round-trip
@@ -2675,12 +2675,12 @@ gap task has landed.
   `go test ./...`; `gen_generated`'s `.ZZT` side-effect write is now regen-gated.
   Network tests were already hermetic (`httptest` + `fakeClaude`/
   `fakeIDTokenVerifier`); left as-is. Only one skip remains in the required
-  path — `TestParityManifestScaffold`, the explicit manifest-regen guard.
+  path - `TestParityManifestScaffold`, the explicit manifest-regen guard.
   Verified: `make parity` exits 0 with all gates green and a clean tree; no
   independent review was available (as at M16.0). No sim code moved;
   replay fixture unchanged; no `DEVIATION:`.
 
-- [x] **M16.2 — Establish an independent vanilla oracle and scenario
+- [x] **M16.2 - Establish an independent vanilla oracle and scenario
   format.** Pin a redistributable/reference runner for ZZT 3.2 behavior (for
   example original ZZT under a scripted DOS runner or a pinned Zeta build) and
   prove the seam on one tiny world: fixed initial file bytes, RNG seed, timed
@@ -2699,7 +2699,7 @@ gap task has landed.
 
   Landed: the oracle is the **real ZZT.EXE v3.2** (Museum of ZZT `zzt.zip`,
   sha256-pinned) under a pinned Zeta build with a custom headless frontend
-  (`oracle/frontend_oracle.c`) — virtual clock, scripted keys, checkpoints read
+  (`oracle/frontend_oracle.c`) - virtual clock, scripted keys, checkpoints read
   from emulated VRAM plus PC-speaker transitions. `make oracle-regen` is the
   explicit maintainer command; tests compare offline against the committed
   `fixtures/oracle/` captures (micro-world `ORCLROOM`, scenarios, captures,
@@ -2709,19 +2709,19 @@ gap task has landed.
   normalizations (pause blink, modal scrolls→ScrollEvent, the stubbed walk
   click); two perturbation tests prove fail-closed with the exact cell/counter
   named. The seam already paid for itself: it pinned vanilla's real cycle
-  cadence (TickTimeDuration is *hundredths of a second* — ~2 PIT ticks per
+  cadence (TickTimeDuration is *hundredths of a second* - ~2 PIT ticks per
   cycle at speed 4, not 8) and caught `SoundInitFreqTable` truncating C notes
   to 511/255 Hz where Turbo Pascal's 48-bit real plays 512/256 (fixed in
   sounds.go; presentation-only, replay fixture unchanged). Findings for later
   sweeps in NOTES.md: vanilla's walk click (`Sound(110)`) is stubbed in the
   port (M16.6), and a passage-paused player standing on a non-player tile can
   never unpause in the headless step loop (M16.3). RNG: the compared path is
-  RNG-free by scenario design; VRAM is the oracle's exposed surface — tiles,
+  RNG-free by scenario design; VRAM is the oracle's exposed surface - tiles,
   stats, and RandSeed are compared via their screen projection, not memory
   (documented in oracle/README.md). No independent review again
   (as at M16.0/M16.1); the owner approved starting.
 
-- [x] **M16.2a — Return the independent-oracle baseline to green without
+- [x] **M16.2a - Return the independent-oracle baseline to green without
   weakening it.** Review finding (2026-07-18): the expanded oracle scenarios
   currently make `go test ./...` fail. Treat each mismatch as a concrete parity
   lead, not as a reason to update a capture: item pickup has an extra/missing
@@ -2738,10 +2738,10 @@ gap task has landed.
 
   Landed with M16.3 (the failures were that sweep's mid-session state; NOTES
   2026-07-18 has each root cause). Every mismatch was minimized, none hidden:
-  the item/energizer/passage tone mismatches are one representation gap — the
+  the item/energizer/passage tone mismatches are one representation gap - the
   engine queues whole melodies as events while vanilla's ISR lets a new
   `SoundQueue` cut off what is still sounding and keeps playing across
-  checkpoints — closed by an ISR-faithful matcher (strict order, one-sided
+  checkpoints - closed by an ISR-faithful matcher (strict order, one-sided
   leniency, drum-onset wildcards for the boot-RNG drum tables; PARITY.md §7),
   not by capture edits. The ricochet tile was the friendly-fire policy
   suppressing vanilla self-shot damage: assigned to M16.5's bullet row as
@@ -2749,11 +2749,11 @@ gap task has landed.
   and its capture regeneration is the one justified capture change. The
   low-time color was two real engine defects, fixed narrowly with oracle
   assertions (unpause consuming the player's cycle; board time on the stubbed
-  `SoundHasTimeElapsed` — see the M16.3 entry). `[DEBUG PREPROCESSED ZWD]` now
+  `SoundHasTimeElapsed` - see the M16.3 entry). `[DEBUG PREPROCESSED ZWD]` now
   prints only under `ZZT_DEBUG_ZWD=1`. Full backend suite green;
   `make parity` gates pass; provenance regenerated.
 
-- [x] **M16.3 — Vanilla player, inventory, and terrain parity sweep.** Using
+- [x] **M16.3 - Vanilla player, inventory, and terrain parity sweep.** Using
   M16.2 micro-world scenarios, cover player movement and shooting directions,
   pushing, board edges and passages, keys/doors, ammo, gems, torches/darkness,
   energizer, water/forest/fake/invisible/walls, text tiles, breakables, ricochet,
@@ -2784,7 +2784,7 @@ gap task has landed.
   and paused-input coverage are recorded for M16.5/M16.10. Replay fixture
   unchanged; M16.2 captures regenerate byte-identically..
 
-- [x] **M16.4 — Vanilla movers and devices parity sweep.** Cover boulders,
+- [x] **M16.4 - Vanilla movers and devices parity sweep.** Cover boulders,
   sliders, conveyors, duplicators, bombs/explosions, blink walls/rays,
   transporters, pushers, spinning guns, and any remaining non-creature element
   with a draw/tick/touch proc. Pin cycle staggering, `Under` restoration,
@@ -2817,7 +2817,7 @@ gap task has landed.
   including why an accumulating device cannot live on the title board and why it
   must be walked into over a board edge rather than a passage.
 
-- [x] **M16.5 — Vanilla creatures, combat, and projectiles parity sweep.** Cover
+- [x] **M16.5 - Vanilla creatures, combat, and projectiles parity sweep.** Cover
   bullets by source, point-blank shots, stars, lions, tigers, bears, ruffians,
   sharks, centipede heads/segments, slime, duplicator-spawned actors, contact
   damage, energizer inversion, death/game-over, and seeded seeking/random
@@ -2845,14 +2845,14 @@ gap task has landed.
   cycles (SOUNDS.PAS keeps `SoundIsPlaying` true for the pattern's note
   durations), which is what lets an energized player's attack clicks be refused
   under the 168-tick energizer melody the way the real ZZT.EXE refuses them.
-  M16.3's "no energized checkpoint" exclusion is lifted — the M16.4 phase solver
+  M16.3's "no energized checkpoint" exclusion is lifted - the M16.4 phase solver
   recovers the CurrentTick the flash colour rides on.
-  **Defect found: `BoardShoot`'s point-blank ownership test is inverted** — filed
+  **Defect found: `BoardShoot`'s point-blank ownership test is inverted** - filed
   as M16.5a below, with `elem.bullet` and `elem.tiger` set to `gap`.
 
-- [x] **M16.5a — Close the point-blank shot-ownership inversion (M16.5 gap task;
+- [x] **M16.5a - Close the point-blank shot-ownership inversion (M16.5 gap task;
   blocks M16.20).** `engine/game.go:1421` translates GAME.PAS:1246's
-  `((Element = E_PLAYER) = Boolean(source))` — "the shooter is an enemy" — as
+  `((Element = E_PLAYER) = Boolean(source))` - "the shooter is an enemy" - as
   `== (source >= SHOT_SOURCE_PLAYER_BASE)`, "the shooter is a player", which is
   its negation. Consequences, all pinned by `TestPointBlankShotOwnershipGap`:
   a player's shot at an adjacent monster does nothing (vanilla kills it); an
@@ -2863,7 +2863,7 @@ gap task has landed.
   ElementSpinningGunTick try that shot first whenever `Difference(X, playerX)
   <= 2`. Fix: restore vanilla's sense (`!= (source >= SHOT_SOURCE_PLAYER_BASE)`,
   or equivalently `== (source == SHOT_SOURCE_ENEMY)`), keeping the M8.1
-  player-vs-player friendly-fire block that sits inside the branch — that block
+  player-vs-player friendly-fire block that sits inside the branch - that block
   is correct and must still refuse PvP damage without `FriendlyFire` and always
   refuse self-shots. DoD: `TestPointBlankShotOwnershipGap` is rewritten to
   assert the vanilla outcomes; a new oracle station covers a point-blank shot in
@@ -2877,13 +2877,13 @@ gap task has landed.
   carries (`target is player OR shooter is player`), not the exclusive Pascal
   form: vanilla's `=` would have made the M8.1 friendly-fire block dead code and
   silently removed player-vs-player point-blank damage, which is landed
-  multiplayer behaviour. The union is vanilla's rule plus exactly one case — a
-  player-owned shot at a player — unreachable in single player and gated inside
+  multiplayer behaviour. The union is vanilla's rule plus exactly one case - a
+  player-owned shot at a player - unreachable in single player and gated inside
   the branch as deviation `friendly-fire-policy`, so point-blank and in-flight
   shots now read ownership off identical expressions. The TOWN replay hash did
   not move (no `DEVIATION:` needed) and all 19 oracle captures reproduce.
   ORCLFIRE gains a fourth board, Blank Bay: two RESTING ruffians (P2 9 makes the
-  wake test unsatisfiable — the only draw-free way to hold a creature still next
+  wake test unsatisfiable - the only draw-free way to hold a creature still next
   to the player) take a point-blank kill in each axis, with ammo as the tell
   since PlayerTick spends a shot only when `BoardShoot` resolves; and a spinning
   gun at 8,5 with a backstop at 8,3 point-blanks the player for 90 → 70 while
@@ -2895,7 +2895,7 @@ gap task has landed.
   PARITY.md §7's point-blank exclusion is lifted. See NOTES.md for the full
   account, including why the gun's approach must stay off its own row and column.
 
-- [x] **M16.6 — ZZT-OOP, scroll, sound, and modal parity sweep.** Enumerate and
+- [x] **M16.6 - ZZT-OOP, scroll, sound, and modal parity sweep.** Enumerate and
   exercise every implemented OOP command, condition, direction, counter,
   `#send`/`#zap`/`#restore`/`#bind`, labels, locked objects, text windows,
   hyperlinks, `#play`, error handling, instruction budget, code position, and
@@ -2920,7 +2920,7 @@ gap task has landed.
   are told apart by which of five listeners answered. The manifest's
   interpreter cross-check now scans `lookup` and `objectMessage` as well as
   `OopWord`, so the `ALL`/`OTHERS`/`SELF` targets and the reserved `RESTART`
-  message cannot go unlisted either — adding them reddened the build until they
+  message cannot go unlisted either - adding them reddened the build until they
   had rows, which is the DoD's fail-closed clause demonstrated.
   The adapter gained the client half of a de-modalized scroll (a line cursor,
   ENTER/ESCAPE, `SubmitScrollReply`) and compares a `!label;text` line by the
@@ -2933,30 +2933,30 @@ gap task has landed.
   oracle captures reproduce byte-identically, so no `DEVIATION:`.
   **Two defects filed, both blocking M16.20**: M16.6a (`#endgame`) and M16.6b
   (the walk click). The random OOP directions are compared by outcome set
-  rather than draw by draw — the one thing this seam cannot follow, documented
+  rather than draw by draw - the one thing this seam cannot follow, documented
   as a scenario-design exclusion in PARITY.md §7. See NOTES.md.
 
-- [x] **M16.6a — `#endgame` leaves the player in limbo (M16.6 gap task; blocks
+- [x] **M16.6a - `#endgame` leaves the player in limbo (M16.6 gap task; blocks
   M16.20).** `#endgame` (`oop.go:659`, OOP.PAS:659) sets the acting player's
   `Health` to 0 and does nothing else. Vanilla turns that into the game over on
   the next `ElementPlayerTick` (ELEMENTS.PAS:1340): ' Game over  -  Press
   ESCAPE', `TickTimeDuration := 0`, `SoundBlockQueueing := true`. This fork
   replaced game over with a respawn (deviation `mp-respawn`), but the respawn
   is armed by `DamageStat` setting `RespawnTicks`, which `#endgame` never
-  calls — so the player gets **neither**: `ElementPlayerTick`'s `Health <= 0`
+  calls - so the player gets **neither**: `ElementPlayerTick`'s `Health <= 0`
   branch (`elements.go:1408`) zeroes their input and returns, every tick,
   forever. In a shared room that is a permanently bricked player, and
   `#endgame` is how ZZT worlds have always written a losing ending; TOWN and
   most Museum worlds use it. Pinned today by
   `TestOopEndgameLeavesThePlayerInLimbo` (`engine/m16_6_test.go`), which fails
   loudly once the behaviour changes.
-  Decide and write the policy in NOTES.md before implementing — the two
+  Decide and write the policy in NOTES.md before implementing - the two
   coherent readings are (a) `#endgame` is a death, so route it through the same
   path `DamageStat` uses (score penalty, `DeathEvent`, respawn at the entry
   point after `RESPAWN_TICKS`), or (b) `#endgame` ends that player's *session*,
   emitting the M4.3 quit/high-score flow while the room keeps ticking for
   everyone else. Whichever is chosen must not set `GamePlayExitRequested` in a
-  room engine (it halts the board for every other player — see
+  room engine (it halts the board for every other player - see
   `GamePromptEndPlay`'s comment) and must not reintroduce vanilla's global
   halt. DoD: `TestOopEndgameLeavesThePlayerInLimbo` is rewritten to assert the
   chosen behaviour; a headless two-player test proves one player's `#endgame`
@@ -2964,9 +2964,9 @@ gap task has landed.
   `pass`/`deviation` with the new evidence; replay fixture and every oracle
   capture stay green.
 
-- [x] **M16.6b — the walk click is never heard (M16.6 gap task; blocks
+- [x] **M16.6b - the walk click is never heard (M16.6 gap task; blocks
   M16.20).** Vanilla pokes the PC speaker directly on every attempted player
-  step — `if SoundEnabled and not SoundIsPlaying then Sound(110)`, then
+  step - `if SoundEnabled and not SoundIsPlaying then Sound(110)`, then
   `NoSound` whether the step was taken or refused (ELEMENTS.PAS:1393-1402,
   ported at `elements.go:1471`). The port's `Sound()`/`NoSound()` are TODO
   stubs (`lib.go:124`), so no client ever hears it, and the oracle comparison
@@ -2976,18 +2976,18 @@ gap task has landed.
   It cannot be expressed as a `SoundEvent`: those carry note bytes indexed into
   `SoundFreqTable`, whose nearest entries are 107 and 114 Hz, and vanilla's
   poke is arbitrated by the live `SoundIsPlaying` an event-based engine does
-  not have. So this needs a small presentation seam of its own — a raw-tone
+  not have. So this needs a small presentation seam of its own - a raw-tone
   event the client's WebAudio graph plays as a click and any queued melody
-  preempts — plus its protocol row and a manifest row for it. Keep it strictly
+  preempts - plus its protocol row and a manifest row for it. Keep it strictly
   presentation-only: it must not enter `StateHash`, must not pass through
   `SoundQueue`'s priority arbitration, and must not perturb the replay fixture.
   DoD: the engine emits the click on every attempted step under the same
   `SoundEnabled` gate vanilla uses; the oracle's 110 Hz filter is REMOVED from
   `engine/oracle_parity_test.go` and every committed capture still matches with
-  the clicks compared (this is the real test — 20+ scenarios of walking);
+  the clicks compared (this is the real test - 20+ scenarios of walking);
   the browser plays it; replay fixture unchanged.
 
-- [x] **M16.7 — Vanilla world, title, and portable-file parity sweep.** Build a
+- [x] **M16.7 - Vanilla world, title, and portable-file parity sweep.** Build a
   committed small corpus covering `.ZZT`, `.SAV`, and `.BRD` limits and oddities;
   compare load/save semantics and, where vanilla promises it, bytes. Cover
   board enter/leave/re-enter, flags, entry point, title animation/menu, pause,
@@ -3001,13 +3001,13 @@ gap task has landed.
   Landed: this sweep's DoD line "malformed fixtures cannot panic" turned up a
   real defect, not just missing tests. `BoardOpen`/`worldReadFrom` (game.go)
   had zero bounds checking on RLE run counts, `StatCount` vs `MAX_STAT`, or
-  board count vs `MAX_BOARD` — proven by a negative control that a hand-
+  board count vs `MAX_BOARD` - proven by a negative control that a hand-
   corrupted board really does panic `BoardOpen` unguarded. The `.BRD` import
   path already had the fix pattern (`safeBoardOpen`, editor_session.go, from
   M5.5), but `LoadWorldBytes`/`LoadPristineWorld` (an uploaded/hosted/museum
   world), `RoomManager.LoadWorld`/`RestoreSnapshot` (the world-picker and
   autosave-restore paths), and the terminal `WorldLoad` all ran outside any
-  recover — a malformed file reaching any of them could panic a live server
+  recover - a malformed file reaching any of them could panic a live server
   goroutine with nothing to catch it, which in Go crashes the whole process
   (every room, every player), not just whoever loaded it. Fixed with
   `validateWorldBoards` (game.go): it decodes every board once against a
@@ -3020,14 +3020,14 @@ gap task has landed.
   `.SAV` is confirmed the same `GameWorldSave`/`GameWorldLoad` routine as
   `.ZZT` (game.go), distinct from `snapshot.go`'s engine-only JSON
   persistence (already covered by M4.3a); `TestVanillaSaveRoundTripPreservesDarknessAndTime`
-  closes the one sub-topic with zero prior coverage — darkness and the
+  closes the one sub-topic with zero prior coverage - darkness and the
   per-board timer surviving a save/reload round trip.
 
   Board enter/leave/re-enter and entry point were already largely oracle-
   certified by M16.3's `elem.board-edge` row (`TestOracleParityPassageScenario`);
   this task strengthened the *same* test (no new world, no manifest change
-  needed) by appending a return crossing to `pass.scn` — leaving "Pass Target"
-  east into "Pass East" and immediately crossing back west — which passed on
+  needed) by appending a return crossing to `pass.scn` - leaving "Pass Target"
+  east into "Pass East" and immediately crossing back west - which passed on
   the first try and confirms `ElementBoardEdgeTouch` (elements.go) computes
   re-entry from the crossing edge's mirrored coordinate, never the board's own
   `StartPlayerX/Y` (that field is read only on the very first title→play spawn
@@ -3044,7 +3044,7 @@ gap task has landed.
   are out of `V` scope entirely, confirmed by reading `GameTitleLoop`
   (game.go): it is a blocking, terminal-only loop (`SidebarPromptYesNo`,
   `SidebarPromptSlider`, `EditorLoop`) never invoked by `RoomManager` or
-  `WebSocketServer` — the browser's title/world-picker is a from-scratch
+  `WebSocketServer` - the browser's title/world-picker is a from-scratch
   reimplementation over HTTP routes, already the seeded `presentation-
   additions` deviation (PARITY.md §4), not a headless port of vanilla's
   keystroke state machine. Pause needed no new work either: the
@@ -3055,7 +3055,7 @@ gap task has landed.
 
   **Help/quit/high-score/debug are the one sub-topic not closed here.**
   Reading the reference Pascal turned up three *different* rendering shapes,
-  not one: quit is a single sidebar line (`SidebarPromptYesNo` — "End this
+  not one: quit is a single sidebar line (`SidebarPromptYesNo` - "End this
   game? " drawn at 63,5), debug is a sidebar text-entry prompt (`PromptString`
   at 63,5, `DebugPromptEvent`), and help **and** high-score display are both
   real `TTextWindowState` modals (`HighScoresDisplay`, EDITOR.PAS, uses the
@@ -3064,47 +3064,47 @@ gap task has landed.
   window comparison (`oracleTextWindow`/`compareCheckpoint`,
   oracle_parity_test.go) is built specifically around `ScrollEvent`; comparing
   the other three needs real generalization across at least two more shapes,
-  not a quick dispatch — filed as **M16.7a** (blocks M16.20) with these
+  not a quick dispatch - filed as **M16.7a** (blocks M16.20) with these
   findings recorded so that session does not repeat this reconnaissance.
   Manifest: one new row, `service.world-file-format` (contract `E`, since
   file-format round-trip fidelity and crash-safety are this system's own
   service guarantees, not a claim about vanilla's Pascal, which has no such
-  guard at all — GAME.PAS trusts the header unconditionally because a bad
+  guard at all - GAME.PAS trusts the header unconditionally because a bad
   file just crashes that one DOS session). `curatedServiceRows()` fixes every
   row's contract to `E` and each entry covers one broad capability (matching
   `service.save-restore`/`service.high-scores`'s granularity), so this is one
-  row, not eight — `elem.board-edge` and `elem.monitor` stayed assigned to
+  row, not eight - `elem.board-edge` and `elem.monitor` stayed assigned to
   M16.3, since M16.7 only strengthened their existing tests. Regenerating the
   scaffold surfaced and required restoring an unrelated drop: it silently
   clobbers hand-authored `notes`/`authority` prose on derived rows it doesn't
   own (`elem.player` and `proto.event.walkClick` lost M16.6b's edits on this
-  regen) — worth a maintainer look, out of scope to fix here. Full backend
+  regen) - worth a maintainer look, out of scope to fix here. Full backend
   suite green (`go build ./... && go test -count=1 ./...`); `make oracle-
   regen` run twice, confirmed byte-for-byte reproducible before this task's
   one intentional capture change; replay fixture unchanged.
 
-- [x] **M16.7a — Oracle-verify help, quit, high-score, and debug/cheat
+- [x] **M16.7a - Oracle-verify help, quit, high-score, and debug/cheat
   prompts (M16.7 gap task; blocks M16.20).** Extend the oracle adapter
   (`oracle_parity_test.go`) to compare three prompt shapes it does not model
-  today, all confirmed against the reference Pascal by M16.7: (1) quit —
+  today, all confirmed against the reference Pascal by M16.7: (1) quit -
   `SidebarPromptYesNo` draws one fixed line ("End this game? " + cursor) at
   63,5; the engine emits `QuitPromptEvent`/answers via `SubmitQuitReply`. (2)
-  debug — `PromptString` at 63,5 is an 11-character text-entry field; the
+  debug - `PromptString` at 63,5 is an 11-character text-entry field; the
   engine emits `DebugPromptEvent`/`SubmitDebugCommand`. (3) help and
-  high-score display — both real `TTextWindowState` modals
+  high-score display - both real `TTextWindowState` modals
   (`TextWindowDrawOpen/Select/Close`, same family as a scroll window); the
   engine emits `HelpEvent` for help, but check whether anything is emitted for
   `HighScoresDisplay` at all (the manifest's `proto.event.highScoreEntry` name
   suggests only *name entry* after qualifying, not the list view, has a wired
-  event — confirm before assuming). Script each with the oracle's generic
-  `key CH SC` directive (no `frontend_oracle.c` changes needed —
+  event - confirm before assuming). Script each with the oracle's generic
+  `key CH SC` directive (no `frontend_oracle.c` changes needed -
   confirmed). DoD: one oracle scenario per prompt type compared against
   real ZZT.EXE, `oracleTextWindow`/`compareCheckpoint` generalized only as far
   as each shape actually requires (a sidebar-line comparator for quit/debug is
-  not the same code as the existing modal-window comparator — do not force
+  not the same code as the existing modal-window comparator - do not force
   one abstraction over shapes that differ), and the new coverage recorded
   against real rows (reuse `service.world-file-format` or add rows as the
-  actual surfaces demand — decide during the task, not before).
+  actual surfaces demand - decide during the task, not before).
 
   Landed: one scenario (`prompt.scn`, world ORCLROOM) covers all three shapes.
   Quit/debug close through `oracleYesNoPrompt`/`oracleDebugEntry`, mirroring
@@ -3112,12 +3112,12 @@ gap task has landed.
   a new one-sided `compareCheckpoint` `promptLine` check against the oracle's
   sidebar text alone (63,5 is outside the board-cell loop's `x < 60` range,
   and the headless engine never draws these prompts itself). Help reuses the
-  scroll machinery unmodified — `TextWindowOpenFile` loads real `GAME.HLP`
+  scroll machinery unmodified - `TextWindowOpenFile` loads real `GAME.HLP`
   content into a synthetic `ScrollEvent{StatId: -1}`, whose eventual
   `SubmitScrollReply` is a guaranteed no-op. High-score *display* is confirmed
   unreachable from `GameStepWithInputs`/the protocol (`HighScoresDisplay` is
   called only by the terminal-only `GameTitleLoop`; the browser's own `H`
-  fetches `/api/highscores` directly) — no scenario for it, documented rather
+  fetches `/api/highscores` directly) - no scenario for it, documented rather
   than invented; its real surfaces stay tracked at `mode.modal-highscore`
   (M16.9), `input.title-highscores` (M16.11), `service.high-scores` (M16.15).
   A real bug fell out along the way: `oracleWindowCaption` (shared by every
@@ -3126,10 +3126,10 @@ gap task has landed.
   `TextWindowDrawLine` also draws specially, now generalized for all of them.
   New PARITY.md normalization `oracle-sidebar-prompt-line`; new manifest rows
   `service.prompt-quit`/`service.prompt-debug`/`service.prompt-help` (contract
-  `V`, not a `service.world-file-format` reuse — that row is a different
+  `V`, not a `service.world-file-format` reuse - that row is a different
   surface). See NOTES.md.
 
-- [x] **M16.8 — Prove engine → room → protocol equivalence.** Replay the M16.3–
+- [x] **M16.8 - Prove engine → room → protocol equivalence.** Replay the M16.3–
   M16.7 scenarios through three paths: direct `Engine`, `RoomManager`, and a
   real WebSocket client. Reconstruct each full screen from snapshot + dirty
   diffs and compare it, HUD, player position/state, board changes, scrolls,
@@ -3162,11 +3162,11 @@ gap task has landed.
   Two architectural facts the harness had to design around rather than paper
   over (both documented at length in `m16_8_test.go`'s header and in NOTES.md):
   each `RoomManager` room is a **freshly, independently seeded** `Engine`
-  (`RandSeed`/`CurrentTick`/`TimerTicks` all start at their zero value —
+  (`RandSeed`/`CurrentTick`/`TimerTicks` all start at their zero value -
   `room_manager.go`'s `ensureRoom`), never inheriting the single continuous
   stream a bare `Engine` carries across its whole session (including any
   `boot`-span board simulation, which a room has no equivalent of before its
-  first join) — so board-cell/hash/RNG-dependent comparisons are scoped to stay
+  first join) - so board-cell/hash/RNG-dependent comparisons are scoped to stay
   valid rather than compared unconditionally past a board transfer or a
   `phase`-sensitive world's very first tick; and `RoomManager.JoinPlayerWithID`
   always resets a joiner's `PlayerState` to defaults (M4.3a's own documented
@@ -3178,12 +3178,12 @@ gap task has landed.
   task's remit):** `ElementDefs[E_PLAYER].Character` is a package-level mutable
   global (elements.go's `ElementPlayerTick`, the energizer-flash/steady-state
   toggle) that two `Engine`s ticking in the same process can stomp on each
-  other's behalf — discovered because this harness's first draft interleaved
+  other's behalf - discovered because this harness's first draft interleaved
   the direct-Engine and RoomManager passes tick-by-tick and got corrupted
   results; the fix was to run each path to full completion before the other
   starts, not to interleave. And `RoomManager.StepDiffs`'s `TransferEvent` case
   never appends to `roomEvents`/`pendingPlayerEvents`, so the wire `"transfer"`
-  `ProtocolEvent` — a real, round-trip-tested Go type — is never actually sent
+  `ProtocolEvent` - a real, round-trip-tested Go type - is never actually sent
   to any client; the browser currently infers a transfer solely from
   `BoardChangeMessage` plus the new position.
 
@@ -3191,25 +3191,25 @@ gap task has landed.
   (`proto.msg.*`, `proto.event.*`, `route./ws`) are `pass`, citing the tests
   above plus substantial pre-existing WS-level coverage this task's research
   turned up (pause: M4.2; save/high-score: M4.3/M4.3a; scroll: M3.10/vendor
-  tests) — except `proto.event.transfer`, which is `gap`/`M16.8a` with a new
+  tests) - except `proto.event.transfer`, which is `gap`/`M16.8a` with a new
   `proto-event-transfer-unreachable` deviation-catalog entry recording the
   finding above.
 
-- [x] **M16.8a — Two cross-engine/dead-protocol gaps M16.8 found (blocks
-  M16.20).** Filed by M16.8, not fixed there (out of that task's remit — it
+- [x] **M16.8a - Two cross-engine/dead-protocol gaps M16.8 found (blocks
+  M16.20).** Filed by M16.8, not fixed there (out of that task's remit - it
   proves equivalence, it doesn't change simulation or RoomManager behavior).
   Two independent, unrelated defects:
   1. **`ElementDefs[E_PLAYER].Character` is a shared mutable global, not
      per-`Engine` state.** `ElementPlayerTick` (`elements.go:1349-1365`)
      toggles it to animate the energizer flash and to restore the steady-state
-     glyph/color — but `ElementDefs` is declared as a package-level
+     glyph/color - but `ElementDefs` is declared as a package-level
      `var ElementDefs [MAX_ELEMENT+1]TElementDef` (`gamevars.go`), documented at
      its M1.1 introduction as "immutable after init". It is not: two `Engine`s
      ticking a player in the same process (two `RoomManager` rooms; a bare
      `Engine` and a `RoomManager` room stepped back to back without an
      intervening full pass, as M16.8's harness discovered) can each mutate the
      other's rendered player glyph. Decide whether to move `Character` (and
-     confirm no sibling `ElementDef` field mutates similarly — grep every
+     confirm no sibling `ElementDef` field mutates similarly - grep every
      write into `ElementDefs[`) onto `Engine`-scoped state, or compute the
      blink character at draw time from the ticking `Engine`'s own
      energizer/tick state instead of mutating the shared table. DoD: a
@@ -3219,8 +3219,8 @@ gap task has landed.
   2. **The `"transfer"` protocol event is dead code.** `RoomManager.StepDiffs`'s
      `TransferEvent` case (`room_manager.go`, in the per-room event-draining
      switch) resolves the traveling player's id and queues the transfer itself,
-     but — unlike every sibling case (`ScrollEvent`, `SoundEvent`, the
-     `default:` branch) — never appends anything to `roomEvents` or
+     but - unlike every sibling case (`ScrollEvent`, `SoundEvent`, the
+     `default:` branch) - never appends anything to `roomEvents` or
      `pendingPlayerEvents`. So `ProtocolEvents()` never converts a
      `TransferEvent` into a wire `"transfer"` `ProtocolEvent` for any client;
      the browser currently infers a transfer solely from `BoardChangeMessage`
@@ -3243,11 +3243,11 @@ gap task has landed.
      (`elements.go`) now toggles `e.PlayerCharacter` instead of the shared
      table; `TileToColorAndChar` (`game.go`) gained an `E_PLAYER` case reading
      it instead of `ElementDefs[tile.Element].Character`. Two more read sites
-     that would otherwise have silently frozen at the init default — the
+     that would otherwise have silently frozen at the init default - the
      terminal sidebar's static player icon and the pause-blink overlay
      (`game.go`, both confirmed against `GAME.PAS:1436,1525` as genuine
      vanilla behavior, not a bug, since single-player DOS ZZT only ever has
-     one `Engine`) — were updated to the same field, so terminal behavior is
+     one `Engine`) - were updated to the same field, so terminal behavior is
      byte-for-byte unchanged. No sibling `ElementDef` field mutates at
      runtime (grepped every `ElementDefs[` write; all others are
      `InitElementDefs`-time constants). `TestM168aEnergizerBlinkIsPerEngineNotSharedGlobal`
@@ -3275,17 +3275,17 @@ gap task has landed.
   `proto-event-transfer-unreachable` deviation-catalog entry was removed
   (no longer describes reality). `TestParityManifest` green.
   Also worth recording: M1.2's own DoD (`TASKS.md` M1.2) claimed interleaved
-  Engines have "no cross-talk" — gap 1 shows that was never quite true; not
+  Engines have "no cross-talk" - gap 1 shows that was never quite true; not
   reopening that already-shipped task over one shared-global field, but
   noted here since a future side-by-side-engine test should expect this class
   of bug and check for it, the way M16.8's own harness design (two full
   passes, never interleaved) now does structurally.
   Verified: `go build ./... && go vet ./... && go test -count=1 ./...` and
   `go test -race -count=1 .` both green; replay fixture (`fixtures/town.
-  replay.json`) unchanged — this task touches presentation/protocol plumbing
+  replay.json`) unchanged - this task touches presentation/protocol plumbing
   only, never simulation inputs or outputs. See NOTES.md.
 
-- [x] **M16.9 — Add a real-browser visual parity harness.** Introduce a pinned
+- [x] **M16.9 - Add a real-browser visual parity harness.** Introduce a pinned
   Playwright browser (Chromium first) that starts the production Go server,
   serves the built client, and captures the actual canvas at fixed viewport,
   DPR, font atlas, and animation clock. Add reviewed pixel/cell goldens for the
@@ -3300,15 +3300,15 @@ gap task has landed.
   its "the acceptance-world run is deterministic and catches a client/server
   tick-order change" clause, because a browser journey driven by real key-hold
   timing cannot pin tick alignment (StateHash varies per run). This task owns
-  it: give the harness a tick-locked input path — inputs applied on named ticks
-  rather than wall-clock holds — so an acceptance run has a stable StateHash and
+  it: give the harness a tick-locked input path - inputs applied on named ticks
+  rather than wall-clock holds - so an acceptance run has a stable StateHash and
   a tick-order change reddens it. See NOTES.md M18.0b.
   LANDED 2026-07-30 (NOTES.md M16.9). `engine/m16_9_test.go` hosts the
   production `WebSocketServer`/`WebAPI`/`web/dist` objects in-process with the
   110ms ticker replaced by a test-only control listener, so every golden is of a
   world at a named tick. `engine/web/test/lib/canvas.mjs` decodes the browser's
   own canvas backing store into CP437 cells by matching each 8x14 block against
-  the client's own font atlas — nothing comes from `render_png.go`. Fifteen
+  the client's own font atlas - nothing comes from `render_png.go`. Fifteen
   reviewed goldens in `fixtures/browser-goldens/` cover the title, the board +
   authentic sidebar, the CP437 0x00-0xFF sweep, all 256 DOS attributes, the
   seven text-tile families, the dark board, the torch-lit radius, two
@@ -3317,23 +3317,23 @@ gap task has landed.
   board-transition end state; the sweeps also carry semantic assertions a
   wrongly re-recorded golden would not satisfy. Animation is asserted as
   invariants across frames (transition fill, pause blink, energizer), never as a
-  mid-fade golden — the fade's cell order is a local `Math.random` shuffle.
+  mid-fade golden - the fade's cell order is a local `Math.random` shuffle.
   Sensitivity was demonstrated both ways: a one-cell client regression reddens
   the suite with named-cell text plus actual/expected/diff PNGs, and delaying
   input application by one tick reddens four checkpoints of the tick-locked run.
-  FOUND AND FILED: **M16.9a** (below) — the high-score placement window.
+  FOUND AND FILED: **M16.9a** (below) - the high-score placement window.
 
-- [x] **M16.9a — The high-score placement window shows the wrong score
+- [x] **M16.9a - The high-score placement window shows the wrong score
   (M16.9 gap task).** LANDED 2026-07-30 (NOTES.md M16.9a).
   `RoomManager.HighScoreLines` now takes the pending score alongside the slot
   and, for a placing entry, shifts a *copy* of the list down from that slot and
-  writes `{-- You! --, score}` into it before rendering — the same
+  writes `{-- You! --, score}` into it before rendering - the same
   shift-then-write `HighScoresAdd` does before it draws (EDITOR.PAS:1049-1052,
   `engine/game.go:2222-2226`). The stored list is still written only by
   `RecordHighScore`, when the name comes back.
   `engine/m16_9a_test.go` compares the rendered lines against that terminal
-  path's own `HighScoresInitTextWindow` output — the oracle, not a hand-written
-  expectation — for an empty table and for a full one at the top, middle, and
+  path's own `HighScoresInitTextWindow` output - the oracle, not a hand-written
+  expectation - for an empty table and for a full one at the top, middle, and
   last slot, and separately proves the placement window and the recorded list
   agree row for row. Reverting the fix reddens it on both the score and the
   displaced rows. `window-highscore-placement.json` re-recorded: exactly one
@@ -3343,7 +3343,7 @@ gap task has landed.
   (`fixtures/browser-goldens/window-highscore-placement.json`): when a quitting
   player's score places, the browser's "New high score for <world>" window marks
   the earned slot with vanilla's `-- You! --` but prints **the slot's existing
-  score** beside it — `-1` for an empty slot — instead of the score the player
+  score** beside it - `-1` for an empty slot - instead of the score the player
   just earned. `RoomManager.HighScoreLines` (`engine/room_manager.go:143-157`)
   only renames a slot, where the terminal path (`engine/game.go:2216-2226`,
   `GAME.PAS` HighScoresAdd) first shifts the list down from `ListPos` and writes
@@ -3357,15 +3357,15 @@ gap task has landed.
   `window-highscore-placement.json` and flip the manifest row
   `mode.modal-highscore` from `gap` to `pass`; `go test ./...` and replay green.
 
-- [x] **M16.10 — Add real-browser control, modal, and audio parity.**
+- [x] **M16.10 - Add real-browser control, modal, and audio parity.**
   LANDED 2026-07-30 (NOTES.md M16.10). A new world, `fixtures/control.zwd`, and
   three Playwright scripts driven by `engine/m16_10_test.go` on M16.9's harness
   (parameterized to host any world). `control_keys.test.mjs` walks the whole
-  play vocabulary with real KeyboardEvents — arrows and Numpad8/4/6/2, the
+  play vocabulary with real KeyboardEvents - arrows and Numpad8/4/6/2, the
   removed W/A/D asserted inert ON THE WIRE, Shift+direction and Space (shot
   south, so "last direction" is what is checked), torch on the dark board,
   pause lifted by a move, sound toggle, help, debug, a save prompt that is typed
-  into and confirmed, and a declined quit — plus 25 self-naming scroll lines for
+  into and confirmed, and a declined quit - plus 25 self-naming scroll lines for
   Up/Down/PgUp/PgDn/Enter/Escape and a hyperlink reply, with modal freeze
   asserted as "no input frame at all". It closes on the DoD's snapshot/diff
   clause: the board rendered from accumulated diffs is compared cell for cell
@@ -3381,7 +3381,7 @@ gap task has landed.
   flipped `unverified` to `pass`; CI's browser job now runs `TestM169|TestM1610`.
   Drive
   actual `KeyboardEvent`, focus, composition/input, WebSocket, SSE, and a mocked
-  observable `AudioContext` through the built application—no direct calls into
+  observable `AudioContext` through the built application - no direct calls into
   pure helper modules as the only evidence. Cover the complete title/play key
   vocabulary; held direction and shift-shoot; pause/save/quit/help/debug/sound;
   scroll navigation/link replies; chat capture isolation; Dream and filename
@@ -3390,9 +3390,9 @@ gap task has landed.
   end-to-end assertion, focus never leaks text into movement, and the same
   script succeeds against both full snapshots and subsequent diffs.
 
-- [x] **M16.11 — Browser end-to-end player journeys without state staging.**
+- [x] **M16.11 - Browser end-to-end player journeys without state staging.**
   STATUS 2026-07-30 (M18.0a audit, then M18.0b): the first landing asserted
-  nothing and ran its whole journey against a 404 page — see NOTES.md M18.0a.
+  nothing and ran its whole journey against a 404 page - see NOTES.md M18.0a.
   Both journeys are now real and asserted end to end (NOTES.md M18.0b): join,
   torch pickup + light, gem, ammo, shoot, key, door, vendor scroll, `!ba`
   purchase, bear damage, passage board transfer (incl. the M16.8a `transfer`
@@ -3402,7 +3402,7 @@ gap task has landed.
   production picker. Trace, protocol transcript, and final server StateHash are
   retained on failure. Regression-checked: reverting the M16.8a room_manager
   fix reddens the browser journey.
-  OWNER DECISION 2026-07-30: ticked. One DoD clause is knowingly carried over —
+  OWNER DECISION 2026-07-30: ticked. One DoD clause is knowingly carried over -
   "the acceptance-world run is deterministic and catches a client/server
   tick-order change". This journey is behaviour-asserted but NOT
   hash-deterministic: real key-hold timing varies tick alignment, so StateHash
@@ -3419,7 +3419,7 @@ gap task has landed.
   is deterministic and catches a client/server tick-order change; M4.6 remains
   a fast staged diagnostic rather than the certification evidence.
 
-- [x] **M16.12 — Multiplayer projection and invariants.** Run the same committed
+- [x] **M16.12 - Multiplayer projection and invariants.** Run the same committed
   micro-world schedules solo and with 2–3 players. A chosen player's projected
   `V` experience must match solo except manifest deviations. Cover independent
   inputs/inventory/direction/pause/modals/sounds/events, nearest-player targeting,
@@ -3441,15 +3441,15 @@ gap task has landed.
   second board; parking them in the far corner keeps the subject the nearest
   player, so seek behaviour is unchanged. StateHash is deliberately not compared
   (a second player IS a stat; a matching hash would mean they were not there).
-  FOUND AND FILED: **M16.12a** (below) — the energizer blink.
+  FOUND AND FILED: **M16.12a** (below) - the energizer blink.
   **Part B, the same-room boundaries:** six new RoomManager-level tests
   (independent inputs/inventory/aim; per-player events, HUD and identity;
   nearest-player retargeting; stat reindexing across a departure; death confined
   to the dying player; passage and edge transfers; room freeze/thaw; and
   simultaneous actions in a stable order), plus `m1612Invariants` /
   `TestM1612InvariantCoverage`, which names the owning test for every listed
-  invariant — gathering the M2.x/M4.x/M7.x/M8.x proofs rather than rewriting
-  them — and fails the build if one is renamed away. **Part C:** six committed
+  invariant - gathering the M2.x/M4.x/M7.x/M8.x proofs rather than rewriting
+  them - and fails the build if one is renamed away. **Part C:** six committed
   seeds drive `TestM1612RandomizedSchedules` (3 players x 150 ticks of random
   input), each replayed twice for an identical transcript of per-room
   StateHashes, squares, HUDs and event order, with per-tick invariants (no two
@@ -3461,19 +3461,19 @@ gap task has landed.
   two-browser `identity-paused-player-one` golden plus the Part B/C routing
   tests.
 
-- [x] **M16.12a — A second player in the room cancels the energizer blink
+- [x] **M16.12a - A second player in the room cancels the energizer blink
   (M16.12 gap task).** Landed 2026-07-30 (NOTES.md M16.12a).
   `Engine.PlayerCharacter` is gone: the blink phase is `PlayerState`'s, read
   through `Engine.PlayerGlyph(statId)`, and `TileToColorAndChar` draws each
   player square with the phase of the player standing on it. The pinned test is
   inverted (same eight-tick sequence alone, with one other player and with two;
   bystanders' squares must stay steady, so the leak cannot run the other way)
-  and the `nrg` exemption is out of `m1612CompareProjection` — all 24 scenarios
+  and the `nrg` exemption is out of `m1612CompareProjection` - all 24 scenarios
   now compare exactly, glyph included. Nothing is retained globally, so there is
   no `// ZZT-QUIRK:` to mark.
   FOUND AND FIXED HERE (owner decision 2026-07-30, rather than filed):
   `RoomManager.Snapshot` drained the ROOM's screen-dirty list, so a newcomer's
-  own square — drawn between ticks — was discarded by their own arrival snapshot
+  own square - drawn between ticks - was discarded by their own arrival snapshot
   and the players already in the room never saw anyone arrive. The old global
   glyph had been hiding it: every unenergised player's tick redrew their own
   square whenever an energised player had flipped the shared byte, restoring the
@@ -3487,7 +3487,7 @@ gap task has landed.
   writes it on *every* player's tick: the energised branch flips it 0x02<->0x01,
   the ordinary branch forces it back to 0x02. With one player that is vanilla.
   With two, the unenergised player resets the byte every tick and the energised
-  player's square is stuck on 0x02 — the blink that tells a player they are
+  player's square is stuck on 0x02 - the blink that tells a player they are
   invincible never happens. Measured: solo alternates four-and-four over eight
   ticks; with one other player in the room, eight ticks of 0x02 and no 0x01 at
   all. The colour cycle (`CurrentTick%7`) is per-tile and survives; only the
@@ -3498,10 +3498,10 @@ gap task has landed.
   `m1612CompareProjection` and `TestM1612ProjectionUnchangedByOtherPlayers`
   still green; `go test ./...` and replay green. Note the fork already keeps
   per-player presentation state this way, so this is a relocation, not a new
-  concept — mark the vanilla original `// ZZT-QUIRK:` if the global is retained
+  concept - mark the vanilla original `// ZZT-QUIRK:` if the global is retained
   anywhere for single-player fidelity.
 
-- [x] **M16.13 — Solo browser editor and portable-output parity.** Through a
+- [x] **M16.13 - Solo browser editor and portable-output parity.** Through a
   real browser, exercise the complete editor key/menu vocabulary and every
   placeable element family; movement/drawing/text mode; pattern, color, and
   sidebar menus; fill/clear; board/world properties; stat editing and OOP;
@@ -3519,20 +3519,20 @@ gap task has landed.
   file checks. The editor command manifest (`m1613Commands`, 90 rows) derives
   its ids by scanning `main.ts`'s five editor key handlers and the Go session's
   `op` strings, so a new key or op reddens the build until it is listed and
-  driven. Act 2 authors a world from nothing — two held-Shift walls, all 37
+  driven. Act 2 authors a world from nothing - two held-Shift walls, all 37
   placeable elements from the F1/F2/F3 pickers, typed text, the five patterns, a
-  mouse drag — then downloads `.ZZT` and `.BRD`; `m1613ReadVanillaWorld` parses
+  mouse drag - then downloads `.ZZT` and `.BRD`; `m1613ReadVanillaWorld` parses
   them against reference/fileformat.html (not `worldReadFrom`) and compares
   field by field with the session, the `.BRD` is required to be byte-identical
   to that board's record inside the `.ZZT`, the download re-uploads through the
   validation gate byte for byte, and test play leaves the editing world
   byte-identical. Not claimed, and said so in NOTES: the real ZZT.EXE was never
-  handed the file — an oracle capture compares a board after an unmodelled boot
+  handed the file - an oracle capture compares a board after an unmodelled boot
   span and this world is full of creatures, so that needs a *static* authored
   world and is left as a later task.
-  FOUND AND FILED: **M16.13a** (below) — three divergences from `EditorLoop`.
+  FOUND AND FILED: **M16.13a** (below) - three divergences from `EditorLoop`.
 
-- [x] **M16.13a — Close audit findings: the browser editor vs. EditorLoop
+- [x] **M16.13a - Close audit findings: the browser editor vs. EditorLoop
   (M16.13 gap task).** The M16.13 sweep found three places where the browser
   editor diverges from `EditorLoop`. The first two make a board harder to edit
   than vanilla makes it; the third loses work.
@@ -3546,7 +3546,7 @@ gap task has landed.
   and an invisible wall is invisible to the person placing it. Note the
   constraint that makes this more than a one-line call: `ElementDefs` is a
   package-level table shared with every live room, so an editor session must not
-  simply call `InitElementsEditor` — decide where the two editor-only overrides
+  simply call `InitElementsEditor` - decide where the two editor-only overrides
   live (per-`Engine`, the way M16.8a and M16.12a relocated other wrongly-shared
   bytes) and prove a room ticking beside an editor session still draws darkness
   and invisible walls the vanilla way. DoD:
@@ -3558,13 +3558,13 @@ gap task has landed.
 
   (b) **"Switch boards" cannot reach the title board.** Vanilla's `B` is
   `EditorSelectBoard("Switch boards", CurrentBoard, false)`
-  (`engine/editor.go:668-669`) — `titleScreenIsNone` is *false* there, so board 0
+  (`engine/editor.go:668-669`) - `titleScreenIsNone` is *false* there, so board 0
   is listed under its own name and selects like any other. The browser builds
   its list from `EditorProperties.Boards`, where `editorProperties`
   (`engine/editor_session.go:1252`) names board 0 "None" unconditionally, and
   `openEditorBoardList` (`engine/web/src/main.ts`) then filters it out entirely.
   An author who switches away from a world's first board can never switch back
-  to it — `EditorSession.SwitchBoard(0)` works, it is only the list that cannot
+  to it - `EditorSession.SwitchBoard(0)` works, it is only the list that cannot
   express it. Keep "None" where it belongs (the exit picker and the passage
   board picker, which are vanilla's `titleScreenIsNone` true call sites) and give
   the switcher the board's real name. DoD:
@@ -3574,15 +3574,15 @@ gap task has landed.
 
   (c) **Leaving the editor never offers to save.** `leaveEditor`
   (`engine/web/src/main.ts`) transcribes `EditorAskSaveChanged`
-  (`engine/editor.go:155-165`) faithfully — and its `editorModified` flag is
+  (`engine/editor.go:155-165`) faithfully - and its `editorModified` flag is
   never raised anywhere in the client: it is declared false, reset to false when
   the editor opens and when a save succeeds, and set true nowhere. So the "Save
   first?" prompt is unreachable and an author who edits a world and presses Q or
   Escape loses the work in one keystroke, with no question asked. Vanilla raises
   `wasModified` in `EditorPrepareModifyTile` (`editor.go:169`), on a board-info
   edit (`242`) and on a stat edit (`401`). Raise it on the same three classes of
-  change — every accepted `editorEdit`, `editorProperty` and `editorStat`/
-  `editorProgramSave` reply — rather than optimistically on the keystroke, so a
+  change - every accepted `editorEdit`, `editorProperty` and `editorStat`/
+  `editorProgramSave` reply - rather than optimistically on the keystroke, so a
   refused edit (read-only, or a placement the session declined) does not mark a
   world dirty that never changed. DoD:
   `TestM1613aLeavingTheEditorNeverOffersToSave` inverted; the M16.13 browser
@@ -3590,7 +3590,7 @@ gap task has landed.
   refused edit leaves the flag clear.
 
   Landed 2026-07-30 (NOTES.md M16.13a). (a) The glyph override moved onto the
-  Engine — `EditorElements`, read through `Engine.ElementCharacter` — because
+  Engine - `EditorElements`, read through `Engine.ElementCharacter` - because
   `ElementDefs` is shared; `InitElementsEditor` keeps its name and its
   editor-only half is `InstallEditorElements`, which `NewEditorSession` calls.
   `ElementDefs[28].Color = COLOR_CHOICE_ON_BLACK` turned out to be a no-op
@@ -3605,15 +3605,15 @@ gap task has landed.
   command, never on the keystroke.
   FOUND, PORTED, NOT FIXED: `WorldCreate` runs `InitElementsGame`, and
   `EditorLoop`'s `N` calls `WorldCreate` without leaving the editor
-  (EDITOR.PAS:777) — so in real ZZT a world made with `N` is edited with the GAME
+  (EDITOR.PAS:777) - so in real ZZT a world made with `N` is edited with the GAME
   table until the editor is re-entered. Marked `// ZZT-QUIRK:` on both sites and
   reproduced faithfully; it is why the browser route proves the dark-board
   behaviour in act 1 rather than after `N`. Vanilla also clears `wasModified`
-  there and the client does not — a fourth *clear* site the task did not name,
+  there and the client does not - a fourth *clear* site the task did not name,
   left alone (over-offering to save is the harmless direction) and recorded in
   NOTES.md.
 
-- [x] **M16.14 — Collaborative editor invariants in real browsers.** Use two
+- [x] **M16.14 - Collaborative editor invariants in real browsers.** Use two
   authenticated fake accounts plus a guest to cover live diffs/cursors, local
   echo, out-of-order replies, per-stat/per-board leases, disconnect release,
   ownership/invites/read-only refusal, simultaneous last-write-wins cell edits,
@@ -3627,22 +3627,22 @@ gap task has landed.
   title screen, through a hermetic OIDC provider on the control listener that
   checks its own PKCE challenge), the guest never does. Five convergence
   checkpoints require every browser's 60x25 board region to be identical cell
-  for cell — read on the blink phase that hides cursors, since a local cursor is
-  white and a collaborator's is not — and the session's serialized `.ZZT` at
+  for cell - read on the blink phase that hides cursors, since a local cursor is
+  white and a collaborator's is not - and the session's serialized `.ZZT` at
   each one is re-parsed by M16.13's independent vanilla reader against the
   landmarks all the browsers agreed on. Local echo is caught in the act: the
   session's own lock is held for 1.5s, so the character is on the author's
   screen while the server provably has not answered and no collaborator has it.
-  FOUND AND FILED: **M16.14a** (below) — three divergences.
+  FOUND AND FILED: **M16.14a** (below) - three divergences.
 
-- [x] **M16.14a — Close audit findings: the collaborative editor
+- [x] **M16.14a - Close audit findings: the collaborative editor
   (M16.14 gap task).** The M16.14 sweep found three places where a second
   browser sees something the session does not say. All three are pinned in
   their current form from both sides and each pin fails with instructions when
   the fix lands.
 
   LANDED 2026-07-31. All three closed and every pin inverted (NOTES.md
-  2026-07-31). FOUND AND FILED on the way through: **M16.14b** (below) — the
+  2026-07-31). FOUND AND FILED on the way through: **M16.14b** (below) - the
   diff fan-out is not ordered with the edits it reports.
 
   (a) **Board- and world-scoped changes reach only the acting member.** A
@@ -3656,7 +3656,7 @@ gap task has landed.
   and their Board Information. The session state is right in every case; only
   the other screens are wrong. Fix: broadcast the repaint to the members
   viewing the affected board (`MemberClientsOnBoard`) and the properties to the
-  whole session, rather than replying to one client — being careful that a
+  whole session, rather than replying to one client - being careful that a
   snapshot carries the ACTING member's cursor and inspect
   (`applyEditorSnapshot`'s `forMe`, M17.9), so a broadcast snapshot must not
   drag a collaborator's cursor. DoD:
@@ -3668,7 +3668,7 @@ gap task has landed.
   `inviteEditorCollaborator` clears the invitee's server-side flag while they
   are sitting in the session (`EditorSession.SetAccountReadOnly`) and sends them
   nothing. The client's `editorReadOnly` is assigned from an `editorSnapshot`
-  and from nowhere else, and every editor key consults it before it sends — so
+  and from nowhere else, and every editor key consults it before it sends - so
   the newly-invited collaborator is refused by their own browser, with a
   "Read-only" window, until they leave the editor and come back. Fix: tell the
   member. DoD: `TestM1614aInvitedCollaboratorStaysReadOnlyUntilReentry`
@@ -3676,22 +3676,22 @@ gap task has landed.
 
   (c) **A stat lease is stranded by another member's board switch.**
   `EditorSession.leaseKeyLocked` resolves a `stat` key against
-  `s.engine.World.Info.CurrentBoard` — the board the ONE shared engine is
+  `s.engine.World.Info.CurrentBoard` - the board the ONE shared engine is
   focused on, which is whichever member acted last (`Apply` →
-  `focusMemberBoardLocked`, M17.12) — not against the board the asker is on. So
+  `focusMemberBoardLocked`, M17.12) - not against the board the asker is on. So
   a collaborator switching boards moves the key out from under a lease that is
   already held: the holder's release resolves to no key and is dropped, leaving
   a lease held by somebody who closed the dialog and walked away, and a fresh
   request replies with nothing at all (the client only reacts to `granted` and
   `refused`, so it silently does nothing). Only that member reconnecting, or
   re-taking the lease while the engine happens to be back on their board,
-  clears it. The board lease has no such dependency — its key is the board that
-  was asked for — and that asymmetry is the shape of the fix. DoD:
+  clears it. The board lease has no such dependency - its key is the board that
+  was asked for - and that asymmetry is the shape of the fix. DoD:
   `TestM1614aStatLeaseIsStrandedWhenAnotherMemberMovesTheEngine` inverted; the
   browser route closes a stat dialog after a collaborator has switched boards
   and requires the lease to be free.
 
-- [x] **M16.14b — The editor diff fan-out is not ordered with the
+- [x] **M16.14b - The editor diff fan-out is not ordered with the
   edits it reports (M16.14a gap task).** `serveEditor`'s `MessageTypeEditorEdit`
   case applies the edit under the session's lock (`EditorSession.Edit`) and
   broadcasts the resulting diff AFTER releasing it. Two connections are two
@@ -3703,7 +3703,7 @@ gap task has landed.
   timing the second edit's own work gives the first broadcaster enough head
   start to hide it.
 
-  Not a routing bug — M16.14a fixed routing — so do not fix it by widening the
+  Not a routing bug - M16.14a fixed routing - so do not fix it by widening the
   fan-out. The two candidate shapes both have costs worth a second opinion: ordering
   the writes with the session (which puts network I/O under a lock a stalled
   client could hold for the write timeout, for every member), or stamping each
@@ -3718,14 +3718,14 @@ gap task has landed.
   candidates in the spec: a fan-out ticket is issued inside the same `s.mu`
   critical section that writes the tile, and `EditorSession.inOrder` serializes
   the fan-outs into ticket order while holding no session lock across the
-  writes — so a stalled client delays the broadcasts behind it by its write
+  writes - so a stalled client delays the broadcasts behind it by its write
   timeout and can block no edit, lease, inspect or entry snapshot, and no
   protocol change is needed.
   `TestM1614bContestedCellSettlesTheSameOnEveryScreen` forces the wrong order
   with a hook that holds the first fan-out inside the gate; act 8's comment is
   gone and its invariant is unchanged.
 
-- [x] **M16.14c — `go test -race` is red on the M16.14 browser harness.**
+- [x] **M16.14c - `go test -race` is red on the M16.14 browser harness.**
   Test-only; no product code is involved. `m1614NewHarness` fills in
   `auth.AuthEndpoint` and `auth.TokenEndpoint` AFTER `m169NewHarnessFor` has
   already started both listeners (`m16_9_test.go` calls the harness options, then
@@ -3736,7 +3736,7 @@ gap task has landed.
   the `engine-race` CI job and `make parity`'s `go test -race` gate.
 
   PRE-EXISTING at commit `c8c9552` (M16.14): verified 2026-07-31 by stashing
-  M16.14a's changes and re-running — same two races, so it came in with the sweep
+  M16.14a's changes and re-running - same two races, so it came in with the sweep
   that needed absolute IdP endpoints. `go test -race -short ./...` is green
   (the browser harness skips itself in short mode), which is how it went
   unnoticed. Rank it ABOVE M16.15: a required CI job is red.
@@ -3755,17 +3755,17 @@ gap task has landed.
   endpoints inside its option. All four harness users checked. Eight full
   `go test -race -count=1 ./...` runs, zero data races in every one (two on
   stashed HEAD in the same run); three came back completely green, including
-  `make parity`'s own race gate — **that gate now passes**, which was the point
+  `make parity`'s own race gate - **that gate now passes**, which was the point
   of the task. Parity's `go test` gate is still red on M16.13's browser suite,
   filed as **M16.14d**: a 1ms margin in `pauseClock` makes the browser suites
   load-sensitive, and parity loads the machine its own browser gates need quiet.
 
-- [x] **M16.14d — `pauseClock`'s one-millisecond margin (M16.14c gap task).**
+- [x] **M16.14d - `pauseClock`'s one-millisecond margin (M16.14c gap task).**
   `engine/web/test/lib/canvas.mjs:106`, `pauseClock`, reads the page's
   `Date.now()` and calls `page.clock.pauseAt(now + 1)`. In the bundled clock
   (`playwright-core/lib/coreBundle.js`), `pauseAt(time)` computes
   `toConsume = time - this._now.time` and throws `Cannot fast-forward to the
-  past` exactly when that is negative — when the requested instant is behind the
+  past` exactly when that is negative - when the requested instant is behind the
   clock's internal wall time. `_now.time` advances whenever `_syncRealTime()`
   runs, and the clock's own real-time timer runs it on a schedule of
   `min(firstPendingTimer.callAt, now + 100)`. So if that timer fires during the
@@ -3773,21 +3773,21 @@ gap task has landed.
   past. 1ms of headroom means it passes on luck, with the odds set by load.
 
   Seen 2026-07-31 across M16.9's goldens and tick-locked run, all three M16.10
-  suites, M16.13 and M16.14 — but only while the machine was loaded (a `make
+  suites, M16.13 and M16.14 - but only while the machine was loaded (a `make
   parity` and several back-to-back `-race` suites at once). On an idle machine
   the whole suite is green, so this is a flake, not a permanent red; an earlier
   reading of it as an `npm ci` environment break was wrong (NOTES.md M16.14c).
 
   Rank it ABOVE M16.15: it is the reason a full-suite or `make parity` run
   cannot be trusted, and it will only get worse on shared CI hardware. The fix is
-  a harness decision, not a one-liner — widening the margin advances the fake
+  a harness decision, not a one-liner - widening the margin advances the fake
   clock and fires timers the visual goldens are pinned against, so whatever
   margin (or retry, or pause-before-load ordering) is chosen has to leave every
   recorded golden byte-identical. DoD: `pauseClock` cannot lose this race, proven
   by a test that forces a slow round trip rather than by a suite that happens to
   pass, and all four browser suites green with their fixtures unchanged.
 
-  Landed 2026-07-31 (NOTES.md M16.14d) by retrying the pause once — which cannot
+  Landed 2026-07-31 (NOTES.md M16.14d) by retrying the pause once - which cannot
   lose, because `pauseAt` stops the clock BEFORE it compares the target, so the
   first failure leaves a frozen clock for the second read. The margin is
   untouched, so the happy path pauses exactly where it always did and no golden
@@ -3798,23 +3798,23 @@ gap task has landed.
   it up. All four browser suites green together with `fixtures/` unchanged, plus
   a green full `go test -count=1 ./...`.
 
-- [x] **M16.14e — A collaborator is dropped to the title screen when
+- [x] **M16.14e - A collaborator is dropped to the title screen when
   the server's write to it times out (M16.20 gap task; blocks M16.20).**
   Found by M16.20's clean-clone certification run 2026-08-01, which cannot
   produce the two identical green reports its DoD requires while this flakes.
 
   **Symptom.** M16.14's act 11 ("test play, together") times out:
-  `timed out waiting for Bob: the test-play board` (or Guest —
+  `timed out waiting for Bob: the test-play board` (or Guest -
   `web/test/editor_collab.test.mjs:1140`, a 30s wait for `Health:`). The screen
   the harness prints is not a half-loaded board: it is the **title screen of
   COLLAB**, the world that member was editing.
 
   **Reproduction and blame.** It needs load: 6/6 pass idle, and with eight busy
   loops on a 10-core machine it failed 2/3 at HEAD and **1/3 at `5667e1e`**,
-  which predates M16.14b — so it is pre-existing, not the fan-out gate's doing
+  which predates M16.14b - so it is pre-existing, not the fan-out gate's doing
   (NOTES.md 2026-08-01). Since M18.12 the suite needs `ZZT_BROWSER=1`.
 
-  **The mechanism this evidence points at** — a hypothesis, not a finding:
+  **The mechanism this evidence points at** - a hypothesis, not a finding:
   `webSocketClient.write` (`websocket_server.go:1832`) gives every message a
   **1-second** context timeout, and `coder/websocket` CLOSES the connection when
   a write's context expires. `broadcastEditor` ignores the error
@@ -3823,9 +3823,9 @@ gap task has landed.
   `showTitle()` (`web/src/main.ts:1421-1428`), which draws exactly the screen
   above. That fits every observation: load-sensitive, hits whichever member was
   unlucky, and lands on the editing world's title rather than the test world's.
-  **If it is confirmed, this is a product defect, not a harness one** — a
+  **If it is confirmed, this is a product defect, not a harness one** - a
   collaborator is silently ejected from a session because the server could not
-  hand them one message inside a second — and `service.editor-collab` goes back
+  hand them one message inside a second - and `service.editor-collab` goes back
   to `gap` until it is fixed.
 
   **First step is to decide which it is**, not to pick a fix: instrument the
@@ -3848,13 +3848,13 @@ gap task has landed.
   instrumentation before anything was changed: a member that stops reading loses
   its socket on the first write to run past a second (`write #60 took 1.001s ...
   use of closed network connection`, `MemberCount 2 -> 1`), because the WebSocket
-  library closes a connection whose write context expires — which also rules out
+  library closes a connection whose write context expires - which also rules out
   "make the timeout non-fatal" outright. A **product** defect, so it was fixed
   rather than worked around, and `service.editor-collab` stayed `pass`.
   Owner decision 2026-08-02 (no independent reviewer, standing fallback): each
   `webSocketClient` now has a bounded outbound queue (256) drained by its own
   writer goroutine, so `write` hands a message over instead of waiting on a
-  browser — no tick, no fan-out, no chat broadcast waits on anyone — and the
+  browser - no tick, no fan-out, no chat broadcast waits on anyone - and the
   writer bounds the wire with its own 30s deadline instead of the caller's
   context, which also ends a departing member being able to close an innocent
   recipient's socket. A client that has not read 256 messages is disconnected
@@ -3862,27 +3862,27 @@ gap task has landed.
   is incremental and a screen missing one is wrong until something repaints it.
   The same one-second write was in `WorldInstance.Tick`, which walks every client
   of every hosted world serially on the one tick goroutine, so a single stalled
-  browser could cost every player of every world up to a second per tick — the
+  browser could cost every player of every world up to a second per tick - the
   same fix closes it, and `TestM1614eStalledPlayerDoesNotStallTheTick` pins it on
   `task.M3.7`. `engine/m16_14e_test.go` forces the stall (both kernel buffers
   shrunk, the member reads its entry snapshot and then nothing) and every test
   refuses to pass unless the socket really blocked; all three were run against the
   restored synchronous write and fail there on the bug itself. Act 11 was green in
-  5 consecutive runs under eight busy loops on a 10-core machine — the load that
-  failed it 2 of 3 at HEAD — at ~61s a run against ~45s idle. `go test ./...` and
+  5 consecutive runs under eight busy loops on a 10-core machine - the load that
+  failed it 2 of 3 at HEAD - at ~61s a run against ~45s idle. `go test ./...` and
   `go test -race ./...` green.
 
   Filed **M16.14f** on the way through, and deliberately not taken here: the fix
   stops the server ejecting a collaborator, but the editor socket still has no
   recovery of any kind if it closes for some other reason.
 
-- [x] **M16.14f — The editor socket has no reconnect; the game socket does.**
+- [x] **M16.14f - The editor socket has no reconnect; the game socket does.**
   Ranked BELOW the beta invite. Found by M16.14e (2026-08-02) while fixing the
   ejection, and left open because it is a separate change and the ejection was
   the bug.
 
   `connectEditor`'s `close` listener (`web/src/main.ts:1421-1428`) calls
-  `showTitle()` and stops. There is no reconnect, no backoff, and no resume — so
+  `showTitle()` and stops. There is no reconnect, no backoff, and no resume - so
   any close at all (a network blip, a server restart, a laptop lid) drops a
   collaborator to the title screen of the world they were editing and discards
   whatever they had not saved. The game socket has had backoff and a resume token
@@ -3890,7 +3890,7 @@ gap task has landed.
 
   It should be a small job, because the state is in the right place already: the
   session's world lives on the server, and `editorEnter` returns a full snapshot,
-  so a reconnect is a re-enter — the member rejoins the session it never really
+  so a reconnect is a re-enter - the member rejoins the session it never really
   left. What needs deciding is what the browser restores around it (cursor,
   open window, brush) and whether a member whose socket dropped should keep its
   leases across the gap or hand them back like an abrupt disconnect does today.
@@ -3908,7 +3908,7 @@ gap task has landed.
   the snapshot; brush and modes need no restoring), and closes anything holding a
   lease rather than leaving it looking saveable; and **leases are handed back
   when a membership ends**, as an abrupt disconnect leaves them today, moving to
-  the new connection only on a takeover — where the alternative is a member
+  the new connection only on a takeover - where the alternative is a member
   refused its own lease by its own ghost. `EditorSession.EnterResuming` performs
   that takeover (id, colour, board, cursor, leases) and the server closes the
   socket it displaced, so a drop it has not noticed yet cannot leave two members
@@ -3919,7 +3919,7 @@ gap task has landed.
   refused and named the holder, an ended membership entering fresh with its lease
   released, and no crossing of accounts); `web/test/editor_reconnect.test.mjs`
   drops a real Chromium's socket from the SERVER with no handshake, then requires
-  the editor — not the title screen — to come back on the author's board with
+  the editor - not the title screen - to come back on the author's board with
   their cursor, showing a wall painted into the session while it was away (only a
   fresh snapshot can), and a keystroke afterwards to reach the session, with the
   script counting keypresses so "untouched" is measured rather than claimed.
@@ -3928,7 +3928,7 @@ gap task has landed.
   play has already superseded. `go test ./...`, `ZZT_BROWSER=1 go test ./...`,
   `npm test` and a `-race` pass over the editor/WebSocket tests are green.
 
-- [x] **M16.15 — Persistence, reconnect, and replay service journey.** With
+- [x] **M16.15 - Persistence, reconnect, and replay service journey.** With
   temporary directories and the production server binary, cover manual save,
   account sidecar state, guest behavior, autosave atomicity, crash/restart
   restore, `-fresh`, corrupt-save skip, reconnect within/after grace, competing
@@ -3944,8 +3944,8 @@ gap task has landed.
   that `#set`s a flag from the FAR board so a snapshot must union flags across
   two live rooms, and a reaper whose `#endgame` kills without ending the run).
   The journey drives the real `cmd/zzt-server` binary over real WebSockets with
-  hermetic Google auth (a signed cookie against a known `ZZT_AUTH_COOKIE_SECRET`
-  — nothing contacts Google): death→respawn with no high-score slot and no
+  hermetic Google auth (a signed cookie against a known `ZZT_AUTH_COOKIE_SECRET` -
+  nothing contacts Google): death→respawn with no high-score slot and no
   `.HI` file, an inventory, a passage transfer, the flag, a guest in the other
   room, a drop that writes the account sidecar (and does not write a guest's), a
   resume inside grace that keeps id/stat/square/inventory, a competing token
@@ -3961,12 +3961,12 @@ gap task has landed.
   the boot survives. Routes: `/api/saves`, `/api/restore` (409 occupied / 200
   empty / 404 missing / 400 unsafe), `/api/loadworld`. Grace EXPIRY is 545 ticks
   of wall clock, so it is driven tick-by-tick in-process: run gone, token dead,
-  position not handed back, inventory returned from the account — and a guest
+  position not handed back, inventory returned from the account - and a guest
   gets none of it. Nine manifest rows advanced. `go test -race` clean.
-  FOUND AND FILED: **M16.15a** (below) — the account restore the recorder
+  FOUND AND FILED: **M16.15a** (below) - the account restore the recorder
   cannot see.
 
-- [x] **M16.15a — A returning account's inventory is missing from the session
+- [x] **M16.15a - A returning account's inventory is missing from the session
   recording (M16.15 gap task).** The recorder logs every external stimulus the
   server applies to a room except one. On the authenticated fresh-join branch
   (`websocket_server.go`, `ServeHTTP`'s `if !resumed` block) the server calls
@@ -3974,13 +3974,13 @@ gap task has landed.
   sidecar, and `ApplyPlayerState` records nothing (`room_manager.go`; compare
   `SetPlayerName`/`SetPlayerIdentity`, which do). A replay therefore re-runs the
   session with a freshly spawned player: different ammo, gems, score and
-  `StateHash` from the first tick — measured 10/30/260 live vs 1/5/10 replayed.
+  `StateHash` from the first tick - measured 10/30/260 live vs 1/5/10 replayed.
   It fails silently: `ReplaySession` returns no error and the transcript looks
   complete. Guests and first visits are unaffected, which is why M16.15's own
   journey replays exactly; every returning signed-in player on the production
   host is affected, which is where the recordings that matter come from.
   Fix by recording the applied state as its own op (a new `recOp` kind carrying
-  `PlayerState`, applied by `applyRecordedOp`) — note `recordVersion` must go to
+  `PlayerState`, applied by `applyRecordedOp`) - note `recordVersion` must go to
   2 if the line format changes in a way playback cannot ignore, and old
   recordings must still refuse rather than silently mis-replay. Keep it out of
   the simulation's own path: this is a stimulus log, not game state. DoD:
@@ -3994,7 +3994,7 @@ gap task has landed.
   carrying the whole `PlayerState` (a value copy, taken only when the state was
   actually applied), and `applyRecordedOp` re-applies it through the same entry
   point; a `state` line without its payload applies nothing rather than zeroing a
-  live player. The recorder stays a stimulus log — nothing new enters `StateHash`
+  live player. The recorder stays a stimulus log - nothing new enters `StateHash`
   or the simulation path. `recordVersion` is **2** and a v1 file is refused,
   because the two are indistinguishable from the inside: a v1 recording of a
   returning account has no state op and no way to say one is missing, so a v2
@@ -4003,7 +4003,7 @@ gap task has landed.
   written, so only the version check can be what fails). The pinned test is
   inverted and renamed `TestM1615AccountRestoreIsCarriedByTheRecording`; the new
   `TestM1615aReturningAccountReplaysThroughTheServer` proves the fix on the path
-  that had the defect without naming `ApplyPlayerState` at all — it signs in,
+  that had the defect without naming `ApplyPlayerState` at all - it signs in,
   earns an inventory in the world, drops (writing the sidecar), rejoins through
   the real WebSocket join handler, plays on, and requires the server's own
   recording to replay to the same inventory and the same per-room `StateHash`.
@@ -4011,7 +4011,7 @@ gap task has landed.
   1/5/10, and a board-2 hash mismatch). Full `go test ./...` green, `-race` clean
   on the touched tests, `fixtures/` unchanged apart from the manifest row.
 
-- [x] **M16.15b — M16.15's journey pins an exact gem count on a walk whose
+- [x] **M16.15b - M16.15's journey pins an exact gem count on a walk whose
   length is a guess (filed 2026-08-05 by M22.1a).** Test-only, load-sensitive,
   and it intermittently reddens the required `go test -race ./...` gate.
   `TestM1615PersistenceReconnectAndReplayJourney` failed one of M22.1a's
@@ -4022,7 +4022,7 @@ gap task has landed.
   to a passage and act 5 walks her at the keeper under a bound that is only a
   LOWER one (`st.HUD.Gems >= beforeKeeper+5`). Every gem she crosses on the way,
   and every gem she overshoots into before the check next fires, makes the
-  act-3 expectation stale — eleven against six is one keeper's worth of extra
+  act-3 expectation stale - eleven against six is one keeper's worth of extra
   pickups, not a persistence bug. This is the M16.11a–e family in another suite:
   an exact assertion resting on a walk driven by a guessed hold rather than by
   observed movement, so it passes at rest and fails under load.
@@ -4030,7 +4030,7 @@ gap task has landed.
   -count=20 -run TestM1615PersistenceReconnectAndReplayJourney ./` on an
   unmodified checkout is green, so a targeted `-count` will not show it.
   Fix by comparing the sidecar against what the run's own HUD said at the moment
-  of the drop — that IS the claim, "the sidecar mirrors the run" — rather than
+  of the drop - that IS the claim, "the sidecar mirrors the run" - rather than
   against a sample taken four acts earlier. Do not weaken it to `>=`: a bound
   would pass against a sidecar that stored the wrong number.
   DoD: the assertion names the state it mirrors; the journey survives a
@@ -4038,8 +4038,8 @@ gap task has landed.
   not narrowed to make it pass.
 
   **Landed 2026-08-06.** Act 7 now samples `atDrop := ada.state()` on the line
-  before the socket goes away and requires the sidecar to equal THAT — the run's
-  own HUD at the moment the server copied it — instead of act 3's four-acts-old
+  before the socket goes away and requires the sidecar to equal THAT - the run's
+  own HUD at the moment the server copied it - instead of act 3's four-acts-old
   `afterPickups.HUD.Gems+5`. The equality is still an equality: nothing became a
   bound. What was added beside it is a floor (`atDrop` holds at least act 3's
   pickups plus the keeper's five gems, and the ammo and torch act 3 waited for),
@@ -4047,7 +4047,7 @@ gap task has landed.
   change stops the walks earning anything. No quiescence wait was needed and none
   was added: act 6 dials and walks the guest across many ticks with Ada idle, so
   by the sample the server has stopped changing her inventory and the client's
-  frames have caught up — the reason the sample point is right is in the comment,
+  frames have caught up - the reason the sample point is right is in the comment,
   because the next reader's instinct will be to add a sleep. The rest of the
   journey was scanned for the same shape and has none: act 8's `dropped`, act
   10's save sidecar and act 12's `quitScore` all sample live, immediately before
@@ -4056,10 +4056,10 @@ gap task has landed.
   **One thing it fixed on the way through, out of scope but blocking:** the
   parity manifest was missing `task.M18.17`, so `TestParityManifest` and
   `TestParityManifestIsCanonical` were RED at `4ab6c7a` on an unmodified
-  checkout — M18.17 landed without the `PARITY_SCAFFOLD=1` regeneration its box
+  checkout - M18.17 landed without the `PARITY_SCAFFOLD=1` regeneration its box
   needs. Regenerating for M16.15b's own row picked up both.
 
-- [x] **M16.16 — Auth, chat, and Museum service journey.** Use hermetic OIDC and
+- [x] **M16.16 - Auth, chat, and Museum service journey.** Use hermetic OIDC and
   Museum HTTP fakes through the real HTTP/WebSocket server. Cover signed-in vs.
   guest identity, cookie/session rejection, chat filtering/rate limit/history,
   restart persistence, Museum search/dedup/not-found, ZIP traversal/corruption,
@@ -4078,7 +4078,7 @@ gap task has landed.
   accounts.google.com or museumofzzt.com. **Auth**: the whole redirect chain
   through a cookie jar (start → provider → the real callback → the return path),
   PKCE checked end to end from the provider's own record, `/api/auth/me` before
-  and after, and the point of it all — a signed-in join is given the Google
+  and after, and the point of it all - a signed-in join is given the Google
   display name even though its client asked for another, while a guest is
   whoever they typed, and logout puts them back. **Refusals**: eight callback
   rows (no state cookie, a state cookie signed for another server, an expired
@@ -4090,24 +4090,24 @@ gap task has landed.
   with the whole matrix leaving world files, saves, cache, instances and chat
   records unchanged. A guest-only server (no credentials) answers 503 on the
   OAuth routes, `enabled:false` on `/api/auth/me`, and still joins guests.
-  **Chat**: the identity half M16.16a did not reach — a line is attributed to
+  **Chat**: the identity half M16.16a did not reach - a line is attributed to
   the account on the wire, in the persisted record, and in the history a
   restarted server replays to somebody who was never there. **Museum**: the
   four-field search fan-out and its dedup, the year field a 4-digit query adds,
   no-match, a blank query that never leaves the process, 502 when the Museum is
-  down, and twelve `/api/museum/play` refusal rows — six of them unsafe names
-  that must never reach the network at all — each creating no cache entry, no
+  down, and twelve `/api/museum/play` refusal rows - six of them unsafe names
+  that must never reach the network at all - each creating no cache entry, no
   hosted `.ZZT`, and no instance. Then the journey: a two-world archive answers
   with choices, the selection is served from cache (one download for both
   calls), only the selected world is written, `/api/worlds` lists it with its
   metadata and then with live occupancy, and a real socket joins it. The
-  title-screen routes (`/api/title`, `/api/title/stream` — a real SSE frame off
+  title-screen routes (`/api/title`, `/api/title/stream` - a real SSE frame off
   the live `TitleSim`, `/api/highscores`, `/api/help`) are covered with their
   traversal refusals. **Browser**: `TestM1616BrowserAuthAndMuseumJourney` +
-  `engine/web/test/museum_journey.test.mjs` — one Chromium presses G, signs in
+  `engine/web/test/museum_journey.test.mjs` - one Chromium presses G, signs in
   through the provider (no cookie injected), presses W, types a query, sees the
   Museum row's title/author/release-date/source, chooses one world out of the
-  archive, is hosted into it, joins with P, and chats — and the line comes back
+  archive, is hosted into it, joins with P, and chats - and the line comes back
   as `<Ada Lovelace>`, which the server's own chat record confirms. Sixteen
   manifest rows advanced (`service.auth`, `service.world-picker`, the four
   `route.api.auth.*`, both `route.api.museum.*`, `route.api.worlds`,
@@ -4117,7 +4117,7 @@ gap task has landed.
   identity and browser citations. `go test ./...` green, `-race` clean on the
   new tests; the only fixture touched is the parity manifest.
 
-- [x] **M16.16a — Close audit findings: chat admission and Museum cache
+- [x] **M16.16a - Close audit findings: chat admission and Museum cache
   commit.** M16.16 found two missing M6.0/Museum contracts. Before a chat is
   persisted or broadcast, normalize it to at most 120 printable CP437 bytes,
   remove control/unmappable input, and refuse empty results; enforce a
@@ -4134,7 +4134,7 @@ gap task has landed.
   selection paths remain covered; `go test ./...` and replay are green. Then
   resume M16.16's real-browser journey using the M16.9 harness.
 
-- [x] **M16.17 — ZWD, publishing, and Dream service journey.** Exercise the ZWD
+- [x] **M16.17 - ZWD, publishing, and Dream service journey.** Exercise the ZWD
   compiler/decompiler and limits, editor publish/replace/download, prompt-kit
   retrieval, plan/paint/batch/repair/cross-board validation, async progress,
   rate/concurrency limits, failed-board retry, final compile/validation, hosting,
@@ -4151,15 +4151,15 @@ gap task has landed.
   sentence and on the `Board id="…"` a paint request carries), so a board can
   fail its first attempt and succeed on the retry without the test predicting
   how many repair rounds ran in between. The binary runs with the production
-  flag set — working directory equal to the hosting directory, no `-worlds`, no
-  `ZZT_GENERATED_DIR` — because anything else hosts worlds the picker cannot
+  flag set - working directory equal to the hosting directory, no `-worlds`, no
+  `ZZT_GENERATED_DIR` - because anything else hosts worlds the picker cannot
   see. The journey: Ada is already walking in TOWN; a premise becomes an async
   job whose stages arrive in order (planning → painting → `salvaging` where the
   START board would not paint → validating → persisting → complete); the
   salvaged job is retryable and a retry repaints only that board (one planner
   call for the whole journey, two for the failed board); the world lands in the
   hosting directory with its three sidecars, is listed by the picker as
-  `dreamed`, and Bee joins and plays it over a real WebSocket — and **all 40
+  `dreamed`, and Bee joins and plays it over a real WebSocket - and **all 40
   (tick, StateHash) fingerprints TOWN put on Ada's wire while the dream ran are
   reproduced, in order, by an offline replay of TOWN's recording**. Also
   certified: ZWD.md's Limits table row by row (15 refusals that each name their
@@ -4181,14 +4181,14 @@ gap task has landed.
   salvaged dream's repaint offer has no client). All three are pinned by
   inverted-on-fix tests. Manifest: `route.api.generate` → `pass`,
   `service.dream` → `gap` (M16.17a), `mode.modal-dream` → `gap` (M16.17c), and
-  one row ADDED — `input.title-dream`, a title key the curated inventory never
+  one row ADDED - `input.title-dream`, a title key the curated inventory never
   listed.
 
-- [x] **M16.17a — Two dreams at once corrupt the element table the whole server
+- [x] **M16.17a - Two dreams at once corrupt the element table the whole server
   reads (M16.17 gap task).** `ElementDefs` is a package-level global
   (`gamevars.go`). Every `CompileZWDWorld` builds a throwaway engine and calls
   `InitElementsGame` → `InitElementDefs` (`elements.go`), which BLANKS all 256
-  entries — `Name = ""`, `Cycle = -1`, `TickProc = ElementDefaultTick` — before
+  entries - `Name = ""`, `Cycle = -1`, `TickProc = ElementDefaultTick` - before
   repopulating them. NOTES.md deferred this at M13.4 as "value-benign … the
   bytes are identical every time"; they are identical only after the write
   finishes, and the window in between is a table with no elements in it.
@@ -4198,10 +4198,10 @@ gap task has landed.
   Measured against the simulation: blanking the table the way that first loop
   does moves a ticking TOWN room's StateHash. `/api/generate` ships with
   `MaxConcurrent` 2 and production runs `ZZT_GENERATION_CONCURRENCY=2` (AWS.md),
-  so two players dreaming at once is the designed case — and an async generation
+  so two players dreaming at once is the designed case - and an async generation
   runs on a goroutine (`web_api.go runGenerationJob`) where a panic is not
   recovered and takes the server with it. Design review: the two candidate fixes
-  trade different things — a `sync.Once`/mutex around initialization is small but
+  trade different things - a `sync.Once`/mutex around initialization is small but
   leaves a mutable global under the sim, while moving `ElementDefs` onto the
   Engine is the right shape and touches thousands of read sites (M13.4 said the
   same, and M14.0/M14.1's world-scope seam is its natural home). A third,
@@ -4216,51 +4216,51 @@ gap task has landed.
   leaves `gap`; no replay fixture or StateHash moves.
 
   Landed 2026-07-31 (NOTES.md M16.17a) with the owner's narrow option: nobody
-  rewrites the table. `gamevars.go` gains `ensureElementDefs()` — a `sync.Once`
-  around the constant table — run by a package `init()` at boot;
+  rewrites the table. `gamevars.go` gains `ensureElementDefs()` - a `sync.Once`
+  around the constant table - run by a package `init()` at boot;
   `InitElementDefs` keeps only its engine-local half (the five editor patterns)
   and the table half moves behind that once; the six throwaway-engine primers
   (`CompileZWDWorld`, `newZWDParser`, `decompileZWD`, `RenderBoardBlueprint` and
   generation's two preprocessors) read the table instead of rebuilding it.
   Because the method ensures rather than rebuilds, `WorldCreate` and
-  `InitElementsEditor` stopped rewriting it too — the same defect from the
+  `InitElementsEditor` stopped rewriting it too - the same defect from the
   editor side, and the invariant the compile paths now rest on. The pin is
   inverted (`…aConcurrentGenerationsShareTheElementTableSafely`, no `-race`
   skip; `m16_17_race_test.go` deleted), joined by
   `…aCompileBesideATickingRoomLeavesItUnmoved` (TOWN stepped 120 ticks alone and
-  again beside three compile loops, same per-room StateHash — it fails on both
+  again beside three compile loops, same per-room StateHash - it fails on both
   counts with the old rewrite restored) and `…aElementTableIsBuiltAtBoot` (a
   world loaded from bytes and stepped with no initializer call), so
   `m1617InitElementTable` and its four call sites are gone. The shipped-binary
   journey now runs the production `ZZT_GENERATION_CONCURRENCY=2`. DEVIATION from
-  the DoD's last clause: `service.dream` STAYS `gap`, reassigned to M16.17b —
+  the DoD's last clause: `service.dream` STAYS `gap`, reassigned to M16.17b -
   `route.api.generate`'s notes hand M16.17b to that row, so flipping it to
   `pass` would drop the only manifest coverage of a still-open defect. It leaves
   `gap` when M16.17b lands.
 
-- [x] **M16.17b — A refused dream has already overwritten the world it was
+- [x] **M16.17b - A refused dream has already overwritten the world it was
   refused (M16.17 gap task).** `paintAndFinish` (`generation.go`) calls
-  `persistGeneratedWorld` — which writes `NAME.ZZT`, `NAME.zwd`, `NAME.plan.md`
-  and `NAME.prompt.txt` — and only THEN `HostGeneratedWorld`, which refuses a
+  `persistGeneratedWorld` - which writes `NAME.ZZT`, `NAME.zwd`, `NAME.plan.md`
+  and `NAME.prompt.txt` - and only THEN `HostGeneratedWorld`, which refuses a
   world people are currently playing. So a generation aimed at an occupied name
   returns "already occupied" with that world's file already replaced: the room
   keeps playing the copy in memory and notices nothing, and the next
   restore-on-boot loads somebody's dream instead. The name is client-supplied
   (`{"name":"…"}` on `/api/generate`) and passes only through
   `SanitizeSaveName`, which keeps it in the directory but has no opinion about
-  whether it already belongs to somebody — so a tester can overwrite a shipped
+  whether it already belongs to somebody - so a tester can overwrite a shipped
   world by naming it. Generation is also the only creation path that ignores the
   `.access.json` ownership the editor writes. `saveEditorWorld` is the model for
   the fix: it refuses "before writing anything if the target world is occupied".
   Do the occupancy check (and an ownership check, if the owner decides
   generation should honour `.access.json`) BEFORE the first byte is written, and
   keep the refusal a 409-shaped answer rather than a partial write. DoD:
-  `TestM1617bDreamOverwritesAWorldItIsRefusedPermissionToHost` is INVERTED — a
+  `TestM1617bDreamOverwritesAWorldItIsRefusedPermissionToHost` is INVERTED - a
   refused generation moves no byte and writes no sidecar; a generation over an
   UNOCCUPIED existing name still behaves as it does today unless the owner says
   otherwise; `go test ./...` and the replay fixture green.
 
-  Landed 2026-07-31 (NOTES.md M16.17b), both halves — **the owner chose to
+  Landed 2026-07-31 (NOTES.md M16.17b), both halves - **the owner chose to
   enforce `.access.json` now** rather than leave it. `refuseIfOccupied` and
   `refuseIfNotOurs` (`generation.go`) ask the editor's questions at the editor's
   moment: once in `generate()` as soon as the name is known, so a refused name
@@ -4268,7 +4268,7 @@ gap task has landed.
   first write, because a generation spans minutes and `RetryBoard` re-enters
   there without passing the first pair at all. The occupancy question moved into
   `WebSocketServer.WorldIsOccupied`, extracted from `HostGeneratedWorld`.
-  Ownership follows `WorldAccess.CanEdit` — owner and invited collaborators may
+  Ownership follows `WorldAccess.CanEdit` - owner and invited collaborators may
   dream over a world, nobody else may, and **a world with no access file belongs
   to nobody and stays open** (the ~100 shipped worlds, every pre-M16.17b dream,
   and every guest). `claimGeneratedWorld` gives a signed-in dreamer the
@@ -4280,23 +4280,23 @@ gap task has landed.
   refusals. The pin is inverted, `…bDreamHonoursTheOwnershipTheEditorWrites`
   walks the ownership matrix, the route matrix gains both 409 rows (one with a
   real signed cookie), and `service.dream` leaves `gap` for `pass`. Filed on the
-  way through: **M16.17d** — the browser never sends a name, so a plan-derived
+  way through: **M16.17d** - the browser never sends a name, so a plan-derived
   collision with an owned world now fails where it used to overwrite.
   KNOWN AND ACCEPTED: a few milliseconds survive between the last check and the
   write in which a player could join; `HostGeneratedWorld` still refuses there,
-  so the worst case is "overwritten and told about it" — the same trade
+  so the worst case is "overwritten and told about it" - the same trade
   `saveEditorWorld` ships with. Closing it means I/O under `s.mu` or reserving
   names against the join path, both larger than this defect.
 
-- [x] **M16.17d — A dream can be refused a name its player never chose (M16.17b
+- [x] **M16.17d - A dream can be refused a name its player never chose (M16.17b
   gap task).** The browser sends `{"prompt":…}` and no `name`, so the world's
   name comes from the planner (`generatedSaveName` → `plan.WorldName`). Since
   M16.17b a dream whose planner picks a name an owned world already holds is
-  refused with "world X belongs to Ada" — the right refusal on the wrong
+  refused with "world X belongs to Ada" - the right refusal on the wrong
   subject: the player did not choose the name, cannot see the conflict, and has
   nothing to fix but "try again and hope". (Occupancy is not affected the same
   way: an occupied world is transient, ownership is not.) The pieces are already
-  there — `generatedSaveName` has an FNV fallback (`GEN%05X`) for a name it
+  there - `generatedSaveName` has an FNV fallback (`GEN%05X`) for a name it
   cannot use. Make the derived-name path fall back rather than refuse, keep a
   client-SUPPLIED name refusing exactly as it does now (a player who typed a
   name must be told it is taken, not quietly given another), and say which is
@@ -4308,17 +4308,17 @@ gap task has landed.
   Landed 2026-08-01 with M18.11 (NOTES.md), which needed it: protecting the
   classics without this would refuse plan-derived names for a second reason the
   player cannot fix. `resolveGeneratedName` is the one place the question is
-  asked — it resolves the two refusals a different name would satisfy
+  asked - it resolves the two refusals a different name would satisfy
   (ownership, and M18.11's canonical worlds) and raises them only for a name the
   client TYPED. Occupancy is deliberately not resolved there: an occupied world
   is transient, so the same name works once the last player leaves. The minted
   name is `generatedFallbackSaveName`, extracted from `generatedSaveName`'s
   existing FNV tail, so a retried dream lands on the same name. Copy (owner's
   call, minimal on purpose): a new `naming` progress stage renders as "Your
-  world is called GEN0A3F" — the player chose neither name, so the line says
+  world is called GEN0A3F" - the player chose neither name, so the line says
   only the thing they need. `TestM1617dDerivedNameFallsBackWhereATypedNameIsRefused`.
 
-- [x] **M16.17c — The salvaged dream's repaint offer has no client (M16.17 gap
+- [x] **M16.17c - The salvaged dream's repaint offer has no client (M16.17 gap
   task).** M17.13's own spec: a salvaged async job is `complete` *and*
   `retryable`, reporting `stubbedBoards`, "so the client can repaint the missing
   rooms while the player is already in the world". The server half landed and
@@ -4345,15 +4345,15 @@ gap task has landed.
   repaint that loses a room of its own is offered again; the failure path is
   untouched. **The offer is made at the world's title screen, before the join,
   and that ordering is the fix rather than a detail**: a repaint rewrites the
-  world's file and M16.17b's `refuseIfOccupied` — which `RetryBoard` re-enters
-  — refuses to overwrite a world anybody is playing, so a player who took the
+  world's file and M16.17b's `refuseIfOccupied` - which `RetryBoard` re-enters -
+  refuses to overwrite a world anybody is playing, so a player who took the
   offer from inside the stub room would be the occupant blocking it. Both
   pinned browser assertions are inverted (the offer is required on screen, then
   accepted, then the repainted room is joined and played, with the stub's text
   gone), and the Go harness's model now answers the second start-board call
   with a good board so the retry the browser drives can succeed.
 
-- [x] **M16.18 — Mobile and browser-platform contract.** Run the browser suite
+- [x] **M16.18 - Mobile and browser-platform contract.** Run the browser suite
   under supported desktop engines and touch emulation at portrait/landscape
   sizes. Cover resize/DPR, focus, native keyboard activation, composition,
   deletion, and game/modal input isolation for every text surface. Resolve the
@@ -4368,40 +4368,40 @@ gap task has landed.
   and WebKit, desktop 1280x720 and phone 390x844/844x390 at DPR 3, each naming
   the text surfaces it exercises. `TestM1618PlatformMatrix` runs what it declares
   and fails if a run covered less (or more); `cmd/zzt-parity` renders it into
-  report.json/report.md and treats a skip with no reason — or a covered profile
-  with no evidence — as a certification blocker, which is the DoD's "no
+  report.json/report.md and treats a skip with no reason - or a covered profile
+  with no evidence - as a certification blocker, which is the DoD's "no
   unexplained skip" as a property of the artifact rather than a promise about it.
   All six editable modal kinds (`modalAcceptsTextInput`) are certified on every
   covered profile: mount, gesture activation, IME composition committed exactly
-  once, deletion, and — asserted on the wire, not the screen — no play-mode key
+  once, deletion, and - asserted on the wire, not the screen - no play-mode key
   escaping a text surface. The scope decision needed no new resolution: the owner
   settled it twice (2026-07-15 file M16.18a; 2026-07-30 defer it past the beta
   and scope the copy to desktop), so this task certifies text entry, leaves
   `mode.mobile-touchplay` at `gap`, and pins the copy with
-  `TestM1618ProductCopyMakesNoTouchGameplayClaim` — which requires the README
+  `TestM1618ProductCopyMakesNoTouchGameplayClaim` - which requires the README
   disclaimer only while that row is `gap`, so M16.18a landing releases it.
   Two platform facts came out of it. Playwright's **WebKit** delivers touch
   events while reporting `navigator.maxTouchPoints` 0, so that profile certifies
-  the client's *other* touch gate — M15.1's `touchSeen` fallback, which mounts
-  the native control on the first touch the canvas sees — and the on-screen bar,
+  the client's *other* touch gate - M15.1's `touchSeen` fallback, which mounts
+  the native control on the first touch the canvas sees - and the on-screen bar,
   decided once at load, is correctly absent there. Playwright's **Firefox**
   cannot emulate touch at all, which is the matrix's one skip and why it carries
   a paragraph of reason. Filed **M16.18b** on the way through.
 
-- [x] **M16.18b — The on-screen control bar covers the bottom of the screen on a
+- [x] **M16.18b - The on-screen control bar covers the bottom of the screen on a
   landscape phone (M16.18 gap task).** Found by M16.18's matrix and pinned by it:
   at 844x390 the letterboxed canvas fills the viewport's height, so the fixed
-  `.touch-controls` bar (style.css) sits on text rows 18-24 — the bottom of the
+  `.touch-controls` bar (style.css) sits on text rows 18-24 - the bottom of the
   board and the sidebar's `S Save game` / `P Pause` / `Q Quit` block. Portrait is
   unaffected (the canvas is letterboxed into the middle and the bar sits in the
-  black below it). Text entry is unaffected on both. The fix is a layout one —
+  black below it). Text entry is unaffected on both. The fix is a layout one -
   reserve the bar's height so the canvas letterboxes above it rather than under
-  it — and it is client-only: no protocol, no simulation, replay fixture
+  it - and it is client-only: no protocol, no simulation, replay fixture
   untouched. DoD: `fixtures/parity/device-matrix.json` declares
   `touchBarCoveredRows` empty for `chromium-touch-landscape` and
   `rotatedTouchBarCoveredRows` empty for `chromium-touch-portrait`, and
-  `TestM1618PlatformMatrix` — which asserts the observed rows equal the declared
-  ones — passes with those zeros; the same run's screenshots show the sidebar's
+  `TestM1618PlatformMatrix` - which asserts the observed rows equal the declared
+  ones - passes with those zeros; the same run's screenshots show the sidebar's
   command block unobscured. Ranks with M16.18a: both are touch-surface work and
   the beta is desktop-scoped.
   Landed 2026-08-01 (NOTES.md M16.18b). The bar now reserves its own height:
@@ -4410,7 +4410,7 @@ gap task has landed.
   canvas's own width formula, so the screen letterboxes ABOVE the bar. Measured
   rather than declared constant, because the action row wraps at narrow widths
   (114px on a 390px portrait phone, 112px on an 844px landscape one) and
-  `setMode` changes how many controls are in it — a `ResizeObserver` plus a
+  `setMode` changes how many controls are in it - a `ResizeObserver` plus a
   synchronous republish from `setMode` keeps it current through rotation and
   mode changes both. Landscape now draws the whole 80x25 grid at 508x278 CSS px
   (6.35 px/col, well over the legibility floor) above a 112px bar; portrait is
@@ -4418,15 +4418,15 @@ gap task has landed.
   `TestM1618PlatformMatrix` gained the assertion the numbers were standing in
   for: with a bar on screen, the canvas must end above it.
 
-- [x] **M16.18a — Touch gameplay controls (M16.0 gap task; blocks M16.20).**
+- [x] **M16.18a - Touch gameplay controls (M16.0 gap task; blocks M16.20).**
   Filed by M16.0's scope resolution: M15.1 shipped mobile *text entry* (the
   on-screen keyboard for prompts/chat) but no touch **gameplay** controls, so a
   phone cannot move, shoot, light a torch, or pause. The owner chose to build
   the control path rather than narrow the "playable on phones" claim (decision
-  2026-07-15). Add an on-screen touch control surface to the browser client —
+  2026-07-15). Add an on-screen touch control surface to the browser client -
   a movement pad (the original's arrows + numpad `8/4/6/2` vocabulary, per the
   `wasd-removed` deviation), a fire control (Shift+dir / Space-repeat
-  semantics), and Torch/Pause buttons — that emits the same `PlayerInput`
+  semantics), and Torch/Pause buttons - that emits the same `PlayerInput`
   keymask the keyboard path does, so the server stays authoritative and no new
   input vocabulary reaches the sim. Gate it on a touch device (reuse M15.1's
   `navigator.maxTouchPoints`/`touchstart` heuristic); never let touch controls
@@ -4445,14 +4445,14 @@ gap task has landed.
   `InputShiftPressed || InputKeyPressed == ' '` and the keymask decode sets
   `Shift` for the shoot bit, so Fire alone repeats along the facing and Fire held
   with a pad direction fires along it and swallows the step. Torch is `T`, Pause
-  is `P`, and the whole client change is three more entries in `TOUCH_BUTTONS` —
+  is `P`, and the whole client change is three more entries in `TOUCH_BUTTONS` -
   no vocabulary reaches the simulation that a keyboard could not produce, and no
   repeat timer was needed because main.ts's 55ms `inputTimer` already re-sends a
   held mask. Each control declares the modes it appears in and `drawScreen` syncs
   the bar, which is what makes the leak impossible rather than merely unlikely: a
   Fire tap behind a text surface cannot put a space in the buffer because there
   is no Fire on screen, and `Play`/`Pause` stop being one confusing key. It also
-  keeps the bar's height fixed, so **M16.18b's covered rows are unchanged** —
+  keeps the bar's height fixed, so **M16.18b's covered rows are unchanged** -
   checked at eight measurement points per profile, not assumed. Evidence: the two
   Chromium touch profiles declare `touchplay` in `device-matrix.json` and play
   CONTROL with no keyboard at all, every act tick-locked on the input frame the
@@ -4463,17 +4463,17 @@ gap task has landed.
   sidebar's own `H  Help` row and took no tick), and `measureLayout` counted
   hidden buttons as a control at row 0. Filed **M16.18c** on the way through.
 
-- [x] **M16.18c — `pauseClock`'s recovered attempt still reaches `pageErrors`
+- [x] **M16.18c - `pauseClock`'s recovered attempt still reaches `pageErrors`
   (M16.18a observation).** Seen twice during M16.18a, on `firefox-desktop`:
   `pageErrors: ['Error: Cannot fast-forward to the past']` at the end of a run
-  that otherwise passed. That string has exactly one source — Playwright's
-  `clock.pauseAt` — and M16.14d already made `pauseClock` retry it, on the
+  that otherwise passed. That string has exactly one source - Playwright's
+  `clock.pauseAt` - and M16.14d already made `pauseClock` retry it, on the
   reasoning that the retry cannot lose. The retry does recover the *script*; what
   it does not do is stop the failed first attempt reaching the page-error channel
   that all eleven browser suites assert `deepEqual(…, [])` on. Both sightings
   were on runs taking 132s and 187s against a stable 60s (a loaded machine), and
   five consecutive runs afterwards were green, so it is load-sensitive rather
-  than deterministic. Confirm the mechanism before fixing it — the assumption
+  than deterministic. Confirm the mechanism before fixing it - the assumption
   above is inferred from the error's only source, not observed in the injected
   clock's code, and Playwright normally rejects the API promise rather than
   raising a page error. The fix belongs in `web/test/lib/canvas.mjs` (`pauseClock`
@@ -4481,7 +4481,7 @@ gap task has landed.
   `platform_matrix.test.mjs` would leave the other ten flaky. DoD: the mechanism
   is named; a run whose `pauseAt` first attempt fails is green with no error
   swallowed that a real fault could hide, and the reasoning is written where
-  M16.14d's is. Ranks with the certification tail — it does not block the beta.
+  M16.14d's is. Ranks with the certification tail - it does not block the beta.
   A second sighting of the same shape: `TestM1614CollaborativeEditorInBrowsers`
   failed its end-of-run `pageErrors`/`consoleErrors` assertions in a full
   `go test ./...`, after its progress log had reached the last act.
@@ -4491,14 +4491,14 @@ gap task has landed.
   pause in the page; Chromium and WebKit await the returned promise through the
   protocol, which attaches a handler to it, while Firefox's juggler watches it
   from outside through the Debugger API (`Runtime.js`, `_awaitPromise` /
-  `onPromiseSettled`), so nothing in the page ever handles the rejection —
+  `onPromiseSettled`), so nothing in the page ever handles the rejection -
   SpiderMonkey reports it to the console service and juggler forwards it as
   `Page.uncaughtError` (`PageAgent.js`, `_onRuntimeError`). Every rejected
   evaluate is therefore reported twice on Firefox, and the page error arrives
   *after* the API rejection (5 runs of 5), which rules out sweeping the array at
-  the catch. The pause cannot be made race-free from the harness — the target
+  the catch. The pause cannot be made race-free from the harness - the target
   instant is computed in Node, and a wider margin would fast-forward the fake
-  clock by a load-dependent amount — so the failure is accounted for instead:
+  clock by a load-dependent amount - so the failure is accounted for instead:
   `pauseClock` owes `launchGoldenBrowser` one credit per attempt it saw fail,
   spendable only on that exact string, and the spent error is kept in
   `suppressed` rather than dropped. Nothing real can hide behind it: the string
@@ -4511,19 +4511,19 @@ gap task has landed.
   vacuous pass M16.18a found in `modal-help`), an unprovoked rewind still
   landing, and a real page fault reported in full while a credit is outstanding.
 
-- [x] **M16.10a — `shootSpace` sometimes fires nothing under load (M16.18a
+- [x] **M16.10a - `shootSpace` sometimes fires nothing under load (M16.18a
   observation).** `TestM1610BrowserControlVocabulary` failed twice during
   M16.18a's verification with "Space must shoot SOUTH down column 9 … bullets
-  found on rows []" and `Ammo:4` on the sidebar — i.e. the Space shot did not
+  found on rows []" and `Ammo:4` on the sidebar - i.e. the Space shot did not
   fire at all, not merely that its bullet was photographed in the wrong place.
   Both times were inside a full `go test ./...`; the suite is green when re-run
   alone. **Pre-existing**: reproduced on an unmodified checkout (stash, rebuild
-  the client, run the full suite — run 2 failed the same way), so it is not
+  the client, run the full suite - run 2 failed the same way), so it is not
   M16.18a's doing, and that suite drives a desktop profile where no touch
   control bar is built at all. Start from `shootSpace` in
   `web/test/lib/canvas.mjs` and `control_keys.test.mjs` §4: the awaited frame
   (`key 0x20, shift`) evidently arrived, so the question is what the tick that
-  consumed it saw — a `pState.DirX/DirY` still zero, a `bulletCount` that had
+  consumed it saw - a `pState.DirX/DirY` still zero, a `bulletCount` that had
   not dropped, or a frame overwritten between the await and the tick. DoD: the
   mechanism is named and the suite survives a full-suite run repeatedly; do not
   fix it by loosening the bullet assertion, which is what makes the row
@@ -4531,7 +4531,7 @@ gap task has landed.
   **LANDED 2026-08-01** (NOTES.md M16.10a). The shot fired every time; the
   camera was late. §4 read the canvas with a bare `readGrid` immediately after
   `shootSpace`, and a tick's diff reaches the canvas only when the socket
-  delivers it — which `/control/step`'s reply does not wait for. Measured under
+  delivers it - which `/control/step`'s reply does not wait for. Measured under
   load, that read was one diff behind in 3 of 8 runs; two behind gives the
   reported screen exactly, and the server's ammo was 3 throughout. All three
   candidates above were eliminated first (`max-shots 10` with no live bullet,
@@ -4543,7 +4543,7 @@ gap task has landed.
   parks the shot's two socket messages and re-runs the whole script, so a wait
   the previous frame could satisfy fails there rather than under load.
 
-- [x] **M16.19 — Production-boundary, security, and load validation.** Launch
+- [x] **M16.19 - Production-boundary, security, and load validation.** Launch
   the built server as a subprocess and cover startup/shutdown, static assets,
   health behavior, panic isolation, corrupt worlds/saves, path and ZIP traversal,
   malformed/oversized HTTP and WebSocket input, chat/generation rate limits,
@@ -4553,17 +4553,17 @@ gap task has landed.
   record the vertical-scale vs. sharding decision boundary. DoD: required race
   and load runs are reproducible, bounded, and publish metrics; no client can
   stall the tick loop or escape configured directories; this task also closes
-  the unchecked 20–30-player scaling follow-up below—check that folded box in
+  the unchecked 20–30-player scaling follow-up below - check that folded box in
   the same commit so it cannot be executed twice.
 
-- [x] **M16.20 — Clean-clone certification and claim reconciliation.**
+- [x] **M16.20 - Clean-clone certification and claim reconciliation.**
   Run the entire required parity gate from a clean clone twice, including race,
   real-browser, service, security, and bounded-load tracks. The manifest must
   contain zero `unverified`, `unknown`, open gaps, silent skips, mutable required
   fixtures, or unapproved deviations; every checked M0–M15 task and every
   inventoried surface must resolve to passing evidence. Publish the manifest,
   environment/tool hashes, timings, parity report, browser diffs/traces, and load
-  metrics as CI artifacts. Reconcile README and TASKS claims to the evidence—fix
+  metrics as CI artifacts. Reconcile README and TASKS claims to the evidence - fix
   stale wording rather than certifying an unbuilt feature. DoD: perturb one
   fixture/test mapping to prove the manifest gate fails closed; restore it and
   get two identical green reports; an independent review covers the independent-oracle chain
@@ -4571,7 +4571,7 @@ gap task has landed.
   current product has full feature parity within the written M16 contract.
 
   **Implementation work complete 2026-08-01, certified 2026-08-02, ticked by the owner
-  2026-08-02** — the box was owner-gated throughout (the M17.3/M17.7
+  2026-08-02** - the box was owner-gated throughout (the M17.3/M17.7
   no-self-certification rule, and this task's own DoD ends in an owner approval).
   What landed 2026-08-01, in one commit:
   - **Manifest reconciled.** All 137 open rows resolved: 132 `task` rows and the
@@ -4583,7 +4583,7 @@ gap task has landed.
   - **The gate now runs what it certifies.** The browser track (npm ci, the
     pinned Playwright engines, the client build) moved AHEAD of the Go gates,
     because the real-browser suites live inside `go test ./...` and skip
-    themselves when the harness is absent — a clean clone used to certify itself
+    themselves when the harness is absent - a clean clone used to certify itself
     with every browser suite silently skipped. The go gates run under
     `-json`, every skipped test is recorded by name, and a skip blocks
     certification unless it declares itself (`declared skip:`).
@@ -4591,14 +4591,14 @@ gap task has landed.
   - **Artifacts.** `run.json` (commit, OS/arch, go/node/npm/playwright versions,
     per-gate wall clock), `load-metrics.txt` (M16.19's measured numbers, captured
     from the run), plus the manifest, device matrix, report and browser
-    traces — all uploaded by the CI `parity` job, which now runs `make certify`.
+    traces - all uploaded by the CI `parity` job, which now runs `make certify`.
     Timings and tool versions stay OUT of `report.json` so two runs of one tree
     render byte-identical reports.
   - **Fail-closed, proven live** (NOTES.md 2026-08-01): a `test` pointing at a
     renamed test and a `fixture` pointing at a moved file each turned
     `TestParityManifest` red; both were restored byte-identically.
     `TestM1620OracleInputsMatchTheirPinnedHashes` closes the "mutable required
-    fixture" hole in the oracle chain — every committed ORCL world, scenario and
+    fixture" hole in the oracle chain - every committed ORCL world, scenario and
     the frontend that recorded them is re-hashed against
     `fixtures/oracle/provenance.json`, which until now was written and believed.
   - **Claims reconciled.** README's directory map named a fixture directory that
@@ -4609,8 +4609,8 @@ gap task has landed.
 
   The 2026-08-01 clean-clone run's own finding, fixed then: four harnesses seeded
   their worlds from the gitignored `engine/TOWN.ZZT` and copied it only when it
-  happened to exist, so on any clean checkout — including CI's `browser-goldens`
-  job — the client's first `/api/title` answered 500 and 24 tests across nine
+  happened to exist, so on any clean checkout - including CI's `browser-goldens`
+  job - the client's first `/api/title` answered 500 and 24 tests across nine
   suites failed. They now read the committed `fixtures/TOWN.ZZT` and fail closed.
 
   **The two green reports landed 2026-08-02**, once M16.14e unblocked them
@@ -4619,34 +4619,34 @@ gap task has landed.
   `371 rows | verdict: CERTIFIED`, and `report.json`/`report.md`
   **byte-identical** across the runs (`27e95781…` / `e88d57be…`). 357 `pass`,
   5 `deviation`, 9 `out-of-scope`, 0 `unverified`, 0 `gap`, no blockers. 23
-  skips, every one declared, each recorded with the gate it sat out — the eleven
+  skips, every one declared, each recorded with the gate it sat out - the eleven
   browser suites really ran under `go test` (5 minutes of real browsers, not the
   50-second opt-out path) and sat out `-race` by design (M18.12). Both clones
   ended with `git status` empty; the two `run.json`s differ only in wall clock.
   Fail-closed was re-performed rather than cited: a renamed
   `test` and a moved required `fixture` each turned `TestParityManifest` red with
   the row named, and both were restored byte-identically. This run found no new
-  defect — unlike the first, which is the difference the gate exists to make.
+  defect - unlike the first, which is the difference the gate exists to make.
 
   **Owner approval, 2026-08-02.** The owner read the two clean-clone reports and
-  approved the final deviation list — the five `deviation` rows over four catalog
+  approved the final deviation list - the five `deviation` rows over four catalog
   ids (`omitted-game-speed`, `presentation-additions`, `account-sidecar-restore`,
   `score-on-quit`, `snapshot-player-drop`) and the nine `out-of-scope`
   classifications (M13.1, M17.8, M18.0, M18.2, M18.3, M18.5, M18.6, M18.7,
-  M18.10) — and ticked this box. **The review half of the gate was waived, not
+  M18.10) - and ticked this box. **The review half of the gate was waived, not
   met**: no independent reviewer has been available since M16.0, so the
   independent-oracle chain review named in this DoD was never performed by a
-  second party. What stands in its place is mechanical — `TestM1620Oracle-
+  second party. What stands in its place is mechanical - `TestM1620Oracle-
   InputsMatchTheirPinnedHashes` re-hashes every pinned oracle input and
-  `TestM1620EveryOracleCaptureHasAPinnedScenario` closes the other direction —
+  `TestM1620EveryOracleCaptureHasAPinnedScenario` closes the other direction -
   and the record says so rather than reading the waiver as a pass.
 
   With this box ticked, the repository may state that the product has full
-  feature parity **within the written M16 contract** (PARITY.md) — that contract,
+  feature parity **within the written M16 contract** (PARITY.md) - that contract,
   not vanilla ZZT in the abstract, and as measured by the 371-row manifest with
   its five approved deviations and nine out-of-scope rows.
 
-- [x] **M16.20a — Make `PARITY_SCAFFOLD=1` regeneration non-destructive.**
+- [x] **M16.20a - Make `PARITY_SCAFFOLD=1` regeneration non-destructive.**
   Found during M18.1 (NOTES.md 2026-07-30). Regenerating
   `fixtures/parity/manifest.json` deletes landed inventory: rows
   `buildParityRows` cannot re-derive are dropped rather than merged forward
@@ -4660,10 +4660,10 @@ gap task has landed.
   regenerating with no TASKS.md change is a **no-op diff**; a test asserts the
   round-trip preserves a hand-added row and a hand-edited `notes`/`authority`;
   the three M16.7a rows and M16.6b's edits survive a regeneration. Blocks
-  M16.20 — that task reconciles against this manifest, so it must not be
+  M16.20 - that task reconciles against this manifest, so it must not be
   corruptible by the documented workflow.
 
-- [x] **M18.12 — The real-browser suites are opt-in for everyday runs.**
+- [x] **M18.12 - The real-browser suites are opt-in for everyday runs.**
   Owner decision 2026-08-01, after M16.20's session spent most of its wall clock
   waiting on tests. The eleven Playwright suites live inside `go test ./...`, so
   a one-line engine change paid 7-10 minutes of real browsers, and the `-race`
@@ -4675,21 +4675,21 @@ gap task has landed.
   `ZZT_PARITY_REQUIRE_BROWSER=1` on the `go test` gate alone. **This is not the
   silent-skip hole M16.20 closed**: every skip declares itself, `cmd/zzt-parity`
   records each one by name and gate, and an undeclared skip still blocks
-  certification — so a certification run that did not execute them cannot pass,
+  certification - so a certification run that did not execute them cannot pass,
   and the report says which gate they sat out. `go test ./...` is 50s rather
   than ~10min; CI's `browser-goldens` job sets the opt-in; the testing rule and
   PARITY.md §8 record the rule.
 
   **What this trades away, deliberately:** an everyday run no longer catches a
   regression that only a real browser sees. Run with `ZZT_BROWSER=1` when
-  touching `engine/web/`, the protocol, or anything a browser reads — and CI
+  touching `engine/web/`, the protocol, or anything a browser reads - and CI
   still runs them on every push.
 
-## M18 — Beta readiness: cleanup and operational gaps
+## M18 - Beta readiness: cleanup and operational gaps
 
 Filed 2026-07-30 (owner decision, NOTES.md): the last gate before the PoC beta
 invite to a small set of ZZT-community testers. Scope constraint that governs
-every task here: **the no-drive-by-refactor rule still applies** — the machine-converted
+every task here: **the no-drive-by-refactor rule still applies** - the machine-converted
 engine core stays ugly-but-faithful. Cleanup targets are only the code this
 project added: `engine/web/src/`, the fork-added server/room/protocol/net Go
 files, `llmworld/`, `deploy/`, and repo-root files. When unsure whether a file
@@ -4698,11 +4698,11 @@ upstream, it is converted and out of bounds beyond what a task explicitly
 lists. Every task: `cd engine && go build ./... && go test ./...` green,
 `npm test` green where web files change, replay fixture untouched.
 
-- [x] **M18.0 — Repo-root hygiene sweep.** Remove or relocate the development
+- [x] **M18.0 - Repo-root hygiene sweep.** Remove or relocate the development
   debris a beta tester cloning the repo should not trip over: `test.txt`
   (stale M0.5 manual-test instructions), `conversion-approach.txt`,
   `ruzzt.txt`, `zeta.txt`, `fileformat.html` + `fileformat_files/` (reference
-  material — move into `reference/` and gitignore, matching how the other
+  material - move into `reference/` and gitignore, matching how the other
   reference trees are handled, or delete if re-downloadable), and the
   committed `.DS_Store` (git rm + add to `.gitignore`). Ask the owner at task
   start whether the planning docs (`TASKS.md`, `NOTES.md`, `ANALYSIS.md`,
@@ -4713,10 +4713,10 @@ lists. Every task: `cd engine && go build ./... && go test ./...` green,
   nothing removed was load-bearing (grep for references first); README run
   instructions still accurate.
 
-- [x] **M18.1 — TODO/FIXME triage (fork-added only).** The 14 TODO hits in
+- [x] **M18.1 - TODO/FIXME triage (fork-added only).** The 14 TODO hits in
   non-test Go are almost all inherited upstream zztgo comment text (`lib.go`,
   `serialize.go`, `game.go`, `zzt.go`, `gamevars.go`, `input.go`,
-  `editor.go`, `video.go`) — those stay verbatim; editing them is drift.
+  `editor.go`, `video.go`) - those stay verbatim; editing them is drift.
   Triage only fork-added markers (`present_tcell.go:36` is the known one;
   re-grep to catch any added since) plus any TODOs in `web/src/`, `llmworld/`,
   and fork-added server files: each becomes done-now (only if trivial and
@@ -4725,57 +4725,57 @@ lists. Every task: `cd engine && go build ./... && go test ./...` green,
   only markers that cite a task in this file; inherited upstream TODOs are
   byte-identical to `reference/zztgo`.
 
-- [x] **M18.2 — Dead-code and debug-surface sweep of fork-added code.** In
+- [x] **M18.2 - Dead-code and debug-surface sweep of fork-added code.** In
   `web/src/`, fork-added server Go, `llmworld/`, and `deploy/` only: find and
   remove unused exports/functions/state, leftover debug logging (one known
-  `console.log` in `main.ts` — keep it only if it is genuinely operational),
+  `console.log` in `main.ts` - keep it only if it is genuinely operational),
   commented-out code blocks, and any HTTP/WS endpoint or query flag that
   exists only for development and is not exercised by a test or documented as
-  a diagnostic (M4.6's `stageTownPlayer` stays — M16.11 explicitly keeps it
+  a diagnostic (M4.6's `stageTownPlayer` stays - M16.11 explicitly keeps it
   as a fast staged diagnostic, test-only). Use the compiler and `npm run
   build`/`tsc` as the arbiter for unused code, not judgment calls on
   converted files. DoD: no behavior change (replay + all tests green,
   unchanged client bundle behavior); NOTES.md lists what was removed and how
   each removal was proven dead.
 
-- [x] **M18.3 — Comment tightening in fork-added code.** Same file scope as
+- [x] **M18.3 - Comment tightening in fork-added code.** Same file scope as
   M18.2. Remove narrate-the-next-line comments, stale references to
   already-landed tasks, and PR-reviewer asides; keep (never touch) every
   `// ZZT-QUIRK:` marker, every determinism/constraint comment, and all
   comment text in converted files. Comments that explain *why* something
   is done a non-obvious way stay. DoD: diff touches comments and blank lines
-  only — no code tokens change (verify with `gofmt`-stable diff and a
+  only - no code tokens change (verify with `gofmt`-stable diff and a
   build); spot-check that no ZZT-QUIRK or constraint comment was lost
   (`git grep -c "ZZT-QUIRK"` count unchanged).
 
-- [x] **M18.4 — Beta operational readiness.** Four items, all small, none
-  currently tasked anywhere: (a) an in-game feedback pointer — a CP437-sized
+- [x] **M18.4 - Beta operational readiness.** Four items, all small, none
+  currently tasked anywhere: (a) an in-game feedback pointer - a CP437-sized
   scroll/help entry or launch-window line telling testers where to report
   problems (owner supplies the channel: GitHub issues URL or Discord invite;
   ask before hardcoding). (b) A `saves/` backup cadence on the production
   host: a documented cron (daily tar to a dated file, N-day retention) added
-  to AWS.md's runbook with restore instructions — beta-tester data loss is a
+  to AWS.md's runbook with restore instructions - beta-tester data loss is a
   first-impression killer. (c) Verify and document the live Dream/LLM
   generation limits actually enforced on the beta key (per-player rate,
   concurrency, and spend ceiling); if any is missing, add the minimal
-  server-side guard — beta testers will hammer the fun expensive button.
+  server-side guard - beta testers will hammer the fun expensive button.
   (d) A short "Beta notes" section in README (or BETA.md): desktop-browser
   scope, known rough edges, how to report. DoD: each of a–d verified on the
   dev host (feedback pointer visible in a real browser, backup cron dry-run
   restores, generation limit observed by exceeding it in a test), documented
   in AWS.md/README as listed, replay fixture untouched.
 
-- [x] **M18.5 — Carry M18.4's operational guards to production.** M18.4 landed
+- [x] **M18.5 - Carry M18.4's operational guards to production.** M18.4 landed
   both new guards on the dev host only, so production is running without the
   half of the work that actually protects the beta. Two installs, no code:
   (a) install `deploy/zztmmo-backup.{sh,service,timer}` on
-  `44.222.174.192` — the copy-paste block is in AWS.md's
+  `44.222.174.192` - the copy-paste block is in AWS.md's
   [Saved-Game Backups](#saved-game-backups) section, and it needs the
   `/var/backups/zztmmo` directory created and owned by `ec2-user` before the
   timer is enabled. (b) Add an explicit `ZZT_GENERATION_DAILY_MAX` to
   `/opt/zztmmo/.env` and restart. Production currently inherits
   `GenerationDailyMaxDefault` (25, `engine/generation.go`) implicitly, which is
-  a number nobody chose — **ask the owner for the production ceiling before
+  a number nobody chose - **ask the owner for the production ceiling before
   writing it**, and note that the guard is in-process, so a restart refills the
   window. While there, confirm the deployed binary is new enough to have the
   ceiling and the `X-Forwarded-For` client key at all: production predates
@@ -4785,7 +4785,7 @@ lists. Every task: `cd engine && go build ./... && go test ./...` green,
   use the authorize-verify-revoke SSH procedure (AWS.md
   [Security Group Management](#security-group-management)), and leave no ad hoc
   `/32` standing. Do not probe the generation limits against production's real
-  API key — reuse M18.4's technique (a sidecar `zzt-server` on a spare port with
+  API key - reuse M18.4's technique (a sidecar `zzt-server` on a spare port with
   a dead `ANTHROPIC_API_URL`, NOTES.md 2026-07-30) so the observation costs
   nothing. DoD: `systemctl list-timers zztmmo-backup.timer` shows a scheduled
   run on prod, one manual run restores byte-identical into a scratch directory,
@@ -4793,7 +4793,7 @@ lists. Every task: `cd engine && go build ./... && go test ./...` green,
   serves and `/api/worlds` still answers, and the SSH allowlist is back to its
   starting set. Evidence in NOTES.md; replay fixture untouched.
 
-- [x] **M18.6 — Back up player-created worlds, not just `saves/`.** M18.4's
+- [x] **M18.6 - Back up player-created worlds, not just `saves/`.** M18.4's
   backup covers `/opt/zztmmo/saves` (the `.SAV` files, `autosave/`, and
   `chat.jsonl`) and deliberately stops there, because worlds players create land
   in `/opt/zztmmo` itself, mixed in with the ~100 shipped `.ZZT` files, and a
@@ -4804,13 +4804,13 @@ lists. Every task: `cd engine && go build ./... && go test ./...` green,
   every dreamed world, and the editor publishes `.ZZT` into `WorldsDir`
   (`engine/websocket_server.go:40-43`).
 
-  Pick the discriminator before writing any script — this is the whole task:
+  Pick the discriminator before writing any script - this is the whole task:
   1. **Sibling-file rule.** A `.ZZT` with a matching `.zwd` beside it is
      dreamed. Exact and needs no code, but blind to editor-published worlds,
      which have no companion file.
   2. **Shipped-world manifest** (recommended). Write the bundle's world list to
-     `/opt/zztmmo/SHIPPED_WORLDS` at unpack time — the deploy tar already
-     enumerates them — and back up every `.ZZT` not named there. Covers both
+     `/opt/zztmmo/SHIPPED_WORLDS` at unpack time - the deploy tar already
+     enumerates them - and back up every `.ZZT` not named there. Covers both
      paths with one rule, and makes "what did this host gain since deploy?"
      answerable. Costs one line in AWS.md's deploy block.
   3. **Separate directory.** `ZZT_GENERATED_DIR` already redirects where
@@ -4822,8 +4822,8 @@ lists. Every task: `cd engine && go build ./... && go test ./...` green,
   Then extend `deploy/zztmmo-backup.sh` (or add a second timer) to cover the
   selected set and the companion `.zwd`/`.plan.md`/`.prompt.txt` files, keeping
   the existing shape: `.partial`-then-rename, read back with `tar -tzf` before
-  pruning, dated names, `RETENTION_DAYS`. Museum-cached worlds are out of scope
-  — they are re-downloadable from the archive. DoD: a world created through the
+  pruning, dated names, `RETENTION_DAYS`. Museum-cached worlds are out of scope -
+  they are re-downloadable from the archive. DoD: a world created through the
   browser (dream or editor) on the dev host appears in the next archive, a
   shipped world does not, the archive restores it playable, and AWS.md's
   Saved-Game Backups section documents the rule chosen and why. Replay fixture
@@ -4837,18 +4837,18 @@ lists. Every task: `cd engine && go build ./... && go test ./...` green,
   byte-identical and a sidecar server joins it `101`. **Production still runs
   the M18.4 script and has no manifest → M18.10.**
 
-- [x] **M18.7 — The "Dreaming a world" truncation marker is a stray `à`.**
+- [x] **M18.7 - The "Dreaming a world" truncation marker is a stray `à`.**
   Reported by the owner 2026-07-30 with a screenshot: progress lines that hit
-  the window width end in a garbled accented glyph —
+  the window width end in a garbled accented glyph -
   `Painting board 6 of 8: Coat Check (attempà`. It is not a rendering or font
   bug, and it is not the truncation itself; the truncation is correct and
   deliberate. `clampProgressLine` (`engine/web/src/dream.ts:14-19`) appends
   `"\x85"` with the comment `// CP437 ellipsis`, but **CP437 0x85 is `à`
-  (a-grave)** — CP437 has no horizontal-ellipsis glyph at all, so there was
+  (a-grave)** - CP437 has no horizontal-ellipsis glyph at all, so there was
   nothing correct to reach for. Every over-width dream progress line has ended
   in an `à` since the clamp landed.
 
-  Fix in `dream.ts` only — the converted `TextWindowDrawLine`
+  Fix in `dream.ts` only - the converted `TextWindowDrawLine`
   (`engine/txtwind.go:97`, and its faithful transcription
   `web/src/textwindow.ts` `drawLine`) writes lines unclamped exactly as vanilla
   does, and must not grow a width clamp: authored scrolls and `.HLP` files fit
@@ -4858,18 +4858,18 @@ lists. Every task: `cd engine && go build ./... && go test ./...` green,
   world..."`, `"Checking every board..."`, `dream.ts:119-121`). That costs
   three columns rather than one, so `PROGRESS_LINE_WIDTH - 1` becomes
   `PROGRESS_LINE_WIDTH - 3`; leave `PROGRESS_LINE_WIDTH` itself
-  (`TEXT_WINDOW_WIDTH - 8`) alone — the width arithmetic is right, text starts
+  (`TEXT_WINDOW_WIDTH - 8`) alone - the width arithmetic is right, text starts
   at column X+4 and 42 characters stop clear of the right border.
 
   `test/dream.test.mjs:36` and `:70` both assert the `\x85` ending and must be
   updated with it; `:70`'s expected string is a literal clamped line, so
   recompute it rather than pattern-matching. DoD: no `\x85` remains in
   `web/src/` or `web/test/`; `npm test` and `npx tsc --noEmit` green; a
-  real-browser dream (or a unit case built from the reported event sequence —
+  real-browser dream (or a unit case built from the reported event sequence -
   a board name long enough to clamp, with an `attempt 2 of 3` suffix) shows
   `...` at the cut. Engine untouched, replay fixture untouched.
 
-- [x] **M18.8 — Dreamed objects run their program at board load instead of
+- [x] **M18.8 - Dreamed objects run their program at board load instead of
   waiting for `:touch`.** Owner-reported 2026-07-30: on generated worlds,
   object dialogue fires the moment the board opens rather than when the player
   touches the object.
@@ -4877,13 +4877,13 @@ lists. Every task: `cd engine && go build ./... && go test ./...` green,
   **The engine is right; do not touch it.** `ElementObjectTick`
   (`engine/elements.go:893-897`) runs `OopExecute` on every tick while
   `stat.DataPos >= 0`, and a freshly loaded object has `DataPos == 0`, so its
-  program runs from line 1 immediately. `#end` is what parks it — it sets
+  program runs from line 1 immediately. `#end` is what parks it - it sets
   `*position = -1` (`engine/oop.go:657-658`). There is no "wait for a message"
   default in ZZT and never was; the leading `#end` *is* the mechanism. Adding
   one in the engine would be a parity break and a replay break both.
 
   So this is a generation defect: the model omits the leading `#end`, and
-  **nothing in the pipeline catches it.** The idiom is taught — STYLE.md:220-231
+  **nothing in the pipeline catches it.** The idiom is taught - STYLE.md:220-231
   spells out `@npcname / #end / :touch / … / #end`, the embedded copy at
   `engine/promptkit_assets/STYLE.md:221` is byte-identical, and the corpus
   follows it (`llmworld/generated/NULLSIGN.zwd:116-127`). Prompt text alone has
@@ -4893,12 +4893,12 @@ lists. Every task: `cd engine && go build ./... && go test ./...` green,
   `simulateGeneratedBoard` (`engine/generation.go:2939`) runs each compiled
   board for 200 ticks **with nobody at the controls** and today notices only
   panics. A board where an object speaks, `#give`s, `#play`s, or `#endgame`s
-  with no player input is by construction doing something it should not — that
+  with no player input is by construction doing something it should not - that
   behavioral test is why this check goes here rather than being a syntactic
   "does the program start with `#end`" lint.
 
   **Do not auto-insert `#end`, and do not flag every prelude.** Objects that
-  legitimately run at load are a real ZZT pattern — `#walk` patrollers,
+  legitimately run at load are a real ZZT pattern - `#walk` patrollers,
   `#cycle`/`#char` setup, timers, and `#send`-driven controllers all execute
   before any touch. A blanket rule breaks them. Flag the player-visible and
   irreversible class only: emitted text/scroll lines, `#give`/`#take`,
@@ -4908,9 +4908,9 @@ lists. Every task: `cd engine && go build ./... && go test ./...` green,
   message naming the object and the offending command, so the model rewrites
   the program rather than the server rewriting it.
 
-  DoD: a regression fixture with two hand-written objects on one board — one
+  DoD: a regression fixture with two hand-written objects on one board - one
   whose program lacks the leading `#end` and speaks, one that legitimately
-  `#walk`s at load — flags the first and not the second; the repair loop turns
+  `#walk`s at load - flags the first and not the second; the repair loop turns
   a flagged board into a passing one; **every existing world in
   `llmworld/generated/*.zwd` still passes with no new failures** (a false
   positive here silently costs a repair attempt on every future dream); `go
@@ -4920,7 +4920,7 @@ lists. Every task: `cd engine && go build ./... && go test ./...` green,
   the spec was wrong. A purely behavioral "nothing may happen unattended" test
   cannot tell this bug from an intentional board-entry cutscene, which fires
   unattended too and is supposed to. The landed rule is static and keys on
-  whether the object HAS labels — an object with a `:touch` is event-driven, so
+  whether the object HAS labels - an object with a `:touch` is event-driven, so
   player-visible work before its first label is mistimed by construction, while
   a label-less one-shot is never flagged. The offending set was measured against
   the community corpus rather than chosen, and flags 7 of 1920 authored labeled
@@ -4929,7 +4929,7 @@ lists. Every task: `cd engine && go build ./... && go test ./...` green,
   also deliberately kept out of `crashed`, so they can never stub a board or
   fail a world. See NOTES.md 2026-07-30.
 
-- [x] **M18.8a — the audit read a label as a place to wait, and a dreamed
+- [x] **M18.8a - the audit read a label as a place to wait, and a dreamed
   object still talks on entry.** Owner-reported 2026-11-04 against TIMSWEEN
   ("Tim Sweeney Buys AWS", dreamed 2026-11-04): every scroll opens the moment
   the player enters a board. All 34 of its objects are written
@@ -4960,24 +4960,24 @@ lists. Every task: `cd engine && go build ./... && go test ./...` green,
   measurement is in NOTES.md. Repairing TIMSWEEN on production is an owner
   decision and not part of this box.
 
-- [x] **M18.9 — World picker: a curated first screen, and dreamed worlds kept
+- [x] **M18.9 - World picker: a curated first screen, and dreamed worlds kept
   apart from the classics.** Found during M18.5's production deploy: the picker
   went from 65 entries to 134 when production caught up to `dev`, because
   `worldListEntries` lists every `.ZZT` in the directory and only 65 match
-  `worlds.manifest.json`. The other 69 render as `by Local ????` — two lines
+  `worlds.manifest.json`. The other 69 render as `by Local ????` - two lines
   each of nothing, in front of a tester on their first click. They are three
   different things wearing one label: real community worlds the 78-entry
   manifest does not cover (BURGLAR1, MERC, MONSTER, MOON, RHYGAR1A, DARKCIT1-4,
   ZZTRIS…), worlds this project dreamed (ARCHIVE, MOSSGATE, and the hash-named
   GEN6042D), and a few test artifacts.
 
-  Owner decisions 2026-07-30: **curate the first screen** — the metadata-known
-  classics plus TOWN — with everything else still hosted and reachable by
+  Owner decisions 2026-07-30: **curate the first screen** - the metadata-known
+  classics plus TOWN - with everything else still hosted and reachable by
   typing; and **split generated from shipped** so dreams do not sit among the
   classics. PR0N4U stays: it is a genuine archive world and the catalogue stays
   honest.
 
-  Server (`world_metadata.go`): give `WorldListEntry` a `Kind` — `classic`
+  Server (`world_metadata.go`): give `WorldListEntry` a `Kind` - `classic`
   (Museum metadata found), `dreamed` (a `NAME.zwd` sits beside `NAME.ZZT`, the
   same discriminator M18.8 established and M18.6 will reuse), `local`
   (neither). `worldListEntries` must actually read the directory to see the
@@ -4986,10 +4986,10 @@ lists. Every task: `cd engine && go build ./... && go test ./...` green,
   so rather than "Local".
 
   Client (`modal.ts` `worldSearchMatches`): with an empty query list TOWN, then
-  classics, then dreamed — and not `local`. A typed query searches everything
+  classics, then dreamed - and not `local`. A typed query searches everything
   exactly as it does today, local worlds included, plus the Museum. Say so in
   the header line so the hidden worlds are discoverable rather than lost.
-  **`worldSearchLinePos` must keep agreeing with `worldSearchLines`** — the
+  **`worldSearchLinePos` must keep agreeing with `worldSearchLines`** - the
   comment at `modal.ts:481` exists because the selection highlight drifts off
   its entry the moment those two disagree; if the header changes height, both
   change together.
@@ -5001,13 +5001,13 @@ lists. Every task: `cd engine && go build ./... && go test ./...` green,
   pass (they pick worlds by typing, so the search path must be untouched);
   `go test ./...` and `npm test` green; replay fixture untouched.
 
-- [x] **M18.10 — Carry M18.6's world backup to production.** Filed 2026-07-30,
+- [x] **M18.10 - Carry M18.6's world backup to production.** Filed 2026-07-30,
   the same dev-only gap M18.5 had to close for M18.4: production runs the M18.4
   backup script and has no `SHIPPED_WORLDS`, so its 68 `local` and 1 `dreamed`
   worlds (the M18.9 deploy table) are backed up by nothing. The beta runs there.
   No code: install `deploy/zztmmo-backup.sh` on `44.222.174.192` (the block is
   in AWS.md's [Saved-Game Backups](#saved-game-backups)) and give the host a
-  manifest. Prefer a redeploy — the deploy block now writes `SHIPPED_WORLDS`
+  manifest. Prefer a redeploy - the deploy block now writes `SHIPPED_WORLDS`
   from the bundle's own file list, which is the only version that is exactly
   right. If no redeploy is wanted, use the workstation-list shortcut documented
   in the same section; do **not** freeze the host's current directory as
@@ -5023,15 +5023,15 @@ lists. Every task: `cd engine && go build ./... && go test ./...` green,
   never stopped. 27 members archived (24 worlds + SAGAOFTH's three dream
   companions), no shipped world among them, all 27 restored byte-identical and a
   sidecar hosted them. Production has no editor-published world, so that half of
-  the DoD is unexercised there — as on dev, only M18.6's synthetic test covers
+  the DoD is unexercised there - as on dev, only M18.6's synthetic test covers
   `.access.json`. The manifest is the *intersection* of the workstation list and
   the host directory (117 of 119 names): `engine/*.ZZT` is untracked, so the
   workstation list named two worlds production has never had.
 
-- [x] **M18.11 — A dream or a publish can overwrite a canonical Museum world.**
+- [x] **M18.11 - A dream or a publish can overwrite a canonical Museum world.**
   Owner decision 2026-07-31: **the canonical Museum of ZZT worlds are the main
   world, and player-authored content never overwrites one.** Today it can.
-  M16.17b decided — deliberately — that a world with no `.access.json` "belongs
+  M16.17b decided - deliberately - that a world with no `.access.json` "belongs
   to nobody and stays open", which is what keeps the ~100 shipped worlds, every
   pre-M16.17b dream and every guest reachable. The shipped classics are exactly
   that population: no access file, so a tester's dream or editor publish that
@@ -5039,18 +5039,18 @@ lists. Every task: `cd engine && go build ./... && go test ./...` green,
   nobody is standing in that world. Occupancy is transient; the replacement is
   not. M18.6/M18.10's backups archive *player-created* worlds only, on purpose,
   so a clobbered classic comes back from a re-fetch or a redeploy and from
-  nothing else — and until someone notices, testers play a world that is not the
+  nothing else - and until someone notices, testers play a world that is not the
   world its name claims. The predicate already exists and needs no new source of
   truth: `museumMetadataForWorld` (`world_metadata.go:148`) answers off the
   embedded `worlds.manifest.json`, keyed by ID, zip basename and every `.ZZT`
-  filename, each through `SanitizeSaveName` — exactly the names the picker calls
+  filename, each through `SanitizeSaveName` - exactly the names the picker calls
   `classic` (`world_metadata.go:28-45`). Two write paths must refuse: the
   generation gate (`generation.go:678-682`, beside `refuseIfOccupied` /
   `refuseIfNotOurs`, which `RetryBoard` re-enters) and the editor's publish
   (`saveEditorWorld`, `websocket_server.go:1412-1425`, beside the
   `loadWorldAccess`/`CanEdit` check). Both refuse the way they refuse an
   ownership conflict now: `/api/generate` answers 409, publish answers the
-  session's refusal. One path must **not** refuse — `MuseumService.Play`
+  session's refusal. One path must **not** refuse - `MuseumService.Play`
   (`museum.go:263`) writes a classic's own canonical bytes into the hosting
   directory, which is the cache doing its job, not a player overwriting
   anything; the refusal must be scoped to player-authored writes or it breaks
@@ -5066,7 +5066,7 @@ lists. Every task: `cd engine && go build ./... && go test ./...` green,
   unaffected (an editor publish over a `local` world behaves exactly as it does
   today); covered beside `TestM1617bDreamHonoursTheOwnershipTheEditorWrites` and
   the publish suite; `go test ./...` green. Before closing, answer for the
-  owner — **not** silently repair — whether the dev and production hosting
+  owner - **not** silently repair - whether the dev and production hosting
   directories already hold a classic that a dream or publish replaced: one
   comparison against the manifest, reported in NOTES.md.
   Landed 2026-08-01 with M16.17d (NOTES.md). `WorldIsCanonical`
@@ -5077,13 +5077,13 @@ lists. Every task: `cd engine && go build ./... && go test ./...` green,
   `RetryBoard` re-enters); `saveEditorWorld` asks it before its own ownership
   question, because the classics have no `.access.json` for that question to
   read. `/api/generate` answers 409. `MuseumService.Play` is deliberately NOT
-  gated and a boundary test pins it — writing a classic's canonical bytes is the
+  gated and a boundary test pins it - writing a classic's canonical bytes is the
   cache doing its job. **Forensics: a workstation audit of 65 canonical worlds
   found none carrying a dream or publish sidecar. The dev and production hosts
-  are NOT audited — that needs owner confirmation and the SSH procedure, and is
+  are NOT audited - that needs owner confirmation and the SSH procedure, and is
   the one part of this DoD still open.**
 
-- [x] **M18.13 — One picker entry per world a player can actually join.**
+- [x] **M18.13 - One picker entry per world a player can actually join.**
   Promoted 2026-08-03 from the "World picker follow-ups" backlog (owner report
   2026-07-18) after the code was re-checked and the defect is still live. The
   picker's identity for a world is *the filename as written on disk*; the join
@@ -5094,7 +5094,7 @@ lists. Every task: `cd engine && go build ./... && go test ./...` green,
      the base name verbatim, one entry per file. So `TOWN.ZZT` and `town.zzt`
      list as two entries, `TOWN` and `town`. `museumMetadataForWorld`
      (`world_metadata.go:161`) uppercases its lookup, so both match the same
-     manifest row and render as two identical `classic` cards — same title,
+     manifest row and render as two identical `classic` cards - same title,
      same author, same ID. `LoadPristineWorld`
      (`websocket_server.go:1761`) then sends both to `SanitizeSaveName`, which
      uppercases, so both open the same `TOWN.ZZT`.
@@ -5104,7 +5104,7 @@ lists. Every task: `cd engine && go build ./... && go test ./...` green,
      case-insensitive filesystem (macOS dev) the same two names are one file,
      which is exactly why this reproduces on the host and not on a workstation.
      **A unit test must therefore drive `worldListEntries` with a synthesized
-     name list, as the M18.9 tests do — a temp-directory test cannot express
+     name list, as the M18.9 tests do - a temp-directory test cannot express
      the collision on APFS.**
 
   There is a second, distinct collapse the owner report also names, and it is
@@ -5113,11 +5113,11 @@ lists. Every task: `cd engine && go build ./... && go test ./...` green,
   aliases for one entry, so genuinely different files (`DARKCIT1`, `DARKCIT2`)
   can each resolve to one manifest row and repeat its curated title. That is
   metadata fan-out, not a duplicate world, and those files are separately
-  joinable — **do not "fix" it by dropping entries.** Decide only whether such
+  joinable - **do not "fix" it by dropping entries.** Decide only whether such
   entries should show the shared Museum title or their own name.
 
   Identity rule to implement (decide with the owner if it does not survive
-  contact): **one entry per name the join path would resolve to** — i.e. key
+  contact): **one entry per name the join path would resolve to** - i.e. key
   the picker on `SanitizeSaveName(base)`, exactly what `LoadPristineWorld`
   will use. When several files collapse onto one key, keep the one whose
   on-disk name already equals the key (`TOWN.ZZT` over `town.zzt`), since that
@@ -5129,7 +5129,7 @@ lists. Every task: `cd engine && go build ./... && go test ./...` green,
   lives and it already drops names `SanitizeSaveName` rejects), but note its
   callers pass the result to `WorldListEntriesInDirWithEditors`
   (`web_api.go:600,627`), and `worldIsDreamed`/`loadWorldMeta` look for
-  `<name>.zwd` and `<name>.meta.json` siblings — so whichever name survives
+  `<name>.zwd` and `<name>.meta.json` siblings - so whichever name survives
   must be the one those sidecar lookups use, or a dreamed world silently
   reclassifies as `local` and M14.4's title sidecar stops being found.
 
@@ -5141,16 +5141,16 @@ lists. Every task: `cd engine && go build ./... && go test ./...` green,
   alias fan-out is left working and a test says so; no world that was joinable
   before becomes unlistable without an explicit note in this task; `go test
   ./...` and `npm test` green; replay fixture untouched. Check the live picker
-  after deploy — the owner's duplicate should be gone.
+  after deploy - the owner's duplicate should be gone.
   Landed 2026-08-03 (NOTES.md). The identity rule is implemented as written:
   `ListWorlds` now emits `SanitizeSaveName(base)`, one name per distinct
   result, so the picker's key IS what `LoadPristineWorld` opens. The survivor
   question the spec anticipated ("keep `TOWN.ZZT` over `town.zzt`") therefore
-  does not arise — the entry is the identity, and the file the join opens is
+  does not arise - the entry is the identity, and the file the join opens is
   whichever one answers to `<NAME>.ZZT`. Joinability is a `stat` of that exact
   path rather than a scan for an exactly-named directory entry, deliberately:
   where the filesystem folds case, `town.zzt` really does answer to `TOWN.ZZT`,
-  so **no world that was joinable before becomes unlistable** — the dead entry
+  so **no world that was joinable before becomes unlistable** - the dead entry
   is dropped only where the join would in fact fail (the Linux host), and is
   logged once per name per process rather than dropped in silence. The collapse
   is also repeated defensively in `worldListEntries` (preferring the name that
@@ -5158,7 +5158,7 @@ lists. Every task: `cd engine && go build ./... && go test ./...` green,
   the sidecars), which is what the DoD's synthesized-name test drives.
   `joinableWorldNames` takes its joinability predicate as a parameter so the
   case collision can be stated on APFS at all. The Museum alias fan-out is
-  untouched and pinned by a test that passed before the fix as well as after —
+  untouched and pinned by a test that passed before the fix as well as after -
   owner decision recorded in NOTES.md: those entries keep the shared curated
   title. One visible change beyond the fix: a community file spelled
   `frost.zzt` now lists as `FROST`, which is also the key the occupancy maps
@@ -5167,7 +5167,7 @@ lists. Every task: `cd engine && go build ./... && go test ./...` green,
   fixture untouched. **Owner action still open: check the live picker after
   deploy.**
 
-- [x] **M18.14 — A missing startup world deadlocks the server instead of
+- [x] **M18.14 - A missing startup world deadlocks the server instead of
   reporting it.** Found 2026-08-03 while verifying the README's Quick Start
   from a clean clone (the README half is done; this is the engine half).
   `cmd/zzt-server/main.go:39` calls `zztgo.WorldLoad`, which on failure calls
@@ -5179,12 +5179,12 @@ lists. Every task: `cd engine && go build ./... && go test ./...` green,
   the code already has is never printed.
   This is the same class as the `GameDebugPrompt` bug (`debug_prompt_test.go`):
   an interactive vanilla path reached from a headless server. It is a real
-  first-run experience — a new contributor following the README verbatim gets a
+  first-run experience - a new contributor following the README verbatim gets a
   runtime panic trace instead of "TOWN.ZZT not found".
   Fix at the headless boundary, not by special-casing the server: when
   `Headless` is set, `DisplayIOError` must record the error and return false
   rather than open a text window. Mind that `WorldLoad`'s callers read its
-  bool, and that `DisplayIOError` has other callers in the same file — a
+  bool, and that `DisplayIOError` has other callers in the same file - a
   headless *client* path that today shows the window must not start silently
   swallowing errors, so route them somewhere observable.
   **ZZT-QUIRK caution:** `DisplayIOError` is converted code (`GAME.PAS`); the
@@ -5199,7 +5199,7 @@ lists. Every task: `cd engine && go build ./... && go test ./...` green,
   (that is where `Headless` lives; the package-level wrapper stays for the
   converted call shape) with a headless branch that records the error and
   returns before the window. **One spec correction:** the bool is unchanged in
-  both paths — the spec's "return false" contradicts its own DoD, since
+  both paths - the spec's "return false" contradicts its own DoD, since
   `WorldLoad` reads `if DisplayIOError(err) { return }` and a false there would
   carry it past the guard onto a nil file. True still means "there was an
   error". Errors from the other headless callers (`WorldSave` on the `.SAV`
@@ -5213,18 +5213,18 @@ lists. Every task: `cd engine && go build ./... && go test ./...` green,
   deadlock trace. `go test ./...` green; replay fixtures untouched. Filed
   **M18.15** on the way through.
 
-- [x] **M18.15 — `DisplayIOError` panics on error messages shorter than 40
+- [x] **M18.15 - `DisplayIOError` panics on error messages shorter than 40
   characters.** Found 2026-08-03 while landing M18.14. The interactive title
   line is `textWindow.Title = err.Error()[:40]` (`game.go`), which is a Go slice
   with no clamp: any error whose message is shorter panics with a slice-bounds
   runtime error instead of showing the window. `write TOWN.ZZT: no space left on
   device` (38 bytes) is exactly the disk-full case the window's own text is
-  about. M18.14's deadlock report survived it only by coincidence — "open
+  about. M18.14's deadlock report survived it only by coincidence - "open
   TOWN.ZZT: no such file or directory" is exactly 40 characters.
   **Not a vanilla quirk to preserve:** GAME.PAS:652 builds the title from
   `Str(IOResult, ...)`, an error *number*, and never truncates a message at all
   (`Copy` would have clamped in any case). The 40 is the machine conversion's
-  invention, so there is no ZZT behavior to be faithful to — but the fix is
+  invention, so there is no ZZT behavior to be faithful to - but the fix is
   still a clamp, not a redesign of the window.
   Ranked low: after M18.14 the path is reachable only from the terminal build
   (`cmd/zztgo`), since a headless caller now returns before this line.
@@ -5233,8 +5233,8 @@ lists. Every task: `cd engine && go build ./... && go test ./...` green,
   the 40-character and longer cases render exactly as they do today; `go test
   ./...` green; replay fixture untouched.
   Landed 2026-08-03 (NOTES.md). The title line moved into
-  `displayIOErrorTitle(err)` — `if len(msg) > 40 { msg = msg[:40] }`, the clamp
-  the slice always needed — so the window's own text about a full disk can
+  `displayIOErrorTitle(err)` - `if len(msg) > 40 { msg = msg[:40] }`, the clamp
+  the slice always needed - so the window's own text about a full disk can
   finally be shown for a full disk. Both tests were watched failing first
   against the unclamped body, and the failure was not a red test but the test
   binary dying: `panic: runtime error: slice bounds out of range [:0] with
@@ -5246,10 +5246,10 @@ lists. Every task: `cd engine && go build ./... && go test ./...` green,
   manifest row, so `TestParityManifest` was red on arrival at HEAD; this commit
   adds both `task.M18.14` and `task.M18.15`.
 
-- [x] **M18.16 — M18.15's own test races on `keyChan`, and `go test -race` is a
+- [x] **M18.16 - M18.15's own test races on `keyChan`, and `go test -race` is a
   required CI job.** Filed 2026-08-03 by the module-identity backlog item, which
   ran `-race` as part of its verification and found it red. **Pre-existing at
-  `bfd028a`** and reproduced there by stashing that work — the module rename
+  `bfd028a`** and reproduced there by stashing that work - the module rename
   cannot cause a data race, and the failure reproduces under the old module path.
   This is the M16.14c situation again: test-only, but a required CI job is red,
   so it should be taken before anything that needs a green gate.
@@ -5262,7 +5262,7 @@ lists. Every task: `cd engine && go build ./... && go test ./...` green,
   returns. The deferred global restore at `:78`
   (`E, keyChan, TextWindowRejected = prevE, prevKeyChan, prevRejected`) then
   writes what the feeder is reading. Defers run LIFO, so `close(stop)` does run
-  first — that is why the plain `go test ./...` stays green and only `-race`
+  first - that is why the plain `go test ./...` stays green and only `-race`
   catches it. Fix: make the feeder's exit observable and wait for it (a `done`
   channel the goroutine closes on return, or a `sync.WaitGroup` waited on) before
   the globals are restored; the restore must not run while the goroutine can
@@ -5271,12 +5271,12 @@ lists. Every task: `cd engine && go build ./... && go test ./...` green,
   DoD: `go test -race -count=1 ./...` green on an unmodified checkout, the test
   still asserts what M18.15 wrote it to assert (a short error opens the window
   rather than panicking), and no production code changes.
-  **Done 2026-08-03**, and **M18.14's test had the same defect** — the filing
+  **Done 2026-08-03**, and **M18.14's test had the same defect** - the filing
   guessed it might and it did, which the single-test reproduction had not shown:
   running both interactive tests together pre-fix reports **two** races, one per
   test. Both are fixed the same way, and the fix is two changes, not one. The
   feeder now sends on a **local** channel (`keys`), so it never reads the
-  `keyChan` global the deferred restore writes — that alone removes the reported
+  `keyChan` global the deferred restore writes - that alone removes the reported
   race. It also closes a `fed` channel on return, and the deferred
   `close(stop)` waits on it, so the goroutine is provably gone before any global
   is restored rather than merely signalled; that removes the leak the original
@@ -5284,37 +5284,37 @@ lists. Every task: `cd engine && go build ./... && go test ./...` green,
   pre-fix `go test -race -count=20 -run TestDisplayIOErrorInteractive` exits 1
   with 2 races, post-fix the same command exits 0 with 0, and the full
   `go test -race -count=1 ./...` is green end to end (75.8s, 0 races) for the
-  first time since M18.15 landed. No production code touched — the diff is two
+  first time since M18.15 landed. No production code touched - the diff is two
   test files. The known trap this leaves for the next person: `go test | tail`
   reports `tail`'s exit code, so a red suite reads as green; check the output,
   not `$?`.
 
-- [x] **M18.17 — a displaced socket's close handshake stalls the reconnect that
+- [x] **M18.17 - a displaced socket's close handshake stalls the reconnect that
   displaced it.** Filed 2026-08-06 out of the owner's question about test
   runtime, and ranked next by the owner the same day (NOTES.md 2026-08-06).
   Two paths close a connection they have just superseded, and both close it
-  **gracefully**: `websocket_server.go:2343` (the game resume path — M13.2's
+  **gracefully**: `websocket_server.go:2343` (the game resume path - M13.2's
   newest-wins) and `:1134` (the editor's, M16.14f). `Close(StatusNormalClosure,
   reason)` does not return until the peer answers with a close frame of its own
   or nhooyr's five-second timeout expires
-  (`nhooyr.io/websocket@v1.8.17/close.go:197`) — and a displaced socket is
+  (`nhooyr.io/websocket@v1.8.17/close.go:197`) - and a displaced socket is
   precisely the one least likely to answer: a browser that has already lost the
   network, or a tab nobody is reading.
   It is correctly OUTSIDE `inst.mu`, so M16.14e's rule holds and no tick waits on
   a browser. But it sits on the **resuming** connection's own join path, before
   that connection's snapshot is returned and written. A returning player can
   therefore pay up to five seconds of blank screen for the drop that brought them
-  back — the exact case M13.2 exists to make fast.
+  back - the exact case M13.2 exists to make fast.
   Measured, with the obvious suspect eliminated first.
   `TestReconnectSecondConnectionWins` and
-  `TestM1614fReconnectTakesOverTheMembershipItLeft` take **5.06s** each — 10 of
-  the 52 seconds `go test ./...` costs — and swapping the *test's* own deferred
+  `TestM1614fReconnectTakesOverTheMembershipItLeft` take **5.06s** each - 10 of
+  the 52 seconds `go test ./...` costs - and swapping the *test's* own deferred
   close on the displaced conn to `CloseNow()` changes nothing (5.02s). The wait
   is the server's, not test hygiene, and that measurement is why this is a
   product task and not a test cleanup.
   The polite close frame is buying nothing a browser can observe: neither client
   handler reads the code or the reason (`web/src/main.ts:1684` and `:1708` both
-  take no event argument — the game socket shows "Disconnected", the editor
+  take no event argument - the game socket shows "Disconnected", the editor
   re-enters unless it superseded itself). Re-verify that before choosing between
   the two fixes, because it is what makes the cheap one safe.
   Fix shape: `CloseNow()` on a displaced connection, or hand the graceful close
@@ -5326,7 +5326,7 @@ lists. Every task: `cd engine && go build ./... && go test ./...` green,
   `ZZT_BROWSER=1` for the editor half, since M16.14f's takeover is one of the
   covered browser suites and this changes how its socket dies.
   **Done 2026-08-06**, and the cheap fix was the right one: the filing's own
-  condition held on re-verification — neither close listener in `web/src/main.ts`
+  condition held on re-verification - neither close listener in `web/src/main.ts`
   takes an event argument, and a repo-wide grep finds the two reason strings
   nowhere but the two lines that write them, so the polite close frame was
   costing five seconds to deliver something no client has ever read. Both sites
@@ -5336,30 +5336,30 @@ lists. Every task: `cd engine && go build ./... && go test ./...` green,
   path. The goroutine variant was not taken, because the reason string it exists
   to preserve turned out not to be worth keeping.
   Watched failing first: `m18_17_test.go` times **only** the displacing join, on
-  both paths, with nobody reading the displaced socket — which is what makes it a
+  both paths, with nobody reading the displaced socket - which is what makes it a
   real displaced socket, since nhooyr answers a close frame from its read loop
   and a peer nobody reads never answers at all. Pre-fix both measured 5.01–5.04s
   against a two-second budget; post-fix 0.02s and 0.01s. The named tests moved
   the same way: 5.05s → 0.03s and 5.03s → 0.02s. Whole-suite, on a settled
   machine, `go test -count=1 .` is **55.9/55.4s pre-fix and 45.70s twice
-  post-fix** — the ten seconds those two tests were holding, and nothing else.
+  post-fix** - the ten seconds those two tests were holding, and nothing else.
   `go test -race -count=1 ./...` green, 0 races. All fourteen browser suites run
   green under `ZZT_BROWSER=1` (466s), which is stronger evidence than it looks:
   M16.14f's own harness already drops its editor sockets with `CloseNow()`
   (`m16_14f_test.go:376`), so the browser recovering from an abrupt close was
-  already the thing that suite proves — the takeover path now dies the way the
+  already the thing that suite proves - the takeover path now dies the way the
   suite has always dropped it.
   One trap for the next person, found while writing the assertion: a displaced
   editor socket can still hand you a message that was queued for it before it was
   superseded, so a single `Read` returning nil is not evidence the socket is
   open. `m1817ExpectClosed` drains until the read fails.
 
-## M19 — Tell players apart (RGB smiley backgrounds)
+## M19 - Tell players apart (RGB smiley backgrounds)
 
 Filed 2026-08-03 by promoting the idea-backlog bullet the owner designed
-2026-07-10 ("Tell players apart — RGB smiley backgrounds"), which stays at the
+2026-07-10 ("Tell players apart - RGB smiley backgrounds"), which stays at the
 foot of this file marked promoted. **Unranked**: the execution-priority list is
-owner-owned and this milestone is not in it — the owner ranks it before
+owner-owned and this milestone is not in it - the owner ranks it before
 work starts.
 
 The problem, re-checked against the code at `3f1e736` and still live: every
@@ -5368,7 +5368,7 @@ player is the identical white-on-blue ☻. `ElementPlayerTick`
 every tick for every un-energized player, so in a busy room nobody can tell
 which figure is theirs, let alone whose is whose.
 
-**The design (owner, 2026-07-10 — do not renegotiate it):** the glyph is
+**The design (owner, 2026-07-10 - do not renegotiate it):** the glyph is
 **always char 2**. The ☻ is what everyone knows as the ZZT player and it never
 changes. What varies is an **arbitrary 24-bit RGB background** each player picks
 at join. This is only possible because the color lives in the protocol and the
@@ -5376,15 +5376,15 @@ canvas and **never** in the sim.
 
 **The constraint that governs every task here.** The RGB color must never reach
 `Board.Tiles`. That is what keeps `StateHash`, the replay fixtures, the parity
-manifest, exported `.ZZT` files and the M14.2 session recordings untouched — and
+manifest, exported `.ZZT` files and the M14.2 session recordings untouched - and
 it is the difference between a presentation feature and a determinism break.
 M16.15a is the precedent in the other direction: an account sidecar the player
 was *joined with* changed sim state, so it had to become a recorded op and bump
 `recordVersion`. A background color changes no sim state, so it must ride the
-wire **without** being recorded — and each task below has to prove that rather
+wire **without** being recorded - and each task below has to prove that rather
 than assert it.
 
-**What already exists** (checked 2026-08-03 — the 2026-07-10 bullet predates all
+**What already exists** (checked 2026-08-03 - the 2026-07-10 bullet predates all
 of it and its `gamevars.go:467-471` / `main.ts:310` citations are stale):
 - The roster is already on the wire. `PlayerSnapshot`
   (`engine/protocol.go:543-549`) carries `ID, StatID, X, Y, Health`, rides
@@ -5403,13 +5403,13 @@ of it and its `gamevars.go:467-471` / `main.ts:310` citations are stale):
   overlay cells. M19.1 follows that shape.
 - Per-member colors already have a precedent in the editor
   (`editorPresenceColor`, `engine/editor_session.go:423-448`, guarded by
-  `TestEditorPresenceColorsAreDistinctFromTheLocalCursor`) — but those are
+  `TestEditorPresenceColorsAreDistinctFromTheLocalCursor`) - but those are
   4-bit DOS attributes, which is exactly what M19.1 cannot reuse.
 
 **The one genuinely new rendering mechanism.** `drawScreen`
 (`engine/web/src/main.ts:2005-2054`) resolves every cell to a 4-bit `fg` and
 `bg` and paints the background with `screenCtx.fillStyle = ega[bg]`
-(`main.ts:2041`) — a 16-entry palette. A 24-bit background cannot be expressed
+(`main.ts:2041`) - a 16-entry palette. A 24-bit background cannot be expressed
 as a `bg` nibble, so it cannot ride the existing `overlay` map (which carries
 `{ch, color}` attributes only). M19.1 adds a separate per-cell RGB override
 consulted in `drawScreen` after `overlay`. The **foreground** stays on the
@@ -5420,7 +5420,7 @@ glyph is ALWAYS white, because a white ☻ is the player and only the player, an
 a black one reads as some other element on boards full of dark-on-bright tiles.
 The background says which player; the glyph says that it is a player.
 
-- [x] **M19.1 — The color on the wire and on the canvas.** The core of the
+- [x] **M19.1 - The color on the wire and on the canvas.** The core of the
   feature; M19.2 and M19.3 are the picker and the persistence and neither
   blocks this one (a color can arrive from a hardcoded test value until M19.2
   exists).
@@ -5430,21 +5430,21 @@ The background says which player; the glyph says that it is a player.
   (`engine/protocol.go:543`), and `Color` to `JoinMessage`
   (`engine/protocol.go:85-94`). Validate the color where the join is read
   (`engine/websocket_server.go:479-528`, beside the existing `SetPlayerName`
-  call) — reject anything that is not exactly `#` plus six hex digits and fall
+  call) - reject anything that is not exactly `#` plus six hex digits and fall
   back to empty; the string reaches other players' browsers, so it is untrusted
   input on the same footing as `join.Name`. Store it beside `player.name` on the
   `RoomManager` player and emit it from `playerSnapshotsForRoom`. `omitempty` is
   deliberate: an empty color means "vanilla white-on-blue", which is what an old
   client, a replayed session, and a player who has not picked yet all send.
   Client: maintain the live roster from `SnapshotMessage.Players` and every
-  `DiffMessage.Players` (extend `trackMyStatId`'s pass, or add one beside it —
+  `DiffMessage.Players` (extend `trackMyStatId`'s pass, or add one beside it -
   it already runs on both paths), and add a pure
   `playerTintCells({roster, cells, boardCols})` in its own module in the
   `editor_cursor.ts` shape, returning `{x, y, rgb}` for each player to tint.
   **The tint rule, which is the whole correctness of this task:** tint a cell
   only where the roster places a player AND the cell currently on screen there
   shows char 2 with attribute `0x1F`. Deriving it from what the server actually
-  drew — rather than from the roster alone — is what makes the three
+  drew - rather than from the roster alone - is what makes the three
   visibility rules fall out for free instead of needing three special cases: a
   dark room hides the player because the server sent a different cell, the
   energizer blink wins because `ElementPlayerTick` writes `0x0F` and the
@@ -5463,22 +5463,22 @@ The background says which player; the glyph says that it is a player.
   protocol and the renderer, so the testing rule requires it).
   **Done 2026-08-03.** Every claim was watched failing before it was trusted,
   which is the only reason to believe any of them:
-  * *the color is not simulation state* — `SetPlayerColor` records no op, and
+  * *the color is not simulation state* - `SetPlayerColor` records no op, and
     that is the one asymmetry with `SetPlayerName` worth remembering (a name
     reaches the simulation as a high-score entry, a color reaches only a
     canvas). Proved by recording two identical sessions, one played in color,
     and comparing the **bytes**: identical, `recordVersion` still 2, and the
     colored recording replays to the live session's per-room hashes. Inverted
-    by making `SetPlayerColor` record a `name` op — the recordings then differ
+    by making `SetPlayerColor` record a `name` op - the recordings then differ
     by exactly the two color lines. Two rooms differing only in color also
     hash identically for 200 ticks, and the replay fixtures are untouched.
-  * *the tint is derived, never reimplemented* — `playerTintCells`
+  * *the tint is derived, never reimplemented* - `playerTintCells`
     (`engine/web/src/player_tint.ts`) yields a cell only where the roster puts
     a player AND the cell the server drew is still char 2 in `0x1F`. Inverted
     by dropping that second test: the dark-room case fails immediately, which
     is the whole argument for deriving it. The blink and the absent-player
     cases fall out of the same line.
-  * *the canvas actually shows it* — two Chromium instances, one room, ACCEPT
+  * *the canvas actually shows it* - two Chromium instances, one room, ACCEPT
     on the production binary (`engine/m19_1_browser_test.go` +
     `web/test/player_color.test.mjs`). Raw corner pixels, not the M16.9 EGA
     decoder, because a 24-bit tint is exactly what that decoder cannot express.
@@ -5486,19 +5486,19 @@ The background says which player; the glyph says that it is a player.
     `#0000aa`, vanilla blue.
   Two things the spec did not name and this needed. The **foreground** is
   auto-contrasted (Rec. 601 luma, threshold 0.55) onto the two font canvases
-  that already exist, or a white smiley disappears on a yellow pick — *superseded
+  that already exist, or a white smiley disappears on a yellow pick - *superseded
   2026-08-03 by the owner: always white, see the preamble above.* And the
   color has to come from somewhere before M19.2's picker exists, so it is read
-  from `localStorage` under `zzt-color` — the key M19.2 will write and M19.3
-  will demote to the guest fallback — re-read at **every** join, since a
+  from `localStorage` under `zzt-color` - the key M19.2 will write and M19.3
+  will demote to the guest fallback - re-read at **every** join, since a
   reconnect reclaims a run but not a browser's current pick. Nothing defaults
   to a color: with no key set, every existing golden and matrix suite sees the
   same white-on-blue player it saw before, which is why they are all still
   green.
 
-- [x] **M19.2 — The picker.** A CP437 window (the M4.1 window furniture, see
-  `engine/web/src/textwindow.ts`) offering the 16 DOS colors as quick picks —
-  the owner named purists explicitly — plus arbitrary RGB entry. Owner decision
+- [x] **M19.2 - The picker.** A CP437 window (the M4.1 window furniture, see
+  `engine/web/src/textwindow.ts`) offering the 16 DOS colors as quick picks -
+  the owner named purists explicitly - plus arbitrary RGB entry. Owner decision
   needed at task start, so ask rather than choose: **hex entry or sliders**, and
   **where the picker sits** (before the first join, or reachable later from the
   title screen so a color can be changed without a rejoin). Persist the choice
@@ -5506,39 +5506,39 @@ The background says which player; the glyph says that it is a player.
   (`engine/web/src/resume.ts`), and send it as `JoinMessage.Color`; the nickname
   it sits beside is set at `main.ts:688`. DoD: a picked color survives a reload
   and a reconnect; the window renders and keys like every other CP437 window
-  (Escape cancels, no keystroke leaks to the game — the M16.18a Fire-button
+  (Escape cancels, no keystroke leaks to the game - the M16.18a Fire-button
   lesson); it is reachable on a touch profile, since M15/M16.18a make phones a
   covered configuration; `npm test` green and the browser family green.
   **Done 2026-08-03.** Both owner decisions were taken at task start, as the spec
   asks: **hex entry** (not sliders) and **the title screen only** (not the launch
   flow).
-  * *the picker is a window, not a widget* — `engine/web/src/color_picker.ts` is
+  * *the picker is a window, not a widget* - `engine/web/src/color_picker.ts` is
     pure in the `player_tint.ts` shape (state + a KeyboardEvent-shaped value in,
     a screen and a result out), so every rule is unit-testable under Node;
     `modal.ts` stays the router and delegates to it. It draws the shared M4.1
-    frame — `renderTextWindowFrame`, which is `drawFrame` exported, the one
-    change to `textwindow.ts` — and lays out its own interior, because the 16
+    frame - `renderTextWindowFrame`, which is `drawFrame` exported, the one
+    change to `textwindow.ts` - and lays out its own interior, because the 16
     quick picks are a two-column grid whose rows have to be drawn in the colors
     they offer and a text-window line cannot say that. The swatch is the color
     as FOREGROUND (attribute `i`, black background) rather than as a background
     nibble, so dark blue is a square you can see rather than a hole in a window
     drawn on dark blue.
-  * *the preview is the real paint path, and that was watched failing* — the
+  * *the preview is the real paint path, and that was watched failing* - the
     window draws a char 2 in `0x1F` and hands `main.ts` a cell to tint through
     the SAME per-cell RGB override the board uses, so the smiley in the picker is
     painted by the code that paints the smiley in the room. Inverted by tinting
     the preview vanilla blue instead of the highlighted color: the browser suite
     fails on the pixels, which is the only way that claim can be believed.
-  * *no keystroke leaks* — inverted by letting `KeyP` past the modal router while
+  * *no keystroke leaks* - inverted by letting `KeyP` past the modal router while
     the picker is open; the suite then reports the game starting behind the
     window (the M16.18a Fire lesson, re-proved rather than cited).
-  * *the way back to vanilla is a row, not the absence of one* — one addition the
+  * *the way back to vanilla is a row, not the absence of one* - one addition the
     spec did not name and the feature needs: "No color (the vanilla ZZT player)"
     submits `""`, and `clearPlayerColor` REMOVES the key rather than writing an
     empty one, because `writeToken` deliberately ignores empty values. Inverted
     by writing `""`: a player choosing vanilla keeps wearing the color they just
     took off.
-  * *reachable on a phone* — the whole vocabulary is arrows plus Enter plus
+  * *reachable on a phone* - the whole vocabulary is arrows plus Enter plus
     Escape plus hex digits, so M16.18a's pad drives it; a title-only `Color`
     button opens it (`KeyC`, which is free on the title menu and is chat in play
     mode, which is exactly why it is bound in `title.ts`'s table and not in the
@@ -5546,27 +5546,27 @@ The background says which player; the glyph says that it is a player.
     with taps alone.
   Two consequences worth carrying forward. The title sidebar gained a ` C ` row
   (above sign-in, which moved to row 24), so `fixtures/browser-goldens/title.json`
-  was **re-recorded** — the diff is 13 cells on row 23 and nothing else, read
+  was **re-recorded** - the diff is 13 cells on row 23 and nothing else, read
   before it was committed. And the picker is a SEVENTH text surface, which
   `TestM1618DeviceMatrixIsWellFormed` catches: `device-matrix.json` now inventories
   `colorPicker` and every covered profile explains it rather than exercising it,
   because M16.18's battery types a fixed seed plus "X" and then s/t/b/q into a
   field this one filters to hex digits. **M16.18d** is filed for that.
 
-- [x] **M19.2a — the picker journey asserts a row label M19.2 renamed.** Filed
+- [x] **M19.2a - the picker journey asserts a row label M19.2 renamed.** Filed
   2026-08-03 by M19.3's rule-3 browser run, and reproduced on a stashed-clean
   tree at `17cb7e9`, so it is not M19.3's. Commit `17cb7e9` renamed the window's
   vanilla row to `Default (white on blue)` and updated
   `color_picker_journey.test.mjs`'s navigation steps, but left the needle list at
   line 234 asserting the old `No color (the vanilla ZZT player)`. The picker
-  itself is fine — the failure screenshot shows the window rendering with the new
-  label — so this is one stale string, and the only judgement in it is which
+  itself is fine - the failure screenshot shows the window rendering with the new
+  label - so this is one stale string, and the only judgement in it is which
   label the owner wants to keep. Take it before M16.18d: that task adds coverage
   to the same suite family and should not start from a red one. DoD:
   `TestM192ColorPickerJourney` green under `ZZT_BROWSER=1`; the label in the test
   and the label in `color_picker.ts` say the same thing; `npm test` green.
   **Done 2026-08-03.** The one stale string was three, and the other two were
-  hidden behind it — a suite stops at its first failure, so "one label" was only
+  hidden behind it - a suite stops at its first failure, so "one label" was only
   ever the first thing the run could see:
   * the needle list at line 234, now `Default (white on blue)`;
   * the preview assertion, which read row **18** by number and found a space
@@ -5578,10 +5578,10 @@ The background says which player; the glyph says that it is a player.
     that used to sit at the bottom. Up from the top row is a no-op, so a phone
     picked nothing and the assertion read `null`; the route is now one Down into
     the grid and seven down the dark column.
-  Nothing in `color_picker.ts` changed — the picker was right the whole time,
+  Nothing in `color_picker.ts` changed - the picker was right the whole time,
   which is what the failure screenshot showed before any of this was edited.
 
-- [x] **M19.2b — every picker row shows the smiley it is offering.** Filed
+- [x] **M19.2b - every picker row shows the smiley it is offering.** Filed
   2026-08-04 to put a change on the record that was already written and verified
   in the working tree, unfiled, when the session opened. M19.2 drew each quick
   pick as a filled block (`0xFE`) and answered "what would I look like" once, at
@@ -5589,7 +5589,7 @@ The background says which player; the glyph says that it is a player.
   the cursor was on. The change makes the swatch the ☻ itself, in the same
   attribute the block used, so all seventeen rows answer that question at once
   and the separate preview line retires. Only the typed-hex row still needs a
-  preview cell of its own — no EGA attribute can express a 24-bit background —
+  preview cell of its own - no EGA attribute can express a 24-bit background -
   and it is drawn beside the field it stands for, tinted through the same
   per-cell override the board uses, so M19.2's "the preview is the real paint
   path" claim survives intact on the one row that still depends on it.
@@ -5598,22 +5598,22 @@ The background says which player; the glyph says that it is a player.
   picks keep theirs, and it returns null until the field holds a whole color so a
   half-typed hex previews nothing rather than something wrong.
   The unit test asserts a ☻ in each of the sixteen attributes and that neither
-  the old block nor the retired label is drawn anywhere; the journey — which
+  the old block nor the retired label is drawn anywhere; the journey - which
   M19.2a taught not to read the preview at a row number, and which now cannot
-  read it by a label either — follows the CURSOR instead, and reads the typed
+  read it by a label either - follows the CURSOR instead, and reads the typed
   row's ☻ as pixels, since a 24-bit background maps onto no EGA index the M16.9
   decoder can name. Verified before the commit: `go build ./... && go test ./...`
   green, `npm test` green, and `TestM192ColorPickerJourney` green under
   `ZZT_BROWSER=1`. No golden fixture contains the picker window, so none moved.
 
-- [x] **M16.11a — journey 1 times out waiting for a qualifying high score.**
+- [x] **M16.11a - journey 1 times out waiting for a qualifying high score.**
   Filed 2026-08-03 alongside M19.2a, from the same run and reproduced the same
   way at `17cb7e9`. `TestM1611BrowserEndToEndPlayerJourneys` completes fifteen
-  steps of the acceptance journey — torch, gem, ammo, a shot, a key, a door, the
-  vendor purchase, bear damage, a passage, death, respawn — and then times out
+  steps of the acceptance journey - torch, gem, ammo, a shot, a key, a door, the
+  vendor purchase, bear damage, a passage, death, respawn - and then times out
   "waiting for a score that qualifies for the high-score table" with `score: 0`
   in the HUD. The score reads 0 *after* the respawn, so the death penalty against
-  the score the journey then expects to qualify is the first thing to look at —
+  the score the journey then expects to qualify is the first thing to look at -
   but that is a suspicion and the task is to find the cause, NOT to lengthen the
   wait or lower the bar the journey asks for. This is the beta smoke test
   (execution-priority item 3), so a red one matters beyond its own suite. DoD:
@@ -5622,60 +5622,60 @@ The background says which player; the glyph says that it is a player.
   green under `ZZT_BROWSER=1`; `go test ./...` green with the replay fixtures
   unmodified.
   **Done 2026-08-03.** The suspicion was wrong and the recorded transcript said
-  so before anything was edited: the score is right at every step — the gem
+  so before anything was edited: the score is right at every step - the gem
   scores 10, the death penalty zeroes it, and nothing after the respawn ever
   scores because **the gem is never collected**. The failing run ends at exactly
   `(12,9)`; board 2's gem is the tile `(12,10)`. One row.
   The cause is `step()`, which is not the one-tile primitive every walk assumes.
   The client samples the held key every 55ms, but the **server latches that mask
   until the key-up sample arrives**, so a single 95ms hold spans one server tick
-  or two depending on load — one move or two. Along a row that is harmless: an
+  or two depending on load - one move or two. Along a row that is harmless: an
   extra tile still passes THROUGH the pickup, which is why the other eleven
   `walkUntil`s never showed it. This is the journey's only two-axis walk, and
   there the two one-way predicates (`y <= 10`, then `x >= 12`) only ever meet on
   the gem when the row leg lands *exactly* on 10. Under load it lands on 9, and
-  the east leg then walks the row above the gem to `(12,9)` — the recorded
+  the east leg then walks the row above the gem to `(12,9)` - the recorded
   failure, to the tile.
   Fixed at the cause, not at the bar: `walkOnto(12,10)` re-aims after every
   step, so an overshoot becomes a correction instead of a miss. The waited-for
   condition (`score > 0`) and its timeout are untouched.
   Watched failing first, and watched working after. The flake would not come on
-  demand — three idle runs and one under ten spinning cores all landed on row 10
-  and passed — so the mechanism was forced instead: a 330ms hold guarantees the
+  demand - three idle runs and one under ten spinning cores all landed on row 10
+  and passed - so the mechanism was forced instead: a 330ms hold guarantees the
   extra ticks load supplies only sometimes. Forced against the old code it
   reproduced the filed failure exactly (`pos=(12,9)`, `score: 0`, same timeout
   message); forced against `walkOnto` the log reads
-  `(6,9) → (6,13) → (6,10) → (9,10) → (12,10)`, score 10 — it overshoots the row,
+  `(6,9) → (6,13) → (6,10) → (9,10) → (12,10)`, score 10 - it overshoots the row,
   over-corrects past it, and still ends on the gem. Note 5 in the file header
   records the trap for the next reader.
   One thing found on the way through, NOT caused by this task: `go test ./...`
-  was already red at `41a8cdf` — that commit landed M19.2a without regenerating
+  was already red at `41a8cdf` - that commit landed M19.2a without regenerating
   `fixtures/parity/manifest.json`, so `TestParityManifest` and
   `TestParityManifestIsCanonical` both failed on an untouched checkout. Verified
   by stashing to a clean tree. Regenerated here with the documented
   `PARITY_SCAFFOLD=1` (a no-op-diff merge since M16.20a), which adds the missing
   `task.M19.2a` row along with this task's own.
 
-- [x] **M16.11b — the co-op cutline walks past the passage the same way M16.11a
+- [x] **M16.11b - the co-op cutline walks past the passage the same way M16.11a
   walked past the gem.** Filed 2026-08-03 by M16.11a's rule-3 full-suite run.
   `TestCoopCutlineThreePlayerAcceptanceJourney` failed twice under load with
   `Ada never reached the passage board change; stopped at Ada board=1
-  pos=(34,20)` — the passage is `(34,12)`, so Ada was eight rows below it and
+  pos=(34,20)` - the passage is `(34,12)`, so Ada was eight rows below it and
   walking further away. Not caused by M16.11a: it is a different file
   (`coop_journey.test.mjs`), it runs BEFORE `m16_11_test.go` in the package, and
   the same command went green on the same tree once the machine was quiet.
   Same cause as M16.11a, second site. `crossMainBoard` rounds the vendor with a
   bare `step(c, "ArrowDown", 110)` and assumes it lands back on row 12; a step
   that covers two tiles lands on 13 instead. The eastward walk then travels the
-  row *below* the passage, and the `ArrowDown` fallback — which exists for the
-  case where the player is above row 12 — walks Ada from 13 down to 20, away
+  row *below* the passage, and the `ArrowDown` fallback - which exists for the
+  case where the player is above row 12 - walks Ada from 13 down to 20, away
   from the passage, until its 8 steps run out. The `assert.ok(c.you.y < ROW)`
   above it cannot catch this: it guards the up-step, not the down-step.
   This is the cutline suite, so CUTLINE.md's policy applies: it must be green
   before another roadmap system is promoted. DoD: the vendor detour lands on a
   named row rather than assuming one (M16.11a's `walkOnto` is the shape, and
   whether it is shared between the two journey files or copied is the implementer's
-  call — they are separate drivers today); the failure reproduced first by
+  call - they are separate drivers today); the failure reproduced first by
   forcing the long hold the way M16.11a did, not by waiting for load;
   `TestCoopCutlineThreePlayerAcceptanceJourney` green under `ZZT_BROWSER=1`,
   including a run of the whole family in one command; `go test ./...` green.
@@ -5683,10 +5683,10 @@ The background says which player; the glyph says that it is a player.
   passage crossing, which is why one cause produced two bugs.
   **Done 2026-08-04.** Watched failing first, exactly as the DoD asks: a 330ms
   hold on the one step the task names reproduced the filed failure on the first
-  run — `Ada never reached the passage board change; stopped at Ada board=1
+  run - `Ada never reached the passage board change; stopped at Ada board=1
   pos=(34,22)`, the passage column, ten rows below the passage and walking away.
   `crossMainBoard` now names every tile it ends on (`walkOnto`, M16.11a's shape,
-  copied rather than shared — the two drivers keep their observed state
+  copied rather than shared - the two drivers keep their observed state
   differently, one per-client and one page-global), and the `ArrowDown` fallback
   is deleted rather than kept, because there is no longer a row to guess at.
   Forcing the fix taught one thing the filed task did not know, and it is the
@@ -5694,7 +5694,7 @@ The background says which player; the glyph says that it is a player.
   deterministic function of the hold**, not a coin flip: a forced 330ms hold
   moves exactly three tiles, every time. While the step size `k` holds still,
   every square the walk stands on stays in one residue class mod `k`, so a target
-  in another class is unreachable rather than merely missed — watched swinging
+  in another class is unreachable rather than merely missed - watched swinging
   `12 → 9 → 12 → 9` for all 24 steps, because row 11 is not in `{9, 12, 15}`.
   That is a second way to be red and would have been the next flake. So a step
   that fails to close the distance holds ~110ms longer next time (one more server
@@ -5703,13 +5703,13 @@ The background says which player; the glyph says that it is a player.
   changes for a walk that is making progress.
   Green in the shipped form, green again under ten spinning cores, and green in
   the whole browser family in one command. Journey 1's `walkOnto` does **not**
-  carry the escalation — left alone under rule 4 and filed as **M16.11c**.
+  carry the escalation - left alone under rule 4 and filed as **M16.11c**.
   One environmental finding, in NOTES.md because it will bite the next person:
   two earlier sessions' load harnesses leaked ten orphaned `while :; do :; done`
   shells apiece, still burning CPU four hours later. Whoever runs a browser
   suite on this machine has been running it under load without knowing.
 
-- [x] **M16.11d — the cutline's walk to the vendor can open the vendor's scroll,
+- [x] **M16.11d - the cutline's walk to the vendor can open the vendor's scroll,
   and an open scroll eats every arrow after it.** Filed 2026-08-04 by M16.18d's
   rule-3 full-suite run, where `TestCoopCutlineThreePlayerAcceptanceJourney`
   failed once under the load of the whole browser family and then went green 3/3
@@ -5722,34 +5722,34 @@ The background says which player; the glyph says that it is a player.
   soon as Ada is *seen* at 25, but a step is not one tile (M16.11a/b): a step
   taken from x=24 that covers two lands her on 25 and spends its second tile
   walking INTO the vendor at (26,12). The vendor is a solid Object, so she does
-  not move — she touches it, and its scroll opens. From then on every arrow goes
+  not move - she touches it, and its scroll opens. From then on every arrow goes
   to the text window instead of to the game, so ACT 4's `crossMainBoard` →
   `walkOnto(VENDOR_X - 1, ROW - 1, …)` stalls in place and reports `Ada is stuck
   walking onto the square above and west of the vendor (25,11) at Ada board=1
   pos=(25,12)`. M16.11b's re-aiming neither helps nor could: the player is not
   missing the target, the keys are not reaching the player.
   Watched, not argued. Forcing that one call to a 330ms hold reproduces it on the
-  first run, leaving the same three positions the load failure left behind — Ada
-  (25,12) hp=101, Bo (24,12), Cy (23,12) — with `scroll` in Ada's event list and
+  first run, leaving the same three positions the load failure left behind - Ada
+  (25,12) hp=101, Bo (24,12), Cy (23,12) - with `scroll` in Ada's event list and
   the vendor's window in her failure screenshot.
   DoD: the failure reproduced first by forcing the long hold on that call, the
   way M16.11a and M16.11b were; a walk that ends beside something touchable no
   longer risks touching it (approach from a tile it cannot overshoot into, or
-  dismiss what the touch opened before the next act needs the arrows — the
+  dismiss what the touch opened before the next act needs the arrows - the
   implementer's call, stated in a comment either way); the whole browser family
   green in one command under `ZZT_BROWSER=1`; `go test ./...` green. Worth
   saying while there: ACT 3's other eastward walks end beside PICKUPS, which
-  vanish when touched, and that is why this is the only site — write it down so
+  vanish when touched, and that is why this is the only site - write it down so
   the next reader does not re-derive it.
   **Done 2026-08-04.** Reproduced first, on the first run, by forcing that one
-  call to a 330ms hold: it left the three positions the filing predicted — Ada
-  (25,12) hp=101, Bo (24,12), Cy (23,12) — with `scroll` in the event list and
+  call to a 330ms hold: it left the three positions the filing predicted - Ada
+  (25,12) hp=101, Bo (24,12), Cy (23,12) - with `scroll` in the event list and
   the vendor's window covering Ada's failure screenshot.
   The fix takes the spec's first option, the one that cannot be raced: **the walk
   ends on the detour row instead of beside the vendor.** `walkUntil` east to
   x>=25 on row 12 is replaced by `walkOnto(ada, VENDOR_X - 1, ROW - 1, …)`, and
   row 11 is empty for the board's whole width, so there is nothing an overshoot
-  can touch — and `walkOnto` re-aims one back into a correction. Dismissing the
+  can touch - and `walkOnto` re-aims one back into a correction. Dismissing the
   scroll afterwards was the alternative, and it is strictly worse here: it leaves
   the touch happening and only cleans up after it, and the touch is what ACT 3 is
   measuring the world with. The tile chosen is also the one ACT 4's
@@ -5757,24 +5757,24 @@ The background says which player; the glyph says that it is a player.
   unchanged.
   Verified under the same forcing before it was trusted: with the long hold
   forced on BOTH replacement legs the suite passes (81s), and the shipped form is
-  green in the whole browser family in one command — `ZZT_BROWSER=1 go test
-  ./...`, 608s, every suite ok — plus plain `go test ./...` green.
+  green in the whole browser family in one command - `ZZT_BROWSER=1 go test
+  ./...`, 608s, every suite ok - plus plain `go test ./...` green.
   Two things written down rather than left to be re-derived. `walkUntil` gained
   the `hold` parameter `walkOnto` already had, documented as the way each of
   M16.11a/b/d was watched failing rather than as something a caller needs. And
   the spec's "the other eastward walks end beside pickups" is recorded with its
   edge stated: Bo's and Cy's walks stop at x>=24 and x>=23, two and three tiles
   short of the vendor, so reaching it would take a step of three tiles or more
-  from one exact square — not impossible, but not the two-tile step that was
+  from one exact square - not impossible, but not the two-tile step that was
   enough at x=25, which is why this leg was the one that failed.
 
-- [x] **M16.11c — journey 1's `walkOnto` can swing across its target forever.**
+- [x] **M16.11c - journey 1's `walkOnto` can swing across its target forever.**
   Filed 2026-08-04 by M16.11b, which found the mechanism while forcing its own
   fix and fixed it only in the file it was working in (rule 4). A step covers a
-  number of tiles that is a deterministic function of the hold — a forced 330ms
-  hold moves exactly three tiles, every time — so under steady load the step
+  number of tiles that is a deterministic function of the hold - a forced 330ms
+  hold moves exactly three tiles, every time - so under steady load the step
   size is steady, and while it holds still every square a re-aiming walk stands
-  on stays in one residue class mod that size — a target in another class is
+  on stays in one residue class mod that size - a target in another class is
   unreachable, not merely missed: `e2e_journey.test.mjs`'s `walkOnto(12,10)` would
   swing `9 → 13 → 9` past board 2's gem and fail with `never stood on board 2's
   gem`, which is M16.11a's bug wearing a different error message. Watched in the
@@ -5784,7 +5784,7 @@ The background says which player; the glyph says that it is a player.
   (one more server tick with the mask latched, hence a different tile count and
   the other parity), capped by `% 330` so it cycles rather than grows.
   Ranks below M16.18d: journey 1 is not the cutline, and this is a flake that
-  has not been seen in the wild yet — the parity that bites depends on where the
+  has not been seen in the wild yet - the parity that bites depends on where the
   walk starts. DoD: the swing reproduced in journey 1 by forcing a uniform step
   size (the 330ms hold is how M16.11b did it); whichever way the two files end
   up sharing the helper stated in a comment rather than left to be discovered a
@@ -5793,7 +5793,7 @@ The background says which player; the glyph says that it is a player.
   **Done 2026-08-04.** Watched first, exactly as the DoD asked: with `hold: 330`
   forced on the one call site and no fix, the run fails `never stood on board 2's
   gem (12,10); stopped at (6,12) board 2` in 25s. The spec's `9 → 13 → 9` is the
-  right mechanism at the wrong coordinates — the respawn is `(6,12)` and the swing
+  right mechanism at the wrong coordinates - the respawn is `(6,12)` and the swing
   is `12 → 9 → 12`, so the walk never clears the vertical leg and the x in the
   error never moves off 6 at all. With the growing hold added, the same forced run
   passes (44s), and the shipped form (no forcing) is green in both suites in one
@@ -5801,39 +5801,39 @@ The background says which player; the glyph says that it is a player.
   The two files stay separate, which is now written in both of them rather than in
   one: they are separate drivers over separate observed state (`coop`'s is
   per-client, journey 1's is page-global), so neither can import the other's
-  helper — the shape is shared, the code is not, and a fix to one is owed to the
+  helper - the shape is shared, the code is not, and a fix to one is owed to the
   other by hand. That sentence is the whole reason this was a task instead of a
   line in M16.11b.
   One shape change beyond the fix, so the "same helper" claim is true rather than
   approximate: journey 1's `walkOnto` took `maxSteps` positionally, and now takes
   the `{ maxSteps, hold }` bag the cutline's copy takes. `until` was NOT carried
-  over — journey 1 has no walk that ends on a board change, and adding the
+  over - journey 1 has no walk that ends on a board change, and adding the
   parameter for the symmetry would be the drift rule 4 forbids.
 
-- [x] **M16.11e — drive the journeys by observed movement instead of by
+- [x] **M16.11e - drive the journeys by observed movement instead of by
   guessing the hold.** Filed 2026-08-04 (owner request) out of M16.11c's session.
-  Four tasks — M16.11a, M16.11b, M16.11c, M16.11d — have now been spent on one
+  Four tasks - M16.11a, M16.11b, M16.11c, M16.11d - have now been spent on one
   sentence: *a step is not one tile*. Each fixed a site; none fixed the reason.
   **The mechanism, stated exactly, because both files currently state it wrong.**
   The server latches input: `setInput` stores into `inst.Inputs[playerID]`
   (`engine/websocket_server.go:1909`) and nothing clears it, so it re-applies the
   latched direction on every tick until a new input message overwrites it, at
   `ServerTickDuration = 110ms` (`engine/websocket_server.go:24`). The client sends
-  on the key EDGES — `handleKeyDown` and `handleKeyUp` both call
-  `sendInput(currentMask())` immediately (`engine/web/src/main.ts:2871,2882`) —
+  on the key EDGES - `handleKeyDown` and `handleKeyUp` both call
+  `sendInput(currentMask())` immediately (`engine/web/src/main.ts:2871,2882`) -
   and the 55ms `inputTimer` (`main.ts:1451`) only re-sends the same mask. So tiles
   moved = server ticks spanned by the nonzero latch, which is why a 330ms hold
   moves exactly three tiles and why the count is a steady answer rather than a
   coin flip.
   Both suites' header notes say the release waits for the next 55ms sample
   ("the client samples the held key, but the SERVER latches that mask until the
-  key-up sample arrives" — `e2e_journey.test.mjs` note 5, and the same claim in
+  key-up sample arrives" - `e2e_journey.test.mjs` note 5, and the same claim in
   `coop_journey.test.mjs`). The latch half is right; the sample half is not.
   Correcting it belongs to this task, because the wrong model is what makes
   "pick a hold and hope" look like the only available design.
   **The change.** Hold the key until the *observed* position moves one tile, then
-  release. The driver already has position continuously — `seen.you` and `c.you`
-  are updated from every snapshot and diff — so the walk can close the loop
+  release. The driver already has position continuously - `seen.you` and `c.you`
+  are updated from every snapshot and diff - so the walk can close the loop
   instead of predicting it.
   **What that does and does not buy, so the next person does not over-trust it.**
   It buys a step that costs about one tick instead of a fixed 165ms
@@ -5842,27 +5842,27 @@ The background says which player; the glyph says that it is a player.
   and the zero mask landing there is a window (server broadcast → the driver's
   socket listener → its poll → CDP keyup → server), and when that window crosses
   the next tick boundary the player takes a second tile. Under steady load that
-  window is steady — which is the residue-class trap again, at k=2. **So the
+  window is steady - which is the residue-class trap again, at k=2. **So the
   growing hold stays.** It is the only part that guarantees the walk terminates,
   and this task must not remove it while rewriting around it.
   **Prior art, and why it cannot simply be imported.** `web/test/lib/canvas.mjs`
   already does this, better: its `walk` (line 815) holds the key and takes each
   tick with `step({ await: { dx, dy, key } })`, waiting for the browser's own
   input frame to land before the tick that consumes it, and its comment at 824
-  already knows the hazard this family kept rediscovering — *"the keyup's zero
+  already knows the hazard this family kept rediscovering - *"the keyup's zero
   frame is consumed by its own tick, so no straggler is left to land inside a
   later one."* But that `step` posts to `${controlURL}/control/step` (line 771)
   and the clock is `page.clock.runFor` (line 224): it needs the M16.10 harness's
   **tick-locked control server and faked page clock**. The M16.11 journeys run
-  the production `zzt-server` binary at real 110ms ticks on purpose — that is
-  what makes them end-to-end — so they have no `/control` endpoint to step and
+  the production `zzt-server` binary at real 110ms ticks on purpose - that is
+  what makes them end-to-end - so they have no `/control` endpoint to step and
   cannot adopt the lib as-is. What transfers is the principle (wait for the
   observable, never for the clock) and the analogue: the journeys' observable is
   the diff stream they already parse into `seen.you`/`c.you`, not a control
   response. Do not start by trying to import `canvas.mjs`; the first honest step
   is to confirm this constraint still holds.
   **One decision for review: extract, or write it by hand a third time.**
-  The two drivers differ only in their observer — the cutline's `c` is already
+  The two drivers differ only in their observer - the cutline's `c` is already
   `{page, you, boardId, label}`, and journey 1's is a page-global `seen` plus
   `page`, which fits behind the same shape with a small adapter. A shared module
   under `web/test/lib/` (the convention `canvas.mjs` already establishes) would
@@ -5870,26 +5870,26 @@ The background says which player; the glyph says that it is a player.
   Against it: rule 4, and CUTLINE.md's policy protects the cutline's driver.
   The recommendation in this spec is to extract *as part of* this task, on the
   grounds that the alternative is writing the closed loop twice by hand, which is
-  precisely how the family reached four entries — but it is the reviewer's call,
+  precisely how the family reached four entries - but it is the reviewer's call,
   and either answer must end up stated in a comment (the M16.11c rule).
   DoD: `step`/`walkOnto` release on observed movement in both journey files; the
   growing hold retained; the forced-uniform-step regression still passes in both
   (`hold: 330` on journey 1's `walkOnto(12,10)` and on the cutline's ACT 3/4 legs
-  must still reach their targets — that forcing is the guard that proves the
+  must still reach their targets - that forcing is the guard that proves the
   escape hatch survived the rewrite); both suites' notes describe the latch
   correctly; `TestM1611BrowserEndToEndPlayerJourneys` and
   `TestCoopCutlineThreePlayerAcceptanceJourney` green under `ZZT_BROWSER=1`, plus
   the full browser family (this touches `engine/web/`); and the wall-clock for
   both suites recorded in this entry before and after, so the speed claim is
-  measured rather than asserted — **today's baseline is journey 1 at 44s and the
+  measured rather than asserted - **today's baseline is journey 1 at 44s and the
   cutline at 83s** (2026-08-04, shipped form, this workstation).
   Not beta-gating: it is test-harness hygiene, and the suites are green as they
-  stand. Deliberately **unranked** — the owner ranks it.
+  stand. Deliberately **unranked** - the owner ranks it.
   One unverified thing found on the way in, recorded so it is not re-derived:
   `handleKeyUp` returns early when a modal is open (`main.ts:2875`), so a key
   released *while* a modal is up may never send its zero mask, leaving the
   server's latch nonzero. `sendInput` refuses nonzero masks under a modal, so
-  this may be unreachable — it was not chased, and it is not this task's job
+  this may be unreachable - it was not chased, and it is not this task's job
   unless it turns out to be the reason a walk that ends on a scroll misbehaves.
 
   **Done 2026-08-04. The spec's stated mechanism was wrong, and correcting it is
@@ -5908,11 +5908,11 @@ The background says which player; the glyph says that it is a player.
   `inputTimer` that re-sends the current mask (`main.ts:1451`), on top of the
   edge sends. Tiles moved = server ticks that fell inside the hold.
   Both models predict "a forced 330ms hold moves exactly three tiles", which is
-  the measurement the family made — which is exactly why a wrong model survived
+  the measurement the family made - which is exactly why a wrong model survived
   four tasks. It was caught here only by reading the tick path rather than the
   input path.
   Corrected in all three places that asserted it: note 5 in `e2e_journey`, note 1
-  in `coop_journey`, and — outside this task's files, deliberately — the
+  in `coop_journey`, and - outside this task's files, deliberately - the
   `waitForLatchedInput` comment M16.8b landed hours earlier, which named the ZERO
   input as the one that bites. The opposite is true: a zero input and a missing
   entry are indistinguishable to a tick, so zeros are the one case that needs no
@@ -5932,11 +5932,11 @@ The background says which player; the glyph says that it is a player.
 
   **The closed loop, and what stayed.** `step` holds the key until the observed
   position (or board) changes, then releases and waits for the position to go
-  quiet before the caller re-aims — so a step costs about one tick instead of a
+  quiet before the caller re-aims - so a step costs about one tick instead of a
   fixed 95+70ms, and stretches under load instead of failing. The growing hold
   STAYED, as the spec required: it is now "after the move is seen, hold `extra`
   longer", which buys one more tick with the key down and so a different residue
-  class, still cycling mod 330. An explicit `hold` still forces a fixed hold —
+  class, still cycling mod 330. An explicit `hold` still forces a fixed hold -
   that is both the regression guard and how non-movement keys are driven, since
   a shot and a touch of the solid vendor move nobody and give the loop nothing to
   close on (journey 1's `Space`/vendor steps keep their forced holds and now say
@@ -5947,11 +5947,11 @@ The background says which player; the glyph says that it is a player.
   **The forced-uniform-step regression passes**, which is the evidence the
   escape hatch survived: with `hold: 330` on journey 1's `walkOnto(12,10)` and on
   the cutline's ACT 3 vendor leg and all three ACT 4 `crossMainBoard` legs, both
-  suites still reach every target and pass (journey 1 38.7s, cutline 94.9s — the
+  suites still reach every target and pass (journey 1 38.7s, cutline 94.9s - the
   cutline pays 26s for the forcing, which is the corrections being made). Then
   reverted to the shipped form.
 
-  **Wall-clock, measured rather than asserted — and the first pair had to be
+  **Wall-clock, measured rather than asserted - and the first pair had to be
   thrown away.** Halfway through, `uptime` showed a load average of 43 on an idle
   machine: sixteen orphaned `(while :; do :; done)` shells, eight of them leaked
   38 minutes earlier by M16.8b's own load run and eight by mine, all from a
@@ -5961,14 +5961,14 @@ The background says which player; the glyph says that it is a player.
   under 8, and re-measured both forms back to back, running the NEW form first so
   the still-decaying load worked against it:
   **journey 1 38.4s → 35.6s, cutline 75.7s → 66.3s** (2026-08-04, this
-  workstation). The spec's "44s and 83s" baseline is not comparable — different
+  workstation). The spec's "44s and 83s" baseline is not comparable - different
   machine conditions, and quite possibly the same spinners.
   Waiting on the observable is cheaper than guessing at it, which is the same
   result M16.8b measured (~4x there, where the guess was 5ms per scripted step).
 
   **The unverified modal note above is answered: it is unreachable.** `openModal`
   calls `stopHeldInput()` (`main.ts:2377`), which clears the pressed set and
-  sends the zero mask before `modal` is set — so the zero does go out — and
+  sends the zero mask before `modal` is set - so the zero does go out - and
   `handleKeyDown` routes to the modal handler while one is up, so the pressed set
   cannot refill. A key released under a modal therefore has nothing left to
   release. Worth having chased rather than inherited: this change holds keys
@@ -5977,7 +5977,7 @@ The background says which player; the glyph says that it is a player.
   Verified: `go build ./...`, `go vet ./...`, `go test ./...` green; both journeys
   green under `ZZT_BROWSER=1`; the full twelve-suite browser family green (393s).
 
-- [x] **M16.11f — journey 1's passage walk still guesses the row M16.11b
+- [x] **M16.11f - journey 1's passage walk still guesses the row M16.11b
   stopped guessing.** Filed 2026-11-26 by M38.7's rule-3 full `make browser`
   run. `TestM1611BrowserEndToEndPlayerJourneys` failed once under the whole
   family's load: `the player never reached the passage board change; stopped
@@ -5998,7 +5998,7 @@ The background says which player; the glyph says that it is a player.
   **Done 2026-11-25.** Watched failing first: a forced 330ms hold on the bear
   loop's `ArrowDown` step reproduced it on the first run, `the player is stuck
   walking ArrowDown toward the passage board change at the player board=1
-  pos=(34,24)` — below the passage and pinned against the south wall. Every leg
+  pos=(34,24)` - below the passage and pinned against the south wall. Every leg
   from the vendor to the passage is now a `walkOnto` with an `until` on the
   hit: up into the empty row-11 lane and east to (30,11), then (30,12) and back
   until the bear lands its hit, then onto the passage at (34,12) ending on the
@@ -6006,11 +6006,11 @@ The background says which player; the glyph says that it is a player.
   fallback are deleted. Green with the 330ms hold forced on every one of those
   legs, green 3/3 alone in the shipped form, and green in a whole `make
   browser` run. Test-only; `lib/walk.mjs` unchanged.
-- [x] **M16.8b — the manually-ticked websocket tests sleep 5ms and hope the input
+- [x] **M16.8b - the manually-ticked websocket tests sleep 5ms and hope the input
   landed.** Filed 2026-08-04 from M16.11c's rule-3 full-family run, which came
   back red on a test that change does not touch:
   `TestWebSocketReconstructsAuthoritativeScreen`, `m16_8_test.go:962`, with
-  `ws counters = {… X:2 Y:11}, want {… X:1 Y:13}` — the websocket pass ended two
+  `ws counters = {… X:2 Y:11}, want {… X:1 Y:13}` - the websocket pass ended two
   tiles from where the engine pass ended.
   **Cause, and it is not the engine.** The test is deliberate about determinism:
   it sets `server.TickDuration = time.Hour` so nothing auto-ticks and drives
@@ -6019,28 +6019,28 @@ The background says which player; the glyph says that it is a player.
   the sleep is a guess that the server's read-loop **goroutine** has applied the
   input by then. Under the load of a full browser-family run it has not, so the
   tick consumes no input, the player skips that move, and every later checkpoint
-  is off by it. Rule 2 is intact — this is harness nondeterminism, not simulation
-  nondeterminism — but an authoritative-screen reconstruction test is exactly
+  is off by it. Rule 2 is intact - this is harness nondeterminism, not simulation
+  nondeterminism - but an authoritative-screen reconstruction test is exactly
   the one that must be trustworthy, because a flaky one can mask the real
   determinism regression it exists to catch.
   Four sites: `m16_8_test.go:891,1112,1190,1248`. The comment at 887-890 claims
   this is "the same pattern every other manually-ticked WS test in this package
-  uses", so **grep before assuming four** — the blast radius is whatever that
+  uses", so **grep before assuming four** - the blast radius is whatever that
   sentence is actually true of.
   **The right primitive already exists, in this package, in Go.**
   `m169Harness.waitForInput` (`m16_9_test.go:459`) blocks until the input frame
   has landed in the instance's pending map, with a timeout and a failure that
   names the frame; `handleStep`'s `pendingNonZero` branch (`m16_9_test.go:445`)
-  catches the inverse — an idle step that finds an input pending, which is the
+  catches the inverse - an idle step that finds an input pending, which is the
   same desync one tick earlier. Share that mechanism rather than writing a fifth
   copy of the wait; M16.9's own comment already states the principle ("the tick
   that consumes it is taken only once it has arrived").
-  **Sibling of M16.11e, not a duplicate.** Same root cause — wait on the clock
-  instead of on the observable — but a different language and harness, so one
+  **Sibling of M16.11e, not a duplicate.** Same root cause - wait on the clock
+  instead of on the observable - but a different language and harness, so one
   task cannot sensibly do both: this is Go against an in-process server with
   a pending map to consult; M16.11e is browser JS against a production server
   with no control endpoint at all.
-  DoD: watched failing first, the way M16.11c was — force it by setting the
+  DoD: watched failing first, the way M16.11c was - force it by setting the
   sleep to `0` (or otherwise starving the read-loop goroutine) and show the
   checkpoint mismatch, then show the same forcing passes once the wait replaces
   the sleep; every site the grep finds converted, sharing M16.9's wait; the
@@ -6048,7 +6048,7 @@ The background says which player; the glyph says that it is a player.
   input arriving a tick late fails just as silently as one arriving never;
   `go test ./...` green including `-count=5`; and the full browser family green
   under `ZZT_BROWSER=1`, since that is the only place this has been seen.
-  Ranked by the owner. Suggested: above M16.11e — this one has actually gone red
+  Ranked by the owner. Suggested: above M16.11e - this one has actually gone red
   in a real run, twice-observed families notwithstanding, and it degrades the
   breadth check that has now filed three tasks in this family.
   **Done 2026-08-04, and the spec above was wrong about the scope in a way worth
@@ -6056,17 +6056,17 @@ The background says which player; the glyph says that it is a player.
   conversions and ten of them churn. The grep does find eleven
   `time.Sleep(5 * time.Millisecond)` (`generation_test.go:534,562`,
   `m16_17_test.go:412`, `m16_8a_test.go:153`, `m4_3_test.go:549`,
-  `websocket_server_test.go:1558,1570`, `m16_8_test.go:891,1112,1190,1248`) — but
+  `websocket_server_test.go:1558,1570`, `m16_8_test.go:891,1112,1190,1248`) - but
   reading each one shows **exactly one** is load-bearing. Every other site sits
   in a bounded loop that keeps ticking (or keeps polling) until it sees what it
   wants, so a late input costs an iteration, not the answer. That includes three
   of the four in this very file: 1112, 1190 and 1248 are all
   `for time.Now().Before(deadline) { sleep; Tick; read }`. Only `step` at 891
   takes **exactly one tick per input**, which is what makes a late input
-  unrecoverable there and nowhere else — and is why m16_8 is the only suite that
+  unrecoverable there and nowhere else - and is why m16_8 is the only suite that
   went red.
   Watched failing first: with that sleep forced to `0`, the test fails 5/5, and
-  the failures are the predicted class rather than noise — `checkpoint push: X:8
+  the failures are the predicted class rather than noise - `checkpoint push: X:8
   … want X:9`, `checkpoint water: X:9 … want X:8`, and a diverged board cell at
   (15,24). ~~The zero input that ENDS a move is the one that bites: `Inputs` is a
   latch the server re-applies every tick until overwritten, so a tick taken
@@ -6074,12 +6074,12 @@ The background says which player; the glyph says that it is a player.
   is no latch.** `WorldInstance.Tick` replaces the pending map every tick
   (`websocket_server.go:361-362`), so an input is consumed once and gone, and a
   zero is indistinguishable from no entry at all. What bites is a NONZERO input
-  that misses its tick — that tick moves nobody and the late input is consumed by
+  that misses its tick - that tick moves nobody and the late input is consumed by
   the next one, so every scripted step after it lands one step late. The fix and
   the 5/5 evidence stand; only this sentence was wrong. See M16.11e.
   `waitForLatchedInput` (bottom of `m16_8_test.go`) polls the instance's latch
   until it equals the value just written, then returns; if it already equals it,
-  it returns at once, which is correct rather than a shortcut — the following
+  it returns at once, which is correct rather than a shortcut - the following
   tick applies that value either way, and one connection's inputs are ordered,
   so nothing can overtake the write being waited on.
   Green 20/20 clean and 10/10 under eight spinning CPUs, which is the condition
@@ -6090,7 +6090,7 @@ The background says which player; the glyph says that it is a player.
   microseconds, taking the suite from ~0.57s to ~0.13s per run. Waiting on the
   observable is cheaper than guessing at it, not more expensive.
 
-- [x] **M16.18d — teach the device matrix what a surface accepts, and certify the
+- [x] **M16.18d - teach the device matrix what a surface accepts, and certify the
   color picker on it.** Filed 2026-08-03 by M19.2. `modalAcceptsTextInput` now
   names seven text surfaces; `platform_matrix.test.mjs` exercises six and the
   seventh (`colorPicker`) is declared as omitted on every covered profile. The
@@ -6098,7 +6098,7 @@ The background says which player; the glyph says that it is a player.
   `seed + "X"` and then `s/t/b/q`, which assumes a field that accepts any
   character, and the color picker's accepts `[0-9a-f]` only. Give the battery a
   per-surface alphabet (what it may type, and what that text looks like once the
-  surface has it), then exercise the picker on all six covered profiles — it is
+  surface has it), then exercise the picker on all six covered profiles - it is
   a title-screen window, so it is reached BEFORE the world picker rather than
   from the room. DoD: `colorPicker` moves from `surfacesOmitted` to `surfaces`
   on every covered profile; the matrix's own well-formedness test still passes;
@@ -6107,23 +6107,23 @@ The background says which player; the glyph says that it is a player.
   **Done 2026-08-04.** The alphabet is four options on `certifySurface`, three of
   which already existed: `seed` and `shows` were per-surface from M16.18, and
   `isolationEcho` since the save prompt's `alphanum` charset upper-cased what it
-  accepted. The one genuinely new thing is `extra` — the single character typed
+  accepted. The one genuinely new thing is `extra` - the single character typed
   with the seed and deleted again, which was the hard-coded `"X"` the task named.
   Both halves were watched failing before they were trusted, and each named the
   picker's filter rather than anything about the platform:
-  * *the composition character* — with `extra: "X"` the run times out on
+  * *the composition character* - with `extra: "X"` the run times out on
     `colorPicker: "a1cX" on screen` while the field on the failure art reads
     `#a1c···`: the X never arrived, which is precisely why the picker was
     declared omitted rather than exercised.
-  * *the isolation echo* — with the fixed `"stbq"` the run times out on `the
+  * *the isolation echo* - with the fixed `"stbq"` the run times out on `the
     play-mode letters to land in the buffer instead of the game`, the field
-    holding `#a1cb`. Only the b is a hex digit, so only the b is kept — and the
+    holding `#a1cb`. Only the b is a hex digit, so only the b is kept - and the
     wire assertion beside it, which passed in both inversions, is what says the
     other three were swallowed by the modal rather than taken by the game.
   Two things the spec did not know, found by building it. The field is six
   digits wide and a seventh **restarts** it, so the battery has a ceiling here
   it has nowhere else: `seed`(3) + `extra`(1) + the `b`(1) is five, and a sixth
-  digit would complete a color — which paints the 24-bit preview `readGrid`
+  digit would complete a color - which paints the 24-bit preview `readGrid`
   refuses to decode (the M19.1 observation). And the isolation `ArrowUp` moves
   the picker's selection off the hex row onto Grey, whose `#aaaaaa` preview is
   exactly EGA 7 and therefore still decodes; that is luck rather than design,
@@ -6133,15 +6133,15 @@ The background says which player; the glyph says that it is a player.
   comes AFTER the world picker, not before it (`main.ts` promptNicknameOnLaunch
   → showWorlds → title). "Reached before the world picker" is not reachable
   without escaping the launch picker and re-opening it; "reached from the title
-  menu and never from the room" — the part that matters, since `C` is chat in
-  play mode — is what landed, in the same place the Dream prompt and the editor
+  menu and never from the room" - the part that matters, since `C` is chat in
+  play mode - is what landed, in the same place the Dream prompt and the editor
   are certified.
   All six covered profiles now cover seven surfaces each: three engines, desktop
   and phone, DPR 3, and both touch gates. No other surface's coverage changed,
   `TestM1618DeviceMatrixIsWellFormed` passes, and the `surfacesOmitted` key is
-  gone from the file entirely — the matrix no longer explains away anything.
+  gone from the file entirely - the matrix no longer explains away anything.
 
-- [x] **M19.3 — An account-wide preferences store, with the color as its first
+- [x] **M19.3 - An account-wide preferences store, with the color as its first
   key.** Widened 2026-08-03 (owner request) from "persist the color" to the
   store itself, because the color is not the only thing that needs it and
   building it twice is the expensive mistake. The 2026-07-10 design says the
@@ -6150,14 +6150,14 @@ The background says which player; the glyph says that it is a player.
   a second store.
   Today the only per-account store is
   `ChatDatabase.PutPlayerState/GetPlayerState`
-  (`engine/chat_db.go:65-85,165-182`), keyed by `(accountID, worldName)` — the
+  (`engine/chat_db.go:65-85,165-182`), keyed by `(accountID, worldName)` - the
   wrong key, because a color (and a profile, and a handle) is account-wide, not
   per-world. Add an account-preferences pair to the `ChatDatabase` interface and
   implement it in **both** `MemChatDatabase` and `FileChatDatabase` (the file
-  impl is a JSON document with a `writePlayerStatesLocked` flush, not SQL —
+  impl is a JSON document with a `writePlayerStatesLocked` flush, not SQL -
   follow its shape).
   **Design it for the second caller without building the second caller.** Store
-  a struct with named fields (`Color` first), not a `map[string]string` — the
+  a struct with named fields (`Color` first), not a `map[string]string` - the
   fields are typed, validated at the edge, and a profile adds fields rather than
   conventions. Do **not** add profile fields here; adding the *shape* that can
   hold them is the whole point, and speculatively adding the fields is the drift
@@ -6174,7 +6174,7 @@ The background says which player; the glyph says that it is a player.
   without touching the first (a throwaway field in the test, not shipped);
   `go test ./...` green.
   **Done 2026-08-03.** Each claim was watched failing before it was trusted.
-  * *the store is account-keyed and refuses to invent a key* —
+  * *the store is account-keyed and refuses to invent a key* -
     `PutAccountPreferences`/`GetAccountPreferences` on the `ChatDatabase`
     interface, in both `MemChatDatabase` and `FileChatDatabase`, the file impl a
     JSON document of its own (`<chat>.accountprefs.json`) with a
@@ -6182,27 +6182,27 @@ The background says which player; the glyph says that it is a player.
     An empty or whitespace id is `ErrNoAccountID` on **both** calls, and the test
     checks the harder half too: a real account's write must not be readable
     through the empty key, and no `""` entry may reach the disk. Inverted by
-    dropping the guard — the document then contains a `""` bucket holding
+    dropping the guard - the document then contains a `""` bucket holding
     another account's color, which is the shared bucket the spec forbids.
     Nothing new is needed for backups: the sidecar lands in `saves/`, which
     `deploy/zztmmo-backup.sh` already tars whole.
-  * *the color follows the player where localStorage cannot go* — two servers
+  * *the color follows the player where localStorage cannot go* - two servers
     hosting two differently-named worlds share one database, which is a
     different world AND a different process; the joins that carry no color, or a
     stale one, are the different browser. Inverted by letting a non-empty join
     color win: the stale-pick case and the vanilla case both fail immediately.
-    A guest is untouched — their color still rides the join, and a guest join
+    A guest is untouched - their color still rides the join, and a guest join
     writes zero documents.
-  * *the store grew a shape, not a field* — `AccountPreferences` is a struct
+  * *the store grew a shape, not a field* - `AccountPreferences` is a struct
     with `Color` and nothing speculative. Both extension directions are tested
     with a throwaway `m193FuturePreferences` (declared in the test, never
     shipped): today's reader keeps the color out of a document carrying a field
     it does not know, and a reader that knows the field decodes today's
-    document. The limit is stated in the test rather than discovered later —
+    document. The limit is stated in the test rather than discovered later -
     today's writer rewrites with today's struct, so it would drop an unknown
     field, which is fine for the way a field actually arrives and is why the
     field belongs in the struct rather than in a loose map.
-  * *the M19.1 invariant survived the widening* — a color that now comes from an
+  * *the M19.1 invariant survived the widening* - a color that now comes from an
     account is still not simulation state: two rooms whose players differ only
     in stored color hash identically, `SetPlayerColor` still records no op, and
     the replay fixtures are untouched.
@@ -6210,24 +6210,24 @@ The background says which player; the glyph says that it is a player.
   "A signed-in player's stored color wins over `localStorage`" makes the picker
   useless if the join is the only write path: a join carrying no color is
   indistinguishable from a browser that has none, so "No color" could never be
-  said and the account's color could never be changed — the M19.2 "way back to
+  said and the account's color could never be changed - the M19.2 "way back to
   vanilla" lesson, one layer down. So the write path is an endpoint,
   `GET|PUT /api/preferences` (401 for a guest, `SanitizePlayerColor` at the edge
   because a stored color now outlives the connection that sent it), the picker
   writes through it when signed in and to `localStorage` when not, and
   `preferences.ts` holds the precedence rule as pure logic in the
-  `player_tint.ts` shape. The join keeps ONE write of its own — a first signed-in
+  `player_tint.ts` shape. The join keeps ONE write of its own - a first signed-in
   join with no stored document adopts the browser's pick, so nobody who picked a
   color before this landed has to pick it again. `route.api.preferences` is a
   new row in `fixtures/parity/manifest.json` (regenerated with
   `PARITY_SCAFFOLD=1`, curated fields filled in), which is how the M16 framework
   noticed the new surface before a human did.
 
-## M20 — Deep links: a URL that lands you in a world
+## M20 - Deep links: a URL that lands you in a world
 
 Filed 2026-08-04, promoted from the idea backlog's "Deep links" bullet after
 re-checking the code (the M18.13/M19 precedent: re-check before promoting, and
-say what moved). The bullet is from 2026-07-10 and is **still accurate** — the
+say what moved). The bullet is from 2026-07-10 and is **still accurate** - the
 client reads the location exactly once, for the OAuth return
 (`web/src/main.ts:2793`), and `?world=` is the WebSocket parameter only. Nothing
 a player can send someone else names a world.
@@ -6235,21 +6235,21 @@ a player can send someone else names a world.
 Two things the intervening milestones made this cheaper than the bullet reads:
 `spaFileServer` (`cmd/zzt-server/main.go:232-251`) already falls back to the app
 for any path that is not a file, so `/play/TOWN` **already serves the client**
-and no new server route is needed; and every route into a world — local picker,
-Museum row, dream, restore — funnels through one function, `enterWorld`
+and no new server route is needed; and every route into a world - local picker,
+Museum row, dream, restore - funnels through one function, `enterWorld`
 (`web/src/main.ts:1374-1381`), so a deep link has exactly one seam to hook.
 
 **Scope note:** the bullet's `/watch/NAME` half is NOT in this milestone. There
 is no read-only client anywhere in the tree, and spectating is a protocol and
 permission job, not a URL job. It stays a backlog bullet.
 
-- [x] **M20.1 — `/play/<world>` lands a visitor on that world's title screen.**
+- [x] **M20.1 - `/play/<world>` lands a visitor on that world's title screen.**
   On boot the client reads `window.location.pathname`; a `/play/<name>` path
   selects that world and shows its title screen **instead of** opening the
   picker. It must not join. The title-screen pause is a contract M16.11 now
   asserts at every picker selection ("no socket opened, no snapshot arrived,
   the board came from `/api/title?world=` the world just chosen"), and a deep
-  link must not become the one path that bypasses it — `enterWorld` already
+  link must not become the one path that bypasses it - `enterWorld` already
   gets this right for free, which is the reason to hook there and nowhere else.
   P still starts play, exactly as from the picker.
   **Resolve the name the way the join path resolves it, not by string.**
@@ -6257,7 +6257,7 @@ permission job, not a URL job. It stays a backlog bullet.
   link takes the same route (`/api/worlds`), so `/play/town` and `/play/TOWN`
   land on one world and a name that is not joinable is refused *before* a
   socket, not after. An unknown or unlistable name opens a CP437 window saying
-  so and drops the visitor into the normal picker — never a blank screen, never
+  so and drops the visitor into the normal picker - never a blank screen, never
   a server error, never a silent fall-through to `Untitled`.
   **Keep the address bar shareable.** Selecting a world in the picker calls
   `history.replaceState` to `/play/<name>`, so the URL a player copies out of
@@ -6265,8 +6265,8 @@ permission job, not a URL job. It stays a backlog bullet.
   `pushState`: Back should leave the app, not walk a history of title screens.
   Leaving a world puts the path back to `/`.
   **Order of operations:** the guest name prompt (`main.ts:310`) still comes
-  first — a deep link changes which world the visitor lands on, not who the
-  server thinks they are — and the OAuth return path must survive, since it
+  first - a deep link changes which world the visitor lands on, not who the
+  server thinks they are - and the OAuth return path must survive, since it
   round-trips `window.location.pathname + search` and will now carry `/play/…`
   (`main.ts:2793`): signing in from a deep-linked title screen must come back to
   that same title screen.
@@ -6285,53 +6285,53 @@ permission job, not a URL job. It stays a backlog bullet.
   precedent). `go test ./...` green, and the browser family green beside it.
   **Done 2026-08-04.** Every claim was watched failing before it was trusted, by
   reverting the piece that makes it true and rebuilding the real client.
-  * *a deep link lands on the world, and does not join it* — `deep_link.ts` holds
+  * *a deep link lands on the world, and does not join it* - `deep_link.ts` holds
     the rules (parse, resolve, address, refusal) as pure logic; `main.ts` hooks
     them in exactly two places: the launch prompt's continuation
     (`openLaunchDestination`) and `enterWorld`. The title-screen pause is
     therefore inherited rather than re-implemented, and
-    `TestM201DeepLinkJourney` asserts M16.11's three claims at the deep link too
-     — no socket, no snapshot, and the board came from `/api/title?world=ACCEPT`.
+    `TestM201DeepLinkJourney` asserts M16.11's three claims at the deep link too -
+     no socket, no snapshot, and the board came from `/api/title?world=ACCEPT`.
     Inverted twice: routing the launch through the picker instead
     (`deepLinkWorldName("/")`) never reaches ACCEPT's title screen, and calling
     `startPlay()` after `enterWorld` loses it too.
-  * *the name is resolved the way the join path resolves it* — resolution is a
+  * *the name is resolved the way the join path resolves it* - resolution is a
     lookup in `/api/worlds` (M18.13's identity), so `/play/town` and `/play/TOWN`
     both ask the server for `world=TOWN`. That request, not the screen, is what
     the test asserts: the startup world is TOWN, so a boot with no deep link
     already shows TOWN's board and the screen alone would prove nothing.
-    Inverted by passing the requested name through instead — the client then asks
+    Inverted by passing the requested name through instead - the client then asks
     for `world=town`, which is the M18.13 bug one layer up.
-  * *a dead link is refused, in front of the player, before any socket* —
+  * *a dead link is refused, in front of the player, before any socket* -
     `/play/nosuch` opens a CP437 window naming the name that failed and then
     drops the visitor into the normal picker (`showWorldsOnClose`, the shape
     `returnToTitleOnClose` already had). Inverted by falling through to the
     picker silently: the window never appears, which is the "never a blank
     screen, never a silent fall-through" half of the spec.
-  * *the address bar is the link* — `enterWorld` calls `history.replaceState`
+  * *the address bar is the link* - `enterWorld` calls `history.replaceState`
     after `showTitle`, so the URL names what the client actually landed on
     (`showTitle` adopts `/api/title`'s filename) rather than what was asked for,
     and Back still leaves the app. Reloading what the picker left in the bar
     returns to the same title screen. Inverted by dropping the call, and again by
     dropping the `/` reset on quit.
-  * *signing in comes back to the deep link* — the client already round-trips
+  * *signing in comes back to the deep link* - the client already round-trips
     `pathname + search`, so the only new question was whether the server carries
     a path with a segment through the signed state cookie.
     `TestM201SignInReturnsToTheDeepLinkedTitleScreen` pins the whole round trip,
     including the two hostile spellings `HandleStart`'s prefix guard exists for;
-    inverted by emptying `returnTo`. The browser suite asserts the client's half
-    — `return=%2Fplay%2FTOWN` — and that arriving back there lands on the same
+    inverted by emptying `returnTo`. The browser suite asserts the client's half -
+    `return=%2Fplay%2FTOWN` - and that arriving back there lands on the same
     title screen, with Google's own endpoint stubbed at the browser (M16.16's
     identity provider is the only place a real exchange is exercised).
   Two things the spec did not name. The title sidebar shows a world's *display*
   name, not its filename (`ACCEPT.ZZT` calls itself `ACCEPTANCE`), so the suite
   reads both names off `/api/title` and refuses to run if the two worlds it uses
-  display the same title — otherwise "landed on the right world" would hold with
+  display the same title - otherwise "landed on the right world" would hold with
   the feature gone. And the deep link needs no server route, as the spec
   predicted, but the test asserts that anyway (`GET /play/ACCEPT` answers 200
   with the client): if `spaFileServer` ever stops falling back, the failure
   should name the server rather than look like a client bug.
-  **What the spec did not predict, both the same shape — the address bar is now
+  **What the spec did not predict, both the same shape - the address bar is now
   state, and everything that reloads the page reads it** (NOTES.md 2026-08-04):
   the SPA fallback was `cmd/zzt-server`'s private detail, so the M16.9 harness
   (a plain `http.FileServer` under a header claiming "the same web/dist file
@@ -6339,24 +6339,24 @@ permission job, not a URL job. It stays a backlog bullet.
   `SPAFileServer` in `web_api.go`, used by both and pinned in the everyday gate.
   And "name prompt, then picker" stopped being unconditional: six suites reload
   or sign back in after choosing a world, and those loads now land on its title
-  screen — DoD item 5, working. Their launch helpers were taught the condition
+  screen - DoD item 5, working. Their launch helpers were taught the condition
   (`launchOpensPicker` in `lib/canvas.mjs`, which asks the URL because the
   sidebar is painted under the name prompt either way), never softened. A
-  seventh, M19.2's colour picker, was **passing while doing the wrong thing** —
+  seventh, M19.2's colour picker, was **passing while doing the wrong thing** -
   it typed the world name blind, so after a reload `A` opened About over the
   swatch it then read; it passed only because a window covers the board and not
   the sidebar.
 
-## M21 — Moderation: act on a person, not just a message
+## M21 - Moderation: act on a person, not just a message
 
-Filed 2026-08-04 from a whole-tree check. M16.16a hardened chat *text* —
+Filed 2026-08-04 from a whole-tree check. M16.16a hardened chat *text* -
 `admitChatText` and `chatRateLimiter` (`chat_admission.go`) admit, trim and rate
 limit what is said. Nothing anywhere acts on the person saying it: the tree
 contains no mute, no block, no kick, no ban, and no operator concept at all.
 The one abuse response available today is stopping the server.
 
-This is beta-relevant in a way most of the backlog is not — it is the only gap
-on the list whose cost is paid by a *tester* rather than by us — and the PM
+This is beta-relevant in a way most of the backlog is not - it is the only gap
+on the list whose cost is paid by a *tester* rather than by us - and the PM
 backlog bullet already names it as a precondition ("a PM needs a block/mute
 story that global chat, where everyone is watching, does not").
 
@@ -6371,50 +6371,50 @@ counter that restarts with the process (`mintPlayerID`,
 signed-in players, already carried on `roomPlayer` and readable through
 `RoomManager.PlayerIdentity` (`room_manager.go:301-315`).
 
-- [x] **M21.1 — Block: a player can stop hearing another player.** Self-serve,
+- [x] **M21.1 - Block: a player can stop hearing another player.** Self-serve,
   no operator required, and the half that does not need a decision from anybody.
   Add the sender's `PlayerID` to the chat wire message and to `ChatRecord`, so a
   received line carries something addressable; blocking is then "suppress this
   id for me". **Filter at fan-out on the server** (`BroadcastGlobalChat`,
-  `websocket_server.go:2160-2185`), not in the client — a client-side filter is
+  `websocket_server.go:2160-2185`), not in the client - a client-side filter is
   bypassable and, worse, still delivers the text to the machine of the person
   who asked not to receive it.
   Blocks are per-*recipient*, so they never affect what anyone else sees, and
-  the blocked player is never told — a block that announces itself invites the
+  the blocked player is never told - a block that announces itself invites the
   retaliation it exists to prevent.
   Durability follows identity, and this is the same split the PM bullet draws:
   a guest's block lasts the session (keyed on `PlayerID`); a signed-in player's
   block is keyed on the target's `accountID` and stored in the M19.3 account
   preferences store, which is **exactly the second caller that store was shaped
-  for** — add a field, do not add a store. A block on a guest target cannot be
+  for** - add a field, do not add a store. A block on a guest target cannot be
   made durable at all (there is no durable id to key on), and the UI must say so
   rather than silently forgetting it.
-  Entry point is the room roster — the same place M19.1's `Name` on
-  `PlayerSnapshot` put the anchor, and the same place a PM would start from —
+  Entry point is the room roster - the same place M19.1's `Name` on
+  `PlayerSnapshot` put the anchor, and the same place a PM would start from -
   so nobody has to type a name that is not unique anyway.
   DoD: A blocks B, B talks, A does not receive the line and C does; the server,
   not the client, dropped it; B is not told; a signed-in A's block survives a
   restart and a different browser; a guest A's block does not, and A was told
   that when they made it; blocking an id that is gone is a no-op, not an error;
-  a block never suppresses server announcements (`AnnounceMessage`) — a
+  a block never suppresses server announcements (`AnnounceMessage`) - a
   shutdown warning is not chat. New wire field and new preference field both get
   their `fixtures/parity/manifest.json` rows (`PARITY_SCAFFOLD=1`, curated
   fields filled in). `go test ./...` green; the chat browser suite green.
   **Done 2026-08-04.** Twelve inversions, each watched failing before the claim
-  was trusted — eight of the server, four of the built client.
-  * *the line became addressable, and the account did not* — `ChatAuthor{Name,
+  was trusted - eight of the server, four of the built client.
+  * *the line became addressable, and the account did not* - `ChatAuthor{Name,
     PlayerID, AccountID}` replaces the bare `from string` through `AddMessage`
     and the fan-out. `playerId` rides the chat message and `ChatRecord`; the
     account id is persisted and NEVER on the wire, asserted by scanning every
     frame another player's browser receives. Inverted by putting it on the wire.
-  * *filtered at fan-out, per recipient, and silently* —
+  * *filtered at fan-out, per recipient, and silently* -
     `chatBlocks.suppresses` is consulted once per recipient inside
     `BroadcastGlobalChat`. A blocks B, B talks, C receives it, B receives their
     own copy and is told nothing at all, and A receives nothing. The negative is
-    proved by a FENCE rather than a timeout — a read whose context expires closes
+    proved by a FENCE rather than a timeout - a read whose context expires closes
     the socket under this websocket library, and a timeout is a flake waiting for
     a loaded machine. Inverted by dropping the filter.
-  * *durability follows identity, and the player is told which they got* — a
+  * *durability follows identity, and the player is told which they got* - a
     signed-in blocker's durable half is a new `BlockedAccounts` field on the
     M19.3 document (the second caller, a field not a store); a guest's block is
     keyed on `PlayerID` and forgotten with the connection. One test carries both
@@ -6422,17 +6422,17 @@ signed-in players, already carried on `roomPlayer` and readable through
     and freshly minted ids, Bob is still blocked and the guest is heard again.
     Inverted three ways: never persisting, claiming durability for a guest
     target, and ignoring the account in the filter.
-  * *the backlog is covered too* — the fifty-line history replay is filtered by
+  * *the backlog is covered too* - the fifty-line history replay is filtered by
     the same rule, or reconnecting would hand back exactly the lines a block
     exists to suppress. Across a restart that is the account's job alone: the
     loader CLEARS a record's `PlayerID`, because a later process re-mints those
     numbers for different people and a stale id would suppress an innocent line.
     Inverted both ways.
-  * *an announcement can never be blocked* — structural, not defended:
+  * *an announcement can never be blocked* - structural, not defended:
     `AnnounceMessage` has its own fan-out, and an unaddressable sender (no id, no
     account) is unsuppressible by construction. A blocker with everything blocked
     still receives a shutdown warning.
-  * *a player can actually do it* — 'L' opens a "Players" window listing the
+  * *a player can actually do it* - 'L' opens a "Players" window listing the
     board roster AND the recent chat senders (global chat crosses boards; the
     roster does not), each row carrying the id because a display name is not an
     address. `TestM211BlockJourney` drives two real Chromium instances through
@@ -6447,21 +6447,21 @@ signed-in players, already carried on `roomPlayer` and readable through
      and the same row lifts it. That is the one deliberate addition here.
   2. **The window is on 'L', and it is not on the sidebar.** ' C  Chat' has a row
      because vanilla left row 17 blank; every remaining row is vanilla's, and
-     adding one would rewrite ten browser golden fixtures — a fixture change this
+     adding one would rewrite ten browser golden fixtures - a fixture change this
      spec does not authorize (the testing rule). So the key is undiscoverable
      until it is advertised. **Filed as M21.3.**
   3. **The client's "[blocked]" marker is per-connection.** It mirrors only what
      this connection confirmed, so a durable block made in an earlier session
      shows unmarked until the player acts on it again (blocking twice is
-     idempotent). The alternative — the server listing a joiner's blocks back to
-     them — is more wire surface than this task asked for. **Filed as M21.4.**
+     idempotent). The alternative - the server listing a joiner's blocks back to
+     them - is more wire surface than this task asked for. **Filed as M21.4.**
 
-- [x] **M21.3 — the block window has no way in but a key nobody is told about.**
+- [x] **M21.3 - the block window has no way in but a key nobody is told about.**
   Filed 2026-08-04 by M21.1. 'L' opens the "Players" window in play mode and
   nothing on screen says so. The obvious fix is a sidebar row beside ' C  Chat'
   (`web/src/sidebar.ts`), and the reason M21.1 did not take it is that the play
   sidebar appears in ten `fixtures/browser-goldens/*.json` files, so a new row is
-  a golden regeneration (`GOLDEN_UPDATE=1`) — an intentional fixture change,
+  a golden regeneration (`GOLDEN_UPDATE=1`) - an intentional fixture change,
   which the testing rule says must be authorized by the task spec that makes it.
   This task is that authorization if the owner wants the row; the alternative is
   a line in the chat window, which costs no goldens.
@@ -6470,19 +6470,19 @@ signed-in players, already carried on `roomPlayer` and readable through
   `DEVIATION:` line, and `mode.playing`'s parity row notes the added row.
   **Done 2026-08-04.** The owner took the sidebar row, so this task exercised
   the authorization it was filed to carry.
-  * *the row is on the second blank row, and that was read rather than assumed*
-    — `GAME.PAS:1441-1455` writes sidebar rows 14-19 and 21-23, so vanilla
+  * *the row is on the second blank row, and that was read rather than assumed* -
+    `GAME.PAS:1441-1455` writes sidebar rows 14-19 and 21-23, so vanilla
     leaves exactly two blank: 17, which M6.1 gave to ' C  Chat', and 20, which
     is now ' L  Players'. The chip is `0x30` and the label `0x1f`, which is what
     the ' P  Pause' row two below it already uses, so the addition reads as one
     of vanilla's rather than as something bolted on.
-  * *the fixture change is the authorized one, and it is one row* —
+  * *the fixture change is the authorized one, and it is one row* -
     `GOLDEN_UPDATE=1` re-recorded **fourteen** goldens, not the ten the filing
     estimated (`tick-locked-run.json` and `title.json` are the two that carry no
-    play sidebar). Every diff is three lines — the `art`, `ch` and `color` of row
-    20 — and nothing else moved in any of them; the art was read before the
+    play sidebar). Every diff is three lines - the `art`, `ch` and `color` of row
+    20 - and nothing else moved in any of them; the art was read before the
     commit, as `visual_golden.test.mjs`'s own header demands.
-  * *the advertisement has to be true, and the test derives the key from it* —
+  * *the advertisement has to be true, and the test derives the key from it* -
     the journey no longer types `KeyL`. It finds ` Players` on the sidebar
     (columns 60+), reads the three-cell chip to its left, and presses THAT
     letter, because a row naming a key that does not open the window is the same
@@ -6490,19 +6490,19 @@ signed-in players, already carried on `roomPlayer` and readable through
     deleted it fails at "the play sidebar must advertise the Players window", and
     with the chip changed to ' K ' it presses K and times out waiting for a window
     that never opens.
-  * *the window and its advertisement are now told apart* — `hasText(cells,
+  * *the window and its advertisement are now told apart* - `hasText(cells,
     "Players")` was the journey's own predicate for "the window is open", and the
     sidebar row would have satisfied it before a key was ever pressed. The
     predicate now searches columns 0-59 only, which is where every CP437 window is
     drawn (`TEXT_WINDOW_X = 5`, width 50). Left as it was, this task would have
-    made act 2 pass vacuously — the M16.18a lesson, one commit after M21.1 filed
+    made act 2 pass vacuously - the M16.18a lesson, one commit after M21.1 filed
     it again.
   `mode.playing`'s parity row records the added row, and `task.M21.3` is a
   `presentation-additions` deviation like the rest of the M19/M21 family.
-  One limit found and filed rather than fixed here: **M21.5** — on a real touch
+  One limit found and filed rather than fixed here: **M21.5** - on a real touch
   device neither this window nor chat can be opened at all.
 
-- [x] **M21.5 — chat and the Players window are unreachable on a phone.**
+- [x] **M21.5 - chat and the Players window are unreachable on a phone.**
   Filed 2026-08-04 by M21.3, and pre-existing: it is chat's gap first, inherited
   by M21.1's window. Both are opened by a letter key ('C', 'L') handled in
   `main.ts`'s play-mode branch; M16.18a's touch bar offers Fire, Torch and Pause
@@ -6511,7 +6511,7 @@ signed-in players, already carried on `roomPlayer` and readable through
   cannot be raised to type the letter that would open one. A phone player can
   therefore read chat lines arriving and neither answer them nor block their
   sender. The device matrix does not catch this because it presses `KeyC` even on
-  its touch profiles — a synthetic hardware key, which a real phone has not got.
+  its touch profiles - a synthetic hardware key, which a real phone has not got.
   M21.3 makes the gap visible rather than causing it: the sidebar now advertises
   a key a phone cannot press, exactly as ' C  Chat' has since M6.1.
   DoD: a touch profile opens both windows with taps alone, and the matrix asserts
@@ -6522,21 +6522,21 @@ signed-in players, already carried on `roomPlayer` and readable through
   **Done 2026-08-04.** Five controls, not two: opening a window a phone cannot
   then close would be a worse trap than the one being fixed, and the confirmation
   the Players window exists to reach takes neither Enter nor the pad.
-  * *the two windows* — ' Chat' (KeyC) and ' Players' (KeyL), both `PLAYING_ONLY`
+  * *the two windows* - ' Chat' (KeyC) and ' Players' (KeyL), both `PLAYING_ONLY`
     for M19.2's reason rather than for tidiness: on the title screen 'C' is the
     color picker, which already has its own `TITLE_ONLY` button, and behind an
     open window 'c' and 'l' are two more letters that belong in the buffer. They
     joined `certifyTouchModalIsolation`'s "must not be offered" list beside Fire.
-  * *the way back out* — ' Esc', offered in both window modes. Enter closes a
+  * *the way back out* - ' Esc', offered in both window modes. Enter closes a
     plain window but a picker with a header ignores it (`requireSelection`,
     modal.ts), and no window closes on the pad, so without this the Players
     window is one-way on a phone.
-  * *the answers* — a yes/no prompt takes Y, N and Escape and nothing else
+  * *the answers* - a yes/no prompt takes Y, N and Escape and nothing else
     (`yesNoKey` mirrors SidebarPromptYesNo), so blocking a sender was still
     impossible with a finger. `TouchControlMode` gained a fifth member,
-    `prompt` — the one modal told apart from the rest — and ' Yes' / ' No' live
+    `prompt` - the one modal told apart from the rest - and ' Yes' / ' No' live
     only there, where 'y' and 'n' cannot land in anyone's text buffer.
-  * *proved by tap, never by key* — the two Chromium touch profiles now open the
+  * *proved by tap, never by key* - the two Chromium touch profiles now open the
     Players window and close it with Esc, open chat with the Chat control (the
     surface battery's `keyboard.press("KeyC")` is kept only for the profiles that
     have no bar), and answer a real end-game prompt No and then Yes. A
@@ -6546,54 +6546,54 @@ signed-in players, already carried on `roomPlayer` and readable through
     Watched failing three ways: the window controls moved out of play mode, the
     Esc control taken away (the window will not close), and the Yes control wired
     to the wrong key (the game never ends).
-  * *legibility* — measured, not assumed. Play mode's seven action controls wrap
+  * *legibility* - measured, not assumed. Play mode's seven action controls wrap
     to three rows on the 390px portrait phone (a 166px reservation, up from 112)
     and to two at 844px landscape (114px, up from 112). The portrait screen is
     width-bound so it is unchanged at 4.88px/col; the landscape one goes 6.35 →
     6.31px/col, both far above the 4px floor, and every profile's declared
     covered-row list is still empty.
 
-- [x] **M21.4 — a returning player is not told who they have blocked.**
+- [x] **M21.4 - a returning player is not told who they have blocked.**
   Filed 2026-08-04 by M21.1. A signed-in player's blocks are durable server-side
   and enforced from the moment they join, but the client learns of them only by
   making one: the roster's "[blocked]" marker starts empty on every connection,
-  so a block made last week shows unmarked. Nothing is broken — blocking twice is
-  idempotent and the enforcement is server-side either way — but the window
+  so a block made last week shows unmarked. Nothing is broken - blocking twice is
+  idempotent and the enforcement is server-side either way - but the window
   misreports state the server knows.
   The fix is a field on the join snapshot (or the first roster diff) listing
-  which of the players this client can currently SEE are blocked — computed
+  which of the players this client can currently SEE are blocked - computed
   server-side from the account set, never the raw stored list, which would leak
   account ids the recipient has no other way to see. DoD: a signed-in player who
   blocked an account last session sees that player's roster row marked on the
   first frame; no account id reaches the wire; a guest is unaffected.
   **Done 2026-08-05.** `blockedPlayers` on the join/resume snapshot, and four
   inversions watched failing before any of it was believed.
-  * *the answer is about people, not about a set* — `blockedInRoster`
+  * *the answer is about people, not about a set* - `blockedInRoster`
     (`websocket_server.go`) asks `chatBlocks.suppresses` once per player already
     in the recipient's roster and returns the ids that come back true. The stored
     list is never consulted directly and never shaped into a reply, which is what
     keeps another player's `accountID` off the wire: the whole join frame is
     scanned for `google:` rather than the one field, because a leak's nature is
     being somewhere nobody looked. Inverted by answering with every visible id.
-  * *the roster IS the visible set* — the window's other source of rows is the
+  * *the roster IS the visible set* - the window's other source of rows is the
     recent chat senders, and a blocked sender's lines reach this socket from
     neither the live fan-out nor the history replay (M21.1), so nobody blockable
     can be offered from there. An id outside the roster stays out of the answer;
     a client that received one could only ignore it.
-  * *after the seeding, never before* — the computation runs after
+  * *after the seeding, never before* - the computation runs after
     `seedAccountBlocks`, which is what puts a returning player's stored blocks
     into their live set. The other order is right only for a player who has never
     blocked anybody, and it is the inversion a careless refactor reaches for, so
     it was run: the frame comes back empty and the test names the reason.
-  * *the client merges and never assigns* — `mergeServerBlocks` (`blocks.ts`)
+  * *the client merges and never assigns* - `mergeServerBlocks` (`blocks.ts`)
     only adds. The server's list covers one snapshot's roster, so an id it omits
     means "not in your roster", not "not blocked"; an authoritative read would
     unmark somebody who had walked off the board, and an absent list (a
     board-change snapshot, or an older server) has to change nothing at all.
     Inverted by making it an assignment. The one comment in `main.ts` that
-    documented this gap as permanent — in `showTitle`, beside the mirror it
-    clears — now says what re-states it instead.
-  * *the proof is a restart with fresh ids* — `TestM214...OnTheFirstFrame` blocks
+    documented this gap as permanent - in `showTitle`, beside the mirror it
+    clears - now says what re-states it instead.
+  * *the proof is a restart with fresh ids* - `TestM214...OnTheFirstFrame` blocks
     Bob in one process, reopens the store in a fresh one, lets Bob and a
     never-blocked Cy join FIRST, and then joins Ada: her first frame names Bob's
     NEW id and nothing else, and the guest who follows is told nothing and is
@@ -6601,24 +6601,24 @@ signed-in players, already carried on `roomPlayer` and readable through
   One limit recorded rather than hidden: the answer is roster-scoped and sent
   once, so a blocked account who joins the room LATER in the same session shows
   unmarked until the player acts on them again. That is the same shape as the bug
-  this task closed, one case narrower — the spec named the join snapshot, and
+  this task closed, one case narrower - the spec named the join snapshot, and
   covering an arrival means either per-recipient work in the tick fan-out or a
   new push message, neither of which this task authorizes. It is not filed as a
   task: blocking twice is idempotent and the enforcement is server-side either
   way, so the cost is a row that reads "Block" where it could read "Unblock".
 
-- [x] **M21.2 — Operator actions: mute, kick, and refuse.** The half that needs
+- [x] **M21.2 - Operator actions: mute, kick, and refuse.** The half that needs
   an owner decision first, which is why it is second.
   **Owner decision required before this is specced further: who is an
   operator?** There is no operator, admin or moderator concept anywhere in the
-  tree — the closest thing is per-world ownership in `.access.json`, which is
+  tree - the closest thing is per-world ownership in `.access.json`, which is
   about editing a world, not about people. The recommendation is the cheapest
   thing that is still auditable: an environment allowlist of account IDs
   (`ZZT_MODERATOR_ACCOUNTS`, following `auth.go:77-95`'s existing env-config
   pattern), so operator status is deployment configuration rather than a new
   persisted role system, and it cannot be granted from inside the game.
   Three actions, in increasing severity: **mute** (the server refuses that
-  player's chat and tells them they are muted — unlike a block, a mute is
+  player's chat and tells them they are muted - unlike a block, a mute is
   announced to its target, because it is a sanction rather than a preference),
   **kick** (disconnect; they may return), and **refuse** (kick plus a standing
   refusal to admit them again).
@@ -6628,8 +6628,8 @@ signed-in players, already carried on `roomPlayer` and readable through
   (we hold no IPs today and holding them is its own decision) or account-only
   guest admission (a product decision, not a moderation one). Ship the honest
   version and say so in the operator's own UI.
-  Every operator action writes an audit line — who, whom, which action, which
-  world, and the tick — because an unlogged moderation power is one nobody can
+  Every operator action writes an audit line - who, whom, which action, which
+  world, and the tick - because an unlogged moderation power is one nobody can
   review afterwards.
   DoD: a muted player's chat is refused and they are told; an unmuted one is
   not; a kicked player's socket closes and the room loses them by the normal
@@ -6641,50 +6641,50 @@ signed-in players, already carried on `roomPlayer` and readable through
   **Done 2026-08-05**, on the owner's two decisions taken the same day: an
   operator is an account on `ZZT_MODERATOR_ACCOUNTS` (the recommendation), and a
   refusal is written to disk rather than kept in memory.
-  * *the allowlist fails closed, three ways* — `isOperator` is
+  * *the allowlist fails closed, three ways* - `isOperator` is
     `accountID != "" && s.Moderators[accountID]`, so a guest (no account) can
     never match, an empty allowlist matches nobody, and an unset one is an empty
     map rather than a nil check somebody can invert. `parseModeratorAccounts`
     drops empty fields for the reason that matters rather than for tidiness: a
     trailing comma putting `""` in the set would match the empty accountID every
     guest carries and hand the server to everybody. All three cases are a
-    subtest, and each asserts the *effect* — the target still speaks and is still
-    connected — not just the refusal.
-  * *the target is told; that is what makes it a sanction* — a block is silent by
+    subtest, and each asserts the *effect* - the target still speaks and is still
+    connected - not just the refusal.
+  * *the target is told; that is what makes it a sanction* - a block is silent by
     design (M21.1); a mute announces itself, on the mute and again on every line
     it refuses, because a player whose messages silently vanish learns only that
     the game is broken. The refusal is checked before admission and before the
     rate limiter, so being muted costs the muted player nothing.
-  * *kick reuses the leave path rather than adding one* — the notice goes out,
+  * *kick reuses the leave path rather than adding one* - the notice goes out,
     the socket is closed, and the read loop's own `handleReadLoopExit` does the
     rest: detach, reconnect grace, removal on the tick that trips the boundary.
     The test asserts the grace boundary specifically, because "they are gone" is
     also what a second, private removal path would look like. The drain-and-close
     runs on its own goroutine: the caller is another player's read loop, and no
     connection may be made to wait on another browser (M16.14e).
-  * *and the client honours the end of the session* — without that, the browser's
+  * *and the client honours the end of the session* - without that, the browser's
     own reconnect backoff walks a kicked player back into the room half a second
     later, presenting the resume token that reclaims the run they were removed
     from. `moderationNotice` carries `ended`, and the client runs the same
     `leaveToTitle` an intentional exit runs, which is what clears that token.
-  * *refusal binds to an account, and the limit is shipped rather than hidden* —
+  * *refusal binds to an account, and the limit is shipped rather than hidden* -
     a refused guest can come back by reloading, and the test asserts that they
     CAN, beside the assertion that a refused account cannot (including with a
     valid resume token: the door is checked before the resume). The operator's
-    own UI says it twice — the action row reads "Refuse (guests can return)" and
-    the window header states what a refusal holds against — and the server's
+    own UI says it twice - the action row reads "Refuse (guests can return)" and
+    the window header states what a refusal holds against - and the server's
     reply to refusing a guest says it a third time.
-  * *durable means it survives the thing that would lift it* —
+  * *durable means it survives the thing that would lift it* -
     `RefusalStore` writes through a temp file and a rename, and the test proves a
     refusal across a genuinely fresh store and a second server, because the beta
     host restarts routinely and a sanction a reboot undoes is not a sanction.
     There is deliberately no lift-from-inside-the-game: a refusal is addressed by
     accountID, an account id never reaches another player's browser (M21.1), and
     a refused account is by definition not connected to be picked out of a
-    roster — so lifting one is editing the document and restarting, exactly like
+    roster - so lifting one is editing the document and restarting, exactly like
     granting operator status. **M21.6 is filed** for the operator console that
     would do it without a restart.
-  * *the audit is written before the operator is told anything* — so there is no
+  * *the audit is written before the operator is told anything* - so there is no
     outcome an operator can have seen that the record does not contain. Each line
     carries who, whom, which action, which world and the tick (read from the
     target's own room engine), and denials are recorded too, since "who tried to
@@ -6693,13 +6693,13 @@ signed-in players, already carried on `roomPlayer` and readable through
     limit, so a stranger cannot use the denial path to write to the operator's
     record, and a refused account's rejected reconnect is logged but not audited
     for the same reason.
-  * *the inversions were watched failing* — the mute check disabled (the muted
+  * *the inversions were watched failing* - the mute check disabled (the muted
     line reaches the room), `isOperator` made to accept any account (the
     non-operator subtests fail on the snapshot flag alone), and the door check
     disabled (the refused account rejoins with a snapshot, in the same process
     and after a restart).
   Three limits recorded rather than hidden. A **mute ends with the process** by
-  decision — it is the correctable sanction, refusal is the durable one — and a
+  decision - it is the correctable sanction, refusal is the durable one - and a
   guest's ends with their connection, which is what the operator's reply says.
   The **allowlist needs a restart to change**, which is the point of it being
   deployment configuration. And **`ZZT_MODERATOR_ACCOUNTS` is unset in
@@ -6707,18 +6707,18 @@ signed-in players, already carried on `roomPlayer` and readable through
   the safest possible default for a power that cannot be granted from inside the
   game.
 
-- [x] **M21.6 — an operator console: list and lift refusals without a restart.**
+- [x] **M21.6 - an operator console: list and lift refusals without a restart.**
   Filed 2026-08-05 by M21.2, which shipped the refusals and left exactly one hole
   in them. A refusal is addressed by `accountID`; an account id never reaches
   another player's browser (M21.1), and a refused account is not connected to be
-  picked out of a roster — so nothing in the game can name one to lift it, and
+  picked out of a roster - so nothing in the game can name one to lift it, and
   today lifting means editing `saves/refused.json` and restarting the server.
   That is survivable (it is the same shape as granting operator status) and it is
   wrong in one specific case: a mis-aimed refusal is permanent until the next
   restart, which is exactly when an operator most wants it gone.
   The shape this wants is an operator-only surface that can LIST the standing
   refusals (they carry who imposed them, when, and in which world) and lift one
-  by account id, plus a read of the audit tail — `ModerationAudit.Entries` and a
+  by account id, plus a read of the audit tail - `ModerationAudit.Entries` and a
   `RefusalStore` lift already exist or are one method away. It is not a game
   window: the identities involved must not reach a player's browser, so it wants
   an authenticated HTTP route gated on the same allowlist, with its own audit
@@ -6726,12 +6726,12 @@ signed-in players, already carried on `roomPlayer` and readable through
   DoD: an operator can list refusals and lift one without restarting; a
   non-operator and a guest get nothing from the route; the lift is audited; the
   account can rejoin immediately afterwards, proved over a socket rather than
-  asserted against the store. Not beta-gating — M21.2's refusals work, this is
-  their maintenance — so it ranks below anything a tester can hit.
-  **Done 2026-08-05.** Three operator-only routes on the existing API mux —
+  asserted against the store. Not beta-gating - M21.2's refusals work, this is
+  their maintenance - so it ranks below anything a tester can hit.
+  **Done 2026-08-05.** Three operator-only routes on the existing API mux -
   `GET /api/moderation/refusals`, `POST /api/moderation/refusals/lift`,
-  `GET /api/moderation/audit` — built on two new `RefusalStore` methods.
-  * *the lift changes the document, not just the process* — `Lift` writes through
+  `GET /api/moderation/audit` - built on two new `RefusalStore` methods.
+  * *the lift changes the document, not just the process* - `Lift` writes through
     the same temp-file-and-rename `Refuse` uses, and a failed write puts the entry
     BACK, which is the opposite of what `Refuse` does with its failure and
     deliberately so: there the fail-safe direction is keeping the sanction, here it
@@ -6739,42 +6739,42 @@ signed-in players, already carried on `roomPlayer` and readable through
     must not be left with a server that admits the account until the next restart
     and refuses them after it. The test reads the document with a genuinely fresh
     store, because a memory-only lift passes every other assertion in this task.
-  * *and the proof is a socket* — the DoD asked for it in those words and it is
+  * *and the proof is a socket* - the DoD asked for it in those words and it is
     the right ask: the claim is that the account can PLAY again, so the test dials,
     joins and requires a snapshot, in the same process, with the refusal shown to
     be in force over a socket first. "The store no longer contains him" would have
     passed for a build where the door check cached its answer.
-  * *404, not 403, and the cost is named rather than hidden* — the console is the
+  * *404, not 403, and the cost is named rather than hidden* - the console is the
     one screen that must show account ids, which M21.1 keeps out of every player's
     browser, so it does not confirm its own existence to a stranger and does not
-    tell a signed-in non-operator that there is an allowlist they are not on —
+    tell a signed-in non-operator that there is an allowlist they are not on -
     which is the first half of learning who is on it. The price is that an operator
     with a mistyped allowlist entry gets a 404 and may blame the build; the server
     log answers them, and logs the account that asked for exactly that reason. Four
     subtests, each over all three routes: a guest, a signed-in non-operator, an
     operator's own cookie against an empty allowlist, and a server with no auth
-    service at all — and each asserts the refusal still stands and no id leaked.
-  * *denials are logged and deliberately NOT audited* — M21.2 audits a denied
+    service at all - and each asserts the refusal still stands and no id leaked.
+  * *denials are logged and deliberately NOT audited* - M21.2 audits a denied
     socket action because that path sits behind chat's rate limiter. This route
     sits behind nothing, so auditing its denials would let anyone holding the URL
     append to the operator's own record until it is unreadable. Same reasoning as
     `refusedAtTheDoor`; the test asserts an unauthorized request writes no `lift`
     line.
-  * *the lift is audited before the operator is told, and it joins up* — M21.2's
+  * *the lift is audited before the operator is told, and it joins up* - M21.2's
     order unchanged. The entry carries the refusal's own world and target name and
     names who imposed what it undid, so the refuse line and the lift line read as
     one story; the test asserts the two entries agree on account and world and that
     the file holds both. Lifting an account with no standing refusal is an audited
-    no-op rather than an error — the list an operator read is already a moment out
-    of date, and two operators reaching for the same row is the normal case — while
+    no-op rather than an error - the list an operator read is already a moment out
+    of date, and two operators reaching for the same row is the normal case - while
     an empty account is a 400, since an audit line pointing at nobody is one that
     matches the empty accountID every guest carries.
-  * *the console must not shuffle* — `List` fills `Account` from the map key
+  * *the console must not shuffle* - `List` fills `Account` from the map key
     (`Refuses` tests membership, not the field, so a hand-written entry that omits
     the redundant field really does refuse somebody and must still be liftable) and
     sorts oldest-first with ties broken by account. Map order is not an order, and
     a console whose rows move between reads is one you cannot click.
-  * *the inversions were watched failing* — the operator gate forced open (all
+  * *the inversions were watched failing* - the operator gate forced open (all
     four denial subtests fail), the lift made memory-only (both document
     assertions fail), the lift's audit line dropped, and the sort removed (the
     order assertion fails on Go's randomized map iteration).
@@ -6784,7 +6784,7 @@ signed-in players, already carried on `roomPlayer` and readable through
   the id names anybody. Lifting is safe in a way imposing is not, which is why only
   half of the pair moved here.
 
-## M22 — Eyes on the game: spectate live, watch it back, share the moment
+## M22 - Eyes on the game: spectate live, watch it back, share the moment
 
 Filed 2026-08-05 (owner asked for the next round of moonshots). Deliberately
 **unranked**: the owner ranks it. This is the milestone the determinism
@@ -6792,12 +6792,12 @@ backlog has been circling for a month: the recorder shipped and the product
 did not. `SessionRecorder` and `ReplaySession` both exist
 (`session_record.go:101,249`, hardened by M16.15a's `recordVersion` 2), but
 `ReplaySession` hands each tick to a Go callback and nothing pumps that into a
-snapshot stream a browser reads — so a complete, kilobytes-sized, perfectly
+snapshot stream a browser reads - so a complete, kilobytes-sized, perfectly
 faithful recording of every session exists and no human being can watch one.
 The same absence blocks the other half: there is no read-only client, so
 `/watch` links (named inside the deep-links bullet since 2026-07-10) have
 nowhere to land. This milestone is also the precondition the backlog keeps
-assuming is free — ghost racing, daily challenges, crowd-controlled runs and
+assuming is free - ghost racing, daily challenges, crowd-controlled runs and
 ZZT TV all start from "a browser can render a room it is not playing in."
 
 The substrate is better than the backlog remembers. The read-only stream
@@ -6805,7 +6805,7 @@ pattern already shipped in miniature: the title screen is an isolated engine
 ticked from the server loop only while a browser is watching, with changed
 cells pushed over `/api/title/stream` SSE to a page that has **no WebSocket at
 all** (`title_sim.go`, `web_api.go:81`, `main.ts:929-938`). A spectator is
-that idea grown up — full snapshot stream, live room; a replay is its twin —
+that idea grown up - full snapshot stream, live room; a replay is its twin -
 the same stream, driven by `ReplaySession` instead of by players. And M20.1
 already proved `spaFileServer` serves the app under any path and that every
 route into a world funnels through one function, so `/watch/<world>` and
@@ -6817,19 +6817,19 @@ honest and cheap; invisible spectators are a stalking tool, and M21 just spent
 a whole milestone refusing to build those. Default in these specs: a visible
 count, no watcher names. A party/private instance (if that bullet is ever
 promoted) is never watchable. Second decision, cheaper: whether a shared
-replay includes the chat said during it — default here is NO (chat is not in
+replay includes the chat said during it - default here is NO (chat is not in
 the recording today, and adding it is a consent question, not plumbing).
 
-- [x] **M22.1 — a read-only client: the browser can render a room it is not
+- [x] **M22.1 - a read-only client: the browser can render a room it is not
   in.** The client already renders purely from snapshots, so this is a join
   mode, not a renderer. Server: a `spectate: true` join that subscribes the
   connection to the instance's snapshot fan-out but never creates a stat,
   never appears in the player roster, and whose input messages are dropped on
-  the floor server-side — asserted, not assumed; a spectator who can nudge
+  the floor server-side - asserted, not assumed; a spectator who can nudge
   the sim is a cheat client. Client: suppress the input sampler and the
   player-only sidebar affordances; paint a "watching" line where the health
   bar goes. Spectator presence must be invisible to the sim by construction:
-  no stat, no StateHash change, no fixture change — only the watcher count,
+  no stat, no StateHash change, no fixture change - only the watcher count,
   which rides the snapshot the way M19.1's `PlayerSnapshot` list does and
   gets its `fixtures/parity/manifest.json` row (`PARITY_SCAFFOLD=1`, curated
   fields filled in).
@@ -6842,7 +6842,7 @@ the recording today, and adding it is a consent question, not plumbing).
   branches out of `ServeHTTP` before a stat, a color, a stored state or a resume
   token is touched, into `serveSpectator`, and a watcher is registered in
   `inst.Spectators` rather than `inst.Clients`.
-  * *invisible by construction, not by exclusion* — the table it is NOT in is
+  * *invisible by construction, not by exclusion* - the table it is NOT in is
     the point. Everything that walks a world's players walks `inst.Clients`: the
     roster, the picker's occupancy, `WorldIsOccupied` (which every overwrite path
     asks before it writes), the chat fan-out, the resume tokens, the detach
@@ -6851,20 +6851,20 @@ the recording today, and adding it is a consent question, not plumbing).
     all of them at once, including the consequence worth stating rather than
     hiding: **a watched-but-unplayed world still reads as free**, so a dream or a
     publish can take its name. A watcher holds no claim on a world.
-  * *one step, one drain, two audiences* — `StepDiffsWithBoards` returns the
+  * *one step, one drain, two audiences* - `StepDiffsWithBoards` returns the
     per-player diffs and the same tick's per-BOARD frame from one pass.
     A watcher rendered from a second pass would agree on every tick boundary and
     disagree about the cells drawn between them, which is the class of bug
     M16.12a spent a whole task on from the other side; the inversion (a second
     `DrainScreenDirty` for the watcher's frame) was watched failing at tick 0.
-  * *the board frame is the player frame minus what only a participant has* —
+  * *the board frame is the player frame minus what only a participant has* -
     no HUD, because a HUD is one player's inventory, and **no events at all**.
-    Every event is addressed to somebody who can answer it — a scroll wants a
-    reply, a save prompt a filename, a high score a name — and a room-wide
+    Every event is addressed to somebody who can answer it - a scroll wants a
+    reply, a save prompt a filename, a high score a name - and a room-wide
     `#play` is the one safe member of the set. Half-opening the channel for it is
     how the other half gets let through later, so it stays shut and the client
     keeps sound off for a watcher.
-  * *a room is born and dies under the watcher* — the first player on a board
+  * *a room is born and dies under the watcher* - the first player on a board
     builds its engine and the last one out freezes and destroys it, so an
     incremental diff stream has no past to build on across that boundary. A
     watcher gets a WHOLE SCREEN whenever the engine it is rendering from changes.
@@ -6872,53 +6872,53 @@ the recording today, and adding it is a consent question, not plumbing).
     room's opening dirty cells when they are alone (`room_manager.go`, the
     M16.12a comment), so a watcher fed only diffs would render the frozen picture
     forever. Dropping the wake-up snapshot was watched failing.
-  * *an idle board is watchable* — rendered from the frozen world on a throwaway
+  * *an idle board is watchable* - rendered from the frozen world on a throwaway
     engine that is never ticked, `cloneWorld`-deep exactly as `TitleSim`'s is, so
     a read-only render cannot write through to a board somebody is playing. It
     is the honest thing to show and it is load-bearing for claim 2: **watching
     does not start a room**, so it cannot make a world simulate. M22.2's DoD
     asks for this by name and now rests on something rather than filing it.
-  * *the count is a count* — "3 watching" rides the snapshot and every diff the
+  * *the count is a count* - "3 watching" rides the snapshot and every diff the
     way M19.1's roster does, reaching the players in the room and the other
     watchers. No names, ever: the milestone's own default, and the thing M21
     spent a milestone refusing to build. An idle board produces no diffs at all,
-    so a watcher there is sent a count-only diff when the number moves — without
+    so a watcher there is sent a count-only diff when the number moves - without
     it, two watchers of a quiet room would each read "1 watching" forever.
-  * *dropped on the floor, and proved to have arrived* — the read loop reads and
+  * *dropped on the floor, and proved to have arrived* - the read loop reads and
     discards, and counts what it discarded. A test that only checked the room did
     not move would pass just as well against a build that never read the socket,
     so the assertion is `SpectatorDrops`, and the messages sent are everything a
     client can say: movement, a shot, a chat line, an operator action, a save
-    filename. A refused account is refused here too — watching is a door into the
+    filename. A refused account is refused here too - watching is a door into the
     same server, and the branch sits after `refusedAtTheDoor` for that reason.
-  * *the client suppresses the sampler twice* — `watching` gates `sendInput` and
+  * *the client suppresses the sampler twice* - `watching` gates `sendInput` and
     the 55ms interval is never started. Two gates because the server drops what
     a watcher sends, so a sampler left running would be invisible from here and
     cost a message every 55ms forever. `watching` (the intent) is deliberately
     separate from `mode` (the screen): they come apart on a reconnect, and the
     intent is what stops a dropped watcher's retry from walking into the room as
     a player.
-  * *and the sidebar says what is true* — `drawWatchSidebar` keeps the banner,
+  * *and the sidebar says what is true* - `drawWatchSidebar` keeps the banner,
     writes "Watching" on the health row (an empty row would read as a player with
     none), the count, and the way out. Everything else goes: health, ammo,
-    torches, gems, score, keys, Move, Shoot, Torch, Pause, Save, Chat, Players —
+    torches, gems, score, keys, Move, Shoot, Torch, Pause, Save, Chat, Players -
     a watcher has no PlayerID to be addressed, blocked or moderated by, so a
     control that is silently ignored is only how a watcher learns the client is
     broken. On a phone the bar shows one button, Leave; a room you can enter and
     not leave is worse than one you cannot enter.
-  * *the door for now is `?spectate=1`* — resolved through the same
+  * *the door for now is `?spectate=1`* - resolved through the same
     `/api/worlds` identity `/play/<world>` uses, and named as the temporary one:
     M22.2 puts the `/watch/<world>` path on the front of it. A mode with no way
     into it is not a browser rendering a room it is not in.
   One limit recorded rather than hidden: **a watcher is pinned to the board it
-  opened** — the world's current board, resolved by the extracted
+  opened** - the world's current board, resolved by the extracted
   `resolveJoinBoard` so it is the board pressing Play would have opened. It does
   not follow a player through a passage. That is a product decision M22.2 or
   M22.3 may revisit; following somebody is a different feature from watching a
   room, and it is the one that needs the consent question asked again.
 
-- [x] **M22.1a — `go test -race` is red on a multiplayer socket test.**
-  Test-only; no product code is involved, and it is **PRE-EXISTING** — verified
+- [x] **M22.1a - `go test -race` is red on a multiplayer socket test.**
+  Test-only; no product code is involved, and it is **PRE-EXISTING** - verified
   2026-08-05 by stashing M22.1's changes and re-running: `go test -race
   -count=10 -run TestWebSocketServerTwoClientsSeeAndFight` on an unmodified
   checkout reports the same race, so this came in long before M22.1 and had
@@ -6927,21 +6927,21 @@ the recording today, and adding it is a consent question, not plumbing).
   goroutine while the tick goroutine reads that same `PlayerState` through
   `StateHash`. It is not a rare shape: several socket tests reach into a live
   `RoomManager` for setup while `runServerAsync` is already ticking, so the fix
-  probably wants a helper rather than one lock at one line — every one of those
+  probably wants a helper rather than one lock at one line - every one of those
   writes belongs under the instance's `mu`, the way `TestReconnect...` already
   takes it.
   M22.1 narrowed rather than widened the window on its way past: the room's
   StateHash is now computed ONCE per board instead of once per recipient (it was
-  always the same value — the room stepped once), so a two-player room makes one
+  always the same value - the room stepped once), so a two-player room makes one
   call where it made two, and the modified tree survives `-count=10` where the
   unmodified one does not. That is a mitigation and not the fix; the race is
   still there at `-count=30`.
   DoD: `go test -race -count=10 ./` green in `engine/`, run more than once; the
   setup writes each named and taken under the lock that guards the manager they
   reach into, rather than the test being made to tick less.
-  **Done 2026-08-05.** The write is taken under `inst.mu` — the lock
+  **Done 2026-08-05.** The write is taken under `inst.mu` - the lock
   `WorldInstance.Tick` holds across `safeStepDiffs`, so the tick goroutine and
-  the test are now mutually exclusive on that `PlayerState` — through a new
+  the test are now mutually exclusive on that `PlayerState` - through a new
   `withLiveRoomManager(t, inst, func(rm *RoomManager))` helper. A helper and not
   one lock at one line for two reasons that outlive this site: the dangerous
   shape is *take a pointer out of the manager and write through it*, which reads
@@ -6953,7 +6953,7 @@ the recording today, and adding it is a consent question, not plumbing).
   `runServerAsync` starts a tick goroutine anywhere in the package's Go tests
   (two files use it, and it starts five tests' servers); every other test that
   reaches into a `RoomManager` drives `server.Tick` from its own goroutine, so
-  there is no second goroutine to race — and the reach-ins that ARE concurrent
+  there is no second goroutine to race - and the reach-ins that ARE concurrent
   elsewhere (the 20-bot soak's room hashes, `m16_16`'s `joinIdentity`, `m21_2`,
   `m21_4`, `m22_1`, `reconnect_test`) already take `inst.mu`. So the sweep the
   filing expected found one unlocked write, which is the one the detector named;
@@ -6970,24 +6970,24 @@ the recording today, and adding it is a consent question, not plumbing).
   at full-suite scale, and the same command with the fix is green end to end.
   **One honest caveat on the DoD's "run more than once":** of three full
   `-count=10` runs with the fix, two are green and one failed on
-  `TestM1615PersistenceReconnectAndReplayJourney` — no race, an exact gem-count
+  `TestM1615PersistenceReconnectAndReplayJourney` - no race, an exact gem-count
   assertion in an unrelated journey that only misses under whole-suite load. It
   is not this fix's doing (the diff is one test function plus a helper nothing
   else calls) and it is filed as **M16.15b** rather than quietly re-run away.
   Two traps for the next person. `-count=10` of this package under `-race` runs
-  ~17 minutes, past `go test`'s **default 10-minute timeout** — the first attempt
+  ~17 minutes, past `go test`'s **default 10-minute timeout** - the first attempt
   died at 600s with a goroutine dump that reads like a hang inside M16.19's load
   test and is nothing of the kind; pass `-timeout`. And do not pipe a run that
   long through `tail`: the second attempt's failure line was thrown away with the
   rest of the output, which cost a whole 17-minute re-run to learn the name of
   the test that had failed. Redirect to a file.
 
-- [x] **M22.2 — `/watch/<world>`: a shareable link that opens a room
+- [x] **M22.2 - `/watch/<world>`: a shareable link that opens a room
   read-only.** The `/watch` half of the deep-links bullet, buildable the
   moment M22.1 exists. Same name-resolution rules as M20.1's `/play/<world>`
-  (case, Museum names, the not-found fallback — reuse them, do not
+  (case, Museum names, the not-found fallback - reuse them, do not
   re-derive), but the destination is the live room as a spectator, not the
-  title screen. An idle world is still watchable — it shows the board sitting
+  title screen. An idle world is still watchable - it shows the board sitting
   still, which is what is true.
   DoD: pasting `/watch/TOWN` into a fresh browser shows the live TOWN board
   with no join and no occupancy change in the picker; the link works for a
@@ -7000,14 +7000,14 @@ the recording today, and adding it is a consent question, not plumbing).
   address bar is canonical too: `/watch/town` becomes `/watch/TOWN`, and the
   temporary `/play/TOWN?spectate=1` shape is upgraded rather than preserved as a
   second share URL.
-  * *the link is a URL, not a mode flag* — `TestM222WatchLinkJourney` launches
+  * *the link is a URL, not a mode flag* - `TestM222WatchLinkJourney` launches
     the production `zzt-server`, asserts `GET /watch/TOWN` falls through to the
     SPA, then drives fresh Chromium instances from the address bar. No client
     state is injected past the launch name prompt.
-  * *idle is still true* — `/watch/ACCEPT` opens a hosted-but-empty world,
+  * *idle is still true* - `/watch/ACCEPT` opens a hosted-but-empty world,
     receives a spectator snapshot, shows "Watching" and "1 watching", and
     `/api/worlds` still reports `players: 0`.
-  * *live stays read-only* — a player joins TOWN, the watcher joins with exactly
+  * *live stays read-only* - a player joins TOWN, the watcher joins with exactly
     `{type:"join", spectate:true}`, the picker remains at one player, and the
     watcher keeps the watch sidebar (no HUD) while its received room roster moves
     with the live player.
@@ -7015,20 +7015,20 @@ the recording today, and adding it is a consent question, not plumbing).
   go test ./...`, and focused `ZZT_BROWSER=1 go test -count=1 -run
   TestM222WatchLinkJourney ./`.
 
-- [x] **M22.3 — the replay viewer: play a recording back into a room nobody
+- [x] **M22.3 - the replay viewer: play a recording back into a room nobody
   controls.** The missing pump. Feed `ReplaySession`'s per-tick callback into
-  the same snapshot encoder a live instance uses, paced from the server loop
-  — pacing is presentation, so wall-clock lives outside the sim exactly as
-  `title_sim.go` already does, and the determinism rule is untouched — and let
+  the same snapshot encoder a live instance uses, paced from the server loop -
+  pacing is presentation, so wall-clock lives outside the sim exactly as
+  `title_sim.go` already does, and the determinism rule is untouched - and let
   M22.1's read-only client render it. A playback is an instance under a
   reserved name that can never collide with a hostable world and is never
-  joinable, only watchable. Scrubbing falls out of determinism — seeking to
-  tick N is re-simulating 0..N from a kilobytes-scale input log — but start
+  joinable, only watchable. Scrubbing falls out of determinism - seeking to
+  tick N is re-simulating 0..N from a kilobytes-scale input log - but start
   with pause and restart-from-zero and add seek only if it measures cheap.
   A v1 recording stays refused (M16.15a), and a recording naming a world file
   the server no longer has fails with a message, not a panic.
   DoD: `/replay/<id>` opens a recorded session and plays it to the end in a
-  real browser; the final tick's StateHash equals the recording's — the
+  real browser; the final tick's StateHash equals the recording's - the
   viewer is the replay harness with a face; two watchers of one replay see
   the same frames; a replay instance is excluded from the picker, occupancy
   counts, and autosave; `go test ./...` green.
@@ -7037,37 +7037,37 @@ the recording today, and adding it is a consent question, not plumbing).
   separate replay registry rather than `Instances`. That reserved namespace is
   the guardrail: a replay has watchers but no clients, no hostable world name, no
   picker entry, no occupancy claim and no autosave target.
-  * *the browser door is a replay URL, not a world* — `/replay/<id>` is served by
+  * *the browser door is a replay URL, not a world* - `/replay/<id>` is served by
     the SPA fallback, `main.ts` opens `/ws?replay=<id>` with a spectate join, and
     `zzt-server -replay DIR` chooses the directory explicitly (falling back to
     `-record` when both are the same archive).
-  * *the final hash is the replay harness's* — `TestM223ReplayPlaybackMatchesReplaySessionFinalHash`
+  * *the final hash is the replay harness's* - `TestM223ReplayPlaybackMatchesReplaySessionFinalHash`
     drives the incremental playback and `ReplaySession` over the same bytes and
     compares the final per-room `StateHash` to the live recording.
-  * *two viewers see one stream* — `TestM223TwoWatchersSeeTheSameReplayFrames`
+  * *two viewers see one stream* - `TestM223TwoWatchersSeeTheSameReplayFrames`
     and `TestM223ReplayViewerJourney` keep two watchers cell-identical through
     playback; the browser journey reaches the final recorded tick in Chromium.
-  * *viewer controls are not gameplay input* — a replay watcher still sends no
+  * *viewer controls are not gameplay input* - a replay watcher still sends no
     movement, but `P` and `R` send `replayControl` pause/restart to the replay
     instance only.
-  * *bad recordings fail closed* — v1 files still refuse through the shared
+  * *bad recordings fail closed* - v1 files still refuse through the shared
     reader, malformed or missing ids become load errors, and a recording whose
     `world` is not hosted yields `replayError` rather than booting a phantom room.
   Verified with `npm test`, `npm run build`, focused `ZZT_BROWSER=1 go test
   -count=1 -run TestM223ReplayViewerJourney ./`, `go build ./...`, and
   `go test ./...`.
 
-- [x] **M22.4 — the postcard: share the moment itself, not the homework.**
+- [x] **M22.4 - the postcard: share the moment itself, not the homework.**
   The growth loop. A death, a win, or a button in the replay viewer offers
   "share this moment": the server renders the surrounding seconds of the
-  recording to an animated GIF — `cmd/zzt-shot` already draws boards to PNG;
-  a GIF is that in a loop over replayed ticks — behind a URL that also
+  recording to an animated GIF - `cmd/zzt-shot` already draws boards to PNG;
+  a GIF is that in a loop over replayed ticks - behind a URL that also
   carries the `/replay/<id>` and `/play/<world>` links. The image is the
   hook; the links are the door. Scope honestly: one GIF endpoint with a
   bounded tick range, rate-limited (the M16.16a limiter pattern), cached by
   recording id + range so a popular moment renders once. No social cards, no
   editing. Owner decision to record in NOTES.md when this lands: sharing your
-  own session's moment is taken as consent for the players who appear in it —
+  own session's moment is taken as consent for the players who appear in it -
   or it is not, and postcards are single-player-session only for the beta.
   DoD: from a finished run, one action yields a URL whose GIF animates the
   chosen moment in CP437 fidelity; range cap, rate limit and cache are each
@@ -7078,24 +7078,24 @@ the recording today, and adding it is a consent question, not plumbing).
   headers, caps ranges at `PostcardMaxTicks`, rate-limits by HTTP client, and
   caches by recording id + range + board so a repeated share is served from
   memory. Unknown ids 404.
-  * *the replay viewer has the action* — replay watchers see `S Share`, and
+  * *the replay viewer has the action* - replay watchers see `S Share`, and
     pressing `S` opens the GIF URL around the last replay tick the browser saw;
     live watchers do not get Share because they have no recording id.
-  * *the consent posture is conservative* — recorded in NOTES.md: beta postcards
+  * *the consent posture is conservative* - recorded in NOTES.md: beta postcards
     are single-player only, and recordings with more than one recorded player are
     refused until multiplayer opt-in consent is designed.
   Verified with `npm test`, `npm run build`, focused
   `ZZT_BROWSER=1 go test -count=1 -run TestM223ReplayViewerJourney ./`,
   `go build ./...`, and `go test ./...`.
 
-## M23 — The first five minutes: a newcomer who has never seen ZZT
+## M23 - The first five minutes: a newcomer who has never seen ZZT
 
 Filed 2026-08-05, deliberately **unranked**: the owner ranks it. The beta
-testers are ZZT community — they know T lights a torch and that the dark is a
+testers are ZZT community - they know T lights a torch and that the dark is a
 room state, not a bug. The next cohort will not. Today a first visit is: name
 prompt → a picker of a hundred worlds with no signal which is a good first
 one → a 1991 game that explains nothing because its explanations were a paper
-manual. Vanilla itself knows how to teach — the one-shot per-player hint
+manual. Vanilla itself knows how to teach - the one-shot per-player hint
 already exists and already survived the multiplayer conversion
 (`MessageHintTorchNotShown`, `game.go:1626-1628`: fires once, per player).
 What vanilla cannot teach is everything this fork added: chat is C, the
@@ -7103,17 +7103,17 @@ Players window is L (M21.3 had to buy a sidebar row for exactly this
 discoverability problem), another smiley is a *person*, death is a respawn
 rather than an ending, and R restores a save the whole group shares.
 
-- [x] **M23.1 — first-time hints for the multiplayer vocabulary.** One-shot
+- [x] **M23.1 - first-time hints for the multiplayer vocabulary.** One-shot
   hints in vanilla's own register (terse, bottom-row, slightly wry), fired on
   the first occurrence of each multiplayer event: the first time another
-  player's smiley is on your board ("That other face is a real person — C
+  player's smiley is on your board ("That other face is a real person - C
   chats"), the first death ("You respawn. Your things stay yours."), the
   first chat line that arrives while the window is closed. Client-side, not
   sim-side: the sim's hint flags live in `pState` and touching them is
-  fixture churn this task does not need — these fire off events the snapshot
+  fixture churn this task does not need - these fire off events the snapshot
   already carries (M19.1's players list, the death flow, the chat toast), so
   no state hash moves anywhere. Seen-flags are per-account fields on the
-  M19.3 preferences store — its next caller; a field, not a store — so an
+  M19.3 preferences store - its next caller; a field, not a store - so an
   account is never re-taught. A guest's flags are session-local, and that is
   fine: a guest who returns is still new.
   DoD: each hint fires exactly once per account, across restarts and
@@ -7130,7 +7130,7 @@ rather than an ending, and R restores a save the whole group shares.
   review path before deploy. Verified with `npm test`, `npm run build`,
   `cd engine && go build ./...`, and `cd engine && go test ./...`.
 
-- [x] **M23.1a — `identity-paused-player-one` still expects the pre-hint bottom
+- [x] **M23.1a - `identity-paused-player-one` still expects the pre-hint bottom
   row.** Filed 2026-08-07 by M18.20's required browser check after touching
   `web/src`: `ZZT_BROWSER=1 go test -count=1 -run TestM169BrowserCanvasGoldens
   ./` passed `golden title` and `golden playing-board`, then failed
@@ -7150,11 +7150,11 @@ rather than an ending, and R restores a save the whole group shares.
   own bottom rows. Verified with the required browser golden and the full
   `go build ./... && go test ./...` gate.
 
-- [removed 2026-08-11] **M23.2 — a welcome world that teaches by being played.** First-party
-  content, built in the shipped M5 editor — the dogfooding the first-party
+- [removed 2026-08-11] **M23.2 - a welcome world that teaches by being played.** First-party
+  content, built in the shipped M5 editor - the dogfooding the first-party
   bullets keep promising. Three to five boards that teach movement, torches
-  and the dark, keys and doors, shooting, and — the part no classic world can
-  teach — each other: a scroll that says "press C and say hello", a spot
+  and the dark, keys and doors, shooting, and - the part no classic world can
+  teach - each other: a scroll that says "press C and say hello", a spot
   where two players are visibly better than one, a final passage that lands
   the player back at the picker knowing what they are looking at. Small
   enough to finish in five minutes; honest enough to survive three players
@@ -7175,16 +7175,16 @@ rather than an ending, and R restores a save the whole group shares.
   hosts the production server and drives three Chromium instances through the
   whole world from the real title/picker flow, with no staged state.
 
-- [removed 2026-08-11] **M23.3 — the first visit lands somewhere designed for it.** Wire
+- [removed 2026-08-11] **M23.3 - the first visit lands somewhere designed for it.** Wire
   M23.2 in: a browser that has never been here (no account, no local flag)
   lands on the welcome world's title screen instead of the full picker;
   returning visitors keep exactly today's flow. The picker gains one line of
   signal for newcomers who skip ahead: the welcome world pinned first with a
-  "start here" marker — and no other reordering; shelves are the front-page
+  "start here" marker - and no other reordering; shelves are the front-page
   bullet's job, not this one's.
   DoD: fresh profile → welcome world title screen, and P plays it; second
   visit → today's flow, asserted in a browser test with a cleared and a warm
-  profile; deep links (M20.1) are NOT intercepted — a shared link always wins
+  profile; deep links (M20.1) are NOT intercepted - a shared link always wins
   over the welcome flow; `go test ./...` green.
   **Done 2026-08-07.** The client now treats WELCOME as the first-visit guest
   destination only after `/play`, `/watch`, and `/replay` have had their say. A
@@ -7197,7 +7197,7 @@ rather than an ending, and R restores a save the whole group shares.
    Chromium profiles against the production server binary; the pure
    `title_flow.ts` and `modal.ts` tests pin the flag and picker rules.
 
-## M24 — Profiles and handles: an account-visible person behind the smiley
+## M24 - Profiles and handles: an account-visible person behind the smiley
 
 Filed 2026-08-08 from the owner-promoted roadmap queue's first ranked line.
 M19.1 made players visually distinct, M19.3 gave signed-in accounts an
@@ -7215,7 +7215,7 @@ canonical stored form is lowercase `[a-z0-9_]{3,16}`, displayed as `@handle`.
 Display names remain presentation, not identity; a typed future PM target uses a
 claimed handle or it does not exist.
 
-- [x] **M24.1 — profile fields, claimed handles, and a roster profile view.**
+- [x] **M24.1 - profile fields, claimed handles, and a roster profile view.**
   Add a profile field to `AccountPreferences`, not a second store:
   `Profile AccountProfilePreferences` with at least `Handle`, `DisplayName`,
   and a short `About`/bio shaped for a CP437 text window. Validate every string
@@ -7278,7 +7278,7 @@ claimed handle or it does not exist.
   UI pieces are covered by Node UI tests and the profile journey is exercised at
   the real HTTP/WebSocket boundary in Go.
 
-## M25 — Private messages v1: say something to one live player
+## M25 - Private messages v1: say something to one live player
 
 Filed 2026-08-09 from the owner-promoted roadmap queue's second ranked line.
 M24.1 supplied durable handles, but the backlog split is still the right one:
@@ -7289,7 +7289,7 @@ enough to message a player who is offline, to keep a durable inbox, or to type
 `@handle` into a new command line; those are the durable-handle half and wait for
 a later task.
 
-- [x] **M25.1 — roster-initiated in-session private messages.** Add a
+- [x] **M25.1 - roster-initiated in-session private messages.** Add a
   `privateMessage` client request carrying `{playerId,text}` and a server-filled
   delivery carrying the sender/recipient presentation names and live ids. The
   sender sees their own outgoing PM as confirmation; the recipient sees the
@@ -7326,7 +7326,7 @@ a later task.
   list and renders PM lines in the existing chat scrollback as `[PM from ...]`
   or `[PM to ...]`. Verified with focused socket tests and the full session gate.
 
-## M26 — Friends and presence: play where my friends are
+## M26 - Friends and presence: play where my friends are
 
 Filed 2026-08-09 from the owner-promoted roadmap queue's third ranked line.
 M24.1 answered the durable-identity question with optional signed-in handles,
@@ -7343,7 +7343,7 @@ opt-in and follower-scoped**: the default is private, and a followed account tha
 has not opted in is indistinguishable from one that is offline for every picker
 and roster surface. Do not add "online but hidden" hints.
 
-- [x] **M26.1 — follow accounts and show opted-in friend location.** Extend
+- [x] **M26.1 - follow accounts and show opted-in friend location.** Extend
   `AccountPreferences` with the narrowest fields needed: a durable
   `FollowedAccounts []string` and a presentation/privacy setting such as
   `ShareLocationWithFollowers bool`. Validate and store them through the existing
@@ -7399,7 +7399,7 @@ and roster surface. Do not add "online but hidden" hints.
   Follow/Unfollow actions, a location-sharing account row, followed roster
   labels, and picker "Friends here" lines.
 
-## M27 — Front page and discovery: a shelf worth browsing
+## M27 - Front page and discovery: a shelf worth browsing
 
 Filed 2026-08-09 from the owner-promoted roadmap queue's fourth ranked line.
 M18.9 made the empty-query picker curated instead of a raw directory dump,
@@ -7417,7 +7417,7 @@ with no account id, IP address, session id, or timestamped per-player log.
 Watching, replay viewing, title-screen previewing, editing, and Museum search do
 not increment a play count.
 
-- [x] **M27.1 — favorites, shelves, play counts, and title thumbnails.**
+- [x] **M27.1 - favorites, shelves, play counts, and title thumbnails.**
   Extend `AccountPreferences` with `FavoriteWorlds []string`, stored as
   sanitized world identities and capped to a small bounded list. The signed-in
   account menu and the world picker can toggle the current world's favorite
@@ -7491,7 +7491,7 @@ not increment a play count.
   -count=1 -run TestM1611BrowserEndToEndPlayerJourneys ./`, `git diff
   --check`, and `cd engine && go build ./... && go test ./...`.
 
-## M28 — ZZT TV: the channel that is always on
+## M28 - ZZT TV: the channel that is always on
 
 Filed 2026-08-09 from the owner-promoted roadmap queue's fifth ranked line.
 M22 made read-only live watching, replay playback and postcard rendering real;
@@ -7510,7 +7510,7 @@ identity is `LIVE` remains playable via `/play/LIVE` and searchable in the
 picker, but the exact watch URL belongs to the channel rather than to that
 world.
 
-- [x] **M28.1 — `/watch/live`: cycle busy rooms and replay moments.**
+- [x] **M28.1 - `/watch/live`: cycle busy rooms and replay moments.**
   Add the smallest channel surface that can be useful: a server-produced lineup
   and a client route that reuses the existing M22 viewers. A lineup entry is
   either a live room (`/watch/<world>` semantics, current board only) or a replay
@@ -7557,7 +7557,7 @@ world.
   `/watch/<world>` or replay WebSocket path with `start=N`. Manifest row
   `route.api.watch.live` is covered by M28.1.
 
-## M29 — The lobby: a world where the service lives
+## M29 - The lobby: a world where the service lives
 
 Filed 2026-08-09 from the owner-promoted roadmap queue's sixth ranked line.
 TOWN has been carrying two jobs since the server became useful: it is a classic
@@ -7579,7 +7579,7 @@ another. Ordinary Passage elements in ordinary worlds keep vanilla intra-world
 semantics, replay fixtures stay in-world, and a player-authored world cannot
 smuggle a cross-world transfer by naming a board or writing OOP.
 
-- [removed 2026-08-11] **M29.1 — first-party lobby world and server-interpreted transit gates.**
+- [removed 2026-08-11] **M29.1 - first-party lobby world and server-interpreted transit gates.**
   Build and ship a canonical `LOBBY.ZZT` created through the same source path as
   WELCOME: keep a committed source artifact if practical, commit
   `fixtures/LOBBY.ZZT`, write the local `engine/LOBBY.ZZT` hosting artifact for
@@ -7641,7 +7641,7 @@ smuggle a cross-world transfer by naming a board or writing OOP.
   `git diff --check`, and the session gate `cd engine && go build ./... &&
   go test ./...`.
 
-## M30 — First-party PvP arena
+## M30 - First-party PvP arena
 
 Filed 2026-08-09 from the owner-promoted roadmap queue's seventh ranked line.
 The server can already simulate player-vs-player damage: M8.1 reconciled
@@ -7661,7 +7661,7 @@ in-world scoring affordances and high scores if the existing ZZT mechanics make
 that useful, but tournament-night structure waits until players have actually
 played the arena and found the fun part.
 
-- [removed 2026-08-11] **M30.1 — ARENA world with explicit friendly-fire opt-in.**
+- [removed 2026-08-11] **M30.1 - ARENA world with explicit friendly-fire opt-in.**
   Build and ship a canonical first-party `ARENA.ZZT` through the same committed
   source path as WELCOME and LOBBY: keep an editable source artifact if
   practical, commit `fixtures/ARENA.ZZT`, write the local `engine/ARENA.ZZT`
@@ -7707,7 +7707,7 @@ played the arena and found the fun part.
   `git diff --check`, and the session gate `cd engine && go build ./... &&
   go test ./...`.
 
-## M31 — Comfort and access: make the text-mode shell easier to inhabit
+## M31 - Comfort and access: make the text-mode shell easier to inhabit
 
 Filed 2026-08-09 from the owner-promoted roadmap queue's eighth ranked line.
 M19.3 created the account-wide preferences document and the later social/discovery
@@ -7728,7 +7728,7 @@ cells, recordings and screenshots that certify vanilla parity still carry
 `{ch,color}`; only the local canvas chooses a different final RGB or a steadier
 animation.
 
-- [x] **M31.1 — account comfort preferences, client remaps, reduced flashing and
+- [x] **M31.1 - account comfort preferences, client remaps, reduced flashing and
   alternate palettes.** Extend `AccountPreferences` and `/api/preferences` with
   a compact `Comfort` field containing the narrowest useful settings: a keymap
   preset or explicit bindings, a `ReduceFlashing` boolean, and a palette choice
@@ -7791,7 +7791,7 @@ animation.
   `git diff --check`, and the session gate
   `cd engine && go build ./... && go test ./...`.
 
-## M32 — Replay competition layer: daily challenge, boards, and ghosts
+## M32 - Replay competition layer: daily challenge, boards, and ghosts
 
 Filed 2026-08-09 from the owner-promoted roadmap queue's ninth ranked line.
 M14.2 made authoritative sessions cheap to record, M22.3 made those recordings
@@ -7812,7 +7812,7 @@ viewer/client layer and never joins the authoritative room, blocks tiles, takes
 damage, triggers OOP, appears in chat/presence, increments play counts, or enters
 StateHash.
 
-- [x] **M32.1 — daily challenge runs with replay-verified leaderboards and ghosts.**
+- [x] **M32.1 - daily challenge runs with replay-verified leaderboards and ghosts.**
   Add a small challenge catalogue that maps a challenge id/date to a resolved
   world identity, start rules, completion rule and ranking formula. The first
   cut may use one committed daily challenge entry rather than a calendar of
@@ -7871,14 +7871,14 @@ StateHash.
   `git diff --check`, and the session gate
   `cd engine && go build ./... && go test ./...`.
 
-## M33 — The browser suites are red before anything new lands
+## M33 - The browser suites are red before anything new lands
 
 Filed 2026-08-09 by M32.1's rule-3 full `ZZT_BROWSER=1` run, and **reproduced on
 a clean stashed tree at `bd859b0`**, so it is pre-existing and not M32.1's doing.
 Ranked as the next task: one of the seven is the co-op cutline, and CUTLINE.md's
 policy is that the cutline stays green before another roadmap system is promoted.
 
-- [x] **M33.1 — find the one cause behind seven failing browser suites.**
+- [x] **M33.1 - find the one cause behind seven failing browser suites.**
   Red on an unmodified checkout with a freshly built `web/dist`:
   `TestCoopCutlineThreePlayerAcceptanceJourney`,
   `TestM1611BrowserEndToEndPlayerJourneys`,
@@ -7887,18 +7887,18 @@ policy is that the cutline stays green before another roadmap system is promoted
   `TestM211BlockJourney`, `TestM232WelcomeWorldThreeBrowserJourney`.
 
   Two symptoms are recorded in NOTES.md 2026-08-09: "selecting WELCOME must not
-  open a socket" — a picker selection opening a socket where the M20.1 rule says
-  the title screen must pause first — and "timed out waiting for the block
+  open a socket" - a picker selection opening a socket where the M20.1 rule says
+  the title screen must pause first - and "timed out waiting for the block
   confirmation". Seven suites sharing the launch/title/picker path is the shape
   of ONE client-side regression, so start by bisecting that path rather than by
   repairing suites one at a time; the assertions themselves are the ones that
   were green when each suite landed, and the last commit that had them green is
   the first thing to find (`git log` over `engine/web/src`, and the M16.11e
-  family is NOT this — these are not guessed-walk flakes, they reproduce every
+  family is NOT this - these are not guessed-walk flakes, they reproduce every
   run).
 
   DoD: name the cause and the commit that introduced it; fix the client (never
-  the assertions — a suite whose claim is edited to pass has stopped making it);
+  the assertions - a suite whose claim is edited to pass has stopped making it);
   all seven suites green under `ZZT_BROWSER=1 go test ./...`, run twice to show
   it is not load-sensitive; if any single failure turns out to be a genuinely
   separate fault, file it rather than folding it in. Verify with `npm test`,
@@ -7906,7 +7906,7 @@ policy is that the cutline stays green before another roadmap system is promoted
   session gate `cd engine && go build ./... && go test ./...`.
 
   **Landed 2026-08-09, with the premise corrected: there are FIVE causes and no
-  client regression.** The one-cause hypothesis does not survive the evidence —
+  client regression.** The one-cause hypothesis does not survive the evidence -
   and neither does "fix the client, never the assertions", because every cause is
   behaviour the owner asked for and shipped. M29.1 (`4148db9`) changed the
   server's default `-world` to LOBBY, which two harnesses had been inheriting;
@@ -7917,18 +7917,18 @@ policy is that the cutline stays green before another roadmap system is promoted
   added rows above Block; M31.1 (`256a7de`) added one above Sign in; M27.1
   (`c7c8ffa`) reworded the picker's search line. Each of those commits added its
   own new browser journey and updated its own unit tests, and none of them ran
-  the existing suites — because the real-browser family is opt-in (rule 3). No
+  the existing suites - because the real-browser family is opt-in (rule 3). No
   client source is touched here. The two harnesses now NAME their world, a
   `markProfileWarm` seeds the returning-guest key the client itself writes (the
   first-visit suite deliberately does not warm), and both menus are WALKED to the
-  row that says what the suite wants — `pickListRow`, modelled on M16.14's
-  `pickFromList` — instead of counted in arrow presses, which is the M16.11e
+  row that says what the suite wants - `pickListRow`, modelled on M16.14's
+  `pickFromList` - instead of counted in arrow presses, which is the M16.11e
   mistake in menu form. Exactly one claim was loosened, and it is named in
   NOTES.md: M16.16 reads the picker's Museum line case-blind, because only
   M27.1's capital M moved. All seven green twice under `ZZT_BROWSER=1 go test
   ./...`. Filed **M33.2** on the way through.
 
-- [x] **M33.2 — make browser-suite rot visible without paying for browsers.**
+- [x] **M33.2 - make browser-suite rot visible without paying for browsers.**
   M33.1's finding is not that seven suites broke; it is that they broke across
   nine commits and nothing said so. Rule 3's opt-in is the right trade for an
   engine one-liner, but this run of client product work is exactly the case it
@@ -7941,7 +7941,7 @@ policy is that the cutline stays green before another roadmap system is promoted
   `engine/web/src` must run the browser family, or a `-short`-able smoke subset
   (launch → picker → title → play, plus each menu the suites walk) cheap enough
   to sit inside the everyday `go test ./...`. Do NOT make the whole family
-  mandatory again — that decision was taken on 2026-08-01 and this task does not
+  mandatory again - that decision was taken on 2026-08-01 and this task does not
   reopen it.
 
   DoD: the choice and its rejected alternatives in NOTES.md; whatever it is, it
@@ -7951,18 +7951,18 @@ policy is that the cutline stays green before another roadmap system is promoted
 
   **Landed 2026-08-09: a habits lint in the everyday run, plus `make browser`
   and a rule that sends client work there.** The choice was recorded in NOTES.md
-  before it was built, with the two alternatives the DoD's own revert test kills
-  — a browser smoke and a client-side surface inventory both pass on a tree where
+  before it was built, with the two alternatives the DoD's own revert test kills -
+  a browser smoke and a client-side surface inventory both pass on a tree where
   every older suite has rotted, because each is self-contained. What survives is
   `engine/m33_2_test.go`: no browser, no client source, milliseconds, inside
   `go test ./...`. It enforces the two habits a shipped change can break
-  silently — a harness that launches the server names its `-world` (M29.1's
+  silently - a harness that launches the server names its `-world` (M29.1's
   class; `m16_19_test.go` is allowlisted by name and reason), and a browser
   script that navigates the launch flow says which visitor it is (M23.3's class;
   `first_visit_journey.test.mjs` is the allowlisted cold one). Both allowlists
   fail when they go stale. Fifteen scripts were navigating the root without
   declaring, green only because their harness happens not to host WELCOME; they
-  now declare. The third habit — walk menus, never count arrow presses — is in
+  now declare. The third habit - walk menus, never count arrow presses - is in
   rule 3's text rather than the lint, because arrows drive the board here too
   and no crisp static rule separates the two (evidence in NOTES.md). The
   wording/menu-order classes the lint cannot see are covered by `make browser`
@@ -7971,15 +7971,15 @@ policy is that the cutline stays green before another roadmap system is promoted
   fixes in a scratch worktree, where both checks go red and name exactly the two
   harnesses and the un-declaring scripts.
 
-- [x] **M33.3 — the certification run has no timeout margin either.**
+- [x] **M33.3 - the certification run has no timeout margin either.**
   Filed 2026-08-09 by M33.2's own verification run, which died on `go test`'s
-  DEFAULT ten-minute package timeout with a browser suite three seconds in — not
+  DEFAULT ten-minute package timeout with a browser suite three seconds in - not
   a failure, a wall clock. M33.1's run finished at 592s of a 600s budget, so the
   family has been passing on eight seconds of margin. `make browser` now passes
   `-timeout 30m`; nothing else does. `cmd/zzt-parity` builds its gates as
   `go test -count=1 ./...` and `go test -race -count=1 ./...`
   (`cmd/zzt-parity/main.go:214`, `:222`) with no `-timeout`, and the race gate is
-  the slower of the two — so `make certify` is one added suite away from
+  the slower of the two - so `make certify` is one added suite away from
   reporting a timeout panic as a gate failure, on the run whose whole job is to
   be believed.
 
@@ -7995,8 +7995,8 @@ policy is that the cutline stays green before another roadmap system is promoted
   unmodified `5b16a60` was already being KILLED at 600.88s on the default
   ten-minute package timeout and reporting it as `clean gate "go test" failed`,
   which is the sentence a genuinely red suite produces. Both go gates now carry
-  `-timeout 30m` — ~2.8x the measured 635.5s browser gate and the same number
-  `make browser` already used, so the two agree rather than drift — and the
+  `-timeout 30m` - ~2.8x the measured 635.5s browser gate and the same number
+  `make browser` already used, so the two agree rather than drift - and the
   filing's guess that `-race` was the slower gate is corrected by measurement:
   it is the faster by a wide margin (87.9s), because it declare-skips the
   browser family that is the whole cost. A timeout is now distinguishable from a
@@ -8008,20 +8008,20 @@ policy is that the cutline stays green before another roadmap system is promoted
   untouched. Full record in NOTES.md 2026-08-09 ("M33.3: the certification gates
   get an explicit timeout").
 
-## M34 — The ZZT Gazette: the town's memory, posted where people loiter
+## M34 - The ZZT Gazette: the town's memory, posted where people loiter
 
 Filed 2026-08-10 from the owner-promoted roadmap queue's tenth and last ranked
 line, "community-event moonshots". That line names seven ideas and does not rank
 them internally; this spec reads its **listed** order as its ranking, which
 puts the ZZT Gazette first. That is also the structural order rather than merely
-the lexical one — the treasure hunt announces its first finder *in* the Gazette,
-and dream duels award it — so the Gazette is the substrate two of its siblings
+the lexical one - the treasure hunt announces its first finder *in* the Gazette,
+and dream duels award it - so the Gazette is the substrate two of its siblings
 already assume. The owner can re-rank cheaply by saying so; nothing below
 depends on the Gazette being first except the order the siblings get specced in.
 
 The idea-backlog bullet asks for a daily newspaper board in the lobby, written
-by the LLM from the day's *real* happenings — worlds beaten, notable deaths,
-dreams dreamed, scores set — in ZZT's terse, slightly wrong register, compiled
+by the LLM from the day's *real* happenings - worlds beaten, notable deaths,
+dreams dreamed, scores set - in ZZT's terse, slightly wrong register, compiled
 through the same ZWD path as any dream, with names shown only for signed-in
 players who opted in and deeds without names otherwise (the M21 lesson, applied
 to fame). Nothing in this repo records a happening today: `WorldActivityStore`
@@ -8045,7 +8045,7 @@ player timezone to prefer. Same call M32.1 made for choosing today's challenge:
 UTC dates at the web/API boundary, never inside a run.
 
 **A name is a profile, not a new opt-in flag.** M24.1 already made the deliberate
-public subset of an account — handle and display name — and a player who has set
+public subset of an account - handle and display name - and a player who has set
 neither has not asked to be visible. So the consent rule is: an actor is named in
 the ledger only if they are signed in AND their profile carries a handle or a
 display name; every other deed is recorded without a name and reads as a
@@ -8053,7 +8053,7 @@ stranger's. No second opt-in flag, no toggle to keep in sync with M26.1's
 `ShareLocationWithFollowers`, and account ids never leave the process.
 
 The rule is applied when the edition is *read*, not when the deed is recorded,
-and the ledger stores no name at all — only the account key `ChallengeStore`
+and the ledger stores no name at all - only the account key `ChallengeStore`
 already keeps server-side. That is the cheaper design in two ways that both
 matter: the tick goroutine does not read the preferences store to write down a
 death, and the only name that ever reaches disk is one a profile consented to,
@@ -8061,8 +8061,8 @@ rather than the Google display name an account happens to carry.
 
 **A private run is not news.** A challenge run (M32.1), an editor test-play copy
 (M10.4), a replay instance (M22.3) and a title sim are all instances nobody
-chose to be public in. Three of those four are already excluded by construction
-— a replay and a title sim have no room drain to record from, and a challenge
+chose to be public in. Three of those four are already excluded by construction -
+a replay and a title sim have no room drain to record from, and a challenge
 run is keyed by a string `SanitizeSaveName` refuses, which the ledger's own
 admission re-checks. The fourth is not: `randomTestPlayWorldName`
 (`websocket_server.go:2910`) mints `TP` + 6 hex, which passes sanitizing
@@ -8072,18 +8072,18 @@ and the ledger refuses them by that mark rather than by their name shape.
 
 M34.2 (the LLM's edition: the ledger written up in ZZT's register and compiled
 through the ZWD path) and M34.3 (the board itself, posted in the lobby) are the
-intended follow-ups and are deliberately **not** specced here — what an edition
+intended follow-ups and are deliberately **not** specced here - what an edition
 should say is a question M34.1's real ledger answers better than this preamble
 can guess.
 
-- [removed 2026-11-04] **M34.1 — the day's ledger: bounded, consent-filtered, and readable.**
+- [removed 2026-11-04] **M34.1 - the day's ledger: bounded, consent-filtered, and readable.**
   Add a durable `GazetteLedger`: the service's own record of what happened
-  today, in the shape an edition can be written from. It is the whole task —
+  today, in the shape an edition can be written from. It is the whole task -
   there is no LLM here, no prose, and no board.
 
   Record four kinds of happening, each from the place the server already knows
   it happened, and each nil-safe so a server without a ledger is unaffected:
-  a **dream** dreamed (a generation that completed — recorded from
+  a **dream** dreamed (a generation that completed - recorded from
   `runGenerationJob` and the synchronous path beside it, not from
   `finishGenerationJob`, which is the one site that has the result but not the
   `GenerationRequest.Account` who asked for it),
@@ -8104,9 +8104,9 @@ can guess.
   spec rather than quietly shipping three kinds.
 
   The ledger is bounded in every dimension, because it is written by the public.
-  One row per (kind, actor, world) per day with a count — a player who dies forty
+  One row per (kind, actor, world) per day with a count - a player who dies forty
   times in TOWN is one row saying forty, which is both the flood control and the
-  better copy — plus a cap on rows per kind per day, a cap on rows per day, and a
+  better copy - plus a cap on rows per kind per day, a cap on rows per day, and a
   retention window in days. Guests aggregate into one unnamed row per (kind,
   world), which is the consent rule producing the right journalism for free.
   Ordering is deterministic and never map iteration order; the on-disk write is
@@ -8125,15 +8125,15 @@ can guess.
   Serve it at `GET /api/gazette` as a public projection with no account key in
   any marshaled field, optionally addressing a retained day. The projection is
   what M34.2 will hand an LLM and what M34.3 will render, so it must be complete
-  enough to write from — kind, world, name-or-blank, count — and no more.
+  enough to write from - kind, world, name-or-blank, count - and no more.
 
   DoD: Go tests prove each of the four record paths, the (kind, actor, world)
   aggregation and its count, every bound (per kind, per day, retention) evicting
   what it says it evicts, deterministic ordering across repeated marshals, atomic
   restart persistence, refusal of a future envelope version, the consent rule in
   all three states (named profile, signed-in without one, guest), that a world
-  identity `SanitizeSaveName` refuses records nothing — the challenge-run case,
-  asserted against a real challenge instance rather than a hand-written string —
+  identity `SanitizeSaveName` refuses records nothing - the challenge-run case,
+  asserted against a real challenge instance rather than a hand-written string -
   that a test-play instance records nothing either, that the wire `"death"`
   event still reaches a player after the drain arm changes,
   and that no account id appears in the marshaled projection. `StateHash` and the
@@ -8148,12 +8148,12 @@ can guess.
   the dream hook lives in `runGenerationJob` and beside the synchronous path,
   because `finishGenerationJob` is the one site with the result and not the
   requester; and the room drain's new `case DeathEvent:` records AND forwards,
-  verified by mutation — dropping the forward reddens both the new test and
+  verified by mutation - dropping the forward reddens both the new test and
   M16.8's `TestWebSocketDeathAndRespawnEvents`. The test-play mark is real too,
   and also mutation-verified: with the gate removed, a play-test death prints as
   `{death TPFD3029 1}`. One wording correction: the caps REFUSE new rows rather
   than evicting old ones (a row that exists keeps counting after its day is
-  full), while retention evicts whole days — the DoD's "evicting" was accurate
+  full), while retention evicts whole days - the DoD's "evicting" was accurate
   for one of the two, and both are now asserted for what they actually do.
   20 focused tests, `go test -race ./...` green, StateHash proven unmoved by
   running the same death with a ledger and without, no client source touched.
@@ -8164,12 +8164,12 @@ can guess.
   ledger, its flush cadence and every deed hook are gone, so this DoD no longer
   holds and the box reads `[removed]` rather than `[x]`.
 
-- [removed 2026-11-04] **M34.1a — the dream that was retried is never news, and the paper is not
+- [removed 2026-11-04] **M34.1a - the dream that was retried is never news, and the paper is not
   filed on the way out.** Two gaps found by reviewing M34.1 after it landed;
   neither is a defect in what it proved, and both are in the same two functions.
 
   `handleGenerationRetry`'s goroutine calls `generator.RetryBoard` and then
-  `finishGenerationJob` directly (`web_api.go:1032`) — it is not
+  `finishGenerationJob` directly (`web_api.go:1032`) - it is not
   `runGenerationJob`, which is where M34.1 put the dream hook. So a generation
   that failed with a board error and succeeded only on retry produces a world
   nobody's Gazette hears about. The fix is not simply another `recordDream`
@@ -8181,9 +8181,9 @@ can guess.
   available where the request is, not in the goroutine.
 
   Nothing calls `GazetteLedger.Flush` on the way down. `cmd/zzt-server` already
-  has the shutdown path to hang it on — the signal goroutine that runs
+  has the shutdown path to hang it on - the signal goroutine that runs
   `drainAndAnnounce`, cancels the tick context and shuts the HTTP server down
-  (`cmd/zzt-server/main.go:186-193`) — so a deploy currently costs up to one
+  (`cmd/zzt-server/main.go:186-193`) - so a deploy currently costs up to one
   flush cadence of counts for no reason. Thirty seconds lost to a *crash* is the
   documented trade; thirty seconds lost to a planned restart is not.
 
@@ -8199,7 +8199,7 @@ can guess.
   on the request goroutine that starts the job) and `recorded`, and both async
   callers go through `recordJobDream`, so a third path that finishes a job cannot
   be the one that forgets or the one that prints twice. The account credited is
-  the ORIGINAL requester's rather than the retrier's — the retry endpoint
+  the ORIGINAL requester's rather than the retrier's - the retry endpoint
   authorizes nobody and the file is claimed for the original account either way,
   so crediting the POSTer would print news about a world someone else owns; the
   test retries anonymously and still gets Ada's row. Two spec hazards were real
@@ -8210,22 +8210,22 @@ can guess.
   retry handle; and a retry can salvage AGAIN, which is why `recorded` is a fact
   the job carries rather than an inference from `complete`. One departure from
   the spec's literal pointer, owned rather than silent: the shutdown flush went
-  into `WebSocketServer.Run`'s `ctx.Done()` branch beside `CloseRecorders` —
+  into `WebSocketServer.Run`'s `ctx.Done()` branch beside `CloseRecorders` -
   which is precisely what `cmd/zzt-server`'s signal goroutine fires when it
-  cancels the tick context — because that seam is testable in-package and covers
+  cancels the tick context - because that seam is testable in-package and covers
   every embedder; `cmd/` is unchanged. Three focused tests, each verified by
   mutation (drop the retry record, drop the dedup guard, drop the shutdown
-  flush — each reddens exactly the test that claims it), `go test -race ./...`
+  flush - each reddens exactly the test that claims it), `go test -race ./...`
   green, no client source touched. Full record in NOTES.md 2026-08-10.
 
   *Removed 2026-11-04 by M37.4* along with the ledger it guarded.
 
-- [removed 2026-11-04] **M34.2 — the edition: the day's ledger written up, in a register the
+- [removed 2026-11-04] **M34.2 - the edition: the day's ledger written up, in a register the
   board can post.** M34.1 built the ledger and deliberately left this unspecced
   until there was something real to write from. There is now: a day is a list of
   `GazetteItem{Kind, Subject, Name, Count}`, deterministically ordered, bounded,
-  and consent-filtered. This task turns a day into an *edition* — a headline and
-  a few short story lines in ZZT's terse, slightly wrong register — and serves
+  and consent-filtered. This task turns a day into an *edition* - a headline and
+  a few short story lines in ZZT's terse, slightly wrong register - and serves
   it. The board that posts it in the lobby stays M34.3, still unspecced for the
   same reason: what the board should show is a question a real edition answers
   better than a spec can guess.
@@ -8235,7 +8235,7 @@ can guess.
   "the board itself" on M34.3. That is honoured here as *renderability is proven
   by the ZWD text machinery, not by a second list of rules*: an accepted edition
   is wrapped and checked by the compiler boundary this repo already has
-  (`wrapZWDTextWindowLines` and `wrapZWDText`, zwd.go:955 — 42 columns, the
+  (`wrapZWDTextWindowLines` and `wrapZWDText`, zwd.go:955 - 42 columns, the
   OOP-significant leading bytes `@ # : ' / ? $ !`, printable text), because a
   private copy of those rules is exactly what `admitGazetteSubject`'s comment
   refuses to keep in sync. Authoring an actual board is M34.3's job and no
@@ -8244,15 +8244,15 @@ can guess.
   Five boundaries are decided before code.
 
   **The model is never shown a name, and no name is written down.** The prompt
-  carries kinds, subjects, counts, and an opaque actor token per row — `[P1]`,
-  `[P2]` — and nothing else about a person. The edition is *stored* tokenized
+  carries kinds, subjects, counts, and an opaque actor token per row - `[P1]`,
+  `[P2]` - and nothing else about a person. The edition is *stored* tokenized
   too, with the token→account-key map kept server-side beside it, and the
   consented name is substituted when the edition is READ, through the same
   resolver `/api/gazette` already uses. Substituting at write time would quietly
   break both of the invariants M34.1 established one task ago: no name reaches
   disk, and a player who sets a display name this afternoon is named in this
-  morning's deeds. It also means a display name — an arbitrary, player-supplied
-  string — never leaves this process to a third party's API. The prompt's whole
+  morning's deeds. It also means a display name - an arbitrary, player-supplied
+  string - never leaves this process to a third party's API. The prompt's whole
   surface is therefore server-owned text, a catalogue id, a count, and an 8-char
   `SanitizeSaveName` survivor; there is no attacker-controlled byte in it.
 
@@ -8261,12 +8261,12 @@ can guess.
   same shape, needing no model and no key. It is what a server without Anthropic
   credentials serves, what a model failure or a refused reply falls back to, and
   what M34.3 can rely on always existing. A failed model attempt must not poison
-  the cache — the next eligible refresh tries again.
+  the cache - the next eligible refresh tries again.
 
   **The prose is not fact-checked, and that is the product.** "Slightly wrong
-  register" is what the idea asked for. The guarantees here are structural —
+  register" is what the idea asked for. The guarantees here are structural -
   which names may appear (only consented ones, only by substitution), how long a
-  line may be, which bytes it may start with, how much it may cost — and
+  line may be, which bytes it may start with, how much it may cost - and
   emphatically not whether the copy is accurate about what happened. Say so
   rather than growing a verifier nobody asked for.
 
@@ -8282,7 +8282,7 @@ can guess.
   `Refresh`-shaped seam exists for tests. Nothing here runs on the tick loop.
 
   Shape: a `GazetteEditor` beside the ledger, holding the cache in
-  `gazette-editions.json` — its own versioned envelope, atomic temp+rename, a
+  `gazette-editions.json` - its own versioned envelope, atomic temp+rename, a
   future version refused rather than half-read, retention matching the ledger's
   seven days, and the clock injected exactly as `NewGazetteLedger` takes it. The
   author is a narrow interface (`WriteGazetteEdition(ctx, system, user string)`)
@@ -8296,10 +8296,10 @@ can guess.
   Parsing the reply is strict: a headline plus at most a fixed number of story
   lines, each within the wrapper's width once tokens are counted, every `[Pn]`
   known, no stray `[`, no unprintable byte, no empty headline. Anything else is
-  refused whole — there is no partial edition. Substitution re-sanitizes the
+  refused whole - there is no partial edition. Substitution re-sanitizes the
   name it splices (a stored profile predating `sanitizeProfileLine` is not
   trusted), re-wraps the finished line through `wrapZWDText`, and guarantees no
-  rendered line begins with an OOP-significant byte — `GazetteConsentedName`
+  rendered line begins with an OOP-significant byte - `GazetteConsentedName`
   returns handles as `@handle`, which is a text-window title if it lands first.
 
   DoD: the fallback edition renders every day shape (no items, one item, a
@@ -8313,7 +8313,7 @@ can guess.
   bounds is asserted by counting author calls; restart persistence, future-
   version refusal and retention; a substituted long name cannot write through
   the 42-column border and a handle cannot start a line; no account key in the
-  marshaled response. `StateHash` and the replay fixtures are untouched — no sim
+  marshaled response. `StateHash` and the replay fixtures are untouched - no sim
   file is in scope, and the test that says so is the existing fixture. No client
   change is in scope, so `make browser` is not owed; if that turns out to be
   wrong, rule 3 applies and the run is not optional. Regenerate the parity
@@ -8329,7 +8329,7 @@ can guess.
   worth saying because it reads like a duplicate: the parser refuses a raw line
   wider than the 41 columns the prompt asks for, and the renderer re-wraps
   through `wrapZWDText` AFTER substitution, because a token is four characters
-  and a display name is up to twenty-five — only the second half can be the
+  and a display name is up to twenty-five - only the second half can be the
   guarantee, and the reserved 42nd column is what lets the OOP-markup guard
   prefix its space without overflowing. Three claims verified by mutation:
   accepting an unknown actor token reddens the parse table and the
@@ -8339,8 +8339,8 @@ can guess.
   files is `callBlocks` delegating to a new `callBlocksWithTokens`, which is how
   an edition stops billing a board's ceiling; `cmd/` is untouched, because the
   editor builds itself on first use from the ledger's own directory and whatever
-  author the environment already offers. It filed nothing. M34.3 — the board
-  itself, posted in the lobby — stays deliberately unspecced for the third time
+  author the environment already offers. It filed nothing. M34.3 - the board
+  itself, posted in the lobby - stays deliberately unspecced for the third time
   and for the same reason each time: it now has a real edition to be written
   from, and what a board should show is a question that edition answers better
   than a spec can guess.
@@ -8350,7 +8350,7 @@ can guess.
   `callBlocksWithTokens` seam stays in `generation.go` with no caller that
   passes a smaller ceiling.
 
-- [removed 2026-08-11] **M34.3 — the board: the paper posted where people loiter.** M34.1 built
+- [removed 2026-08-11] **M34.3 - the board: the paper posted where people loiter.** M34.1 built
   the ledger and M34.2 wrote the day up; both deliberately left this unspecced
   until there was a real edition to post. There is now: `GazetteEditor.Edition`
   returns a headline and a handful of already-wrapped, already-named lines for
@@ -8360,7 +8360,7 @@ can guess.
 
   **The reading of the idea this task takes, so the owner can veto it cheaply.**
   The backlog asked for "a daily newspaper board in the lobby". A ZZT board is
-  static tiles, and an edition changes during the day — so "board" is read here
+  static tiles, and an edition changes during the day - so "board" is read here
   as *a thing you walk up to and read*, not as text painted into the grid.
   Painting it into the grid would mean the server rewriting a live board's
   tiles, which is a simulation change in everything but name: it would move
@@ -8373,8 +8373,8 @@ can guess.
 
   **The stand is a real ZZT object, and the server replaces its window.** The
   lobby world gains one Object with an ordinary `:touch` program, and a
-  server-owned table — keyed exactly as M29.1's transit gates are, by
-  `TransitGateKey{BoardID, X, Y}` and installed only for the `LOBBY` identity —
+  server-owned table - keyed exactly as M29.1's transit gates are, by
+  `TransitGateKey{BoardID, X, Y}` and installed only for the `LOBBY` identity -
   names that tile as a notice. When the touch's `ScrollEvent` names an object
   standing on a noticed tile, the room suppresses the world's own window,
   freezes the reader the way any scroll does, and queues the notice for the
@@ -8384,8 +8384,8 @@ can guess.
   no client change, and no second freeze protocol to keep in sync.
 
   The object's own program is therefore a **fallback for a lobby nobody is
-  serving** — LOBBY.ZZT opened in vanilla, or a fixture in a test with no
-  notice table — and it must be at least two text lines long, because a
+  serving** - LOBBY.ZZT opened in vanilla, or a fixture in a test with no
+  notice table - and it must be at least two text lines long, because a
   one-line body is `DisplayMessage` and never emits a `ScrollEvent` at all
   (oop.go's `LineCount == 1` branch). That is an authoring trap worth a test,
   not a comment.
@@ -8400,7 +8400,7 @@ can guess.
   `WebAPI`, which the tick loop cannot reach. Two editors would be two caches
   racing one file and two `DailyWrites` budgets, which would silently double
   the only spend bound that is not forgiven by a restart. So the lazy
-  construction moves to `WebSocketServer` — the ledger's own owner — and
+  construction moves to `WebSocketServer` - the ledger's own owner - and
   `WebAPI.gazetteEditor()` delegates, passing the generator it already has when
   it has one. Behaviour of `/api/gazette/edition` is unchanged, including its
   503 when there is no ledger.
@@ -8408,7 +8408,7 @@ can guess.
   **Composing the window is not tick work.** Notices are drained under the same
   lock the step ran beneath (cheap), and the paper is composed and written off
   the tick goroutine: `Edition` resolves a consented name per account row, and
-  that is a preferences read per row — the thing M16.14e exists to keep off the
+  that is a preferences read per row - the thing M16.14e exists to keep off the
   tick. The client write is queue-backed, so nothing waits on a browser.
 
   Shape: `RoomManager` gains `NoticeTiles` beside `TransitGates`, a
@@ -8438,7 +8438,7 @@ can guess.
   and none begins with an OOP-significant byte, dateline included; the HTTP
   route and the board share one editor, proven by counting author calls across
   both paths; the keyed tile holds the stand and the stand's fallback body is
-  at least two lines. `StateHash` and the replay fixtures are untouched — the
+  at least two lines. `StateHash` and the replay fixtures are untouched - the
   notice is derived from a `ScrollEvent` the sim already emitted, and the
   unfreeze is the `scroll` submit op the recorder already writes, so a replay
   reproduces both without ever seeing the edition. **`make browser` is owed**
@@ -8456,36 +8456,36 @@ can guess.
   the one tile), `RoomNotice`/`DrainNotices` carry the touch out of the step,
   and `engine/gazette_board.go` composes and unicasts the window off the tick
   goroutine. Two things are worth saying because they read like accidents and
-  are not. The stand's own program is deliberately a working two-line fallback
-  — a one-line body would be `DisplayMessage` rather than a `ScrollEvent`, and
+  are not. The stand's own program is deliberately a working two-line fallback -
+  a one-line body would be `DisplayMessage` rather than a `ScrollEvent`, and
   the notice path would never fire at all; a test asserts the body's length for
   exactly that reason. And the pushed scroll carries the OBJECT's stat id
   rather than the transit refusal's ownerless `-1`, which is what makes the
-  client's ordinary dismissal unfreeze the reader — no client source changed.
+  client's ordinary dismissal unfreeze the reader - no client source changed.
   The editor's lazy construction moved from `WebAPI` to `WebSocketServer` so
   the route and the board share one cache and one `DailyWrites` budget. Two
   mutations, both reddening by name: dropping the `continue` in the
   interception broadcasts the world's own window again, and building a private
   editor inside `postNotice` reddens the no-ledger fallback and the board's own
   window. That second assertion was added because the first version of it did
-  not hold — asserting the two accessors return one editor left the mutation
-  green — so the board is now watched at the window instead: the shared editor
+  not hold - asserting the two accessors return one editor left the mutation
+  green - so the board is now watched at the window instead: the shared editor
   is seeded with an edition an author wrote, and a private editor would post
   the server's fallback headline. `make
-  browser` was run and owed — LOBBY.ZZT is the default world every journey
-  loads — and M34.3 ships its own Chromium act, which reads the paper, proves
+  browser` was run and owed - LOBBY.ZZT is the default world every journey
+  loads - and M34.3 ships its own Chromium act, which reads the paper, proves
   the fallback copy is not what appears, and proves the reader is frozen until
   they close it. That act is also what filed **M34.3a**: it went red on a 500
   from `/api/title`, which turned out to be a default M29.1 left behind rather
   than anything the board did. M34's own work is closed.
 
-- [x] **M34.3a — an unnamed title fetch still defaults to TOWN.** Found by
+- [x] **M34.3a - an unnamed title fetch still defaults to TOWN.** Found by
   M34.3's browser act, on an unmodified checkout, and unrelated to the board:
   `handleTitle` and `handleTitleStream` answer a request with no `?world` from a
   hardcoded `"TOWN"` (web_api.go:1188,1241). M29.1 made LOBBY the server's
-  default world and did not move this one, so the client's first paint — which
+  default world and did not move this one, so the client's first paint - which
   main.ts sends as a bare `/api/title` while its world is still `"Untitled"`
-  (main.ts:1250) — asks for a world the deployment may not host, and takes a 500
+  (main.ts:1250) - asks for a world the deployment may not host, and takes a 500
   where it should get a title board. Production hosts TOWN, so today this is
   invisible there and fatal only on a host that ships first-party worlds alone;
   M34.3's own harness had to add TOWN.ZZT to get a clean run.
@@ -8494,7 +8494,7 @@ can guess.
   may want: the honest default is the world the server was actually started
   with (`Server.DefaultInstance.Name`), not a second hardcoded name that can go
   stale the same way. Whatever is chosen, a missing default world should answer
-  as a 404 with a message rather than a 500 — a client that asks for a world
+  as a 404 with a message rather than a 500 - a client that asks for a world
   nobody hosts is not a server error.
 
   DoD: an unnamed `/api/title` and `/api/title/stream` answer from the server's
@@ -8503,61 +8503,61 @@ can guess.
   to satisfy this default, and its comment goes with it. Verify with focused Go
   tests, `make browser`, and the session gate.
 
-  **Landed 2026-08-10** on the DoD's own answer to the open decision — the
+  **Landed 2026-08-10** on the DoD's own answer to the open decision - the
   world the server was actually started with, not a second name to go stale.
   `WebAPI.defaultWorldName` is that name (`Server.DefaultInstance.Name`, the
   same default `serveEditor` has always used, falling back to the
   `RoomManager`'s already-sanitized `WorldIdentity` on the Server-less test
   path), and there is deliberately no `"TOWN"` left at the end of it: a
   hardcoded fallback is the bug this task exists to kill. `writeWorldLoadError`
-  is the 404 — a world nobody hosts is the client asking for something absent,
-  not a server fault — and it names only the sanitized world, where the 500 it
+  is the 404 - a world nobody hosts is the client asking for something absent,
+  not a server fault - and it names only the sanitized world, where the 500 it
   replaces pasted the failed absolute path into the response. Both mutations
   redden by name: putting `"TOWN"` back reddens all three default tests
   (404 "no such world: TOWN" where the default world's board belongs), and
   dropping the `os.ErrNotExist` branch reddens both 404 tests with the 500 and
   its leaked path. The unnamed test also pins the invariant that made this
-  worth checking rather than assuming — `Instances` is keyed by
+  worth checking rather than assuming - `Instances` is keyed by
   `DefaultInstance.Name` raw while the handler sanitizes, so the test asserts
   the request resolved the booted instance rather than loading a second copy of
   the same world off disk. M34.3's harness dropped TOWN.ZZT and the comment
   that explained it, and `make browser` was run and owed, since this moves an
   answer the client's first paint reads: the whole family is green, including
-  the co-op cutline, and no visual golden moved — M33.1's rule that a suite
+  the co-op cutline, and no visual golden moved - M33.1's rule that a suite
   names its world means almost nothing takes the bare path in the first place.
   The only red in that run was the parity manifest wanting a row for this task's
   own checked box, regenerated here with `PARITY_SCAFFOLD=1` as M16.20a made
   safe. Filed on the way through: **M34.3b**, the same stale `"TOWN"` in the
   other two handlers that carry this default.
 
-- [x] **M34.3b — the same stale TOWN default in restore and high scores.**
+- [x] **M34.3b - the same stale TOWN default in restore and high scores.**
   Filed by M34.3a 2026-08-10, which fixed only the two handlers its DoD named.
   `handleRestore` (web_api.go:1141) and `handleHighScores` (web_api.go:1615)
   default an absent world to the same hardcoded `"TOWN"` M29.1 left behind, and
   both still answer a world nobody hosts with a 500 that pastes the failed
   absolute path into the response body. Lower-ranked than M34.3a was, because
   the shipped client always names the world at both call sites
-  (main.ts:2100,4461) — this is reachable by a direct API caller, not by a
+  (main.ts:2100,4461) - this is reachable by a direct API caller, not by a
   player, so it is a latent copy of a fixed bug rather than a live one.
 
   DoD: both handlers take their unnamed default from `defaultWorldName()` and
-  their missing-world answer from `writeWorldLoadError()` — the seams M34.3a
-  already built — with a focused test per handler that reddens if either is put
+  their missing-world answer from `writeWorldLoadError()` - the seams M34.3a
+  already built - with a focused test per handler that reddens if either is put
   back. No client change; the session gate is enough, since no browser reads
   either path unnamed.
 
-- [x] **M34.4 — the twenty claim rows that certification left behind.** Filed
+- [x] **M34.4 - the twenty claim rows that certification left behind.** Filed
   2026-08-19 by a `make certify` run: every clean gate passed (npm ci, the
   pinned Playwright engines, the client build, `npm test`, go build/vet, and
   `go test`/`-race` with the real-browser family required), and the verdict was
-  still NOT CERTIFIED on one blocker — 20 of 440 manifest rows still
+  still NOT CERTIFIED on one blocker - 20 of 440 manifest rows still
   `unverified`. Eighteen are task-claim rows for work that landed AFTER M16.20's
   sweep closed the M0–M15 set (M18.17, M19.2a, M22.4, M23.1, M23.1a, M26.1,
   M27.1, M28.1, M31.1, M32.1, M33.1, M33.2, M33.3, M34.1, M34.1a, M34.2,
   M34.3a, M34.3b); two are the `follow`/`followResult` protocol rows M16.8
   assigned to itself and never closed. None of them is a missing test: each
   task shipped with its own `mXX_Y_test.go`, and the rows were simply never
-  moved off the deriver's default stamp — the scaffold stamps every new row
+  moved off the deriver's default stamp - the scaffold stamps every new row
   `unverified` by construction (`mergeParityRow`), so a task that does not
   curate its own row leaves one behind. This is bookkeeping debt, not a
   parity gap, and it is the only thing standing between the tree and a
@@ -8565,25 +8565,25 @@ can guess.
 
   Note what the row-per-task derivation means for THIS task: ticking the box
   below derives a `task.M34.4` row, so the sweep has to close its own claim
-  too — cited to the manifest tests that check the work.
+  too - cited to the manifest tests that check the work.
 
   DoD: every row named above is `pass` with a `test` naming evidence that
-  genuinely certifies that task's DoD — read the DoD in this file and read the
+  genuinely certifies that task's DoD - read the DoD in this file and read the
   test before citing it, since `report.go` only checks the string is non-empty
   and `TestParityManifest` only checks a `Test*` name is not stale. A row whose
   evidence is a node suite cites the suite (the M21.2/M21.5/`mode.title`
   precedent); a row whose evidence no longer exists says so in its notes rather
   than citing something adjacent. `TestParityManifest`,
   `TestParityManifestIsCanonical` and `TestM1620aScaffoldKeepsTheRowsItDestroyed`
-  green — the last of these proves the hand edits round-trip through the
-  scaffold byte for byte — and `make certify` reports CERTIFIED.
+  green - the last of these proves the hand edits round-trip through the
+  scaffold byte for byte - and `make certify` reports CERTIFIED.
 
   **Done 2026-08-19.** All 20 rows closed; the manifest is 423 `pass`, 12
   `out-of-scope`, 5 `deviation`, zero `unverified`. Three rows needed more than
   a lookup:
   - **M19.2a** cites `TestM192ColorPickerJourney` rather than the
     `color_picker_journey.test.mjs` it edited, because that Go test is what
-    execs the script (`m19_2_browser_test.go:116`) — the Go name is the one the
+    execs the script (`m19_2_browser_test.go:116`) - the Go name is the one the
     staleness check can hold.
   - **M23.1** is client-side by its own DoD, so it cites the node suite
     `first_time_hints.test.mjs` (which `npm test` runs) plus
@@ -8593,17 +8593,17 @@ can guess.
     world by `918c9da` (owner instruction 2026-08-11) along with M23.2's and
     M23.3's own task boxes; citing an adjacent suite would have been the
     dishonest fix, so the row says where it went. The staleness check found
-    this — it went red on the name before this paragraph was written, which is
+    this - it went red on the name before this paragraph was written, which is
     the fail-closed behaviour M16.20 proved deliberately.
 
   Filed **M34.5** on the way through: the same sweep looked for what certifies
   M33.2 and found `m332ColdVisitAllowed` still excusing
   `first_visit_journey.test.mjs`, a script `918c9da` deleted. Check B iterates
   the files on disk, so a deleted one is never reached and its allowlist entry
-  is never evaluated — an unfalsifiable excuse, which is the one thing M33.2
+  is never evaluated - an unfalsifiable excuse, which is the one thing M33.2
   exists to forbid.
 
-- [x] **M34.5 — an allowlist entry outlived the file it excuses.** Filed
+- [x] **M34.5 - an allowlist entry outlived the file it excuses.** Filed
   2026-08-19 by M34.4's evidence sweep, which went looking for what certifies
   M33.2 and found a name with nothing behind it. `m332ColdVisitAllowed`
   (`engine/m33_2_test.go:42-44`) exempts `first_visit_journey.test.mjs` from
@@ -8615,15 +8615,15 @@ can guess.
   Nothing is red today, and the reason is exactly the reason this is worth
   filing: check B iterates `web/test/*.test.mjs` **on disk**, so a deleted file
   is never reached and its allowlist entry is never evaluated. The entry is
-  therefore unfalsifiable — the one property M33.2 was written to deny its
+  therefore unfalsifiable - the one property M33.2 was written to deny its
   subjects. Compare its sibling: `m332DefaultWorldAllowed` carries a comment
   saying its allowlist is consulted *before* the skip precisely so the entry's
   staleness is checked, and check A honours that by looking the file up as it
   walks. Check B has no equivalent, and cannot get one by accident.
 
   Two live consequences, in the order they are likely to bite:
-  1. A future suite that happens to be named `first_visit_journey.test.mjs` —
-     a plausible name for a first-visit journey somebody re-adds — is silently
+  1. A future suite that happens to be named `first_visit_journey.test.mjs` -
+     a plausible name for a first-visit journey somebody re-adds - is silently
      exempted from the check, inheriting an excuse written for a script it has
      no relationship to.
   2. The entry documents a claim about the product ("a fresh guest's first
@@ -8631,8 +8631,8 @@ can guess.
      documentation, which is what an allowlist reason is, it is now false.
 
   DoD: `m332ColdVisitAllowed` names only scripts that exist. Add the staleness
-  check check B is missing — an allowlist key with no file in `web/test` fails
-  the test naming the key, in the same voice as the existing failures — and
+  check check B is missing - an allowlist key with no file in `web/test` fails
+  the test naming the key, in the same voice as the existing failures - and
   prove it fails closed by adding a bogus key, watching it redden, and removing
   it. Then drop the dead `first_visit_journey.test.mjs` entry; if that empties
   the map, keep the map and its comment rather than deleting the seam, since
@@ -8647,8 +8647,8 @@ can guess.
   **Done 2026-08-19.** Both allowlists now carry the staleness check, built on
   one mechanism rather than two: each walk records the keys it actually
   consulted at its existing lookup site, and `m332ReportStaleAllowlist` fails
-  for every key the walk never reached. That covers the DoD's case — a key with
-  no file on disk, reported as "there is no such file in web/test" — and the
+  for every key the walk never reached. That covers the DoD's case - a key with
+  no file on disk, reported as "there is no such file in web/test" - and the
   same defect wearing a different hat, a key whose file still exists but is no
   longer reached (it stopped launching the shipped server, or stopped
   navigating the launch flow), which is equally unevaluated and equally
@@ -8666,7 +8666,7 @@ can guess.
   `TASKS.md:7882` and `web/test/lib/canvas.mjs:588` still mention the deleted
   script as the record of what was true when they were written.
 
-## M36 — Pre-testing cleanup: code-review findings
+## M36 - Pre-testing cleanup: code-review findings
 
 Filed 2026-11-02 from a `/code-review` of `origin/dev..dev` (`8c97450`, the CP437
 "Café, not Caf²" fix, and `5f759c4`, the CHARSET glyph sheet). These are the
@@ -8691,7 +8691,7 @@ copy; the fix still starts from a failing test written in the repo first.
    M36.25
 4. Hardening, test health and tools: M36.26, M36.6, M36.27, M36.4, M36.5
 
-- [x] **M36.1 — the CHARSET test proves what its comment claims.**
+- [x] **M36.1 - the CHARSET test proves what its comment claims.**
   `engine/charset_fixture_test.go:61` says every glyph is reachable but only
   checks that the tile below each glyph is `E_EMPTY`. Sealing a board in half or
   closing a side-wall gap would still pass. Replace that check with a flood fill
@@ -8702,7 +8702,7 @@ copy; the fix still starts from a failing test written in the repo first.
   `BoardChange(1)`, or delete the loop and its claim. DoD: deleting a gap row
   from `fixtures/charset.zwd` reddens the test.
 
-- [x] **M36.2 — inbound editor text is CP437, not UTF-8.** `8c97450` sends board
+- [x] **M36.2 - inbound editor text is CP437, not UTF-8.** `8c97450` sends board
   and world names out as widened CP437 runes (`EditorProperties.BoardName` and
   `WorldName`), but `EditorPropertyMessage.Text` (`engine/editor_session.go:1069`)
   and `EditorBoardMessage.Name` (`:1314`, `:1529`) are still read as plain Go
@@ -8714,7 +8714,7 @@ copy; the fix still starts from a failing test written in the repo first.
   on receipt. DoD: a test edits a high-byte board name and a high-byte world
   name twice each through the socket and gets the original bytes back.
 
-- [x] **M36.3 — high-score names round-trip.** `HighScoreNameMessage.Name`
+- [x] **M36.3 - high-score names round-trip.** `HighScoreNameMessage.Name`
   (`engine/protocol.go:703`) is a plain string, but `HighScoreLines` widens its
   output byte by byte. A typed "José" is stored as UTF-8 and shown as "JosÃ©",
   which also misaligns the score column. Decode it (or fold it the way
@@ -8737,7 +8737,7 @@ copy; the fix still starts from a failing test written in the repo first.
   two more problems with the same cause: control characters reaching the text
   window, and names longer than the 50-byte `.HI` field kept in full in memory.
 
-- [x] **M36.4 — `/api/help` title decoding (latent).** `handleHelp`
+- [x] **M36.4 - `/api/help` title decoding (latent).** `handleHelp`
   (`engine/web_api.go:1708`) widens the `title` query parameter as raw CP437,
   but it arrives as UTF-8 from `encodeURIComponent`, so a non-ASCII title is
   double-encoded. It should be `CP437String(cp437Decode(title))`. The client
@@ -8748,7 +8748,7 @@ copy; the fix still starts from a failing test written in the repo first.
   `CP437String(cp437Decode(title))`. `TestM364HelpTitleRoundTripsCP437` was
   red before the fix.
 
-- [x] **M36.5 — `cp437Encode` allocation (perf, low priority).**
+- [x] **M36.5 - `cp437Encode` allocation (perf, low priority).**
   `engine/cp437.go:43` builds a `[]rune` (4 bytes per input byte) and then
   copies it into a string, and `CP437Lines.MarshalJSON` re-widens cached help
   files on every send. Use a `strings.Builder` with `Grow(len(s)*2)`, or cache
@@ -8766,7 +8766,7 @@ copy; the fix still starts from a failing test written in the repo first.
   `TestM365EncodeMatchesRuneWidening` pins the output to the old encoder for
   all 256 byte values.
 
-- [x] **M36.6 — one encoding policy at the protocol boundary.** `8c97450`
+- [x] **M36.6 - one encoding policy at the protocol boundary.** `8c97450`
   switched hand-picked fields to `CP437String`. Other outbound fields that carry
   world bytes (`ProfileResultMessage.Lines`, `EditorElementMenu.Title`, and the
   `ModerateResult`/`FollowResult` names built from world names) and every inbound
@@ -8807,9 +8807,9 @@ copy; the fix still starts from a failing test written in the repo first.
   `EditorBoardMessage.Name` back into a plain string, or dropping the name fold,
   reddens the tests.
 
-### Tier 1 — anyone can crash or freeze the server, or normal play breaks a player
+### Tier 1 - anyone can crash or freeze the server, or normal play breaks a player
 
-- [x] **M36.7 — a replay spectator cannot deadlock every world.** *(confirmed,
+- [x] **M36.7 - a replay spectator cannot deadlock every world.** *(confirmed,
   high)* `serveReplaySpectator` (`engine/websocket_server.go:2768-2778`) keeps
   any non-zero `join.Board`, takes `replay.mu` with no `defer`, and calls
   `SpectatorSnapshot(-1)`. `BoardOpen` clamps only `boardId > BoardCount`
@@ -8821,7 +8821,7 @@ copy; the fix still starts from a failing test written in the repo first.
   `defer` the unlock, and make `BoardOpen` reject a negative id. DoD: a test
   sends board -1 and then sees the server tick a hosted world.
 
-- [x] **M36.8 — client movement input is clamped at the boundary.** *(confirmed,
+- [x] **M36.8 - client movement input is clamped at the boundary.** *(confirmed,
   high)* `inputMessageToPlayerInput` (`engine/websocket_server.go:3172-3180`)
   passes raw int16 `dx`/`dy` through when `keymask == 0`. `{dx:5}` moves a
   player five squares through walls (`elements.go:1439`). `{dx:200, shift:true}`
@@ -8831,7 +8831,7 @@ copy; the fix still starts from a failing test written in the repo first.
   to -1..1 at the boundary. DoD: tests for `dx:5` (blocked by the wall) and
   `dx:200`+shoot (no panic, room survives).
 
-- [x] **M36.9 — a player's tick survives a lower stat's removal.**
+- [x] **M36.9 - a player's tick survives a lower stat's removal.**
   *(confirmed, critical: reproduced)* Vanilla's player was always stat 0, so
   nothing below it could shift. Here other players have higher indices.
   (a) `ElementPlayerTick` (`engine/elements.go:1490-1502`) keeps its `statId`
@@ -8852,7 +8852,7 @@ copy; the fix still starts from a failing test written in the repo first.
   both repros as failing tests, then green; replay fixtures unchanged, or a
   `DEVIATION:` line if a hash must move.
 
-- [x] **M36.10 — input and bullet ownership follow the player, not a stale
+- [x] **M36.10 - input and bullet ownership follow the player, not a stale
   stat index.** *(confirmed, high: reproduced)* The per-player inputs map is
   keyed by stat id before the step (`engine/room_manager.go:617-632`), but
   `GameStepWithInputs` reads `inputs[e.CurrentStatTicked]` with live ids
@@ -8867,7 +8867,7 @@ copy; the fix still starts from a failing test written in the repo first.
   bullet repro (A down, B none; the bullet dies first) as a failing test, plus
   one for score credit.
 
-- [x] **M36.11 — no editor action can crash or wedge a session.** *(confirmed,
+- [x] **M36.11 - no editor action can crash or wedge a session.** *(confirmed,
   high)* Three ways in, one class:
   (a) `editorPlaceTile`/`editorFloodFill` (`engine/editor_session.go:822`)
   accept any element byte with `copied:true`. Element 54..255 panics in
@@ -8893,7 +8893,7 @@ copy; the fix still starts from a failing test written in the repo first.
   DoD: one failing test per path, then each refused with the session still
   editable.
 
-- [x] **M36.12 — a key of any colour is safe to touch.** *(confirmed, medium)*
+- [x] **M36.12 - a key of any colour is safe to touch.** *(confirmed, medium)*
   `ElementKeyTouch` (`engine/elements.go:1022`) computes `key = Color % 8` and
   indexes `Keys[key-1]` with no guard. A black or dark-grey key (foreground
   nibble 0 or 8) panics on touch and **drops the board**. It can come from a
@@ -8902,7 +8902,7 @@ copy; the fix still starts from a failing test written in the repo first.
   adjacent memory instead; port the guard and mark it `// ZZT-QUIRK:` with what
   vanilla did. DoD: a test touches a 0x08 key.
 
-- [x] **M36.28 — a world tile above the last element does not drop the room.**
+- [x] **M36.28 - a world tile above the last element does not drop the room.**
   *(found by M36.11, confirmed by scan)* Filed 2026-11-02 by owner decision.
   M36.11 made the editor's import and upload refuse an element byte above
   `MAX_ELEMENT` (`boardStructuralError`, `engine/game.go`), but ordinary world
@@ -8919,9 +8919,9 @@ copy; the fix still starts from a failing test written in the repo first.
   draws and steps a board with a 246 tile and the room survives; those 7
   worlds load and every board draws.
 
-### Tier 2 — security and data loss
+### Tier 2 - security and data loss
 
-- [x] **M36.13 — a Museum play cannot overwrite a published world.**
+- [x] **M36.13 - a Museum play cannot overwrite a published world.**
   *(confirmed, high)* An anonymous `POST /api/museum/play` (`engine/museum.go:263`)
   writes `worldsDir/<NAME>.ZZT`, named after the .ZZT inside the zip, with no
   ownership (`loadWorldAccess`), canonical (`WorldIsCanonical`) or occupancy
@@ -8934,7 +8934,7 @@ copy; the fix still starts from a failing test written in the repo first.
   archive whose world name collides with an owned world, and the file is
   unchanged.
 
-- [x] **M36.14 — generation retry is admitted, owned and non-destructive.**
+- [x] **M36.14 - generation retry is admitted, owned and non-destructive.**
   *(confirmed, high)* `RetryBoard` (`engine/generation.go:547`) skips `admit()`,
   so it bypasses the per-client rate limit and the **daily spend ceiling**, and
   its HTTP entry `handleGenerationRetry` (`web_api.go:1068`) checks no account
@@ -8947,7 +8947,7 @@ copy; the fix still starts from a failing test written in the repo first.
   the daily cap (refused), and a retry after an editor publish (refused, file
   unchanged).
 
-- [x] **M36.15 — restore is locked and stays in its own world.** *(confirmed,
+- [x] **M36.15 - restore is locked and stays in its own world.** *(confirmed,
   high)* `handleRestore` (`engine/web_api.go:1173`) calls `rm.RestoreSnapshot`
   without `inst.mu`, racing the tick and concurrent joins: concurrent map
   access, and a joining player left pointing at a discarded room.
@@ -8959,7 +8959,7 @@ copy; the fix still starts from a failing test written in the repo first.
   `handleLoadWorld` also decode without `MaxBytesReader`. DoD: a `-race` test of
   restore concurrent with ticks and joins; a cross-world restore refused.
 
-- [x] **M36.16 — a scroll reply must answer an open scroll.** *(confirmed,
+- [x] **M36.16 - a scroll reply must answer an open scroll.** *(confirmed,
   high)* A scroll reply's `objectStatId` and label come straight from the client
   (`engine/game.go:1826`, `submitScrollReplyInInstance`). Nothing checks that
   this player has a scroll open from that stat, or that the label is one of its
@@ -8969,7 +8969,7 @@ copy; the fix still starts from a failing test written in the repo first.
   not work"). DoD: an unsolicited reply and a forged label are both ignored;
   `TestScrollReplyRunsWhileTheReaderIsStillWalkingIn` still passes.
 
-- [x] **M36.17 — saving is prompted, rate-limited and off the tick lock.**
+- [x] **M36.17 - saving is prompted, rate-limited and off the tick lock.**
   *(confirmed, medium)* `saveFilename` (`engine/websocket_server.go:2351`) is
   accepted at any time with no pending-prompt check and no limiter. Each message
   serializes the world and writes it to disk **while holding `inst.mu`**, so a
@@ -8979,7 +8979,7 @@ copy; the fix still starts from a failing test written in the repo first.
   copy under the lock, as `Autosave` does. DoD: an unprompted save is refused,
   a burst is limited, and a test shows the tick is not blocked on the write.
 
-- [x] **M36.18 — an evicted world comes back with its progress.** *(confirmed,
+- [x] **M36.18 - an evicted world comes back with its progress.** *(confirmed,
   medium)* After idle eviction, `GetOrCreateInstance` reloads the **pristine**
   world (`engine/websocket_server.go:2644`) and ignores `autosave/<NAME>.SAV`,
   contradicting the NOTES.md M13.3 policy that an autosave beats the pristine
@@ -8991,7 +8991,7 @@ copy; the fix still starts from a failing test written in the repo first.
   can be evicted in between, leaving the player in an orphan that never ticks.
   DoD: play, leave, evict, rejoin: the state is still there.
 
-- [x] **M36.19 — session recordings are never truncated, and replays are
+- [x] **M36.19 - session recordings are never truncated, and replays are
   bounded.** *(confirmed, medium)* (a) Recordings are named
   `<instance>-<boot stamp>.jsonl` and opened with `os.Create`
   (`engine/websocket_server.go:2547-2552`), so any second instance of a world in
@@ -9004,7 +9004,7 @@ copy; the fix still starts from a failing test written in the repo first.
   Use unique recording names (or append), close superseded recorders, evict
   idle replay instances, and bound or snap `start`. DoD: tests for each.
 
-- [x] **M36.20 — the post-login redirect stays on this site.** *(confirmed,
+- [x] **M36.20 - the post-login redirect stays on this site.** *(confirmed,
   low; security)* The OAuth return-path check (`engine/auth.go:149`) rejects
   `//` but not `/\`. `/api/auth/google/start?return=/%5Cevil.example` survives
   and, after a real Google login, redirects to `//evil.example`, because
@@ -9012,7 +9012,7 @@ copy; the fix still starts from a failing test written in the repo first.
   that does not parse as a same-origin path. DoD: a test for `/\evil.example`
   and its encoded forms.
 
-- [x] **M36.21 — published worlds and high scores are written atomically.**
+- [x] **M36.21 - published worlds and high scores are written atomically.**
   *(confirmed, low)* The editor publish (`engine/websocket_server.go:2996`),
   Museum play (`museum.go:263`) and `.HI` writes (`room_manager.go:217`) use
   in-place `os.WriteFile`. Snapshots and stores already use tmp+rename. A crash
@@ -9021,9 +9021,9 @@ copy; the fix still starts from a failing test written in the repo first.
   destroyed. Use the existing tmp+rename helper. DoD: a test that fails the
   write midway and finds the old file intact.
 
-### Tier 3 — multiplayer correctness and the browser client
+### Tier 3 - multiplayer correctness and the browser client
 
-- [x] **M36.22 — simulation input is per engine, not process-global.**
+- [x] **M36.22 - simulation input is per engine, not process-global.**
   *(confirmed, medium; determinism)* `GameStepWithInputs` routes per-player input
   through package-level globals (`InputDeltaX/Y`, `InputShiftPressed`,
   `InputKeyPressed`, `InputLast*`, `InputKeyBuffer`; `engine/game.go:1904`),
@@ -9035,7 +9035,7 @@ copy; the fix still starts from a failing test written in the repo first.
   so move them onto the Engine without a blind rename. DoD: a `-race` test
   generating while a room ticks.
 
-- [x] **M36.23 — a full board refuses a join instead of hijacking a stat.**
+- [x] **M36.23 - a full board refuses a join instead of hijacking a stat.**
   *(confirmed, medium: reproduced)* `SpawnPlayer` (`engine/gamevars.go:588`)
   ignores `AddStat`'s silent no-op at `MAX_STAT` and returns an existing stat,
   usually an object. The joiner controls that object, an `E_PLAYER` tile with
@@ -9045,7 +9045,7 @@ copy; the fix still starts from a failing test written in the repo first.
   another board, with a message. DoD: join a 150-stat board; no object is
   harmed.
 
-- [x] **M36.24 — the client keeps one socket and one input sampler.**
+- [x] **M36.24 - the client keeps one socket and one input sampler.**
   *(confirmed, medium)* (a) `connect()` (`engine/web/src/main.ts:2283`) refuses
   to replace only an OPEN socket. A held P (autorepeat) or a double-tap while
   CONNECTING opens several sockets, each joining as a separate player with the
@@ -9075,7 +9075,7 @@ copy; the fix still starts from a failing test written in the repo first.
   again" and counts input frames on the new socket (before the fix, 41 in
   1.1 s; after, about 20).
 
-- [x] **M36.25 — scrolls cannot pile up or replace a modal.** *(confirmed,
+- [x] **M36.25 - scrolls cannot pile up or replace a modal.** *(confirmed,
   medium)* Board-wide scrolls (`playerStatId < 0`) are queued without a cap or
   de-duplication (`engine/web/src/main.ts:4367`), and the server freezes nobody
   for them, so a looping object floods the queue while the open modal blocks
@@ -9106,9 +9106,9 @@ copy; the fix still starts from a failing test written in the repo first.
   closes. Not covered here: a board change still closes an open chat (that is
   `closeModal`, not the scroll queue).
 
-### Tier 4 — hardening, test health and tools
+### Tier 4 - hardening, test health and tools
 
-- [x] **M36.26 — tests assert what they are named for, and leave the tree
+- [x] **M36.26 - tests assert what they are named for, and leave the tree
   clean.** *(confirmed unless marked, low)* Do these before trusting the suites
   for beta:
   (a) `TestM1619ChatAndGenerationRateLimits` (`engine/m16_19_test.go:335`)
@@ -9149,7 +9149,7 @@ copy; the fix still starts from a failing test written in the repo first.
   `fixtures/browser-goldens/tick-locked-run.json` were re-recorded (hash lines
   only). `TestM3626*` is red on the old function.
 
-- [x] **M36.27 — tools fail loudly, and the ZWD compiler rejects what it
+- [x] **M36.27 - tools fail loudly, and the ZWD compiler rejects what it
   would truncate.** *(confirmed unless marked, low)*
   (a) *(plausible)* `zzt-parity -require-certified -browser=false` (or
   `-race=false`) reports CERTIFIED and exits 0 (`cmd/zzt-parity/report.go:281`):
@@ -9202,14 +9202,14 @@ copy; the fix still starts from a failing test written in the repo first.
   - Client: one `setMode` stops the 3D loop on leaving play and restarts it
     on return, and `safeStorage` guards the getter.
 
-## M37 — After the M36 deploy: what is left, and whose call it is
+## M37 - After the M36 deploy: what is left, and whose call it is
 
 Filed 2026-11-03, after the M36 batch was deployed to production at `5502194`.
 Every earlier box is ticked, so these are the open items, **numbered in the
 order to take them**. Most need the owner: production access, an outside
 console, or a product decision. Each says which.
 
-- [x] **M37.1 — sign-in works on production.** *(owner-gated: Google console and
+- [x] **M37.1 - sign-in works on production.** *(owner-gated: Google console and
   the production host)* Production has no Google variables in its environment
   (checked over SSH on 2026-11-03), so `NewAuthServiceFromEnv` returns nil and
   every player is a guest. Everything that hangs off an account is therefore
@@ -9257,7 +9257,7 @@ console, or a product decision. Each says which.
   and publish). `ZZT_MODERATOR_ACCOUNTS` was set to the owner's account the
   same day, and the restart that loaded it logged one operator account.
 
-- [x] **M37.2 — rehearse a restore from a production backup.** *(owner-gated:
+- [x] **M37.2 - rehearse a restore from a production backup.** *(owner-gated:
   touches production data)* Promoted from the Architecture follow-ups bullet
   "The restore has never been rehearsed" (2026-08-04). `deploy/zztmmo-backup.sh`
   writes daily archives and AWS.md documents the restore, but nobody has ever
@@ -9287,7 +9287,7 @@ console, or a product decision. Each says which.
   after a tab-close. The record is in NOTES.md, and dev holds no production
   data.
 
-- [x] **M37.3 — signed-in players can remove and export their data.** *(owner
+- [x] **M37.3 - signed-in players can remove and export their data.** *(owner
   decision first; matters once M37.1 is on)* Promoted from the Architecture
   follow-ups bullet "A signed-in player cannot remove or export their data"
   (2026-08-04). Three stores are keyed on `accountID` (`chat_db.go`): chat lines
@@ -9316,7 +9316,7 @@ console, or a product decision. Each says which.
   downloads it. Tests: `m37_3_test.go` (every store, and nothing of anyone
   else's); the M37.8 journey downloads and reads the file.
 
-- [x] **M37.3a — a signed-in player can delete their account.** Filed
+- [x] **M37.3a - a signed-in player can delete their account.** Filed
   2026-11-26 from M37.3's decision. Steps: the Account menu's "Delete my
   account" asks for the username and `POST /api/account/delete` checks it
   server-side. In order: end the account's live play and editor connections
@@ -9344,7 +9344,7 @@ console, or a product decision. Each says which.
   M37.10 left them. A signed cookie still held by another browser arrives as
   a new account with no username and is asked to choose one; a refusal still
   matches the Google id, so a ban holds.
-- [x] **M37.4 — the Gazette has a reader in the game again.** *(owner decision:
+- [x] **M37.4 - the Gazette has a reader in the game again.** *(owner decision:
   where it lives)* `/api/gazette` and `/api/gazette/edition` still write and serve
   the day's paper (M34.1, M34.2), but since the first-party worlds were removed
   (2026-08-11) nothing in the game opens it. `postNotice` is unreachable in
@@ -9378,7 +9378,7 @@ console, or a product decision. Each says which.
   `gazette.json` left in a host's `saves/` is now an orphan file that nothing
   reads.
 
-- [x] **M37.5 — accented names keep their accents.** *(owner decision: reverses
+- [x] **M37.5 - accented names keep their accents.** *(owner decision: reverses
   the M36.3/M36.6 trade)* Player names, chat and high-score names are folded to
   printable ASCII, so a Google display name "José" shows as "Jos". CP437 has
   é (0x82) and most Western European letters, but the repository has no
@@ -9445,7 +9445,7 @@ console, or a product decision. Each says which.
   holds a raw UTF-8 name now replays it as widened bytes rather than folded,
   which only changes what the replay viewer prints. No replay fixture moved.
 
-- [x] **M37.6 — spec the TAS workbench.** *(owner asks for the spec)* Ranked top of
+- [x] **M37.6 - spec the TAS workbench.** *(owner asks for the spec)* Ranked top of
   the community-event line on 2026-08-11 as a ranking, explicitly not a start.
   The two facts already recorded on its backlog bullet are the starting point:
   `VerifyChallengeResult` is the re-simulation verifier it needs, and
@@ -9465,7 +9465,7 @@ console, or a product decision. Each says which.
   hostile-recording problem the backlog bullet found becomes a narrow schema.
   No code.
 
-- [x] **M37.7 — no sign-in prompt where sign-in does not exist.** Filed
+- [x] **M37.7 - no sign-in prompt where sign-in does not exist.** Filed
   2026-11-22 from M37.1's decision (sign-in optional, off on production).
   With no Google variables the server answers `/api/auth/me` with
   `enabled: false` and the title screen shows no G row, but five places still
@@ -9484,7 +9484,7 @@ console, or a product decision. Each says which.
   Done note (2026-11-22): as specified (`m37_7_test.go`,
   `challenge.test.mjs`).
 
-- [x] **M37.8 — the name box offers sign-in, quietly.** Filed 2026-11-25 at
+- [x] **M37.8 - the name box offers sign-in, quietly.** Filed 2026-11-25 at
   the owner's request: "I want it to be optional where a user can login when
   it first starts if they want … but they can also just type their name into
   the field", and sign-in must not overshadow the world. The owner ruled out
@@ -9505,7 +9505,7 @@ console, or a product decision. Each says which.
   `touch_controls.test.mjs`, `launch_sign_in.test.mjs` driven by
   `m37_8_browser_test.go`).
 
-- [x] **M37.9 — the server keeps a record of who signs in.** Filed 2026-11-25
+- [x] **M37.9 - the server keeps a record of who signs in.** Filed 2026-11-25
   at the owner's request ("Can we keep info about players who sign in via
   Google?"). Before this the Google identity lived only in the signed session
   cookie, so the server had no list of who had ever signed in. The owner chose
@@ -9522,7 +9522,7 @@ console, or a product decision. Each says which.
   refused and completed.
   Done note (2026-11-25): as specified (`account_store.go`, `m37_9_test.go`).
 
-- [x] **M37.10 — a signed-in player picks a unique username, and is shown by
+- [x] **M37.10 - a signed-in player picks a unique username, and is shown by
   it.** Filed 2026-11-25 at the owner's request ("They also need a unique
   username"). Before this a signed-in player was shown in game by the name on
   their Google account, often a real full name, whatever they typed. The
@@ -9553,7 +9553,7 @@ console, or a product decision. Each says which.
   on, claim a username first. `make browser` passes.
   Done note (2026-11-26): as specified (`username.go`, `m37_10_test.go`).
 
-- [x] **M37.11 — guests cannot take a claimed username.** Filed 2026-11-25 at
+- [x] **M37.11 - guests cannot take a claimed username.** Filed 2026-11-25 at
   the owner's request. The owner chose: reserved. Steps: where usernames are
   required (`RequireUsername`), a guest whose typed name is a claimed
   username, in any capitalisation or with a leading `@`, is told "That name
@@ -9568,7 +9568,7 @@ console, or a product decision. Each says which.
   guest is refused Ada's username and then plays on. `make browser` passes.
   Done note (2026-11-26): as specified (`username.go`, `m37_11_test.go`).
 
-- [x] **M37.12 — a privacy policy page.** Filed 2026-11-26 at the owner's
+- [x] **M37.12 - a privacy policy page.** Filed 2026-11-26 at the owner's
   request: Google will not publish the sign-in app (M37.1 is in Testing)
   without a home page and a privacy policy link. Steps: a static page at
   `https://zztmmo.com/privacy.html` (`engine/web/public/privacy.html`, copied
@@ -9584,7 +9584,7 @@ console, or a product decision. Each says which.
   the owner adds it and the home page on Google's Branding page.
   Done note (2026-11-26): as specified.
 
-## M38 — The TAS workbench: a run built tick by tick, proved by re-simulation
+## M38 - The TAS workbench: a run built tick by tick, proved by re-simulation
 
 Filed 2026-11-04 by M37.6 at the owner's request. It is the spec only: nothing
 here is started, and **M38.0 is the owner's to answer before any task below
@@ -9657,7 +9657,7 @@ challenge leaderboard, and a replay link on every row that anyone can watch.
    re-simulation from tick 0, bounded by the tick ceiling. `RoomManager` has no
    clone, so faster seeking waits until a measurement says it is needed.
 
-- [x] **M38.0 — owner decisions before M38.1 opens.** *(owner-gated)* Each
+- [x] **M38.0 - owner decisions before M38.1 opens.** *(owner-gated)* Each
   answer goes here and in NOTES.md:
   1. **What does a TAS run against?** The catalogue is empty, so there is
      nothing to submit to today. Choose one of three: put a challenge row back
@@ -9689,7 +9689,7 @@ challenge leaderboard, and a replay link on every row that anyone can watch.
   4. **Racing: yes, labelled.** An assisted ghost appears in the picker
      marked "assisted".
 
-- [x] **M38.1 — the input script and its admission.** Define the submitted
+- [x] **M38.1 - the input script and its admission.** Define the submitted
   shape as one Go type in its own file: a challenge id, its version, and
   `[]tasTick`, where each tick holds one `PlayerInput` and optional scroll
   replies `{statID, label}`. Admission is a pure function from bytes and a
@@ -9729,7 +9729,7 @@ challenge leaderboard, and a replay link on every row that anyone can watch.
   seed under `testdata/fuzz`. Field names match case-insensitively, as
   `encoding/json` does; only the schema's fields enter either way.
 
-- [x] **M38.2 — the judge: re-simulate and measure.** First, extract the
+- [x] **M38.2 - the judge: re-simulate and measure.** First, extract the
   per-tick measurement out of `advanceChallengeLocked` (tick count, goal check,
   `ChallengeResult` construction) into one function that both the live run and
   the judge call, so the two cannot drift. Then `JudgeScript(def, script)`
@@ -9765,7 +9765,7 @@ challenge leaderboard, and a replay link on every row that anyone can watch.
   concurrent judges is generous for that course; a busier world costs more
   and M38.4's load test should measure on the course it ships.
 
-- [x] **M38.3 — the assisted division.** Add `Division` to `ChallengeResult`
+- [x] **M38.3 - the assisted division.** Add `Division` to `ChallengeResult`
   (`omitempty`; empty means live) and key `Submit`, `Leaderboard` and
   `ResultForRecording` on (challenge id, division). Store it in the same file,
   so a row written before M38 reads back as live. One row per account per
@@ -9786,7 +9786,7 @@ challenge leaderboard, and a replay link on every row that anyone can watch.
   recording on disk): its ghost draws from the assisted board and is not
   found on the live one.
 
-- [x] **M38.4 — submitting a script.** Add `POST /api/challenge/<id>/assisted`,
+- [x] **M38.4 - submitting a script.** Add `POST /api/challenge/<id>/assisted`,
   which takes an M38.1 script body. Its gates run in this order: auth (per
   M38.0.2), byte ceiling, per-account rate, a concurrent-judge semaphore, then
   admission, then the judge off the request goroutine. A pass writes the
@@ -9809,7 +9809,7 @@ challenge leaderboard, and a replay link on every row that anyone can watch.
   concurrent full-ceiling submissions, two judged and eight told the judges
   were busy, never more than two at once.
 
-- [x] **M38.5 — the workbench session (server).** Add a websocket mode that holds
+- [x] **M38.5 - the workbench session (server).** Add a websocket mode that holds
   one editable script for one challenge and streams frames to its one client,
   built on `ReplayPlayback` but fed from memory instead of a file. Its ops are:
   - `setInput(tick, input)`, `setScrollReply(tick, reply)` and
@@ -9859,7 +9859,7 @@ challenge leaderboard, and a replay link on every row that anyone can watch.
   an unpaused replay can answer with the frame one tick past N, so the
   viewer should pause before it seeks.
 
-- [x] **M38.6 — the workbench screen (client).** Under `engine/web/src`: a
+- [x] **M38.6 - the workbench screen (client).** Under `engine/web/src`: a
   workbench mode reached from the challenge screen. It has the CP437 board, a
   timeline row with the current tick, the goal and the tick count, and keys:
   - step forward and back a tick;
@@ -9893,7 +9893,7 @@ challenge leaderboard, and a replay link on every row that anyone can watch.
   stored assisted row and the untouched live row. Touch players have no
   workbench keys yet (no ☰ rows), left for whoever needs it.
 
-- [x] **M38.7 — the assisted board in the open.** The challenge landing shows
+- [x] **M38.7 - the assisted board in the open.** The challenge landing shows
   the assisted table under the live one, with "assisted" said in words. Every
   assisted row links to its replay, and the replay viewer's title says the run
   was assisted. The racing picker follows M38.0.4. DoD: a browser journey from
@@ -9915,7 +9915,7 @@ challenge leaderboard, and a replay link on every row that anyone can watch.
   after its submission, the landing's times list the assisted row and its
   replay says "Assisted run". **M38 is closed.**
 
-## M39 — More of the game behind a tap: a ☰ menu for touch players
+## M39 - More of the game behind a tap: a ☰ menu for touch players
 
 Filed 2026-11-04 at the owner's request ("we need to figure out a way for the
 Safari client to allow more features with buttons"). On a phone the only keys
@@ -9951,7 +9951,7 @@ and Enter.
 4. **The menu closes on any row tap and on any mode change**, so a menu left
    open cannot outlive the screen it was opened on.
 
-- [x] **M39.1 — the play-mode ☰ menu.** A `more` button on the bar in play
+- [x] **M39.1 - the play-mode ☰ menu.** A `more` button on the bar in play
   mode toggles a panel with Save, Help, Quit, 3D view, Eye level / Step back,
   and Ghost. `TouchControlHandlers` gains `command(action)` for the three
   command rows. `setMode` takes the 3D state, so the rows follow it. DoD: the
@@ -9960,7 +9960,7 @@ and Enter.
   that a row tap and a mode change both close it. The platform matrix's
   play-mode control list gains `more`. `make browser` passes.
 
-- [x] **M39.2 — the editor's ☰ menu.** The same panel in editor mode, holding
+- [x] **M39.2 - the editor's ☰ menu.** The same panel in editor mode, holding
   the editor's key commands (`EditorLoop`, `editor.go:604-806`): Space (plot),
   Tab (draw mode), P (pattern), C (color), F1–F3 (element menus), F4 (text),
   X (fill), Enter (stats), B (boards), I (info), L (load), S (save), Z
@@ -9993,7 +9993,7 @@ and Enter.
   ☰ → Quit → No. Found, not fixed: the title screen has no Editor control, so
   a phone cannot open the editor at all yet (the journey presses E).
 
-- [x] **M39.3 — an Editor button on the title bar.** Filed 2026-11-14 at the
+- [x] **M39.3 - an Editor button on the title bar.** Filed 2026-11-14 at the
   owner's request, from M39.2's found-not-fixed line: the title menu's
   ' E ' Board editor (title.ts, always shown) is a letter key, and the title
   bar offers only Color, World and Play, so a phone could not open the editor
@@ -10005,7 +10005,7 @@ and Enter.
   Done note (2026-11-14): as specified. The control sits after Play in the
   title row.
 
-## M40 — Readable again: split the giant files, and comments that state what is true
+## M40 - Readable again: split the giant files, and comments that state what is true
 
 Filed 2026-11-05 from the whole-repo readability review (NOTES.md 2026-11-05).
 Hand-written Go is about 29.5k lines with 498 milestone tags in comments (one
@@ -10054,7 +10054,7 @@ green full `make browser`; M40.7 (Go comments only) ran `go test ./...`.
    that spec to change the code safely. `ZZT-QUIRK:` comments are never
    touched.
 
-- [x] **M40.1 — split `websocket_server.go` by concern (moves only).**
+- [x] **M40.1 - split `websocket_server.go` by concern (moves only).**
   The file is 4922 lines and 146 funcs, with a 43-field `WebSocketServer`.
   It mixes client I/O, ticks, replay, the editor, autosave, recording, chat,
   blocks, follows, moderation and friend presence. First read it end to end
@@ -10075,7 +10075,7 @@ green full `make browser`; M40.7 (Go comments only) ran `go test ./...`.
   command scanner, which reads `serveEditorBoard`/`serveEditorWorld` by file
   name and now reads `ws_editor.go`. `go vet ./...` and `go test ./...` green.
 
-- [x] **M40.2 — `ServeHTTP` as named phases.** `ServeHTTP`
+- [x] **M40.2 - `ServeHTTP` as named phases.** `ServeHTTP`
   (`websocket_server.go:1073`) is 467 lines covering join, watch, challenge,
   resume, refusal, block seeding, backlog and a 20-case message loop. Its
   order is security-relevant: a refused account must not be admitted by any
@@ -10100,7 +10100,7 @@ green full `make browser`; M40.7 (Go comments only) ran `go test ./...`.
   browser-only` (coop cutline, M16.11, M22.2, M32.1, M21.1, M36.24, M22.3)
   green.
 
-- [x] **M40.3 — ZWD preprocessing out of `generation.go`.**
+- [x] **M40.3 - ZWD preprocessing out of `generation.go`.**
   `preprocessZWDGridWithWarnings` (`generation.go:1914`) is 523 lines nested
   10 tabs deep. It compiles `startPlayerRe` and `statRe` on every call
   (`:1930`, `:1945`). Twelve `*ZWD*` repair passes live in `generation.go`
@@ -10137,7 +10137,7 @@ green full `make browser`; M40.7 (Go comments only) ran `go test ./...`.
   The longest function is now 110 lines. The golden is identical, and
   `go test ./...` is green.
 
-- [x] **M40.3a — the ZWD preprocessor repairs the same input the same way
+- [x] **M40.3a - the ZWD preprocessor repairs the same input the same way
   (M40.3 gap task).** Found while capturing M40.3's goldens: two loops in
   `preprocessZWDGridWithWarnings` ranged over `legendMap`, a Go map. One picks
   the player and empty glyphs; the other picks the representative glyph for a
@@ -10153,7 +10153,7 @@ green full `make browser`; M40.7 (Go comments only) ran `go test ./...`.
   `fixtures/` and `llmworld/examples` split the way the generator splits a
   response: 291 cases, each an output hash plus its warnings.
 
-- [x] **M40.4 — one error-to-status table in `web_api.go`.** Three ladders
+- [x] **M40.4 - one error-to-status table in `web_api.go`.** Three ladders
   map the same `ErrGenerated*` sentinels to statuses (`:844` museum play,
   `:925` generate, `:1083` retry), and each covers a different subset. `:925`
   also matches on error text (`strings.Contains(err.Error(), "rate limit")`).
@@ -10178,7 +10178,7 @@ green full `make browser`; M40.7 (Go comments only) ran `go test ./...`.
   API's status instead. `TestGenerationErrorStatusTable` covers every
   sentinel, bare and wrapped, per route.
 
-- [x] **M40.5 — an editor controller out of `main.ts`.** `main.ts` is 6346
+- [x] **M40.5 - an editor controller out of `main.ts`.** `main.ts` is 6346
   lines with 106 module-level `let`s, 21 of them `editor*`. It holds 65
   editor functions, while `editor.ts` holds only the sidebar drawing.
   `handleEditorKey` (`:5282`) is about 200 lines, and `if (editorReadOnly) {
@@ -10214,7 +10214,7 @@ green full `make browser`; M40.7 (Go comments only) ran `go test ./...`.
   `go test ./...` are green, and `make browser` runs in the main tree after
   the merge.
 
-- [x] **M40.6 — `main.ts` small duplication.** Covers the
+- [x] **M40.6 - `main.ts` small duplication.** Covers the
   `openWindow(X, ["", "  Not available: the server did not answer.", ""],
   true)` window pasted 7 times, the fetch-world-entries-or-explain block
   duplicated at about `:1264` and `:1900`, and the six PUT bodies in
@@ -10240,7 +10240,7 @@ green full `make browser`; M40.7 (Go comments only) ran `go test ./...`.
   `npm test` is green, and `make browser` runs in the main tree after the
   merge.
 
-- [x] **M40.7 — comments that state what is true (Go, server side).** Apply
+- [x] **M40.7 - comments that state what is true (Go, server side).** Apply
   rule 4 to `protocol.go` (32% comments, about 56 lines of prose on 9 fields
   at `:774–830`), `room_manager.go` (for example the 15-line post-mortem at
   `:1104` above a 3-line `if`), `editor_session.go` (`:514`),
@@ -10267,7 +10267,7 @@ green full `make browser`; M40.7 (Go comments only) ran `go test ./...`.
   does not name. NOTES.md 2026-11-07 lists them and asks whether to extend
   the rule to them. `go test ./...` is green.
 
-- [x] **M40.8 — the same, for `main.ts`.** Do this after M40.5 and M40.6 so it
+- [x] **M40.8 - the same, for `main.ts`.** Do this after M40.5 and M40.6 so it
   cleans the file's final shape. It uses the same rule and the same
   comments-only diff check, and `make browser` still runs (rule 3).
   **Done 2026-11-07.** Four comments-only commits, one per region of the
@@ -10285,7 +10285,7 @@ green full `make browser`; M40.7 (Go comments only) ran `go test ./...`.
   untouched. `go test -run 'M1613|M1614'` and `tsc` passed after each
   commit, and `caffeinate -dim make browser` is green.
 
-- [x] **M40.9 — small dead code and duplication.** One commit each:
+- [x] **M40.9 - small dead code and duplication.** One commit each:
   - `world_metadata.go:89–105`: three wrappers that forward to
     `worldListEntries` ("kept so existing callers and tests are untouched").
     Keep one API and update the tests.
@@ -10322,7 +10322,7 @@ certification manifest (`PARITY_SCAFFOLD=1`), and every `TASKS.md` and
 deliberate one-shot with the owner's go-ahead. A lighter alternative is to
 name *new* tests by feature from now on.
 
-## M41 — A faster browser family
+## M41 - A faster browser family
 
 Filed 2026-11-07 at the owner's request ("can we reduce the time for it?").
 `make browser` runs about 10 minutes even when nothing goes wrong. Almost all
@@ -10351,7 +10351,7 @@ slowest:
 The four slowest are 250s, which is 46% of the package. The client build and
 node suite add under a minute outside the package.
 
-- [x] **M41.1 — run the browser journeys in parallel, capped.**
+- [x] **M41.1 - run the browser journeys in parallel, capped.**
   The harness already listens on `127.0.0.1:0` and each test has its own
   temp directory. First prove the journeys are independent: grep the 18
   tests and `web/test/lib` for fixed ports, shared paths under `engine/web`
@@ -10386,7 +10386,7 @@ node suite add under a minute outside the package.
   2026-11-13. Accepted risk: about a dozen binary-launching harnesses take
   a port by listen-and-close.
 
-- [x] **M41.2 — shorten the slowest journey, if M41.1 leaves it the bound.**
+- [x] **M41.2 - shorten the slowest journey, if M41.1 leaves it the bound.**
   **SKIPPED 2026-11-13** (owner decision): the precondition does not hold.
   If after M41.1 the run is bounded by `TestM1618PlatformMatrix` (three
   engines, one after another), run its engines as parallel subtests under
@@ -10403,7 +10403,7 @@ node suite add under a minute outside the package.
   output paths for `control_keys.test.mjs` so both M16.10 tests can go
   parallel (~25s).
 
-- [x] **M41.3 — the browser family reaches no live Museum.** Filed 2026-11-14
+- [x] **M41.3 - the browser family reaches no live Museum.** Filed 2026-11-14
   at the owner's request. Every journey that types into the world picker
   makes the shipped server search museumofzzt.com (`museum.go`'s
   `defaultMuseumAPIBase`), because no harness can point it anywhere else. When
@@ -10430,7 +10430,7 @@ node suite add under a minute outside the package.
   rerun with `NO_PROXY=127.0.0.1,localhost` and the live host still blocked,
   the matrix passed. The log mentions museumofzzt.com nowhere.
 
-- [x] **M41.4 — M16.15's sidecar reads wait for the write.** Filed
+- [x] **M41.4 - M16.15's sidecar reads wait for the write.** Filed
   2026-11-22 when the full family before M42.1's push failed
   `TestM1615aReturningAccountReplaysThroughTheServer` with "GetPlayerState
   after the drop = (…, false, <nil>)". It passed 25 times alone, with and
@@ -10442,7 +10442,7 @@ node suite add under a minute outside the package.
   unchanged (the sidecar write does disk I/O and stays outside the lock).
   DoD: the two M16.15 tests pass ten runs in a row, and the full family passes.
 
-## M42 — Where a player arrives
+## M42 - Where a player arrives
 
 Filed 2026-11-14 from the owner's report: "we have a real problem with where
 the player character ends up on a board. it should always be in the player's
@@ -10450,7 +10450,7 @@ pre-designed board location. if not, it needs to be the next square that's
 free and movable for the character if there are multiple players on the
 board."
 
-- [x] **M42.1 — a join arrives at the board's designed start.** Measured
+- [x] **M42.1 - a join arrives at the board's designed start.** Measured
   first, on CONTROL's Control Field (designed start 6,12). The first joiner
   arrived at 6,12. After they walked to 16,12, the second joiner arrived at
   15,11, beside them. `roomSpawn` searched outward from the board's player
@@ -10486,7 +10486,7 @@ board."
   browser-only` ran the co-op cutline, M16.11's player journeys, the
   platform matrix and M19.2.
 
-- [x] **M42.2 — the start, then north, east, south, west.** Filed 2026-11-26
+- [x] **M42.2 - the start, then north, east, south, west.** Filed 2026-11-26
   at the owner's request: "Players should ALWAYS start at the default place
   they're supposed to start on the board unless another object or character
   is there. If they are, the player should spawn north, east, south, or west
@@ -10512,7 +10512,7 @@ board."
   diagonal to directly north (checked cell by cell). Deployed 2026-11-26;
   two guests joining TOWN on production landed at 30,12 and 30,11.
 
-- [x] **M42.3 — a join arrives where the editor shows the player, after a
+- [x] **M42.3 - a join arrives where the editor shows the player, after a
   restore too.** Owner-reported 2026-11-25 with screenshots: on production,
   COTS24HR's "START: Menu" (board 7) shows the player at 30,14 in the editor,
   but joins landed at 1,25 and 1,24, the bottom-left corner. Cause: the world
@@ -10538,7 +10538,7 @@ board."
   ran the co-op cutline (which saves and restores), the M16.11 journeys and the
   M16.15 persistence journeys. Deployed 2026-11-26 at `65f9e0a`; a guest join of COTS24HR on production landed at 30,14.
 
-- [x] **M42.4 — the start, one step aside, or an error.** Owner rule
+- [x] **M42.4 - the start, one step aside, or an error.** Owner rule
   2026-11-25: "Players should automatically spawn on each board in the same
   place they're located in the editor unless there's another player or object
   there. In that case, they should be moved one square north, east, west, or
@@ -10570,7 +10570,7 @@ board."
   start, the start reused once its player walks off, and the distinct message.
   `go test ./...` passes. Deployed 2026-11-26 at `65f9e0a`.
 
-- [x] **M42.5 — a refused join says why and stops asking.** Found 2026-11-25
+- [x] **M42.5 - a refused join says why and stops asking.** Found 2026-11-25
   checking M42.4 in a real browser: with five players on TOWN's start, a
   sixth browser never showed "Start crowded". The server answers a refused
   join (crowded start, or M36.23's full board) with one ownerless scroll and
@@ -10588,7 +10588,7 @@ board."
   title, and no further join is sent. No browser journey drives a refused
   join yet. `make browser` passes. Deployed 2026-11-26 at `65f9e0a`.
 
-- [x] **M42.6 — a board's one-time `#give` reaches only the first player who
+- [x] **M42.6 - a board's one-time `#give` reaches only the first player who
   arrives.** Owner-reported 2026-11-26 after the
   M42.3–M42.5 deploy: "I died right when entering the new board", COTS24HR,
   through the Actual Game passage. Route: "START: Menu" (7) → "Chapter 1"
@@ -10635,7 +10635,7 @@ board."
   fixture moved. Deployed 2026-11-26 at `02ab5f5`: a guest join of
   Apartment on production got the kit on its first tick.
 
-- [x] **M42.7 — the join snapshot is compressed on the wire.** Owner-reported
+- [x] **M42.7 - the join snapshot is compressed on the wire.** Owner-reported
   2026-11-26: "it takes forever to load the world after I press P, like maybe
   3 seconds". Measured from the owner's network against production (TOWN),
   inside the page: P → socket created 5 ms; socket open 828 ms (TCP, TLS and
@@ -10666,7 +10666,7 @@ board."
   without. `go test ./...` and `make browser` pass, WebKit profiles included.
   Deployed 2026-11-26 at `02ab5f5` with M42.8.
 
-- [x] **M42.8 — the play socket is open before P.** Owner decision
+- [x] **M42.8 - the play socket is open before P.** Owner decision
   2026-11-26, the follow-up M42.7 offered: of the ~1.65 s between P and the
   first snapshot from the owner's network, 828 ms was opening the socket (TCP,
   TLS and the upgrade, three round trips to us-east-1). Steps: the title
@@ -10695,15 +10695,15 @@ board."
   from the owner's network against production, went from ~1,640 ms to
   ~290 ms (one round trip).
 
-## M14 — Rearchitecting for the service ZZTMMO is becoming
+## M14 - Rearchitecting for the service ZZTMMO is becoming
 
 Filed 2026-07-12 from a whole-repo review (NOTES.md): three structural debts
 and one banked dividend, each with a mechanical, fixture-proven path. Execute
-after the M12 generation batch and before M11 — M14.1 directly de-risks
+after the M12 generation batch and before M11 - M14.1 directly de-risks
 M11's multi-world hosting. Every task here must leave the replay fixture
 unchanged: these are ownership/plumbing changes, never simulation changes.
 
-- [x] **M14.0 — World-scope state: one seam instead of scattered syncs.**
+- [x] **M14.0 - World-scope state: one seam instead of scattered syncs.**
   The flag-propagation bug (fixed 2026-07-11, commit 67a642c) was patched by
   copying flags into each room's engine before it steps and publishing after
   (`room_manager.go:423-426`, `:473`, `syncWorldFlagsFromRoom` `:745`, and
@@ -10712,27 +10712,27 @@ unchanged: these are ownership/plumbing changes, never simulation changes.
   flags didn't. Steps:
   1. **Audit table first** (M8.2's deliverable shape, appended to NOTES.md):
      classify every `TWorldInfo` field (`gamevars.go:96-110`) as per-player
-     (already virtualized through `PlayerState`, M2.1 — Health, Ammo, Gems,
+     (already virtualized through `PlayerState`, M2.1 - Health, Ammo, Gems,
      Keys, Torches, Score, EnergizerTicks...), world-scope (at minimum
      `Flags` `:107`; check `Name`, `IsSave` `:110`), or save-file-only
      (`CurrentBoard` `:100`, `BoardTimeSec` `:108` given per-player time
-     limits). Cite the evidence per field — which code reads it from a room
+     limits). Cite the evidence per field - which code reads it from a room
      engine after load.
-  2. **Consolidate the mechanism:** two named seams —
+  2. **Consolidate the mechanism:** two named seams -
      `refreshRoomWorldScope(room)` before a room steps and
-     `publishRoomWorldScope(room)` after — each iterating ONE explicit list
+     `publishRoomWorldScope(room)` after - each iterating ONE explicit list
      of world-scope fields, so adding a field is one list entry, not four
      call sites. Route the freeze/thaw paths (`freezeRoomIfEmpty`,
      `syncFrozenBoardToLiveRooms`) through the same seams.
   3. Do NOT introduce shared pointers into engine state unless you first
-     prove `StateHash` and `worldWriteTo` are byte-unchanged — value-copy at
+     prove `StateHash` and `worldWriteTo` are byte-unchanged - value-copy at
      two seams is the recommended shape; rooms step sequentially on one
      goroutine inside `StepDiffs`, so copies are race-free by construction.
-  DoD: the table in NOTES.md; `world_flags_test.go` extended — a flag set by
+  DoD: the table in NOTES.md; `world_flags_test.go` extended - a flag set by
   a room is visible to a later-ticking room the SAME tick, and flags survive
   a freeze/thaw cycle; `go test ./...` green; replay fixture unchanged.
 
-- [x] **M14.1 — One instance model: retire the DefaultInstance special case;
+- [x] **M14.1 - One instance model: retire the DefaultInstance special case;
   mint server-scoped PlayerIDs.** The boot world predates `Instances` and
   kept parallel bookkeeping: `s.clients`/`s.inputs` mirror the default
   instance only (double-written in the join path
@@ -10742,7 +10742,7 @@ unchanged: these are ownership/plumbing changes, never simulation changes.
   (`:665`/`:675`, `:688`/`:705`, `:733`/`:757`), and there are two tick
   bodies (`WebSocketServer.Tick` `:113` vs `WorldInstance.Tick` `:185`).
   Separately, `PlayerID`s are minted per-`RoomManager`
-  (`room_manager.go:17`, `:229`), so ids collide across instances — the
+  (`room_manager.go:17`, `:229`), so ids collide across instances - the
   blocker M4.3 recorded against multi-world world-select, and a standing
   trap for any server-wide map keyed by bare PlayerID. Steps, mechanical and
   in order:
@@ -10753,7 +10753,7 @@ unchanged: these are ownership/plumbing changes, never simulation changes.
      gone; no `inst.RoomManager == s.RoomManager` special-casing remains.
   3. Mint PlayerID from a server-scoped counter under `s.mu`, passed into
      `JoinPlayer` (or a `JoinPlayerWithID` variant) so every id is
-     process-unique. The client treats the id as opaque — verify no Go test
+     process-unique. The client treats the id as opaque - verify no Go test
      or TS code assumes ids start at 1 per world; update the ones that do.
   DoD: a test hosts two instances simultaneously with interleaved joins and
   asserts disjoint PlayerIDs; all existing WebSocket/editor/chat tests
@@ -10761,19 +10761,19 @@ unchanged: these are ownership/plumbing changes, never simulation changes.
   M11.1 (Museum worlds are instances) and simplifies M13.4 if that hasn't
   landed yet.
 
-- [x] **M14.2 — Session recording: bank the determinism dividend.** A
+- [x] **M14.2 - Session recording: bank the determinism dividend.** A
   complete session is `{world identity, seeds, per-tick inputs and
-  submits}` — kilobytes. This is the foundation for shareable replays,
+  submits}` - kilobytes. This is the foundation for shareable replays,
   ghost racing, the daily challenge, and verified leaderboards (idea
   backlog), and M7.3 already centralized every submit into pending queues
   whose drain is the natural log point.
   * **Record at the tick boundary.** In the (post-M14.1, single) instance
-    Tick: append one JSON line per tick —
+    Tick: append one JSON line per tick -
     `{tick, inputs: {playerID: input}, joins: [{playerID, board, name}],
-    leaves: [playerID], submits: [...]}` — where `submits` is everything
+    leaves: [playerID], submits: [...]}` - where `submits` is everything
     applied that tick (scroll replies, save names, quit replies, debug
     commands: the M7.3 queues). Header line: world name, FNV-1a of the
-    world bytes, and every seed involved — find them ALL by grepping
+    world bytes, and every seed involved - find them ALL by grepping
     `RandomSeed`/`RandSeed` across engine and server; each room engine's
     seed at creation is part of the record or playback diverges. If any
     seed on the server path currently derives from wall-clock, route it
@@ -10791,45 +10791,45 @@ unchanged: these are ownership/plumbing changes, never simulation changes.
   end; recording disabled changes nothing; `go test ./...` green; replay
   fixture unchanged.
 
-- [x] **M14.3 — Package split, smallest honest cut (OPTIONAL — skip unless
+- [x] **M14.3 - Package split, smallest honest cut (OPTIONAL - skip unless
   the single package is actually hurting, and record the decision either
   way).** **SKIPPED 2026-08-03** (owner decision), on the DoD-if-skipped path.
   It is not hurting: 41 non-test files, 28,174 non-test LOC, a 7.8s cold build
   and a 1.1s incremental one. The ~292s cost in the loop is the integration
-  test gate, which a split does not touch. And the cut's own stop signal fires
-  — ~48 top-level unexported identifiers cross the proposed `worldgen`
+  test gate, which a split does not touch. And the cut's own stop signal fires -
+  ~48 top-level unexported identifiers cross the proposed `worldgen`
   boundary in both directions (M14.4 added four more), so the boundary the
   code wants is a world-storage/naming layer under both halves, not this one.
   Measurements, the crossing list, and the three conditions that re-open it
   are in NOTES.md 2026-08-03. Everything lives in one ~29k-line `package zztgo`: sim,
   serializer, ZWD compiler, generation service, prompt kit, room manager,
-  WebSocket server, editor sessions, web API. The tempting cut — extract
+  WebSocket server, editor sessions, web API. The tempting cut - extract
   `worldgen` (zwd.go, zwd_decompile.go, generation.go, promptkit.go +
-  assets, plan.go) — does NOT stand alone: worldgen needs engine types
+  assets, plan.go) - does NOT stand alone: worldgen needs engine types
   (`TWorld`, `ElementDefs`, `BoardClose`) while `web_api.go`/
   `websocket_server.go` (which would stay) call worldgen, so the parent
-  would import its own child that imports it back — a cycle. The smallest
+  would import its own child that imports it back - a cycle. The smallest
   honest cut is therefore TWO extractions in one task: `worldgen` AND
   `server` (`websocket_server.go`, `web_api.go`, and whatever import
   analysis proves must follow; `protocol.go` and `room_manager.go` stay
-  with the engine — `RoomManager` returns protocol types and touches Engine
-  internals). Rules if executed: purely mechanical — no renames beyond
+  with the engine - `RoomManager` returns protocol types and touches Engine
+  internals). Rules if executed: purely mechanical - no renames beyond
   package qualifiers, no signature changes, test files move with their
   code, `// ZZT-QUIRK` comments untouched; the no-drive-by-refactor rule applies in
   full. **Stop signal:** if the split forces exporting more than a handful
   of previously-unexported identifiers, STOP, revert, and record in
-  NOTES.md that the cut is wrong — that friction is the package boundary
+  NOTES.md that the cut is wrong - that friction is the package boundary
   telling you where it wants to be.
   DoD (if executed): `go build ./... && go test ./...` green; `git diff
   --stat` shows moves and qualifier edits only; replay fixture unchanged.
   DoD (if skipped): a NOTES.md entry saying why the single package still
   isn't hurting, so the next audit doesn't re-litigate from scratch.
 
-- [x] **M14.4 — Separate a world's identity from its display name
+- [x] **M14.4 - Separate a world's identity from its display name
   (post-beta; filed 2026-08-01 from M16.17d/M18.11).** A world's 8-character
-  DOS filename is doing two jobs: it is the primary key — the file path, the
+  DOS filename is doing two jobs: it is the primary key - the file path, the
   `?world=` parameter, the `.access.json` sidecar key, the backup manifest
-  entry, the recording filename — *and* it is the name a player reads. One flat
+  entry, the recording filename - *and* it is the name a player reads. One flat
   namespace holds the ~78 manifest classics, editor publishes, guest content,
   and dreams whose names a language model picks. Every collision defect in the
   M16.17 family is downstream of that conflation, and each was closed with its
@@ -10844,7 +10844,7 @@ unchanged: these are ownership/plumbing changes, never simulation changes.
   `kind` (M18.9), so the display half largely exists. Then a dream cannot
   collide, the classics are simply not in the minting namespace, and M16.17d has
   nothing left to explain. **One trap:** `generatedFallbackSaveName` is
-  `GEN%05X` — 20 bits, so at ~1000 worlds a birthday collision is near even
+  `GEN%05X` - 20 bits, so at ~1000 worlds a birthday collision is near even
   odds. Fine as today's rare fallback; as a primary minting scheme it needs a
   uniqueness loop against the hosting directory. Scope is a migration, not a
   refactor: persistence, the picker, `.access.json` keys, M18.6/M18.10's backup
@@ -10857,7 +10857,7 @@ unchanged: these are ownership/plumbing changes, never simulation changes.
   classic keeps the classic's bytes and needs no refusal to explain; backups and
   recordings still round-trip; `go test ./...` green; replay fixture unchanged.
 
-## M5 — Creation and full-featured ZZT tooling
+## M5 - Creation and full-featured ZZT tooling
 
 Goal: support the creation features that make ZZT “full ZZT,” not only runtime
 playback. The machine conversion kept the whole modal terminal editor
@@ -10869,31 +10869,31 @@ the model). The house rules apply unchanged: port semantics faithfully, keep
 the sim untouched, replay green.
 
 (2026-07-10: broken down from four coarse tasks into M5.0–M5.7, then pulled
-forward ahead of M8/M9/M6 by owner priority — creation tools should be up
+forward ahead of M8/M9/M6 by owner priority - creation tools should be up
 and running early. See NOTES.md.)
 
-- [x] **M5.0 — Editor session model and read-only shell.** Decide
+- [x] **M5.0 - Editor session model and read-only shell.** Decide
   and build the session model before any editing lands: an editor session is
   a server-side copy of a world (a fresh `WorldCreate` or a loaded `.ZZT`),
-  owned by exactly one client, never ticked, and invisible to live rooms —
+  owned by exactly one client, never ticked, and invisible to live rooms -
   the `TitleSim` precedent (`title_sim.go` runs an isolated engine on a
   copied world) is the shape to follow. Protocol: `editorEnter{world}` /
   `editorExit`; reuse the existing snapshot/diff shape for the board render;
   the cursor is client-local. Read-only v1: cursor movement plus a
   tile-inspect readout matching `EditorDrawSidebar`/`EditorUpdateSidebar`
-  (`editor.go:56-145`, `EDITOR.PAS:89-186`) — element name, color,
+  (`editor.go:56-145`, `EDITOR.PAS:89-186`) - element name, color,
   coordinates, and P1/P2/P3 for a stat under the cursor.
   **Forward-compatibility (M10):** even though v1 is single-editor, give the
   session a *member list* (capped at one for now) rather than a single owner
   field, and route every future mutation through one serialized apply path on
-  the session — collaborative editing (M10) must be "raise the cap and fan
+  the session - collaborative editing (M10) must be "raise the cap and fan
   out diffs", never a rewrite of the session model. The design review for
   this task must cover that shape.
   DoD: a browser opens a world in editor mode, moves the cursor, and reads
   tile info; live games are unaffected; protocol tests; `go test ./...` and
   replay green.
 
-- [x] **M5.1 — Tile placement, patterns, colors, drawing, flood fill.** Port
+- [x] **M5.1 - Tile placement, patterns, colors, drawing, flood fill.** Port
   the interaction semantics of `EditorPlaceTile` / `EditorSetAndCopyTile` /
   `EditorPrepareModifyTile` (`editor.go:146-203`, `EDITOR.PAS:187-246`): the
   pattern row and color selector as `EditorDrawSidebar` presents them,
@@ -10907,17 +10907,17 @@ and running early. See NOTES.md.)
   round-trip through `BoardClose`/`BoardOpen` (save the session, reload it);
   protocol-level tests.
 
-- [x] **M5.2 — Board and world property dialogs.** `EditorEditBoardInfo`
+- [x] **M5.2 - Board and world property dialogs.** `EditorEditBoardInfo`
   (`editor.go:204-288`, `EDITOR.PAS:247-351`): board title, max player shots,
   dark, the four exits (targets picked via `EditorSelectBoard`,
   `editor.go:866`), reenter-when-zapped, time limit; plus the world name.
   Build the dialogs on the M4.1 window system.
   DoD: set dark, a time limit, and an exit in the browser editor; save; play
-  the world in a live room — all three take effect.
+  the world in a live room - all three take effect.
 
-- [x] **M5.3 — Stat parameter editing.** `EditorEditStat` /
+- [x] **M5.3 - Stat parameter editing.** `EditorEditStat` /
   `EditorEditStatSettings` (`editor.go:315-417`, `EDITOR.PAS:396-527`):
-  per-element parameter dialogs — P1/P2/P3 with their
+  per-element parameter dialogs - P1/P2/P3 with their
   `ParamTextName`/`Param1Name`/`Param2Name`/`ParamDirName`/`ParamBoardName`
   meanings from `ElementDefs`, step/direction pickers, cycle, and vanilla's
   bind behavior for objects. Centipede Follower/Leader stay untouched by the
@@ -10925,18 +10925,18 @@ and running early. See NOTES.md.)
   DoD: edit a spinning gun's firing rate, a passage's destination board, and
   an object's cycle in the browser; each behaves accordingly in play.
 
-- [x] **M5.4 — Object code editor.** `EditorEditStatText` /
+- [x] **M5.4 - Object code editor.** `EditorEditStatText` /
   `EditorOpenEditTextWindow` (`editor.go:289-314,819-835`,
   `EDITOR.PAS:352-395`): a CP437 multi-line text editor in the browser (build
   on the M4.1 window layer and the M6.1 input-capture mode) for object and
   scroll text, preserving vanilla's line/`@name`/`#`/`:label` conventions and
   the `DataLen` bookkeeping on save.
-  DoD: rewrite the TOWN vendor's script in the browser, save, play — the new
+  DoD: rewrite the TOWN vendor's script in the browser, save, play - the new
   dialogue runs; the text round-trips through the serializer.
 
-- [x] **M5.5 — Board management and transfer.** `EditorAppendBoard` /
+- [x] **M5.5 - Board management and transfer.** `EditorAppendBoard` /
   `EditorSelectBoard` (`editor.go:21-38,866-889`, `EDITOR.PAS:51-70`) for
-  adding, switching, and naming boards — and port the one dropped procedure:
+  adding, switching, and naming boards - and port the one dropped procedure:
   `EditorTransferBoard` (TODO stub at `editor.go:422-479`,
   `EDITOR.PAS:528-587`) as browser import/export of a single board (file
   download/upload of the vanilla board format; names through
@@ -10944,15 +10944,15 @@ and running early. See NOTES.md.)
   DoD: create a second board, link exits both ways, walk between them in
   play; export a board and re-import it into another world.
 
-- [x] **M5.6 — Save, host, and publish edited worlds.** Save the session
+- [x] **M5.6 - Save, host, and publish edited worlds.** Save the session
   world under a new name (`SanitizeSaveName`, bytes via `worldWriteTo`) into
   the hosted worlds directory so `ListWorlds` (`web_api.go:340-351`) and the
-  world picker see it, with a collision policy — no silent overwrite of a
+  world picker see it, with a collision policy - no silent overwrite of a
   world anyone is playing (follow `RestoreSnapshot`'s occupancy refusal,
-  M4.3a). Include both directions of file transfer: **download** — a browser
+  M4.3a). Include both directions of file transfer: **download** - a browser
   button that serves the session world as a real `.ZZT` (bytes from
   `worldWriteTo`, so the file is vanilla-format and loads in DOS ZZT/zeta and
-  in this engine alike; creators own their work as a portable file) — and
+  in this engine alike; creators own their work as a portable file) - and
   **upload**, gated by the M7.5 validation (headless load + 200 steps, no
   panic).
   DoD: a world built in the browser editor saves, appears in the picker, and
@@ -10960,27 +10960,27 @@ and running early. See NOTES.md.)
   through `WorldLoad` with board contents intact (round-trip test); uploading
   a hand-made `.ZZT` works; a traversal filename is rejected, with a test.
 
-- [x] **M5.7 — ZZT-OOP authoring aids.** Label navigation and validation in
+- [x] **M5.7 - ZZT-OOP authoring aids.** Label navigation and validation in
   the code editor: use the real tokenizer semantics (`OopParseWord` and
-  friends in `oop.go` — do not write a second parser) to list `:labels`,
+  friends in `oop.go` - do not write a second parser) to list `:labels`,
   flag `#send`s to labels that don't exist in the target object, and warn on
-  unknown `#commands`. Purely advisory — never block a save; vanilla accepts
+  unknown `#commands`. Purely advisory - never block a save; vanilla accepts
   anything and worlds rely on that.
   DoD: the label list and warnings render for the vendor object; a send to a
   missing label warns; saving an "invalid" script still succeeds.
 
-- [x] **M5.8 — Full editor feature and UI parity with the original.**
+- [x] **M5.8 - Full editor feature and UI parity with the original.**
   M5.0–M5.7 built the browser editor capability by capability; this task closes
   the remaining gap to the *original* DOS ZZT editor so a veteran author feels
-  no missing surface. Reference is the whole modal editor — `EditorLoop`
-  (`editor.go:39-818`) and `reference/reconstruction-of-zzt/SRC/EDITOR.PAS` —
+  no missing surface. Reference is the whole modal editor - `EditorLoop`
+  (`editor.go:39-818`) and `reference/reconstruction-of-zzt/SRC/EDITOR.PAS` -
   read top to bottom and diff every interaction and every drawn cell against the
   browser editor; the design review must agree the gap list is complete before
   coding. Known parity surface to audit (extend as the diff finds more):
   * **Element menus and category cheatsheets.** The Item/Creature/Terrain
     selection menus and the F1–F4 element category tables
     (`EditorDrawSidebar`/`EditorDrawTileAndNeighborsAt`, the menu lines in
-    `EDITOR.PAS:89-186`) — every placeable element reachable by its original
+    `EDITOR.PAS:89-186`) - every placeable element reachable by its original
     keystroke, in the original grouping and order.
   * **Sidebar/status layout.** The editor sidebar must match the DOS editor
     cell-for-cell (pattern row, color picker with fg/bg + blink, mode
@@ -10993,7 +10993,7 @@ and running early. See NOTES.md.)
     (grep `EditorLoop`'s key switch, mirror M4.2's "every row has a test").
   * **Keyboard parity.** Arrow/shift-arrow paint, Tab draw toggle, Enter
     copy-tile, Insert/Delete, the `X`/`Y` and gradient helpers, board list
-    navigation — the complete `EditorLoop` vocabulary, routed through the M5.0
+    navigation - the complete `EditorLoop` vocabulary, routed through the M5.0
     session apply path (never mutating a ticked room).
   Faithful port only (house rules): the editor session stays server-side and
   never-ticked, the sim is untouched, and no new UI invents behavior the DOS
@@ -11003,7 +11003,7 @@ and running early. See NOTES.md.)
   only original-editor muscle memory; protocol-level tests per new keystroke;
   `go test ./...` and replay green.
 
-- [x] **M5.9 — Sidebar F1/F2/F3 element picker (M5.8 gap-closure).** M5.8
+- [x] **M5.9 - Sidebar F1/F2/F3 element picker (M5.8 gap-closure).** M5.8
   claimed the "F1–F4 element category tables… every placeable element reachable
   by its original keystroke", but only the *data* shipped: the server sent the
   three category menus on the entry snapshot (`editorElementMenus`,
@@ -11028,7 +11028,7 @@ and running early. See NOTES.md.)
   place; `npm test`/`npm run build`/`go test ./...` green; replay unchanged. See
   NOTES.md.
 
-- [x] **M5.10 — URGENT: editor sidebar UI parity, not scroll popups.** The
+- [x] **M5.10 - URGENT: editor sidebar UI parity, not scroll popups.** The
   browser editor still diverges substantially from the original DOS editor: many
   editor interactions are being rendered as generic scroll/modal popups instead of
   drawing into the right sidebar and top/bottom editor chrome the way
@@ -11050,7 +11050,7 @@ and running early. See NOTES.md.)
   Board Information and board selection intentionally remain text windows,
   matching `EDITOR.PAS`. See NOTES.md.
 
-- [x] **M5.11 — Editor cursor blink/under-tile visibility parity.** The browser
+- [x] **M5.11 - Editor cursor blink/under-tile visibility parity.** The browser
   editor's local and collaborator cursors are currently persistent overlays that
   can obscure the tile or object underneath them. Match the original editor
   cursor behavior: the active editor cursor should blink between a visible
@@ -11062,12 +11062,12 @@ and running early. See NOTES.md.)
   collaborator cursor, and stat-backed/object tiles under the cursor.
 
   Landed: modeled EditorLoop's 3-phase `cursorBlinker` (editor.go:534-551).
-  `editor_cursor.ts` gained pure helpers — `editorCursorShown(blink)` (phase 0 =
+  `editor_cursor.ts` gained pure helpers - `editorCursorShown(blink)` (phase 0 =
   tile shown, phases 1&2 = cursor shown) and `editorCursorOverlay(...)`, which
   builds the overlay cells: on the tile-shown phase it returns nothing so the
   board cell (object glyph included) renders untouched, and on cursor-shown
   phases it emits the local cross cursor (glyph `0xC5`, color `0x0F`, matching
-  vanilla — replacing the old persistent `0x1F`/`\x1f` marker) plus each remote
+  vanilla - replacing the old persistent `0x1F`/`\x1f` marker) plus each remote
   collaborator's marker+name, which blink on the same phase so they never
   permanently hide the tile beneath. `main.ts` drives it from a 150ms
   `setEditorBlinking` interval (`SoundHasTimeElapsed(_, 15)` = 15 hundredths),
@@ -11077,11 +11077,11 @@ and running early. See NOTES.md.)
   collaborator blink (self and off-board culled, name clipped to 10), and the
   phase-0 reveal that keeps a stat-backed object visible under the cursor.
 
-- [x] **M5.12 — Editor help `.HLP` cross-references must work in the browser.**
+- [x] **M5.12 - Editor help `.HLP` cross-references must work in the browser.**
   The editor's help windows are dead ends in the browser: `fetchLines`
   (`main.ts:845`) loads a `.HLP` via `/api/help` and hands it to `openWindow(...,
   viewingFile=true)`, whose `onSelect` (`main.ts:1755`) routes **every** selected
-  hyperlink to `sendScrollReply(-1)` — a no-op reply to a nonexistent object. So
+  hyperlink to `sendScrollReply(-1)` - a no-op reply to a nonexistent object. So
   inside `EDITOR.HLP` (opened by the editor's `H` key, `main.ts:2382`) selecting
   `!-creature;Creatures`, `!-terrain;Terrains`, `!-item;Items`, `!-lang;ZZT-OOP
   Programming Language`, or `!-info;Board information menu` does nothing, and the
@@ -11091,25 +11091,25 @@ and running early. See NOTES.md.)
   `TextWindowOpenFile` (`txtwind.go:382`, appends `.HLP`), and a bare hyperlink
   jumps to the matching `:label` line inside the current window.
   **Wanted:** browser text windows opened as help (read-only, `viewingFile`)
-  resolve both link kinds instead of sending scroll replies — a `-file` link
+  resolve both link kinds instead of sending scroll replies - a `-file` link
   refetches `/api/help?file=FILE.HLP` and replaces the window contents (keep a
   back path so `Getting Started`→sub-topic→back is navigable, matching how vanilla
   reloads); a bare `!label` link scrolls to the `:label` line in the current
   lines. Distinguish help windows from real scroll windows (which must keep
-  sending `sendScrollReply` to the engine — do not break M3.10 vendor dialogue).
+  sending `sendScrollReply` to the engine - do not break M3.10 vendor dialogue).
   Then verify the whole editor help graph is actually served: every file reachable
-  from `EDITOR.HLP` — `CREATURE`, `TERRAIN`, `ITEM`, `LANG` → `LANGTUT` /
-  `LANGREF`, `INFO`, plus `ABOUT`/`LICENSE`/`GAME` — passes `validHelpFile`
+  from `EDITOR.HLP` - `CREATURE`, `TERRAIN`, `ITEM`, `LANG` → `LANGTUT` /
+  `LANGREF`, `INFO`, plus `ABOUT`/`LICENSE`/`GAME` - passes `validHelpFile`
   (`web_api.go:621`) and exists in `HelpDir`, and the object-code editor's route
   to the ZZT-OOP language help is reachable. `handleHelp` returns 404 on a missing
-  file, so a broken `!-` target would surface as an error window — cover that too.
+  file, so a broken `!-` target would surface as an error window - cover that too.
   DoD: a browser test opens `EDITOR.HLP`, follows `!-creature` into `CREATURE.HLP`
   and an in-file `!label` jump, and returns; a test (Go or TS) enumerates the
   `!-FILE` link graph rooted at `EDITOR.HLP` and asserts every target resolves via
   `/api/help`; `npm test`, `npm run build`, `go build ./...`, `go test ./...`
-  green. Presentation/help only — no simulation change, replay fixture unchanged.
+  green. Presentation/help only - no simulation change, replay fixture unchanged.
 
-  Landed: `web/src/help.ts` — `openHelp` builds a read-only, file-viewing text
+  Landed: `web/src/help.ts` - `openHelp` builds a read-only, file-viewing text
   window (`selectable:false`, so it never sends `sendScrollReply`) whose Enter is
   resolved locally by the modal: a `!-FILE` link calls `onOpenFile`, which
   refetches `/api/help` and pushes a frame; a bare `!label` link jumps to the
@@ -11126,19 +11126,19 @@ and running early. See NOTES.md.)
   LANGTUT, LANGREF, INFO, ABOUT, LICENSE, GAME) resolves via `/api/help`, plus a
   404 for a missing target.
 
-## M11 — Museum of ZZT: search and play anything
+## M11 - Museum of ZZT: search and play anything
 
 Goal: from the browser, search the Museum of ZZT's archive of community
-worlds, pick one, and be playing it moments later — the server fetches,
+worlds, pick one, and be playing it moments later - the server fetches,
 validates, and hosts on demand. Composes M7.5's fetch/validate pipeline with
 M5.6's hosting path. Positioned right after M5 by owner priority.
 
-- [x] **M11.1 — Server-side Museum client: search, fetch, validate, host.**
-  A Go client for the Museum of ZZT's public JSON API (museumofzzt.com — read
+- [x] **M11.1 - Server-side Museum client: search, fetch, validate, host.**
+  A Go client for the Museum of ZZT's public JSON API (museumofzzt.com - read
   the current API docs at implementation time rather than trusting memory;
   they document search and file endpoints). Server endpoints:
   `/api/museum/search?q=` proxying title/author/genre search (the browser
-  must not call the Museum directly — CORS, and we want one polite,
+  must not call the Museum directly - CORS, and we want one polite,
   cached consumer), and `/api/museum/play` which downloads the selected
   release zip, extracts its `.ZZT` file(s), maps names through
   `SanitizeSaveName` (Museum filenames exceed vanilla's charset), runs the
@@ -11155,10 +11155,10 @@ M5.6's hosting path. Positioned right after M5 by owner priority.
   tests; a second play of the same world hits the cache; `go test ./...`
   green; replay fixture unchanged (nothing touches the sim).
 
-- [x] **M11.2 — Browser Museum search window.** A CP437 search UI on the
+- [x] **M11.2 - Browser Museum search window.** A CP437 search UI on the
   title screen (a new key in the monitor menu, e.g. `M`), built from the
   M4.1 window system: a text-entry line (the M6.1 input-capture mode), a
-  scrollable result list (title, author, year — whatever the search proxy
+  scrollable result list (title, author, year - whatever the search proxy
   returns), and selection → `/api/museum/play` → a "fetching…" state → join
   the newly hosted world through the existing world-picker flow. Failures
   (Museum down, validation rejected) render as a ZZT-style message window,
@@ -11168,7 +11168,7 @@ M5.6's hosting path. Positioned right after M5 by owner priority.
   validation-failure paths render their windows; node-driven TS tests for
   the window logic; `go test ./...` green.
 
-## M8 — Vanilla parity: simulation fidelity
+## M8 - Vanilla parity: simulation fidelity
 
 Goal: close the gaps where the multiplayer generalization (M2.x) drifted from
 vanilla per-player semantics. Parity audit 2026-07-10 (see NOTES.md): the
@@ -11176,47 +11176,47 @@ element tick/touch surface, the full ZZT-OOP command set, per-player time
 limits, flash messages, passage-arrival pause, energizer, cheats, and high
 scores are all complete and replay-guarded; the tasks below are the remainder.
 
-- [x] **M8.1 — Point-blank shots must respect the *target* player's
+- [x] **M8.1 - Point-blank shots must respect the *target* player's
   energizer.** `BoardShoot` (`game.go:1402-1420`) guards its damage branch
   with `e.PlayerFor(0).EnergizerTicks <= 0` (`game.go:1411`): whichever player
   stands in front of the shooter, the check reads player 0's energizer.
-  Vanilla (`GAME.PAS` BoardShoot) reads `World.Info.EnergizerTicks` — the one
-  player's — so the correct M2.1-style generalization is the player *on the
+  Vanilla (`GAME.PAS` BoardShoot) reads `World.Info.EnergizerTicks` - the one
+  player's - so the correct M2.1-style generalization is the player *on the
   target square*. Fix: when the target tile is `E_PLAYER`, resolve the stat
   via `StatAt` (`placement.go`) and use that player's `EnergizerTicks`; leave
   the rest of the condition byte-for-byte (its `A || B && C` precedence is
-  original — do not "fix" it). While here, reconcile with M2.4's "player
+  original - do not "fix" it). While here, reconcile with M2.4's "player
   bullets don't damage players": the branch fires when
   `(Element == E_PLAYER) == (source >= SHOT_SOURCE_PLAYER_BASE)`, which reads
   as *a player point-blanking a player CAN hurt them*, contradicting
   BulletTick's ownership rule. Decide (recommended: point-blank follows the
   same no-PvP rule) and record the decision in NOTES.md.
-  DoD: headless test — A shoots point-blank at energized B (no damage), at
+  DoD: headless test - A shoots point-blank at energized B (no damage), at
   un-energized C (outcome per the PvP decision), and a creature shoots an
   energized nonzero-stat player (no damage); `go test ./...` green; replay
   fixture unchanged (single player: PlayerFor(0) *is* the target).
 
-- [x] **M8.2 — Sweep the remaining single-player assumptions.** M8.1's bug was
+- [x] **M8.2 - Sweep the remaining single-player assumptions.** M8.1's bug was
   found by grep, not luck; finish the sweep. For every `PlayerFor(0)`,
   `Stats[0]`, and `PlayerDir` read in sim files (`elements.go`, `game.go`,
   `oop.go`), classify it: (a) terminal-wrapper or title-screen only
-  (`GamePlayLoop`, `GameTitleLoop`, sidebar draw — fine), (b) world-create or
+  (`GamePlayLoop`, `GameTitleLoop`, sidebar draw - fine), (b) world-create or
   init before any join (fine), or (c) reachable from `GameStepWithInputs` in
   a multi-room engine (fix it, following M4.3's HelpEvent precedent). One
   known (c): `ResetMessageNotShownFlags` (`elements.go:1505-1518`) resets hint
-  flags for player 0 only — make it cover every entry in `e.Players`
+  flags for player 0 only - make it cover every entry in `e.Players`
   (spawning players are already handled by `ResetPlayerState`,
   `gamevars.go:479`). Deliverable: the fixes plus a classification table
   appended to NOTES.md so the next audit starts from evidence.
   DoD: the table covers every grep hit; a test per (c) fix;
   `go test ./...` green; replay fixture unchanged.
 
-## M9 — Vanilla parity: presentation
+## M9 - Vanilla parity: presentation
 
-Goal: the browser should look like ZZT even between boards. Client-side only —
+Goal: the browser should look like ZZT even between boards. Client-side only -
 no protocol message changes, no simulation changes.
 
-- [x] **M9.1 — Board-change transition fade.** Vanilla covers every board
+- [x] **M9.1 - Board-change transition fade.** Vanilla covers every board
   change with `TransitionDrawBoardChange` (`game.go:1448-1456`): fill the
   60x25 viewport with purple `'\xdb'` cells in `TransitionTable` random order,
   then reveal the new board in the same order. The terminal path still does
@@ -11231,33 +11231,33 @@ no protocol message changes, no simulation changes.
   node-driven TS test (the M4.3a pattern) covers the order and
   complete-reveal logic; `go test ./...` untouched and green.
 
-- [x] **M9.2 — Title-screen About and menu completeness.** Vanilla's title
+- [x] **M9.2 - Title-screen About and menu completeness.** Vanilla's title
   monitor accepts `A` to show ABOUT.HLP through the help viewer; the browser
   title (M4.3) has start/restart, `W`, `R`, quit, and high scores, but no `A`.
-  Wire it through the existing `HelpEvent`/help-window path (M3.9) — the file
+  Wire it through the existing `HelpEvent`/help-window path (M3.9) - the file
   already ships (`engine/ABOUT.HLP`). While there, compare the browser title
   key set against `ElementMonitorTick`'s vocabulary (`elements.go:1498-1503`)
   and vanilla's title loop in `GAME.PAS`; the deliberate omissions stay (`S`
-  game speed — the server owns the tick; `E` editor — M5), and every other
+  game speed - the server owns the tick; `E` editor - M5), and every other
   missing key is either wired or recorded in NOTES.md as omitted on purpose.
   DoD: `A` on the browser title opens the About window, with a protocol-level
   test; `go test ./...` green.
 
-## M6 — Chat and identity
+## M6 - Chat and identity
 
 Goal: players in a server can talk to each other in a ZZT-styled chat box, and
 eventually do so under a real account name.
 
 **Hard constraint:** chat is presentation and networking only. No chat state may
-enter the simulation — not the `Engine`, not `StateHash`, not the replay path.
+enter the simulation - not the `Engine`, not `StateHash`, not the replay path.
 Chat lives beside the engine in the server (`RoomManager`/`WebSocketServer`), so
 determinism (the determinism rule) and the replay fixtures are unaffected.
 
 (2026-07-10, later same day: M5 moved back ahead of this section by owner
-priority — the editor comes early after the M7 fixes. M6.2 is still the
+priority - the editor comes early after the M7 fixes. M6.2 is still the
 gate for M6.4 and M10.3. See NOTES.md.)
 
-- [x] **M6.0 — Chat protocol and server relay.** Add `chatSend` (client→server)
+- [x] **M6.0 - Chat protocol and server relay.** Add `chatSend` (client→server)
   and `chat` (server→client) protocol messages carrying `{from, text, ts}`.
   Server relays each message to every connected client, scoped server-wide (not
   per-board) so a lobby-style conversation works across rooms. MVP identity is
@@ -11268,8 +11268,8 @@ gate for M6.4 and M10.3. See NOTES.md.)
   reaches the other, and `go test ./...` replay stays green (chat touches no
   engine state).
 
-- [x] **M6.1 — ZZT-style chat window.** Render chat in the browser as a CP437
-  text panel drawn with the same cell renderer as the board and sidebar — DOS
+- [x] **M6.1 - ZZT-style chat window.** Render chat in the browser as a CP437
+  text panel drawn with the same cell renderer as the board and sidebar - DOS
   colors, ZZT window chrome, no HTML-widget styling. Lines are IRC style:
   `<Player 3> hello there`, with the `<name>` in a distinct DOS color from the
   message body. Include a scrollback buffer, a typing line, and an input mode
@@ -11278,7 +11278,7 @@ gate for M6.4 and M10.3. See NOTES.md.)
   browsers on one server exchange visible messages; pressing the chat key opens
   the input line and the player does not move while typing.
 
-- [x] **M6.2 — Google OAuth authentication.** Replace MVP player numbers with
+- [x] **M6.2 - Google OAuth authentication.** Replace MVP player numbers with
   real accounts via Google OAuth 2.0 (Authorization Code + PKCE). Server
   verifies the ID token, derives a stable account id, and maps it to a display
   name used by chat and any future roster UI. Sessions ride a signed cookie or
@@ -11287,20 +11287,20 @@ gate for M6.4 and M10.3. See NOTES.md.)
   in with Google, their display name appears in chat instead of `Player N`, and
   a guest can still join.
 
-- [x] **M6.3 — Chat and account persistence.** Add a backend database (accounts,
+- [x] **M6.3 - Chat and account persistence.** Add a backend database (accounts,
   display names, chat history) behind a narrow storage interface so tests can
   use an in-memory implementation. Persist chat with timestamps; serve recent
   scrollback to a joining client. DoD: chat history survives a server restart,
   and the storage interface has an in-memory fake used by tests.
 
-- [x] **M6.4 — Account-keyed player-state persistence.** Requires M6.2.
+- [x] **M6.4 - Account-keyed player-state persistence.** Requires M6.2.
   Vanilla parity gap deferred by M4.3a: restoring a save returns *your*
-  health/ammo/keys, but fork snapshots drop players — `World.Info` can hold
+  health/ammo/keys, but fork snapshots drop players - `World.Info` can hold
   only one player's counters, so N players cannot round-trip through the
   vanilla file format. Once accounts exist, persist each player's
   `PlayerState` keyed by account id in the M6.3 storage interface: write it
   on disconnect and alongside `SaveSnapshot` (a sidecar JSON next to the
-  `.SAV` — never change the vanilla file format), and restore it when that
+  `.SAV` - never change the vanilla file format), and restore it when that
   account joins the world (set the fields on the freshly spawned
   `PlayerState` before its first tick, the way `ResetPlayerState`,
   `gamevars.go:479`, does). Guests keep joining fresh. Decisions to record in
@@ -11311,9 +11311,9 @@ gate for M6.4 and M10.3. See NOTES.md.)
   green; replay fixture unchanged (restore happens outside the sim, before
   the first tick).
 
-## M10 — Collaborative world editing (horizon: spec in detail after M5.5)
+## M10 - Collaborative world editing (horizon: spec in detail after M5.5)
 
-Goal: several builders in one editor session, co-building a world live — the
+Goal: several builders in one editor session, co-building a world live - the
 editor equivalent of what M2/M3 did for play. These tasks are deliberately
 coarse; they get M7-style specs (file:line cites, DoD) once M5's session
 model exists in code. Design pillars, decided 2026-07-10 (NOTES.md) so M5
@@ -11322,7 +11322,7 @@ builds toward them instead of away:
 * **Same authority model as play.** The server owns the session world;
   clients send edit *operations*; the session applies them in arrival order
   through M5.0's single serialized apply path and fans out cell diffs to all
-  members. Tile edits are last-write-wins per cell. No CRDTs/OT — ZZT boards
+  members. Tile edits are last-write-wins per cell. No CRDTs/OT - ZZT boards
   are 60x25 and objects are tiny; arrival order plus leases is enough.
 * **Leases for non-commutative surfaces.** A stat dialog, object-code
   editor, or board-info dialog takes an exclusive per-stat/per-board lease
@@ -11330,16 +11330,16 @@ builds toward them instead of away:
   `scrollOpen` freeze (M6.1, `room_manager.go`) is the existing pattern.
 * **Sessions still never tick, and publishing (M5.6) stays the only bridge
   to hosted play.** Live-editing a world people are playing in is out of
-  scope at this horizon — stat reindexing under a running sim is exactly the
+  scope at this horizon - stat reindexing under a running sim is exactly the
   bug class M2/M4.3b spent tasks killing.
 * **Undo is per-user over their own ops, or absent (vanilla has none).**
   Global undo with N editors is incoherent; decide at spec time, record in
   NOTES.md.
 
-- [x] **M10.1 — Multi-member sessions with live cursors.** Requires
+- [x] **M10.1 - Multi-member sessions with live cursors.** Requires
   M5.0-M5.1. Raise the member cap; broadcast session diffs to all members.
   The feel is Google-Docs-in-CP437: everyone draws on the board *at the same
-  time* — no turn-taking, no canvas locks (M10.2's leases cover modal
+  time* - no turn-taking, no canvas locks (M10.2's leases cover modal
   dialogs only, never the board surface). Presence: each member's cursor
   position streams continuously (a low-rate presence message, not only on
   edits) and renders in a DOS color pinned to that member for the session,
@@ -11348,16 +11348,16 @@ builds toward them instead of away:
   DoD: two browsers draw simultaneously in one session, each sees the
   other's tiles appear live and the other's named, colored cursor move
   between edits.
-- [x] **M10.2 — Edit leases.** Requires M5.3-M5.4. Exclusive per-stat and
+- [x] **M10.2 - Edit leases.** Requires M5.3-M5.4. Exclusive per-stat and
   per-board leases around dialogs and the code editor, released on close or
   disconnect, with the "being edited by" refusal surfaced in the client.
-  DoD: two members racing for one object — one edits, the other is refused
+  DoD: two members racing for one object - one edits, the other is refused
   and sees who holds it; a disconnect releases the lease.
-- [x] **M10.3 — Ownership and invites.** Requires M6.2 and M5.6. Worlds have
+- [x] **M10.3 - Ownership and invites.** Requires M6.2 and M5.6. Worlds have
   an owning account; the owner invites collaborator accounts; everyone else
   is read-only in that session. DoD: an invited account edits, an uninvited
   one can look but not touch.
-- [x] **M10.4 — Co-op test play.** A session member starts a test run: the
+- [x] **M10.4 - Co-op test play.** A session member starts a test run: the
   server spins a private, ticking room from a *copy* of the session world
   (the `TitleSim` isolation pattern) that any member may join, leaving the
   session itself untouched and un-ticked. DoD: two members test-play their
@@ -11366,8 +11366,8 @@ builds toward them instead of away:
 
 ## Future Tasks & Community Additions
 
-(2026-07-10: every unchecked item that lived here — spawn point, torch
-illumination, sound broadcast, next games batch — was promoted to M7 above
+(2026-07-10: every unchecked item that lived here - spawn point, torch
+illumination, sound broadcast, next games batch - was promoted to M7 above
 with a full spec. New community reports land here first, then get specced
 into a milestone.)
 
@@ -11386,16 +11386,16 @@ into a milestone.)
   inspect/diff replies or the equivalent client-side state transition.
 
 - [x] **Troubleshoot player stuck after damage.** Solve the issue where players get stuck after being zapped/damaged by a ruffian/bear due to stat index shift misalignment in RoomManager.
-- [x] **Title screens aren't animating properly.** Investigate and resolve the issue where object scripts and movements on ZZT title screens do not animate or tick as they should. *(Done: `engine/title_sim.go` runs board 0 on an isolated engine — its own copied world, never written back — ticked from the server loop only while a browser is watching, with changed cells pushed over `/api/title/stream` as SSE.)*
+- [x] **Title screens aren't animating properly.** Investigate and resolve the issue where object scripts and movements on ZZT title screens do not animate or tick as they should. *(Done: `engine/title_sim.go` runs board 0 on an isolated engine - its own copied world, never written back - ticked from the server loop only while a browser is watching, with changed cells pushed over `/api/title/stream` as SSE.)*
 
 - [x] **Rewrite the launch text.** The copy at launch is weak: the name prompt
   ("Welcome to ZZTMMO!  Enter your name:", `web/src/main.ts:310`) and
   especially the world-select blurb (`WORLD_SELECT_BLURB`,
-  `web/src/main.ts:467-476` — the "Bring your friends… TOWN is the lobby…
+  `web/src/main.ts:467-476` - the "Bring your friends… TOWN is the lobby…
   Drop in and hang out" lines). Write launch copy with actual personality
-  that fits ZZT's voice (terse, playful, a little weird — read TOWN's scrolls
+  that fits ZZT's voice (terse, playful, a little weird - read TOWN's scrolls
   for the register), sized to the CP437 windows it renders in. Owner signs
-  off on the final strings. Filler task — spec is just "make it good".
+  off on the final strings. Filler task - spec is just "make it good".
 
 - [x] **README refresh: sell the multiplayer game and roadmap.** Remove the
   development-docs block from `README.md` entirely:
@@ -11408,51 +11408,51 @@ into a milestone.)
   use items, read scrolls, take damage/respawn, transfer boards, and call out
   planned/available PvP explicitly and honestly based on the current rules.
   Add a "Moonshot Roadmap" style section that talks about the big creative
-  directions from the idea backlog — LLM world creation, Museum of ZZT
+  directions from the idea backlog - LLM world creation, Museum of ZZT
   search-and-play, player identity, party instances, replays/daily challenges,
   ghost racing, possession/live-DM ideas, and future editor/community
-  publishing — in public-friendly language, without exposing local planning
+  publishing - in public-friendly language, without exposing local planning
   docs. DoD: README reads like an inviting project page for players and
   contributors, contains no links to ignored private planning docs, contains
   no horizontal rules, and still keeps practical local run instructions.
 
-### Idea backlog (2026-07-10 — NOT tasks; owner picks, then each gets an M7-style spec)
+### Idea backlog (2026-07-10 - NOT tasks; owner picks, then each gets an M7-style spec)
 
 Plain bullets on purpose: these are not to be picked up as tasks. Verified gaps
 first, then features that exploit what this codebase is uniquely good at.
 
 **Verified gaps (checked against the code 2026-07-10; re-checked 2026-08-04 and
-the closed ones dated — see the closure lines):**
+the closed ones dated - see the closure lines):**
 * **Autosave and crash recovery.** A server crash or restart loses every live
-  room — nothing snapshots automatically (`SaveSnapshot` is manual, M4.3a).
+  room - nothing snapshots automatically (`SaveSnapshot` is manual, M4.3a).
   Periodic background snapshot of occupied worlds + restore-on-boot. The
   single worst UX event the service can produce is currently unguarded.
-  **CLOSED — promoted and landed as M13.3** (autosave and restore-on-boot).
+  **CLOSED - promoted and landed as M13.3** (autosave and restore-on-boot).
 * **Reconnect grace.** A dropped WebSocket calls `LeavePlayer` immediately
-  (`websocket_server.go:655,664`) — a browser refresh or Wi-Fi blip deletes
+  (`websocket_server.go:655,664`) - a browser refresh or Wi-Fi blip deletes
   the run. Hold the stat for ~60s under a resume token; rejoin reclaims it.
   Guests need this as much as accounts do.
-  **CLOSED — shipped.** `Detached`/`ResumeTokens`/`TokensByPlayer`
+  **CLOSED - shipped.** `Detached`/`ResumeTokens`/`TokensByPlayer`
   (`websocket_server.go:90`), the per-tick countdown in `expireDetached`
   (`websocket_server.go:312,2052-2096`), and it is pinned: the co-op cutline's
-  third claim is that the group survives a reconnect — resume in place, same
+  third claim is that the group survives a reconnect - resume in place, same
   id, no fourth figure in anybody's roster (`CUTLINE.md`).
-* **Tell players apart — RGB smiley backgrounds (owner-designed
+* **Tell players apart - RGB smiley backgrounds (owner-designed
   2026-07-10). Promoted 2026-08-03 to M19** (M19.1–M19.3), which carries the
-  specced version. **CLOSED 2026-08-04: all of M19 has landed** — M19.1 (the
+  specced version. **CLOSED 2026-08-04: all of M19 has landed** - M19.1 (the
   color on the wire and on the canvas), M19.2 + M19.2a (the picker), M19.3 (the
   account-wide preferences store). Note the owner reversed one rule below on
   2026-08-03: the glyph's foreground is **always white**, not luminance-
   contrasted (NOTES.md, same day).
   The code was re-checked before promotion and the gap was still live, but
-  note that the two file:line citations below are stale — the accurate surgery
+  note that the two file:line citations below are stale - the accurate surgery
   map is in M19's preamble. Kept here for the owner's own design wording.
   Every player is the identical white-on-blue ☻
   (`gamevars.go:467-471`); in a busy room nobody knows which one they are,
   let alone who's who. Presentation-only fix: snapshots gain a players list
   (statId, x, y, name, color); the client overlays it. Design decided with
-  the owner: the glyph is **always char 2** — the ☻ is what everyone knows
-  as the ZZT player/object and never changes — but each player picks an
+  the owner: the glyph is **always char 2** - the ☻ is what everyone knows
+  as the ZZT player/object and never changes - but each player picks an
   **arbitrary 24-bit RGB background** at join (later stored on their M6.2
   account). This is possible precisely because the color lives in the
   protocol + canvas, never in the sim: the tile stays byte-for-byte vanilla
@@ -11460,49 +11460,49 @@ the closed ones dated — see the closure lines):**
   are untouched. Rendering rules: foreground auto-contrasts white/black by
   background luminance; the overlay obeys visibility (dark rooms hide the
   color exactly as they hide the player; energizer blink wins while
-  flashing). Picker UI is a CP437 window (M4.1) — an RGB slider/hex entry
+  flashing). Picker UI is a CP437 window (M4.1) - an RGB slider/hex entry
   rendered ZZT-style, with the 16 DOS colors offered as quick picks for
   purists.
 * **CI.** No workflows exist. GitHub Actions: `go build`, `go vet`,
   `go test ./...`, plus `go test -race` once M7.3 lands, and the node-driven
   TS checks. The replay fixture only protects commits that run it.
-  **CLOSED — `.github/workflows/ci.yml` exists** and `-race` is a required job
+  **CLOSED - `.github/workflows/ci.yml` exists** and `-race` is a required job
   (M16.14c and M18.16 were both filed *because* that job went red).
 * **Deep links.** `/play/TOWN` style URLs that land a visitor in a world
   (and `/watch/TOWN` read-only spectator links). Sharing is the growth loop
   and today there is nothing to share.
   **STILL OPEN, re-verified 2026-08-04.** The client never reads
-  `window.location.search` or the path for a world — its one use of the
+  `window.location.search` or the path for a world - its one use of the
   location is the OAuth return (`web/src/main.ts:2793`); `?world=` is the
   **WebSocket** parameter only. Two things are already free: `spaFileServer`
   (`cmd/zzt-server/main.go:122`) already serves the app under any path, so
   `/play/NAME` needs no new route; and every route into a world funnels through
   one function (`selectWorldForTitle`, the M18 title-screen work), so a deep
   link has exactly one place to hook. The `/watch` half is a separate,
-  much larger job — there is no read-only client anywhere.
+  much larger job - there is no read-only client anywhere.
 
 **The determinism dividend (features the M0 work already paid for):**
 * **Replay recording and playback.** Seeded RNG + input-driven steps means a
-  complete session is just `{world hash, seed, per-tick inputs, submits}` —
+  complete session is just `{world hash, seed, per-tick inputs, submits}` -
   kilobytes. Record always; play back server-side into the normal snapshot
   stream (a replay is a room nobody controls). Shareable replay URLs.
   Synergy: M7.3's lock centralizes every submit path, which is exactly the
   event log a recorder needs.
-  **HALF CLOSED, re-checked 2026-08-04 — the recorder shipped, the product did
+  **HALF CLOSED, re-checked 2026-08-04 - the recorder shipped, the product did
   not.** `SessionRecorder` and `ReplaySession` both exist
   (`session_record.go:116,249`) from M14.2, hardened by M16.15a (`recordVersion`
   is 2 and a v1 recording is refused rather than mis-replayed). What remains is
   the *viewer*: `ReplaySession` hands each tick to a Go callback, and nothing
   pumps that into the snapshot stream a browser reads, so a replay cannot be
-  watched. The remainder — and the precondition for **ghost racing**, which the
-  bullets below assume is free — is: play a recording back into an instance
+  watched. The remainder - and the precondition for **ghost racing**, which the
+  bullets below assume is free - is: play a recording back into an instance
   nobody controls, and a URL that opens it.
 * **Daily challenge.** **PROMOTED 2026-08-08 as part of ranked roadmap #9.**
   Same world + same seed for everyone each day,
   server-verified completion time, one leaderboard. Determinism makes it
   trivial and it is the strongest known retention mechanic in its class.
 * **Speedrun leaderboards.** **PROMOTED 2026-08-08 as part of ranked roadmap
-  #9.** Per-world verified times — the server is
+  #9.** Per-world verified times - the server is
   authoritative, so runs are cheat-proof by construction, something even
   dedicated speedrun sites cannot offer. Pairs with M11: any Museum world
   becomes a race.
@@ -11511,23 +11511,23 @@ the closed ones dated — see the closure lines):**
   ghost cursor while you play the same world+seed. Replays make it free.
 
 **Vibe and reach:**
-* **CRT shader toggle.** Scanlines/phosphor/curvature over the canvas —
+* **CRT shader toggle.** Scanlines/phosphor/curvature over the canvas -
   cheap, optional, and the single biggest "feels like 1991" multiplier.
 * **Touch controls.** A D-pad + shoot overlay for phones/tablets; the whole
   client is one canvas, so reach is currently keyboard-only.
-  **CLOSED — landed as M16.18a**: direction pad plus Fire, Torch and Pause,
+  **CLOSED - landed as M16.18a**: direction pad plus Fire, Torch and Pause,
   each on screen only where it means something, certified by two Chromium touch
   profiles that play CONTROL with no keyboard at all
   (`mode.mobile-touchplay` is `pass`). M16.18b then gave the bar its own
   reserved height so it stops covering text rows on a landscape phone.
 * **Party instances.** Private copies of a world for a group ("play TOWN
-  with just us") — `Instances` already keys by name; key by name+party.
+  with just us") - `Instances` already keys by name; key by name+party.
 * **Discord presence bridge.** "3 players in TOWN" + chat relay; community
   glue for a small MMO.
 * **Achievements (post-M6.2).** Account-keyed firsts (beat TOWN, first
   purple key, 100 gems) surfaced in chat, stored via M6.3's interface.
 
-**Social layer (2026-08-03 — owner-requested; promoted 2026-08-08 into the
+**Social layer (2026-08-03 - owner-requested; promoted 2026-08-08 into the
 ranked roadmap queue above, but each still needs an M-style spec before
 implementation. Both were checked against the code the day they were filed):**
 * **Private messages between players.** **PROMOTED 2026-08-08 as ranked
@@ -11546,20 +11546,20 @@ implementation. Both were checked against the code the day they were filed):**
     everyone currently connected, and `accountID` is already carried on
     `roomPlayer` and readable through `RoomManager.PlayerIdentity`
     (`room_manager.go:301-315`, set at `websocket_server.go:493,523`). What
-    `PlayerID` is *not* is durable — it is an in-memory counter
+    `PlayerID` is *not* is durable - it is an in-memory counter
     (`mintPlayerID`, `websocket_server.go:1845-1850`) that restarts with the
     process. So the feature splits, and the cheap half does not need the
     expensive half:
-    **(a) in-session PMs** — address by `PlayerID`, pick the target off the room
+    **(a) in-session PMs** - address by `PlayerID`, pick the target off the room
     roster rather than by typing a name, works for guests and accounts alike, and
     needs no new identity concept at all; **(b) durable PMs** (offline delivery,
-    a history that survives a restart, "message a player who isn't here") —
+    a history that survives a restart, "message a player who isn't here") -
     needs an account, and for a *typed* target also a unique claimed handle,
     which does not exist today. **PROMOTION UPDATE 2026-08-08:** answer whether
     (a) is enough to ship first in the M-style spec before implementation; the
     ranked queue assumes the in-session half can precede durable offline PM if
     the spec confirms it.
-  - *There is nowhere to read one.* **CORRECTED 2026-08-04 — this claim was
+  - *There is nowhere to read one.* **CORRECTED 2026-08-04 - this claim was
     wrong when it was written, and the corrected version is smaller.** There is
     already a CP437 chat window: `openChatWindow` (`main.ts:2176`), opened with
     `C` (`:2851`), backed by a 50-message client buffer (`chatMessages`,
@@ -11574,26 +11574,26 @@ implementation. Both were checked against the code the day they were filed):**
     work, not a chat-window milestone.
   Also: M16.16a's admission and rate limiting (`admitChatText`,
   `chatRateLimiter`, `chat_admission.go`) must cover PMs, and a PM needs a
-  block/mute story that global chat — where everyone is watching — does not.
+  block/mute story that global chat - where everyone is watching - does not.
 * **Player profiles, viewable in game.** **PROMOTED 2026-08-08 as ranked
   roadmap #1.** A signed-in player sets up a profile
   others can open from inside the game. Needs durable per-account storage, and
   the only per-account store that exists is
-  `ChatDatabase.PutPlayerState/GetPlayerState` keyed by `(accountID, worldName)`
-  — the wrong key for account-wide data. **M19.3 was widened 2026-08-03 to build
+  `ChatDatabase.PutPlayerState/GetPlayerState` keyed by `(accountID, worldName)` -
+  the wrong key for account-wide data. **M19.3 was widened 2026-08-03 to build
   that store rather than just persist a color**, precisely so this bullet is a
   second caller and not a second store; a profile should add fields to it, not
   invent its own. "Viewable in game" means
   a CP437 window (`textwindow.ts`) opened from the room roster, which is also
-  where a PM would be initiated — and M19.1 puts `Name` on `PlayerSnapshot`, the
+  where a PM would be initiated - and M19.1 puts `Name` on `PlayerSnapshot`, the
   natural anchor for both. Guests cannot have one, which is the same identity
   decision the PM bullet raises: **these two features are one design, and
   implementing either alone probably means answering it twice.**
 
-**Moonshots (2026-07-10 — the most creative directions the architecture
+**Moonshots (2026-07-10 - the most creative directions the architecture
 enables; each is feasible precisely because of a property we already built):**
-* **Possession mode — play as the monsters.** Asymmetric multiplayer: a
-  second player joins someone's run as the *dungeon* — possessing a lion,
+* **Possession mode - play as the monsters.** Asymmetric multiplayer: a
+  second player joins someone's run as the *dungeon* - possessing a lion,
   tiger, or object and driving it with their keys. The tick loop already
   injects per-stat inputs for player stats (`GameStepWithInputs`); extending
   the input map to a possessed non-player stat (overriding its TickProc's
@@ -11602,30 +11602,30 @@ enables; each is feasible precisely because of a property we already built):**
 * **Living worlds.** Empty rooms currently freeze. Opt-in per world: keep
   ticking while nobody's there (bounded, e.g. slow-tick), so KUDZU's vines
   actually grow overnight and a bear wanders rooms between your visits.
-  Determinism makes "what happened while you were gone" replayable — you
+  Determinism makes "what happened while you were gone" replayable - you
   could literally watch the recap.
 * **The ZZT Continent.** Stitch every hosted world into one geography:
   cross-world passages (lobby idea) generalized so board *edges* can link
-  worlds — walk west out of TOWN's map and into CAVES. One persistent
+  worlds - walk west out of TOWN's map and into CAVES. One persistent
   walkable universe made of the entire Museum archive.
 * **Player-authored scrolls (messages in bottles).** Let players drop a
   scroll tile holding their own text in the lobby or (owner-permitted)
-  worlds — Dark Souls messages in ZZT's native medium. Scrolls are already
+  worlds - Dark Souls messages in ZZT's native medium. Scrolls are already
   first-class sim objects; placement rides the M5 edit-op path with a
   rate/curation layer.
 * **Live DM console.** A world owner hot-edits object code and drops
-  monsters *while players are inside* (M10's leases + a "DM" permission) —
+  monsters *while players are inside* (M10's leases + a "DM" permission) -
   running a live event in a world the way a game master runs a table.
 * **Crowd-controlled runs.** Spectators (watch links) vote to spawn a lion,
-  douse a torch, or gift ammo in a streamer's run — inputs enter through
+  douse a torch, or gift ammo in a streamer's run - inputs enter through
   the same deterministic Submit* seam as everything else, so even chaos is
   replayable.
 * **Prompt-to-world.** An LLM endpoint that emits a small ZZT world from a
   text prompt ("a haunted bakery with a gem heist"), validated by the M7.5
   gate, hosted instantly, disposable. ZZT-OOP is tiny, textual, and
-  well-documented — it is close to the ideal LLM target language, and the
+  well-documented - it is close to the ideal LLM target language, and the
   editor/publish pipeline (M5.6) already handles the rest.
-  **CLOSED — this is the shipped Dream feature** (M12): generation, the ZWD
+  **CLOSED - this is the shipped Dream feature** (M12): generation, the ZWD
   compiler and its validation gate, hosting on the fly, and the browser flow the
   owner verified on dev 2026-07-30. The moonshot bullets below that build *on*
   generation (Endless Dungeon, critique flywheel, Dream Machine, style séances,
@@ -11634,46 +11634,46 @@ enables; each is feasible precisely because of a property we already built):**
   instances + spectator links + verified results from the authoritative
   server), with the bracket itself rendered as a ZZT board in the lobby.
 
-**Moonshots, second batch (2026-07-12 — what the M12 generation machinery
+**Moonshots, second batch (2026-07-12 - what the M12 generation machinery
 newly enables; same rule: backlog bullets, owner promotes before spec):**
-* **The Endless Dungeon — generation as geography.** When a player walks off
+* **The Endless Dungeon - generation as geography.** When a player walks off
   the mapped edge of a designated frontier world, the server dreams the next
-  board *in place* and it becomes permanent shared geography — the Continent
+  board *in place* and it becomes permanent shared geography - the Continent
   idea, but grown by exploration instead of stitched from the Museum.
   Feasible because M12.4 already paints boards against the edge rows of
   adjacent boards and validates/hosts on the fly; wants M12.16's yield work
   first so a frontier board can never come back blank.
-* **The critique flywheel — generate → render → score → keep.** `cmd/zzt-shot`
+* **The critique flywheel - generate → render → score → keep.** `cmd/zzt-shot`
   plus the M12.15 caption pipeline closes an evaluation loop: generate K
   candidates per board, render each to PNG, have a vision model score them
   against the plan, keep the best, and feed accepted worlds back into the
   retrieval corpus. The compiler made correctness verifiable; this makes
-  QUALITY verifiable — a self-improving generator with no fine-tuning.
-* **In-world dreaming — the Dream Machine.** Put generation inside the lobby
+  QUALITY verifiable - a self-improving generator with no fine-tuning.
+* **In-world dreaming - the Dream Machine.** Put generation inside the lobby
   world: an object you touch, a scroll you type the prompt into (M6.1 input
   capture + the scroll-reply seam), and on success a cross-world passage
   materializes beside it leading into your world. Generation stops being a
   menu and becomes a place; composes with the lobby world's
   server-interpreted passages below.
-* **Style séances — remix instead of create.** Decompile → LLM transform →
+* **Style séances - remix instead of create.** Decompile → LLM transform →
   recompile: "make TOWN haunted", era/author style packs mined from the
   Museum corpus (M12.15c tags), a sequel seeded from what you actually did
   (the session log, once M14.2 records it). The decompiler/compiler round
   trip is exactly this machine.
 * **Daily Dreamed Challenge.** One generated world per day, identical seed
-  for everyone, server-verified completion times, one leaderboard — combines
+  for everyone, server-verified completion times, one leaderboard - combines
   the codebase's two strongest properties (deterministic replay + instant
   world generation) into the strongest retention mechanic in its class.
 * **The AI Dungeon Master.** An LLM watches the session event stream (M14.2)
   and edits ahead of the party through the editor-session apply path and M10
-  leases — drops monsters, rewrites the vendor's lines, opens a wall. Every
+  leases - drops monsters, rewrites the vendor's lines, opens a wall. Every
   action rides the same compiled/validated seams as a human editor, so
   determinism and the security boundary are untouched.
 
-**Features, third batch (2026-08-05 — filed alongside M22/M23; promoted
+**Features, third batch (2026-08-05 - filed alongside M22/M23; promoted
 2026-08-08 where named in the ranked roadmap queue, but each promoted item still
 needs an M-style spec before implementation):**
-* **Friends and presence — "play where my friends are."** **PROMOTED
+* **Friends and presence - "play where my friends are."** **PROMOTED
   2026-08-08 as ranked roadmap #3.** The picker already
   counts players per world (M17.11, `web_api.go:938`); nothing says *who*,
   and nothing follows a person across visits. Shape when promoted: a
@@ -11682,105 +11682,105 @@ needs an M-style spec before implementation):**
   Players window, where the account id is already the row's spine; the world
   list gains "friends here" for followed accounts that opted in. Two
   decisions at spec time, both already familiar: identity (following needs a
-  durable target, so accounts only — the PM/profiles identity question
+  durable target, so accounts only - the PM/profiles identity question
   again) and consent (presence is broadcast today only as a count; making it
-  name-level for followers needs an opt-in, not a default — the M21 lesson
+  name-level for followers needs an opt-in, not a default - the M21 lesson
   applied to location).
-* **The front page — favorites, most-played, and a shelf worth browsing.**
+* **The front page - favorites, most-played, and a shelf worth browsing.**
   **PROMOTED 2026-08-08 as ranked roadmap #4.** A
   hundred hosted worlds and the picker's only order is the directory's.
   Shape when promoted: a favorites star per account (an M19.3 field), a
   server-side play tally per world (counted at join, stored beside the
-  world, no per-player tracking needed), and the picker sorted into shelves
-  — your favorites, what people are playing now, recently dreamed, the
+  world, no per-player tracking needed), and the picker sorted into shelves -
+  your favorites, what people are playing now, recently dreamed, the
   classics. Thumbnails are nearly free: the title frame `/api/title` already
   composes is the thumbnail, rendered once and cached. Composes with M23.3's
-  "start here" pin, and makes dreamed worlds discoverable — today they are
+  "start here" pin, and makes dreamed worlds discoverable - today they are
   discoverable only by knowing their name.
-* **Comfort and access — remappable keys, calmer flashing, palettes.**
+* **Comfort and access - remappable keys, calmer flashing, palettes.**
   **PROMOTED 2026-08-08 as ranked roadmap #8.**
   Presentation-only, zero sim change, all M19.3 fields. The keymap is
   hardcoded in the client's `handleKeyDown`; a remap layer (vanilla's map as
   the immovable default preset) serves non-QWERTY keyboards and one-handed
   play. A "reduce flashing" toggle tones down the energizer blink and
-  dark-room strobe at the canvas — the sim still blinks, the renderer
+  dark-room strobe at the canvas - the sim still blinks, the renderer
   declines to, the same layering as the RGB smiley overlay. A
   colorblind-assist palette swaps the 16 DOS colors for a distinguishable
-  set at render time — per-viewer, never on the wire, purists keep vanilla.
+  set at render time - per-viewer, never on the wire, purists keep vanilla.
   Worth doing because a text-mode game is *almost* accessible already; these
   are the cheap last miles, not a rebuild.
-* **ZZT TV — the channel that is always on.** **PROMOTED 2026-08-08 as ranked
+* **ZZT TV - the channel that is always on.** **PROMOTED 2026-08-08 as ranked
   roadmap #5.** M22 stretch, filed so it is
   not lost: one `/watch/live` URL that cycles the busiest occupied rooms and
   the best recent replay moments, embeddable. The game advertising itself by
   being watched. Needs nothing M22 does not already build except the cycling
   policy.
 
-**Moonshots, fourth batch (2026-08-05 — the strange tier: things only a
+**Moonshots, fourth batch (2026-08-05 - the strange tier: things only a
 deterministic, recordable, server-authoritative ZZT with a compiler in-tree
 could offer. Promoted 2026-08-08 as ranked roadmap #10, intentionally behind
 the core social/discovery queue; each still needs an M-style spec before
 implementation):**
-* **Fork the timeline.** Determinism means a room's past is not gone — a
+* **Fork the timeline.** Determinism means a room's past is not gone - a
   recording re-simulated to tick N *is* the room as it stood at tick N, and
   `SaveSnapshot` already proves a live room's state can be captured and
   rehosted (`websocket_server.go:1423,1529`). So: fork a live session into a
   parallel instance at any past moment. A group that wiped votes "rewind
   thirty seconds"; a stuck party branches "what if we'd gone left" and keeps
   both; puzzle worlds get designed *around* branching. No other multiplayer
-  game can offer this for free — the only new machinery is the lifecycle of
+  game can offer this for free - the only new machinery is the lifecycle of
   forked instances, which is the instance-eviction bullet's question asked
   on purpose.
 * **Gravestones, and the ghosts of the fallen.** A death leaves a gravestone
-  where it happened — a presentation overlay like the RGB smiley, never in
-  the sim, never in StateHash — and touching it plays that player's last ten
+  where it happened - a presentation overlay like the RGB smiley, never in
+  the sim, never in StateHash - and touching it plays that player's last ten
   seconds as a translucent ghost through M22.3's replay pump. Dark Souls's
   bloodstains, a decade before Dark Souls, in the medium it always belonged
   to. The room quietly fills with the history of everyone who tried.
-* **The robot arena — ZZT-OOP as a spectator sport.** Players write ONE
+* **The robot arena - ZZT-OOP as a spectator sport.** Players write ONE
   object's ZZT-OOP program and enter it; the server compiles it through the
   M12 gate, drops the entrants into an arena board with `FriendlyFire` on
-  (`gamevars.go:250-254` — built, never yet wired), and the last object
-  standing wins. Every match is a deterministic, replayable kilobyte —
+  (`gamevars.go:250-254` - built, never yet wired), and the last object
+  standing wins. Every match is a deterministic, replayable kilobyte -
   disputes are settled by scrubbing, and M22 makes the bracket watchable.
   RoboCode in 1991's own language. Needs an entry path (the validation gate
   plus a resource cap so a `#send`-storm cannot eat the tick) and borrows
   the bracket half from the tournament-nights bullet.
 * **The ZZT Gazette.** A daily newspaper board in the lobby, written by the
-  LLM from the day's *real* happenings — worlds beaten, notable deaths,
-  dreams dreamed, scores set — in ZZT's terse, slightly wrong register, and
+  LLM from the day's *real* happenings - worlds beaten, notable deaths,
+  dreams dreamed, scores set - in ZZT's terse, slightly wrong register, and
   compiled through the same ZWD path as any dream. The service's event
   stream becomes the town's memory, posted where people loiter. Names
   appear only for signed-in players who opted in; deeds without names
   otherwise (the M21 lesson, applied to fame).
 * **The great treasure hunt.** Once a week the server hides one singular
-  item in one board of one Museum world — placed deterministically from the
-  weekly seed through the editor apply path at hosting — and announces only
+  item in one board of one Museum world - placed deterministically from the
+  weekly seed through the editor apply path at hosting - and announces only
   a riddle. First finder enters the Gazette. A hundred hosted worlds stop
   being a list and become a landscape someone is searching; drives exactly
   the archive exploration the front-page bullet serves, but with a reason.
 * **Dream duels.** Two players, one prompt, ten minutes: each dreams a
-  world, the room plays both, the room votes. Winner takes the Gazette and
-  — the flywheel's human edition — entry into the retrieval corpus, so
+  world, the room plays both, the room votes. Winner takes the Gazette and -
+  the flywheel's human edition - entry into the retrieval corpus, so
   winning a duel literally teaches the generator taste. Iron Chef for world
   generation, riding machinery (generation, party play, voting-by-being-
   present) of which only the vote is new.
 * **The relay run.** One save of one long classic, owned by everybody: claim
   the baton, play until you stop or die, and the save advances for the whole
-  community — a months-long playthrough no one player could finish, with
+  community - a months-long playthrough no one player could finish, with
   the runner roster on a hall-of-fame scroll. Async co-op with no
   scheduling. Needs a baton lock (the occupancy refusal is the precedent,
   `websocket_server.go:1524`) and one rule for an abandoned baton.
 * **Hide and seek, across a whole world.** Server-refereed party modes on
   any world, starting with the oldest one: one player is It, hiders scatter
   through the boards, It gets warm/cold hints at board granularity. The
-  referee reads snapshots and writes nothing — mode logic stays outside the
+  referee reads snapshots and writes nothing - mode logic stays outside the
   sim entirely, so fixtures never move and any world is already a map. The
   cheapest possible new way to be together in ZZT.
 * **The TAS workbench.** A recording is an input log, so let the obsessives
   edit one: a browser workbench (the replay viewer's scrubber grown a
   keyboard) that builds a run tick by tick, submitted to a separate
-  "assisted" leaderboard beside the live one — and verified by
+  "assisted" leaderboard beside the live one - and verified by
   re-simulation, so a TAS is *provable*, which no speedrun site on earth can
   say. The ZZT community already speedruns; this makes ZZTMMO the only
   venue where perfection is a first-class artifact.
@@ -11791,8 +11791,8 @@ implementation):**
   from the read that ranked it, so the spec starts from code rather than from
   this bullet's prose:
   * **The substrate is real.** `recTick` is `{Tick, Ops, Inputs}`
-    (`session_record.go:99-103`) — a recording is literally an input log, not
-    frames — and `ReplaySession` (`session_record.go:292`) feeds it back
+    (`session_record.go:99-103`) - a recording is literally an input log, not
+    frames - and `ReplaySession` (`session_record.go:292`) feeds it back
     through the same `RoomManager` entry points the live session used.
     "Verified by re-simulation" is already a shipped function:
     `VerifyChallengeResult` (`challenge_run.go:419`) re-runs a stored recording
@@ -11800,7 +11800,7 @@ implementation):**
     is a **second caller** of that idea, and an "assisted" division is a field
     on M32.1's `ChallengeStore` rather than a second store.
   * **The scrubber does not exist.** This bullet says "the replay viewer's
-    scrubber grown a keyboard", but `replayControl` handles exactly two ops —
+    scrubber grown a keyboard", but `replayControl` handles exactly two ops -
     `pause` (a toggle) and `restart` (`websocket_server.go:2751-2769`). There is
     no seek. Seek in an input-log model is a re-simulation from tick 0 to N,
     which is cheap and clean but is new work the bullet assumed was free.
@@ -11808,12 +11808,12 @@ implementation):**
     produced one.** A submitted run is the first hostile recording, and three
     accepted stimuli must not survive admission: `recHeader.WorldBytes` carries
     the world itself, and its FNV check proves only that the bytes match the
-    header's *own* hash — self-consistency, not identity, so a submission can
+    header's *own* hash - self-consistency, not identity, so a submission can
     bring an edited world and verify perfectly; `recOp{Op:"state"}` injects a
     whole `PlayerState` (M16.15a's account sidecar), so a log can grant itself
     health, ammo and keys and then re-simulate honestly; and `recOp{Op:"join"}`
     spawns at an arbitrary board and X/Y. So the real work is an **admission
-    filter on stimuli** — canonical world pinned by challenge id rather than
+    filter on stimuli** - canonical world pinned by challenge id rather than
     read from the header, no `state` ops, join only at the challenge start, one
     player, plus a tick ceiling and rate limit so an unbounded re-simulation is
     not a free CPU faucet. That is the same instinct as M32.1's key that
@@ -11821,30 +11821,30 @@ implementation):**
     what did. It also means this is a trust-boundary task wearing a UI task's
     clothes, which is the opposite of how the bullet above reads.
 
-**First-party worlds (owner 2026-07-10 — "later on in the roadmap"):**
+**First-party worlds (owner 2026-07-10 - "later on in the roadmap"):**
 * **A purpose-built PvP arena world.** **PROMOTED 2026-08-08 as ranked roadmap
   #7.** A ZZT world designed for
   player-vs-player: arena boards, ammo/energizer spawns via ZZT-OOP
   restore/duplicator tricks, spawn points spread apart, score kept in
   flags. Needs one engine decision first: M2.4/M8.1 make player bullets
-  harmless to players *by design*, so PvP requires an explicit opt-in —
+  harmless to players *by design*, so PvP requires an explicit opt-in -
   a per-world server flag (set at load, deterministic, part of the room
   config not the world file) that re-enables player↔player bullet damage
   and point-blank shots on that world only.
-  **UPDATE 2026-08-04 — that engine decision has already been made and built.**
+  **UPDATE 2026-08-04 - that engine decision has already been made and built.**
   `Engine.FriendlyFire` exists (`gamevars.go:250-254`) and both halves honour
   it: bullets (`elements.go:281-288`) and point-blank (`game.go:1551-1557`,
-  which also exempts the shooter). What is missing is only the *wiring* — no
-  per-world room config sets it, so nothing outside a test ever turns it on —
+  which also exempts the shooter). What is missing is only the *wiring* - no
+  per-world room config sets it, so nothing outside a test ever turns it on -
   plus the arena world itself. Smaller than this bullet reads.
   Death already respawns (M2.4),
   which is exactly right for an arena. Build the world itself in the M5
-  editor once it exists — first-party dogfooding.
+  editor once it exists - first-party dogfooding.
 * **A purpose-built lobby world to replace TOWN as the default hangout.**
   **PROMOTED 2026-08-08 as ranked roadmap #6.**
   A social hub designed for loitering: a plaza sized for crowds, signs
-  (scrolls) teaching controls and chat, high-score hall, and — the
-  interesting mechanic — **cross-world passages**: passage tiles the
+  (scrolls) teaching controls and chat, high-score hall, and - the
+  interesting mechanic - **cross-world passages**: passage tiles the
   *server* interprets as "transfer to hosted world X" (vanilla passages
   are intra-world only, so this is a room-manager feature keyed off
   designated passages, not a sim change). The lobby becomes a physical
@@ -11864,7 +11864,7 @@ implementation):**
   same curated title; and the metadata-only picker policy currently sitting on
   the experimental branch (`WorldListEntriesInDir`) changes which of these
   survive. Decide the identity rule (one entry per pristine world the join
-  path would load — probably keyed on the sanitized name, preferring the
+  path would load - probably keyed on the sanitized name, preferring the
   curated metadata match), then make `ListWorlds`/`WorldListEntries` enforce
   it. DoD: a worlds directory seeded with case variants and renamed copies of
   one world yields exactly one picker entry, covered by a unit test; the live
@@ -11879,20 +11879,20 @@ implementation):**
   use it to decide whether an otherwise attractive feature advances the core
   shared-ZZT experience.
   **Done 2026-08-03**, on the owner's 2026-08-03 shape: **three** players, and
-  **both** worlds — the ACCEPT fixture carries the full contract because its
+  **both** worlds - the ACCEPT fixture carries the full contract because its
   route is deterministic enough to stay green, and a TOWN leg carries the
   "classic world" clause, because a fixture built to be provable is not evidence
   that a shipped ZZT world is playable by a group.
   The journey is `engine/web/test/coop_journey.test.mjs`, driven by
-  `engine/coop_cutline_test.go` (three separate Chromium instances — not tabs,
-  whose timers are throttled below the client's 55ms input sampler — against the
+  `engine/coop_cutline_test.go` (three separate Chromium instances - not tabs,
+  whose timers are throttled below the client's 55ms input sampler - against the
   production `zzt-server` binary and the built client, with no staged state).
   `CUTLINE.md` is the same journey by hand plus the policy, and is in the
   doc map. Four claims, each pinned and each **watched failing** against a
   deliberately broken server before being trusted: one world, not three copies
   (a pickup Ada takes is gone when Bo walks the same square, and the door she
   unlocks passes him with no key); one authoritative result (same `StateHash` on
-  the same tick — compared as the raw digits from the frame, since a `uint64`
+  the same tick - compared as the raw digits from the frame, since a `uint64`
   through `JSON.parse` loses its low bits, and the inversion that proved this
   differed by exactly 1); the group survives a reconnect (resume in place, same
   id, no fourth figure in anybody's roster); and the group survives save/restore
@@ -11900,7 +11900,7 @@ implementation):**
   on their squares for everyone). The TOWN leg adds three players meeting in Room
   One and one of them leaving through a board edge while the other two watch.
   The four inversions: a per-client hash, a resume token the server ignores, the
-  dropped `ErrWorldOccupied` guard, and a roster truncated to one — each caught,
+  dropped `ErrWorldOccupied` guard, and a roster truncated to one - each caught,
   each reverted. No production code changed; the diff is two new test files and
   two docs, so nothing moves in the fixtures and, as a `*` bullet with no M
   number, it needs no parity manifest row. Green 4 runs out of 4, and the whole
@@ -11914,7 +11914,7 @@ implementation):**
   tooling or generated artifact presents the fork as upstream zztgo.
   **Done 2026-08-03**, on the precondition the task names: M16.20 closed the
   parity baseline green on 2026-08-02. The module is now
-  `github.com/shotintoeternity/zztmmo/engine` — the repository path plus the
+  `github.com/shotintoeternity/zztmmo/engine` - the repository path plus the
   subdirectory the `go.mod` actually sits in, which is the only spelling `go get`
   can resolve. Ten self-imports across `engine/cmd/*` carry an explicit `zztgo`
   alias, because the package name and the final path element no longer match.
@@ -11925,7 +11925,7 @@ implementation):**
   upstream rather than as a fork; it now says what it is and quotes Ben's own
   description as a quote. Attribution is untouched in README.md, NOTICE.md and
   LICENSE, and `engine/LICENSE.txt` still carries his license verbatim. No
-  release/deploy reference needed changing — the Makefile, `.github/workflows/ci.yml`,
+  release/deploy reference needed changing - the Makefile, `.github/workflows/ci.yml`,
   `deploy/*` and AWS.md all build by relative path (`./cmd/zzt-server`). The parity
   `report.json`/`report.md`/`run.json` do carry the old path, but they are gitignored
   local run outputs that `go test -json` repopulates, so the next `make parity`
@@ -11933,7 +11933,7 @@ implementation):**
   `cmd/zzt-parity/report_test.go` were updated. Verified: `go build`, `go vet` and
   `go test -count=1 ./...` green, and a throwaway clean clone builds and tests under
   the new path. `go test -race -count=1 ./...` is **red, and was already red at
-  `bfd028a`** — M18.15's own test races on the `keyChan` global; reproduced at HEAD
+  `bfd028a`** - M18.15's own test races on the `keyChan` global; reproduced at HEAD
   by stashing this work, and filed as **M18.16** rather than fixed here, since a
   module rename cannot cause a data race and the fix is test-harness surgery in
   someone else's task.
@@ -11941,7 +11941,7 @@ implementation):**
   STATUS 2026-07-30 (M18.0a audit): unticked. The 30-client run is real and now
   asserts fan-out actually reaches every client, but the documented bottleneck
   and scaling thresholds it was closed on (t4g.nano ≈100 clients, vertical at
-  150, shard at 1000) were never measured — only 30 clients on a dev laptop were
+  150, shard at 1000) were never measured - only 30 clients on a dev laptop were
   ever run. REMAINING: CPU/memory/per-room simulation cost under load on the
   real instance, and a decision threshold derived from that. See NOTES.md M18.0a.
   Determine whether
@@ -11961,14 +11961,14 @@ implementation):**
   whole-tree check. `s.Instances` is written in two places
   (`websocket_server.go:292,1555`) and nothing anywhere deletes from it: every
   world any visitor has ever opened keeps its `WorldInstance` and its whole
-  `RoomManager` — an engine per board — resident for the life of the process,
+  `RoomManager` - an engine per board - resident for the life of the process,
   and `Tick` walks the full map every tick (`:327-337`). A tester who browses
   twenty Museum worlds leaves twenty resident. Empty rooms do not *step*, so
   this is memory and per-tick bookkeeping rather than simulation cost, which is
   why it has not been noticed. Wants an eviction rule with three things thought
   through before any code: an instance holding a detached player inside their
   reconnect grace must not be evicted (M13.2), nor one mid-autosave
-  (`:1390-1400`), and eviction must be deterministic — a timer that varies with
+  (`:1390-1400`), and eviction must be deterministic - a timer that varies with
   wall-clock is exactly what the determinism rule forbids in the sim, so tick counts,
   not `time.Now()`. **This is the measurable half of the scaling bullet above**:
   it can be demonstrated on a workstation, where the rest of that bullet needs
@@ -11987,7 +11987,7 @@ implementation):**
   no player or instance count, and no metrics of any kind. M18.4–M18.10 gave the
   hosts backups and timers, so the *data* is looked after, but nothing answers
   "is it up" without opening a browser and playing it, and nothing answers "how
-  many people are on" at all — including for the scaling bullet, which needs
+  many people are on" at all - including for the scaling bullet, which needs
   exactly that number. Smallest useful version: one unauthenticated endpoint
   reporting up/uptime and the counts, and one authenticated (or loopback-only)
   endpoint with the detail. Keep it outside the tick goroutine's lock.
@@ -12025,7 +12025,7 @@ implementation):**
 * **The restore has never been rehearsed.** Filed 2026-08-04. **Promoted
   2026-11-03 to M37.2.** `AWS.md:517-544`
   documents the restore procedure and `deploy/zztmmo-backup.sh` writes the
-  archives, but nothing has ever executed a restore from one — the procedure is
+  archives, but nothing has ever executed a restore from one - the procedure is
   written, not proven. A backup that has not been restored is a belief, and the
   cheapest possible time to discover it is wrong is before it is needed. Wants
   one deliberate drill on a throwaway host: take a production archive, restore
@@ -12034,12 +12034,12 @@ implementation):**
 * **A signed-in player cannot remove or export their data.** Filed 2026-08-04.
   **Promoted 2026-11-03 to M37.3.**
   Sign-in is real Google identity (`auth.go`), and three stores are keyed on the
-  resulting `accountID` — chat lines carrying a display name (`AddMessage`),
+  resulting `accountID` - chat lines carrying a display name (`AddMessage`),
   per-world player state, and account preferences (`chat_db.go`). There is no
   path that deletes or exports any of it. How much this matters is a policy call
   about how public the beta becomes, not an engineering judgement, which is why
   it sits here: a closed tester group and an open sign-up page are different
-  answers. Note that deletion is not purely a delete — a chat backlog is a
+  answers. Note that deletion is not purely a delete - a chat backlog is a
   shared artifact others have read, so the design question is whether a
   deletion redacts the name or removes the lines.
 * **The production auth cookie secret is probably unset, so every redeploy signs
@@ -12051,7 +12051,7 @@ implementation):**
   `m32_1_browser_test.go:78`), `git log --all -S` finds no committed production
   value, no `.env` was ever committed (`.gitignore:8`), and no credential-shaped
   string is tracked. The real finding is the adjacent one. `NewAuthServiceFromEnv`
-  (`auth.go:88-94`) generates a random 32 bytes when the variable is empty —
+  (`auth.go:88-94`) generates a random 32 bytes when the variable is empty -
   fail-safe rather than forgeable, but **regenerated at every boot**, so a
   redeploy invalidates every live session. AWS.md:148 describes
   `/opt/zztmmo/.env` as supplying "the Anthropic credentials" and lists only the
@@ -12060,13 +12060,13 @@ implementation):**
   this repo can tell which is true on the box:
   `sudo tr '\0' '\n' < /proc/$(systemctl show -p MainPID --value zztmmo)/environ
   | grep -c ZZT_AUTH_COOKIE_SECRET`. Worth care because `AccountFromRequest` only
-  HMAC-verifies the cookie with no Google round trip — which is exactly what
+  HMAC-verifies the cookie with no Google round trip - which is exactly what
   makes the M16.15 sign-in hermetic, and equally means anyone holding the real
   secret could mint a session for any account id. So the value wants to be
   stable, 32 random bytes, and never committed. DoD: the variable is set in
   `/opt/zztmmo/.env` (mode `600`, as the Anthropic keys already are), AWS.md's
   env section names the auth variables beside them, and the note records that
-  setting it for the first time signs everyone out once — the same thing an
+  setting it for the first time signs everyone out once - the same thing an
   unset secret has been doing at every redeploy. Owner-gated: it touches
   production and it logs the beta testers out.
 
@@ -12080,18 +12080,18 @@ implementation):**
   The behaviour itself **landed 2026-07-13** in `715b498` and the bullet was
   never ticked: `enterWorld` selects the world, repaints its board 0 from
   `/api/title`, and stops, because `selectWorldForTitle` returns
-  `startPlay: false` — P is the only thing that joins. Every route into a world
+  `startPlay: false` - P is the only thing that joins. Every route into a world
   (the local picker, a Museum row, a dream, a restore) goes through that one
   function, so the pause is not per-path.
   What was missing was the **proof**. The only regression was
   `title_flow.test.mjs`: three lines on a pure helper that cannot see
   `enterWorld`, `selectWorldEntry`, or a socket. M16.16's `museum_journey`
-  already covers the Museum branch — verified by inverting only
+  already covers the Museum branch - verified by inverting only
   `playMuseumWorld`, which makes its wait for "the title screen of the imported
-  CAVERN1" fire — but nothing asserted the **local picker** branch at all:
+  CAVERN1" fire - but nothing asserted the **local picker** branch at all:
   M16.11's journey walked select → P without ever claiming the pause existed,
   so the bullet's own regression would have passed it. M16.11 now asserts the
-  contract as three claims at every picker selection — no socket opened, no
+  contract as three claims at every picker selection - no socket opened, no
   snapshot arrived, and the board on screen came from `/api/title?world=` the
   world just chosen. Watched failing first: with `selectWorldForTitle` returning
   `startPlay: true` (the pre-`715b498` behaviour) the suite fails in 5s on
@@ -12101,11 +12101,11 @@ implementation):**
   `startPlay` → `connect()` → `wsURL()` carries `?world=` for the selected
   world, which is what gives each world its own instance, and the journey
   already asserts the socket names the world it picked. Direct links: there is
-  no page-level `?world=` deep link to preserve — `?world=` is the WebSocket
+  no page-level `?world=` deep link to preserve - `?world=` is the WebSocket
   parameter only and the client never reads `window.location.search` for a
   world. Reconnect: a drop calls `connect()` again on the same `worldName` with
   the per-world resume token, so it returns to the room the title screen chose.
-  No production code changed — the diff is one browser test file — so nothing
+  No production code changed - the diff is one browser test file - so nothing
   moves in the fixtures and, as a `*` bullet with no M number, it needs no
   parity manifest row.
 
@@ -12114,8 +12114,8 @@ implementation):**
   calls the fixture directory `engine/fixtures/`; committed fixtures live at
   repository-root `fixtures/`. Make the map and any associated local-run wording
   accurate, then verify the documented commands from a clean clone.
-  **Done 2026-08-03.** The directory map had already been corrected — it reads
-  `fixtures/ … (repository root)` — so the remaining half was the verification,
+  **Done 2026-08-03.** The directory map had already been corrected - it reads
+  `fixtures/ … (repository root)` - so the remaining half was the verification,
   and that is what found something: run from a clean clone, the Quick Start's
   own launch command **cannot work**. `.ZZT` files are gitignored, so a fresh
   clone has no `engine/TOWN.ZZT`, and `-world TOWN` resolves against the
@@ -12123,12 +12123,12 @@ implementation):**
   `fixtures/TOWN.ZZT` in, and said why. Verified end to end in a throwaway
   clone: `go test ./...` green, `npm install && npm run build` green, server up,
   `/` returns 200 and `/api/worlds` lists TOWN as a `classic` by Tim Sweeney.
-  The failure mode that verification exposed — a missing startup world
-  deadlocks the server instead of reporting it — is filed as M18.14.
+  The failure mode that verification exposed - a missing startup world
+  deadlocks the server instead of reporting it - is filed as M18.14.
 * [x] **Add capnkev to the README greetz list.** Keep the list alphabetical,
   names only, and preserve the README's no-emoji style.
 
-* [x] **ZZT-OOP `#end`/`:touch` "race" — MISDIAGNOSIS. Real cause: compiler stat-default garbage (FIXED).**
+* [x] **ZZT-OOP `#end`/`:touch` "race" - MISDIAGNOSIS. Real cause: compiler stat-default garbage (FIXED).**
   There is no tick race. The symptom (touching an object never emits a `ScrollEvent`,
   objects "don't respond" in vanilla ZZT) came from the ZWD compiler's default
   `zwdStat` carrying non-ZZT values `p1=4, p2=4, stepY=-1` (`engine/zwd.go`
@@ -12149,25 +12149,25 @@ implementation):**
   ⚠ Any `.ZZT` compiled before this fix is still locked and must be recompiled from
   its `.zwd`.
 
-* *(Folded into M12.16 on 2026-07-12 — execute there, not from this bullet.)*
+* *(Folded into M12.16 on 2026-07-12 - execute there, not from this bullet.)*
   **Compiler: auto-generate Passage stats from the legend `to "BOARD"` clause.**
   A `Passage` is stat-backed, so today every passage tile needs an explicit
   `stat at X,Y ... p3 board "…"`. LLM-generated worlds routinely draw a passage glyph
   with `p = Passage color 0xNN to "BOARD"` in the legend and omit the stat, producing
   `grid contains stat-backed element Passage but no matching stat is defined`. The
-  legend already carries the destination — the compiler should synthesize one passage
+  legend already carries the destination - the compiler should synthesize one passage
   stat per matching tile when the legend entry has a `to` destination.
 
-* *(Folded into M12.16 on 2026-07-12 — execute there, not from this bullet.)*
+* *(Folded into M12.16 on 2026-07-12 - execute there, not from this bullet.)*
   **Compiler: report all orphan / decorative stat-backed tiles in one pass.**
   `compileBoard` returns on the *first* orphan stat-backed tile (`engine/zwd.go`
   ~line 790). The generation-repair loop then fixes one tile, recompiles, and hits the
-  next — O(n) round-trips for n mistakes. Collect and report every offending
+  next - O(n) round-trips for n mistakes. Collect and report every offending
   `(element, col, row)` in a single error so one repair round can fix them all. (A
   temporary `debugOrphanScan` pass during the touch investigation surfaced e.g.
   DYINGSTA's 5-tile passage "door" and KEEPLITE's 13-tile object drawing at once.)
 
-* *(Folded into M13.0 on 2026-07-12 — execute there, not from this bullet.)*
+* *(Folded into M13.0 on 2026-07-12 - execute there, not from this bullet.)*
   **Retire/retitle `engine/touch_race_test.go`.**
   It was added while chasing the phantom `#end`/`:touch` "race"; its
   comments still assert a race that does not exist. The accurate regression guard is
@@ -12181,7 +12181,7 @@ implementation):**
   `engine.World = rm.world` (`room_manager.go`), which **copies** the flag array per
   room. Setting a flag with `#set` on one board's engine therefore never reaches
   another board's engine (nor back to `rm.world`). Any ZZT world that sets a flag on
-  one board and checks it on another — the backbone of ZZT progression/quest logic —
+  one board and checks it on another - the backbone of ZZT progression/quest logic -
   silently breaks: the `#if flag` check on the destination board always sees the flag
   unset. Reproduced by the `OBSERV.ZZT` demo: `#set haslens` in "The Cellar" is
   invisible to the telescope's `#if haslens` on "Observatory Tower", so the win can
@@ -12191,7 +12191,7 @@ implementation):**
   or sync flags across rooms on every `#set`/`#clear` and board transition. Add a
   regression test: set a flag in room A, assert room B observes it.
 
-* *(Folded into M12.16 on 2026-07-12 — execute there, not from this bullet.)*
+* *(Folded into M12.16 on 2026-07-12 - execute there, not from this bullet.)*
   **Passages must link to a matching-color passage on the destination board.**
   ZZT's passage teleport logic deposits the player at the first passage on the
   destination board whose color byte matches the source passage's color. If no

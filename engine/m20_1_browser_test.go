@@ -6,7 +6,7 @@ package zztgo
 // The same shape as M19.1's and M19.2's drivers: the PRODUCTION zzt-server
 // binary, a temp worlds/saves directory and the real Vite-built client. The
 // claim is that a URL a player sends someone else lands them on that world's
-// title screen, and a URL is only a URL against the server that serves it —
+// title screen, and a URL is only a URL against the server that serves it -
 // /play/ACCEPT reaches the client because spaFileServer falls back to the app
 // for any path that is not a file, which no in-process harness would exercise.
 //
@@ -17,8 +17,8 @@ package zztgo
 // ZZT_GOOGLE_CLIENT_ID is set so /api/auth/me reports sign-in as available and
 // the title menu's G actually navigates. Nothing else about Google is real: the
 // browser suite answers the start endpoint itself with the redirect Google would
-// have sent, so no test reaches accounts.google.com. The server's own half —
-// carrying a /play/… return path through the signed OAuth state cookie — is
+// have sent, so no test reaches accounts.google.com. The server's own half -
+// carrying a /play/… return path through the signed OAuth state cookie - is
 // TestM201SignInReturnsToTheDeepLinkedTitleScreen in m20_1_test.go.
 
 import (

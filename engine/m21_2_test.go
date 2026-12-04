@@ -1,26 +1,26 @@
 package zztgo
 
-// M21.2 — operator actions: mute, kick and refuse.
+// M21.2 - operator actions: mute, kick and refuse.
 //
 // Every claim here is about what the SERVER does, because that is the whole
 // substance of the feature: an operator action that a client could decline to
 // perform, or perform on its own say-so, would be theatre. The tests speak over
-// real sockets for the same reason M21.1's do — a test that checked a map would
+// real sockets for the same reason M21.1's do - a test that checked a map would
 // pass for a server that still fanned the muted line out.
 //
 // The six things these tests exist to stop:
-//   1. a muted player's line reaching the room, or reaching it silently — a
+//   1. a muted player's line reaching the room, or reaching it silently - a
 //      sanction that does not announce itself to its target is indistinguishable
 //      from a broken game (and that is exactly what separates a mute from a
 //      block)
 //   2. a kick that does not end the session, or that removes the player by some
 //      path other than the one a closed tab already uses
-//   3. a refusal that a restart lifts — the beta host restarts routinely, and
+//   3. a refusal that a restart lifts - the beta host restarts routinely, and
 //      the whole reason refusal is stored on disk is that a sanction a reboot
 //      undoes is not a sanction
 //   4. the guest limit being hidden rather than shipped: a refused guest CAN
 //      come back, and both the operator and this test say so out loud
-//   5. an allowlist that fails open — a non-operator, an empty allowlist and an
+//   5. an allowlist that fails open - a non-operator, an empty allowlist and an
 //      unset one must each be refused all three actions
 //   6. an action nobody can review afterwards: every one of them, and every
 //      denial, is in the audit
@@ -158,7 +158,7 @@ func m212AuditFor(t *testing.T, server *WebSocketServer, action string) (Moderat
 // second: a muted player's chat is refused and they are told; an unmuted one is
 // not.
 //
-// The negative — the room does not receive the muted line — is proved with
+// The negative - the room does not receive the muted line - is proved with
 // M21.1's fence rather than a timeout: the fencing line is sent by a player
 // nobody is filtering, and each client has one writer, so reading the fence
 // first is proof the muted line was dropped and not proof that we did not wait
@@ -237,7 +237,7 @@ func TestM212MuteRefusesTheirChatAndTellsThem(t *testing.T) {
 	}
 }
 
-// TestM212KickEndsTheSessionByTheNormalLeavePath — the socket closes, the player
+// TestM212KickEndsTheSessionByTheNormalLeavePath - the socket closes, the player
 // is told first, and the room loses them exactly the way a closed tab loses
 // them: detach, reconnect grace, then removal on the tick goroutine. No second
 // removal path was written for moderation, which is the point of asserting the
@@ -306,7 +306,7 @@ func TestM212KickEndsTheSessionByTheNormalLeavePath(t *testing.T) {
 }
 
 // TestM212RefusedAccountCannotRejoinAndARefusedGuestCan is the honest limit,
-// both halves in one test because the claim is the CONTRAST — and because a
+// both halves in one test because the claim is the CONTRAST - and because a
 // limit stated in a comment and not asserted is a limit that quietly stops being
 // true.
 func TestM212RefusedAccountCannotRejoinAndARefusedGuestCan(t *testing.T) {
@@ -399,7 +399,7 @@ func TestM212RefusalSurvivesARestart(t *testing.T) {
 	}
 	_ = server
 
-	// A whole new process's worth of state, reading the same document — and it
+	// A whole new process's worth of state, reading the same document - and it
 	// carries who imposed it, because a refusal read back later has to answer
 	// "who did this".
 	restarted := NewRefusalStore(path)
@@ -420,7 +420,7 @@ func TestM212RefusalSurvivesARestart(t *testing.T) {
 	}
 }
 
-// TestM212NonOperatorsAreRefusedEveryAction — the allowlist fails closed, in all
+// TestM212NonOperatorsAreRefusedEveryAction - the allowlist fails closed, in all
 // three of the ways it can be wrong: a signed-in player who is not on it, a
 // guest (who has no account and so can never be on it), and an allowlist that is
 // empty or unset.
@@ -488,7 +488,7 @@ func TestM212NonOperatorsAreRefusedEveryAction(t *testing.T) {
 	}
 }
 
-// TestM212EveryActionIsAudited — an unlogged moderation power is one nobody can
+// TestM212EveryActionIsAudited - an unlogged moderation power is one nobody can
 // review afterwards. The audit has to answer who, whom, which action, which
 // world and the tick, and it has to reach the file, not just the process.
 func TestM212EveryActionIsAudited(t *testing.T) {
@@ -563,7 +563,7 @@ func TestM212EveryActionIsAudited(t *testing.T) {
 	}
 }
 
-// TestM212ModeratorAllowlistParsing — the allowlist is the whole of operator
+// TestM212ModeratorAllowlistParsing - the allowlist is the whole of operator
 // status, so the ways it can be written (and mis-written) are worth pinning. The
 // empty entry is the one that matters: a trailing comma putting "" in the set
 // would match the empty accountID every guest carries, and hand the server to

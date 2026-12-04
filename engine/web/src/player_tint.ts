@@ -1,4 +1,4 @@
-// player_tint.ts — M19.1: which screen cells get a player's 24-bit background.
+// player_tint.ts - M19.1: which screen cells get a player's 24-bit background.
 //
 // Deliberately free of the DOM, the canvas and the socket (the editor_cursor.ts
 // pattern), so the rule that decides what gets tinted can be unit-tested under
@@ -11,7 +11,7 @@
 // rules fall out instead of needing three special cases:
 //
 //   * a dark room hides the player, because the server sent a different cell
-//     there — nothing to tint, and darkness is not reimplemented here;
+//     there - nothing to tint, and darkness is not reimplemented here;
 //   * an energizer blink wins, because ElementPlayerTick writes 0x0F and then
 //     the cycling attribute (elements.go), so the attribute test fails on the
 //     frames where the player is flashing;
@@ -47,7 +47,7 @@ const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
 /**
  * True for the one wire format a color may take. The server validates the same
  * shape at the join (SanitizePlayerColor), so this is the second of two gates
- * rather than the only one — but it is the gate closest to the fillStyle, and a
+ * rather than the only one - but it is the gate closest to the fillStyle, and a
  * roster is other people's input.
  */
 export function isPlayerColor(color: string | undefined): color is string {
@@ -108,8 +108,8 @@ export function playerTintCells({
  * Owner decision, 2026-08-03, reversing M19.1's auto-contrast (Rec. 601 luma,
  * black glyph over a light pick). The reason is identification, not legibility:
  * a WHITE ☻ is the player, and only the player. Recoloring the glyph to black
- * on a light background makes a smiley that reads as some other element — ZZT
- * boards are full of dark-on-bright tiles — so the one thing that must never be
+ * on a light background makes a smiley that reads as some other element - ZZT
+ * boards are full of dark-on-bright tiles - so the one thing that must never be
  * ambiguous becomes ambiguous, in exchange for contrast a player chose for
  * themselves when they picked the color. The background carries the identity;
  * the glyph carries the fact that it is a player at all.

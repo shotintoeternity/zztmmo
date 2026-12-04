@@ -1,6 +1,6 @@
 package zztgo
 
-// M16.6 — the two ZZT-OOP surfaces the vanilla oracle cannot carry, plus a
+// M16.6 - the two ZZT-OOP surfaces the vanilla oracle cannot carry, plus a
 // byte-level lock on the label rewrite the sweep had to fix.
 //
 // Everything else in this sweep is compared against the real ZZT.EXE through
@@ -30,14 +30,14 @@ func oopTestObject(t *testing.T, e *Engine, x, y int16, program string) int16 {
 
 // TestOopZapRestoreRewriteTheLabelColon pins which byte #zap and #restore
 // overwrite. OOP.PAS:706-722 takes the data POINTER, advances it by
-// labelDataPos+1 bytes and writes there — the second byte of the "\r:" match,
+// labelDataPos+1 bytes and writes there - the second byte of the "\r:" match,
 // i.e. the ':' itself. The Go port reached the same byte through Replace,
 // which indexes 1-based, and so was one byte early: it overwrote the '\r' that
 // begins the match.
 //
 // Overwriting the '\r' hides itself under #zap, because a mangled line
 // terminator also stops "\r:LABEL" from matching. It only shows up under
-// #restore, which then cannot find "\r'LABEL" — the apostrophe it is looking
+// #restore, which then cannot find "\r'LABEL" - the apostrophe it is looking
 // for ate the newline it wants in front of it. That is exactly how the oracle
 // caught it: fixtures/oracle/talk.scn's ring2b never woke echo again.
 func TestOopZapRestoreRewriteTheLabelColon(t *testing.T) {
@@ -80,7 +80,7 @@ func TestOopZapRestoreRewriteTheLabelColon(t *testing.T) {
 	e.Board.Stats[target].DataPos = -1
 	// OopIterateStat compares the target's @name against the lookup verbatim
 	// (OOP.PAS), and the interpreter only ever hands it a word OopReadWord has
-	// already upper-cased — so a hand-written send must be upper case too.
+	// already upper-cased - so a hand-written send must be upper case too.
 	if !e.OopSend(target, "TARGET:LAB", false) || e.Board.Stats[target].DataPos < 0 {
 		t.Error("a restored label did not answer #send")
 	}
@@ -95,7 +95,7 @@ func TestOopZapRestoreRewriteTheLabelColon(t *testing.T) {
 // same death path DamageStat's health-reaches-zero branch uses
 // (Engine.killPlayer, NOTES.md M16.6a): score penalty, DeathEvent, and a
 // RespawnTicks countdown that lands the player back at their entry point with
-// full health — instead of the permanent limbo this test used to pin
+// full health - instead of the permanent limbo this test used to pin
 // (Health=0, RespawnTicks=0, ElementPlayerTick's `Health <= 0` branch zeroing
 // input forever).
 func TestOopEndgameLeavesThePlayerInLimbo(t *testing.T) {
@@ -142,7 +142,7 @@ func TestOopEndgameLeavesThePlayerInLimbo(t *testing.T) {
 		t.Error("#endgame did not emit a DeathEvent")
 	}
 
-	// The room must keep ticking — #endgame must not reintroduce vanilla's
+	// The room must keep ticking - #endgame must not reintroduce vanilla's
 	// single-player halt (GamePlayExitRequested would freeze the board for
 	// every other player sharing it; GamePromptEndPlay's comment explains why).
 	if e.TickTimeDuration == 0 || e.SoundBlockQueueing || e.GamePlayExitRequested {
@@ -193,7 +193,7 @@ func TestOopEndgameLeavesThePlayerInLimbo(t *testing.T) {
 // TestOopEndgameIsolatesOtherPlayers is the multiplayer half of M16.6a's DoD:
 // one player's #endgame must not touch another player sharing the room, and
 // must not halt the board for them (GamePlayExitRequested is single-player-only
-// in a room engine — see GamePromptEndPlay's comment).
+// in a room engine - see GamePromptEndPlay's comment).
 func TestOopEndgameIsolatesOtherPlayers(t *testing.T) {
 	prevE := E
 	defer func() { E = prevE }()

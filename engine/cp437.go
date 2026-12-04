@@ -9,7 +9,7 @@
 // Go strings are nominally UTF-8, and encoding/json enforces that: it replaces
 // every byte that is not valid UTF-8 with U+FFFD rather than failing. Send a
 // scroll line holding 0x82 and the client receives U+FFFD, masks it to 0xFD,
-// and draws ² — which is how "Café de L'Enfer" became "Caf² de L'Enfer" and the
+// and draws ² - which is how "Café de L'Enfer" became "Caf² de L'Enfer" and the
 // poster's ∞ became ². Worse, the editor sends those lines back, so a program
 // containing a high byte lost it permanently on the round trip.
 //
@@ -21,7 +21,7 @@
 // Note what this deliberately is NOT. It does not translate CP437 to the
 // Unicode characters a human would read (0x82 to U+00E9 "é"): the client wants
 // an atlas index, not a character, and every deployed client would break. Nor
-// does it apply to text a person typed — chat, player names, high-score names —
+// does it apply to text a person typed - chat, player names, high-score names -
 // which arrives as genuine UTF-8. That is encoded to CP437 where it is admitted
 // (encodeTypedCP437, M37.5), and from then on it is CP437 bytes like any other
 // ZZT text and travels as CP437String.
@@ -140,7 +140,7 @@ func cp437Encode(s string) string {
 }
 
 // cp437Decode narrows each rune back to one byte. A rune above 0xFF cannot be
-// a CP437 byte — it means a client sent text this codec never produced — so it
+// a CP437 byte - it means a client sent text this codec never produced - so it
 // becomes '?' rather than silently contributing its low byte, which would
 // desynchronise every column after it.
 func cp437Decode(s string) string {

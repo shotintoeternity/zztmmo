@@ -1,4 +1,4 @@
-// text_runs.ts — the words on a board, found in the cells.
+// text_runs.ts - the words on a board, found in the cells.
 //
 // Two kinds of text live on a ZZT board and neither reads as a row of standing
 // cards. Text elements (E_TEXT_*) draw a white letter on a colored background,
@@ -253,7 +253,7 @@ export function signDistance(group: SignGroup, x: number, y: number, cols: numbe
 /**
  * signInRange is the sign you are close enough to read: the nearest one within
  * `range`, or null out in the open. The gate is the whole point of the
- * readout — a board's every sign written at the bottom at once is noise, and
+ * readout - a board's every sign written at the bottom at once is noise, and
  * one sign that appears as you walk up to it is a sign you read.
  */
 export function signInRange(

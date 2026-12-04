@@ -122,7 +122,7 @@ func validate(worldName, dir string, steps int) (ok bool, reason string) {
 
 	for i := 0; i < steps; i++ {
 		zztgo.GameStep(nil)
-		// GamePlayExitRequested is acceptable — the world loaded and ran.
+		// GamePlayExitRequested is acceptable - the world loaded and ran.
 		if zztgo.E.GamePlayExitRequested {
 			break
 		}

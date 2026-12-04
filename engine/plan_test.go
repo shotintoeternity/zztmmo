@@ -44,7 +44,7 @@ func TestValidatePlanParsesLinks(t *testing.T) {
 		return PlanBoard{}
 	}
 
-	// cliffstair: "W→moor N→lighthouse, passage↔cottage" — two edges + one bidir
+	// cliffstair: "W→moor N→lighthouse, passage↔cottage" - two edges + one bidir
 	// passage, separated by both spaces and a comma.
 	cs := get("cliffstair")
 	wantCS := []PlanLink{
@@ -56,7 +56,7 @@ func TestValidatePlanParsesLinks(t *testing.T) {
 		t.Fatalf("cliffstair links = %+v, want %+v", cs.Links, wantCS)
 	}
 
-	// lighthouse: "S→cliffstair, passage→lamproom" — one-way passage.
+	// lighthouse: "S→cliffstair, passage→lamproom" - one-way passage.
 	lh := get("lighthouse")
 	wantLH := []PlanLink{
 		{Kind: "edge", Dir: "S", Target: "cliffstair"},
@@ -66,7 +66,7 @@ func TestValidatePlanParsesLinks(t *testing.T) {
 		t.Fatalf("lighthouse links = %+v, want %+v", lh.Links, wantLH)
 	}
 
-	// title: "—" — no links.
+	// title: " - " - no links.
 	if tl := get("title"); len(tl.Links) != 0 {
 		t.Fatalf("title should have no links, got %+v", tl.Links)
 	}

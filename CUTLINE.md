@@ -1,8 +1,8 @@
-# CUTLINE — the co-op product cutline
+# CUTLINE - the co-op product cutline
 
 ZZTMMO's product claim is one sentence: **a small group of people can play a ZZT
 world together, and the server decides what happened.** Everything else on the
-roadmap — Dream, the Museum, accounts, collaborative editing, ghosts, a live DM —
+roadmap - Dream, the Museum, accounts, collaborative editing, ghosts, a live DM -
 is a thing you can add to a game that already does that.
 
 This file is the cutline: one acceptance journey that says the claim is still
@@ -14,7 +14,7 @@ true, in the form a machine can run and a person can repeat.
 
 An attractive feature that leaves the journey red has not advanced the core
 shared-ZZT experience; it has traded it for something else. That is a decision
-the owner may still take — but it should be taken deliberately, with the red run
+the owner may still take - but it should be taken deliberately, with the red run
 in front of them, rather than discovered later by a group of testers.
 
 The journey is not a substitute for the M16 certification suite (see PARITY.md).
@@ -62,7 +62,7 @@ makes a step land is written down.
 
 ## Running it by hand
 
-Same journey, three browser windows — **separate windows, not three tabs**: tabs
+Same journey, three browser windows - **separate windows, not three tabs**: tabs
 in the background have their timers throttled and the client samples held keys
 every 55ms, so a backgrounded player simply stops walking. Sign-in is not
 required; the launch prompt's name is enough.
@@ -74,7 +74,7 @@ cd engine
 go run ./cmd/zzt-server -worlds <dir with ACCEPT.ZZT and TOWN.ZZT> -saves ./saves
 ```
 
-Then, with three windows open on it — call the players Ada, Bo and Cy:
+Then, with three windows open on it - call the players Ada, Bo and Cy:
 
 1. **Gather.** In each window type a name, pick `ACCEPT`, and press <kbd>P</kbd>
    at its title screen. *Selecting a world must stop at its title screen and join
@@ -84,14 +84,14 @@ Then, with three windows open on it — call the players Ada, Bo and Cy:
    *Claim 4 needs something to roll back to.*
 3. **One world.** Walk Ada east along row 12: torch, gem, ammo, key, then the
    cyan door, which her key opens. Now walk Bo east along the same row. *He must
-   collect nothing — Ada took it — and he must pass the door without ever holding
+   collect nothing - Ada took it - and he must pass the door without ever holding
    a key.* This is claim 1, and it is the whole product in one row of tiles.
 4. **Together.** Walk all three around the vendor and east onto the passage at
    x=34. *All three should arrive on Acceptance Target and see each other there.*
 5. **Reconnect.** Reload Cy's window, rejoin ACCEPT, and press P. *Cy must come
-   back where he left, and Ada and Bo must still see exactly three players — not
+   back where he left, and Ada and Bo must still see exactly three players - not
    four.* This is claim 3; a fourth figure on screen is the failure.
-6. **Restore.** With everyone still playing, a restore must be refused — the
+6. **Restore.** With everyone still playing, a restore must be refused - the
    client only offers <kbd>R</kbd> from the title screen, so this is the one step
    easier to check with `curl`:
    ```sh
@@ -108,5 +108,5 @@ Then, with three windows open on it — call the players Ada, Bo and Cy:
    the board the other two watch her go and are left with two players.*
 
 If a step disagrees with what is written here, the cutline is red. Record what
-happened in NOTES.md before changing anything — the journey is evidence, and a
+happened in NOTES.md before changing anything - the journey is evidence, and a
 step quietly relaxed to keep it green is worth less than a red run.

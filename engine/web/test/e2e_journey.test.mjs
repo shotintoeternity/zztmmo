@@ -1,4 +1,4 @@
-// M16.11 — browser end-to-end player journeys, without state staging.
+// M16.11 - browser end-to-end player journeys, without state staging.
 //
 // Drives the real Vite-built client in headless Chromium against the real
 // zzt-server subprocess, entirely through the production title screen and
@@ -8,7 +8,7 @@
 // WHY THE PROTOCOL FRAMES: the client renders to a single <canvas> via the
 // CP437 atlas and exposes no DOM state, so there is nothing meaningful to
 // assert against in the page itself. The frames are its real observable
-// behaviour — a keystroke that never reached the server, or a server reply the
+// behaviour - a keystroke that never reached the server, or a server reply the
 // client never applied, shows up here immediately. This keeps the test honest
 // without adding test-only hooks to production code.
 //
@@ -19,17 +19,17 @@
 //     held mask every 55ms (connect's inputTimer); the server consumes each
 //     frame on exactly one 110ms tick and clears it. A press that begins and
 //     ends between two tick boundaries is therefore simply never seen.
-//     Movement and shooting hold the key down — see lib/walk.mjs.
+//     Movement and shooting hold the key down - see lib/walk.mjs.
 //  2. The vendor Object at x=26 BLOCKS row 12. The east half of board 1 (bear,
 //     passage) is only reachable by walking around it.
 //  3. Modal-opening events arrive BEFORE the client has drawn the modal, so
 //     typing immediately after the event races it. settle() after each.
-//  4. `go test` caches this test and the .mjs is not a tracked dependency —
+//  4. `go test` caches this test and the .mjs is not a tracked dependency -
 //     iterate with `-count=1` or you will read a stale pass.
 //  5. step() is NOT one tile. Tiles moved = server ticks that fell inside the
 //     hold, so a hold that spans two boundaries moves two tiles. step() now
 //     ends its hold when the tile is OBSERVED to land instead of after a fixed
-//     95ms (M16.11e), which makes one tile the common case — but not a
+//     95ms (M16.11e), which makes one tile the common case - but not a
 //     guarantee, because the release still races the next boundary. Any walk
 //     whose target is a single tile must re-aim after every step (walkOnto),
 //     never satisfy a one-way inequality (M16.11a). The mechanism is stated in
@@ -208,7 +208,7 @@ const titleMark = () => ({ sockets: sockets.length, snapshots: seen.snapshots, t
  * play" contract, and it is three claims, not one: no join, no snapshot, and
  * the board now on screen came from /api/title for the world just chosen.
  * main.ts enterWorld stops after showTitle (or starts watching, for a /watch/
- * link) — pressing P is the only thing that joins.
+ * link) - pressing P is the only thing that joins.
  */
 function expectTitleScreenPause(worldFilter, mark) {
   const joined = sockets.slice(mark.sockets);
@@ -238,7 +238,7 @@ function expectTitleScreenPause(worldFilter, mark) {
  * already at the title and have to open the picker ourselves.
  */
 async function titleToPlay(worldFilter, { name } = {}) {
-  // M20.1: a load whose address bar already names a world (the reload below —
+  // M20.1: a load whose address bar already names a world (the reload below -
   // enterWorld left /play/ACCEPT there) selects it in the launch flow itself, so
   // there is no picker to type into and the selection to watch happens at the
   // name submit rather than after it. The mark is therefore taken up front in
@@ -265,7 +265,7 @@ async function titleToPlay(worldFilter, { name } = {}) {
 
 try {
   // =========================================================================
-  // JOURNEY 1 — the committed acceptance world (fixtures/accept.zwd)
+  // JOURNEY 1 - the committed acceptance world (fixtures/accept.zwd)
   // =========================================================================
   console.log(`=== JOURNEY 1: Acceptance World (ACCEPT.ZZT) against ${baseURL} ===`);
 
@@ -334,7 +334,7 @@ try {
   await waitFor(() => seen.hud.ammo === 5, "the ammo to be collected");
   console.log(`  - ammo collected: ammo=${seen.hud.ammo}`);
 
-  // Shoot: spends ammo. Held, like movement — a tap that ends between two tick
+  // Shoot: spends ammo. Held, like movement - a tap that ends between two tick
   // boundaries is never seen (note 1). The hold is FORCED here rather than
   // closed on observed movement, because a shot moves nobody: there is no
   // movement for step() to wait on.
@@ -376,7 +376,7 @@ try {
   console.log(`  - bought ammo: gems ${gemsBefore}->${seen.hud.gems}, ammo ${ammoBefore}->${seen.hud.ammo}`);
 
   // Around the vendor (note 2), then take a hit from the bear at (30,12).
-  // The bear chases, so it often lands the hit during the approach itself —
+  // The bear chases, so it often lands the hit during the approach itself -
   // capture health BEFORE leaving the vendor square, and only go looking for
   // the bear if the walk east did not already cost health.
   const healthBeforeBear = seen.you.health;
@@ -385,7 +385,7 @@ try {
   // not on a one-way inequality. The old loop stepped down and up by single
   // step()s and assumed each covered one row; when the down-steps covered more
   // than the up-steps the player drifted south, and the passage walk's ArrowDown
-  // fallback — which only works from ABOVE row 12 — walked them further away
+  // fallback - which only works from ABOVE row 12 - walked them further away
   // (M16.11f; M16.11b fixed the cutline's copy of the same walk). Row 11 is empty
   // for the board's whole width (fixtures/accept.zwd), so it is the lane: up off
   // the vendor's row, then east to the square above the bear.
@@ -434,7 +434,7 @@ try {
   console.log(`  - respawned at (${seen.you.x},${seen.you.y}) with health ${seen.you.health}`);
 
   // Death costs RESPAWN_SCORE_PENALTY (100), which floors this run's score at
-  // zero. Score again on board 2's gem — off the reaper's row — so the quit
+  // zero. Score again on board 2's gem - off the reaper's row - so the quit
   // below actually exercises the high-score entry instead of skipping it.
   assert.equal(seen.hud.score, 0, "death zeroes the score (RESPAWN_SCORE_PENALTY)");
   // Board 2's gem is one specific tile, (12,10), and the respawn is at (6,12),
@@ -542,7 +542,7 @@ try {
   console.log("JOURNEY 1 PASSED");
 
   // =========================================================================
-  // JOURNEY 2 — a shipped world, started normally (never stageTownPlayer)
+  // JOURNEY 2 - a shipped world, started normally (never stageTownPlayer)
   // =========================================================================
   console.log("=== JOURNEY 2: TOWN route without state staging ===");
   resetRunState();

@@ -1,4 +1,4 @@
-// M38.6 — the TAS workbench in a real browser.
+// M38.6 - the TAS workbench in a real browser.
 //
 // The DoD's journey: a signed-in player makes a live run, opens the workbench
 // from the challenge screen, imports that run, changes one tick's input, sees

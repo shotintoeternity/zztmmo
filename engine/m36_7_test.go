@@ -11,7 +11,7 @@ import (
 	"nhooyr.io/websocket/wsjson"
 )
 
-// Task M36.7 — a replay spectator cannot deadlock every world.
+// Task M36.7 - a replay spectator cannot deadlock every world.
 //
 // serveReplaySpectator used to keep any non-zero join.Board, take replay.mu
 // without a defer, and open that board directly. Board -1 indexed

@@ -1,4 +1,4 @@
-// M16.10 — the browser's play-mode control and modal vocabulary, end to end.
+// M16.10 - the browser's play-mode control and modal vocabulary, end to end.
 //
 // Driven by engine/m16_10_test.go (TestM1610BrowserControlVocabulary), which
 // hosts the CONTROL world (fixtures/control.zwd) on the production server
@@ -12,7 +12,7 @@
 // differently from the client that built it. Everything below is a real
 // KeyboardEvent delivered to the real canvas of the built application, and every
 // assertion is made on either the decoded canvas or the server's own view of the
-// player — never on a module's return value.
+// player - never on a module's return value.
 //
 // Each numbered section names the parity-manifest row it is the evidence for.
 
@@ -59,7 +59,7 @@ const WINDOW_CURSOR_ROW = 13;
 
 const BOARD_COLS = 60;
 
-/** The server's view of our player — position and inventory, not pixels. */
+/** The server's view of our player - position and inventory, not pixels. */
 async function me() {
   const state = await serverState();
   assert.equal(state.players.length, 1, `expected exactly one player, saw ${JSON.stringify(state.players)}`);
@@ -197,7 +197,7 @@ try {
   await assertAt(6, 12, "the CONTROL start position");
 
   // =========================================================================
-  // 1. input.play-move — arrows AND the numeric keypad
+  // 1. input.play-move - arrows AND the numeric keypad
   // =========================================================================
   // Walking east onto the ammo proves the arrow path all the way through:
   // keydown -> keymask -> inputMessageToPlayerInput -> ElementPlayerTick ->
@@ -206,7 +206,7 @@ try {
   await assertAt(9, 12, "three ArrowRight steps");
   await tickUntilGrid(page, (cells) => hasText(cells, "Ammo:5"), "the ammo pickup to reach the sidebar");
 
-  // The keypad is not a second binding to test for completeness — it is the
+  // The keypad is not a second binding to test for completeness - it is the
   // ORIGINAL vocabulary (INPUT.PAS:217-234). Each of 8/4/6/2 must fold into the
   // same mask bit as its arrow, so `walk` awaits a byte-identical input frame.
   await walk(page, "Numpad2", 1);
@@ -219,7 +219,7 @@ try {
   await assertAt(9, 12, "Numpad6 (right)");
 
   // =========================================================================
-  // 2. input.play-wasd-removed — W/A/D must not reach the server at all
+  // 2. input.play-wasd-removed - W/A/D must not reach the server at all
   // =========================================================================
   // M3.5 invented WASD and M4.2 removed it, because 'S' meant both "move down"
   // and ZZT's save key while ElementPlayerTick reads both out of one byte. The
@@ -240,7 +240,7 @@ try {
   await assertAt(9, 12, "S pressed");
 
   // =========================================================================
-  // 3. input.play-shoot-shift — Shift+direction fires along that direction
+  // 3. input.play-shoot-shift - Shift+direction fires along that direction
   // =========================================================================
   const beforeShot = await readGrid(page);
   assert.equal(
@@ -263,7 +263,7 @@ try {
   );
 
   // =========================================================================
-  // 4. input.play-shoot-space — Space fires along the LAST direction walked
+  // 4. input.play-shoot-space - Space fires along the LAST direction walked
   // =========================================================================
   // Shot south rather than east, so that "last direction" is what is actually
   // being asserted: a Space that reused a hard-coded east would put the bullet
@@ -276,13 +276,13 @@ try {
   await shootSpace(page);
   // WHETHER Space fired is asked of the server, not of the sidebar. The sidebar
   // is a picture of a diff that has landed, and a diff lands when the socket
-  // delivers it — so a canvas that is a tick behind spells "did not fire" and
+  // delivers it - so a canvas that is a tick behind spells "did not fire" and
   // "has not been painted yet" exactly alike. That confusion is M16.10a: under a
   // full-suite load this read caught the frame BEFORE the shot, reported no
   // bullet anywhere and Ammo:4, while the shot had in fact fired.
   assert.equal((await me()).ammo, 3, "Space must fire, spending one of the four shots left");
 
-  // WHERE it went is still asked of the canvas — but of the frame that carries
+  // WHERE it went is still asked of the canvas - but of the frame that carries
   // this shot rather than of whichever frame happens to be up. Ammo:3 rides the
   // same tick's diff as the bullet's first appearance, so it is the marker that
   // the photograph is of the tick being asserted. What is asserted on it is
@@ -446,7 +446,7 @@ try {
   await waitForQuiet(page);
 
   // =========================================================================
-  // 11. input.play-save + mode.modal-save — the filename entry, submitted
+  // 11. input.play-save + mode.modal-save - the filename entry, submitted
   // =========================================================================
   // The M16.9 golden photographed this prompt; what it did not do is TYPE into
   // it. A name that round-trips to "Saved as CTRLSAVE.SAV" is the modal's
@@ -460,7 +460,7 @@ try {
   await waitForGrid(page, (cells) => !hasText(cells, "Saved as"), "the save confirmation to close");
 
   // =========================================================================
-  // 12. input.play-quit — the prompt, declined
+  // 12. input.play-quit - the prompt, declined
   // =========================================================================
   // Declining rather than confirming: M16.9's high-score goldens already own the
   // confirmed path, and this session has work left to do.
@@ -477,7 +477,7 @@ try {
   // DoD: "the same script succeeds against both full snapshots and subsequent
   // diffs". Every cell above arrived as a diff. Crossing a passage makes the
   // client throw that board away and rebuild it from a full SnapshotMessage, so
-  // walking back to the same tile must reproduce the same board — cell for
+  // walking back to the same tile must reproduce the same board - cell for
   // cell. Only the 60-column board region is compared: the sidebar is painted
   // from the HUD rather than from the cell stream, and a DisplayMessage on one
   // side of the trip would be noise rather than evidence.

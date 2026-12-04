@@ -54,8 +54,8 @@ func StateHash(e *Engine) uint64 {
 }
 
 // hashPlayers hashes the PlayerState of every stat that is a player, in stat
-// order. A player is a stat standing on an E_PLAYER tile — the same test
-// GameStepWithInputs dispatches by — rather than a key of e.Players, because
+// order. A player is a stat standing on an E_PLAYER tile - the same test
+// GameStepWithInputs dispatches by - rather than a key of e.Players, because
 // PlayerFor creates an entry for any stat it is asked about (BoardAttack asks
 // about non-player attackers), so the map's keys depend on who looked, not on
 // the game. Nothing here calls PlayerFor, so hashing creates no entry either.

@@ -1,10 +1,10 @@
-/* M4.0 — ZZT screen shell parity.
+/* M4.0 - ZZT screen shell parity.
  *
  * The page is the 80x25 text-mode screen and nothing else: no topbar, no
  * overlay, no event log. Anything the player must see is drawn as CP437 cells
  * by the client (see main.ts drawConnectionNotice), never as HTML chrome.
  *
- * The canvas backing store is 640x350 — 80 cols x CELL_W(8) by 25 rows x
+ * The canvas backing store is 640x350 - 80 cols x CELL_W(8) by 25 rows x
  * CELL_H(14), the EGA text-mode framebuffer at 1:1 with the 8x14 font. The
  * canvas rule's aspect-ratio must stay pinned to that, or the glyphs stretch
  * and the DOS geometry is lost. */
@@ -17,7 +17,7 @@
   /* Height the on-screen touch controls have taken out of the viewport. Zero
      everywhere the bar is not built (desktop, and any engine reporting no touch
      points); touch_controls.ts publishes the measured height where it is, and
-     the screen letterboxes into what is left — M16.18b, the fixed bar that used
+     the screen letterboxes into what is left - M16.18b, the fixed bar that used
      to sit on the bottom seven text rows of a landscape phone. */
   --touch-bar-h: 0px;
 }

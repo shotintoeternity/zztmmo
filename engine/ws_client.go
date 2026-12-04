@@ -27,7 +27,7 @@ type webSocketClient struct {
 	// walks every client of every hosted world, and not the editor's fan-out
 	// gate, which serializes one session's broadcasts. Before this, a write
 	// that could not complete inside a second closed the socket under the
-	// browser — a collaborator was dropped to the title screen for being busy
+	// browser - a collaborator was dropped to the title screen for being busy
 	// for one second (M16.14e).
 	//
 	// out, quit, writerDone and writeErr are guarded by mu. A client built
@@ -43,7 +43,7 @@ const (
 	// clientOutboundQueue is how many messages the server will hold for one
 	// client that is not reading. A game client is handed roughly one message a
 	// tick and an editor two per keystroke, so this is seconds of stall for the
-	// editor and half a minute for a player — far more than the one second that
+	// editor and half a minute for a player - far more than the one second that
 	// used to be fatal, and still bounded so a client that has genuinely stopped
 	// reading cannot grow the server's memory without limit.
 	clientOutboundQueue = 256
@@ -53,8 +53,8 @@ const (
 	clientWriteTimeout = 30 * time.Second
 	// clientDrainTimeout bounds how long a connection teardown waits for the
 	// messages already queued to reach the browser. It preserves what the old
-	// synchronous write gave for free — a reply written just before the handler
-	// returns still goes out — without letting a wedged socket hold the
+	// synchronous write gave for free - a reply written just before the handler
+	// returns still goes out - without letting a wedged socket hold the
 	// handler open.
 	clientDrainTimeout = time.Second
 )
@@ -135,7 +135,7 @@ func (c *webSocketClient) markDead(err error) bool {
 
 // fail closes the socket under a client that cannot be written to. Closing it
 // is what ends that connection's read loop, which runs the same teardown a
-// browser closing its tab does — detach with reconnect grace for a player, and
+// browser closing its tab does - detach with reconnect grace for a player, and
 // session.Exit for an editor member.
 //
 // CloseNow, not Close: fail runs on whichever goroutine was writing, including
@@ -187,8 +187,8 @@ func (c *webSocketClient) setWorldName(worldName string) {
 }
 
 // write hands one message to this client's writer and returns without waiting
-// for the network (M16.14e). An error means the client is finished — its queue
-// overflowed, or an earlier message failed — never that this one message was
+// for the network (M16.14e). An error means the client is finished - its queue
+// overflowed, or an earlier message failed - never that this one message was
 // slow.
 //
 // ctx is the caller's context and deliberately bounds nothing here: the message
@@ -217,7 +217,7 @@ func (c *webSocketClient) write(ctx context.Context, message interface{}) error 
 
 	// The queue is full: this client has not read clientOutboundQueue messages
 	// worth of the game. That is no longer a browser being busy, and the
-	// alternatives are worse — dropping messages would leave its screen holding
+	// alternatives are worse - dropping messages would leave its screen holding
 	// tiles the world no longer has, and blocking here would stall the tick
 	// goroutine or the whole editor session behind it. Disconnect it, and say so.
 	err := fmt.Errorf("slow client: %d queued messages unread", clientOutboundQueue)

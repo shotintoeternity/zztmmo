@@ -6,11 +6,11 @@ import (
 	"testing"
 )
 
-// M35.2 — the 3D view's whole feature vocabulary, in the regular client.
+// M35.2 - the 3D view's whole feature vocabulary, in the regular client.
 //
 // M35.1 proves the toggle: V turns the board columns into a window and V again
 // puts the text screen back. That is the smallest true thing, and it is not the
-// feature. What a player actually meets in there is a vocabulary — which keys
+// feature. What a player actually meets in there is a vocabulary - which keys
 // walk, which keys only move the camera, which keys must never reach the wire,
 // what the sidebar promises while they are standing up, and what the view says
 // that the text screen cannot say at all.

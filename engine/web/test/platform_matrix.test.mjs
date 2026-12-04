@@ -1,10 +1,10 @@
-// M16.18 — the mobile and browser-platform contract, one profile per run.
+// M16.18 - the mobile and browser-platform contract, one profile per run.
 //
 // Driven by engine/m16_18_test.go (TestM1618PlatformMatrix), which runs this
 // script once per profile declared in fixtures/parity/device-matrix.json and
 // hands the profile in through PROFILE_JSON. Everything the script observes goes
 // back out as test-results/platform-matrix-<id>.json, which the Go side compares
-// against that same declaration — so a profile cannot quietly cover less than it
+// against that same declaration - so a profile cannot quietly cover less than it
 // claims, and a claim cannot quietly cover a profile that never ran.
 //
 // WHAT THIS PROVES THAT THE OTHER BROWSER SUITES DO NOT. M16.9/M16.10 drive one
@@ -15,7 +15,7 @@
 //   * LAYOUT. The 80x25 screen is one canvas with a fixed 640x350 backing store
 //     letterboxed by CSS (style.css). A phone screen, a rotation, and a
 //     deviceScaleFactor of 3 must all leave the whole grid on screen, undistorted
-//     and unscrolled — a clipped column 79 is a missing sidebar, and a stretched
+//     and unscrolled - a clipped column 79 is a missing sidebar, and a stretched
 //     aspect ratio is a lost DOS geometry.
 //
 //   * NATIVE KEYBOARD ACTIVATION. A phone raises its keyboard for a focused
@@ -31,17 +31,17 @@
 //
 //   * ISOLATION. Every character a player types is also a play-mode binding
 //     (S saves, T lights a torch, arrows walk). While a text surface is open,
-//     none of it may reach the server — asserted on the wire, not on the screen.
+//     none of it may reach the server - asserted on the wire, not on the screen.
 //
 // EVERY TEXT SURFACE, EACH WITH ITS OWN ALPHABET. modalAcceptsTextInput
 // (modal.ts) names seven: popupEntry, worldSearch, multilineEntry, chat, entry,
-// programEditor, and — since M19.2 — colorPicker. This script reaches all seven
+// programEditor, and - since M19.2 - colorPicker. This script reaches all seven
 // through the production launch flow, in the order the player meets them, and
 // certifies each with the same battery.
 //
 // M16.18d is why "the same battery" is now true of the seventh. It used to type
 // a fixed seed plus "X" and then s/t/b/q, which assumes a field that accepts any
-// character — and the color picker's accepts `[0-9a-f]` and nothing else, so the
+// character - and the color picker's accepts `[0-9a-f]` and nothing else, so the
 // picker was declared as omitted rather than exercised. A surface now says what
 // it may type and what that text looks like once it has it (certifySurface's
 // seed/extra/shows/isolationEcho), which is a property of the surface and not of
@@ -56,7 +56,7 @@
 // profile that declares `touchplay` runs certifyTouchGameplay below, which
 // plays the CONTROL world with NO keyboard at all: the pad walks, Fire shoots
 // both of vanilla's ways, a torch is carried to the dark board and lit, and the
-// game is paused and un-paused — every act tick-locked on the input frame the
+// game is paused and un-paused - every act tick-locked on the input frame the
 // server actually received, so what is proved is the wire and not the picture.
 // Only the Chromium touch profiles declare it: they are the ones where the bar
 // exists at all (WebKit reports maxTouchPoints 0 and correctly gets none).
@@ -100,11 +100,11 @@ const wants = (id) => wanted.has(id);
 
 // How this engine reveals that it is a touch device.
 //
-//   "maxTouchPoints" — navigator.maxTouchPoints is non-zero from the first
+//   "maxTouchPoints" - navigator.maxTouchPoints is non-zero from the first
 //     frame, which is what both createTouchControls and MobileTextInputBridge
 //     gate on. This is Chromium under touch emulation, and real iOS Safari
 //     (maxTouchPoints 5 since iOS 13).
-//   "gesture" — the engine reports maxTouchPoints 0 but delivers touch events
+//   "gesture" - the engine reports maxTouchPoints 0 but delivers touch events
 //     anyway. Playwright's WebKit build is like this under hasTouch, and so are
 //     the hybrid devices M15.1's `touchSeen` fallback was written for: the
 //     on-screen control bar is never built (it is decided once, at load), and
@@ -161,7 +161,7 @@ async function measureLayout(page) {
     const bar = document.querySelector(".touch-controls");
     // Only the controls actually on screen. setMode hides the ones that mean
     // nothing on the current screen (touch_controls.ts), and a display:none
-    // element measures as a zero rect at the origin — which would read as a
+    // element measures as a zero rect at the origin - which would read as a
     // control sitting on text row 0.
     const buttons = bar ? Array.from(bar.querySelectorAll("button")).filter((b) => !b.hidden) : [];
     const rects = buttons.map((b) => b.getBoundingClientRect());
@@ -202,7 +202,7 @@ async function measureLayout(page) {
         // Where the controls actually sit. A screenshot of a tall phone page is
         // stitched from slices and can draw a `position: fixed` bar once per
         // slice, so the picture alone cannot answer "is the bar only at the
-        // bottom?" — these numbers can.
+        // bottom?" - these numbers can.
         top: rects.length ? round(Math.min(...rects.map((b) => b.top))) : null,
         bottom: rects.length ? round(Math.max(...rects.map((b) => b.bottom))) : null,
       },
@@ -218,7 +218,7 @@ async function measureLayout(page) {
  * landscape phone declared rows 18-24 while the fixed bar genuinely sat on the
  * bottom of the board, and the fix showed up as that list going empty. The
  * declaration stays the shape of the check so a future screen that cannot be
- * fully letterboxed has somewhere honest to say so — but a covered row is now
+ * fully letterboxed has somewhere honest to say so - but a covered row is now
  * paired with the assertion below that the screen letterboxes ABOVE the bar,
  * so a regression is named as the layout fault it is, not only as a number that
  * disagrees with the fixture.
@@ -344,7 +344,7 @@ async function tapCanvas(page) {
 /**
  * Type `text` the way this profile's player types it.
  *
- * On a touch profile that means a full composition — start, two updates, end,
+ * On a touch profile that means a full composition - start, two updates, end,
  * and the ordinary `input` event a browser fires right behind compositionend in
  * the SAME task (the bridge's double-commit guard clears on a microtask, so
  * splitting them would test a sequence no browser produces). On a desktop
@@ -386,7 +386,7 @@ async function commit(page) {
     return "keyboard";
   }
   // The soft-keyboard Return: a single-line <input> rejects the newline, so it
-  // arrives only as a keydown (M17.7) — which the bridge routes to the same
+  // arrives only as a keydown (M17.7) - which the bridge routes to the same
   // submit path desktop Enter uses.
   await overlay(page).press("Enter");
   return "soft-keyboard-return";
@@ -413,7 +413,7 @@ const KEY_P = "P".charCodeAt(0);
 /** One on-screen control, by its stable data-touch id (touch_controls.ts). */
 const control = (page, id) => page.locator(`.touch-controls button[data-touch="${id}"]`);
 
-/** Which controls the bar is offering right now — the mode gate, from outside. */
+/** Which controls the bar is offering right now - the mode gate, from outside. */
 async function visibleControls(page) {
   return page.evaluate(() =>
     Array.from(document.querySelectorAll(".touch-controls button"))
@@ -429,7 +429,7 @@ async function visibleControls(page) {
 const holdControl = (page, id) => control(page, id).dispatchEvent("pointerdown");
 const releaseControl = (page, id) => control(page, id).dispatchEvent("pointerup");
 
-/** A real touchscreen tap — the gesture a phone actually makes. */
+/** A real touchscreen tap - the gesture a phone actually makes. */
 const tapControl = (page, id) => control(page, id).tap();
 
 /**
@@ -438,7 +438,7 @@ const tapControl = (page, id) => control(page, id).tap();
  * The shape is `walk()`'s from lib/canvas.mjs, with the pointer standing in for
  * the keyboard: the press sends one frame, and each 60ms of the frozen clock
  * fires main.ts's 55ms sampler to re-send the held mask. That sampler is why a
- * held touch control keeps moving at all — a finger, unlike a keyboard, produces
+ * held touch control keeps moving at all - a finger, unlike a keyboard, produces
  * no auto-repeat of its own.
  */
 async function touchWalk(page, id, n) {
@@ -467,13 +467,13 @@ async function playerAt(page, why) {
  * The route is chosen so that every act leaves visible, checkable evidence and
  * the world is handed back in a state the remaining text-surface acts can use:
  *
- *   6,12  start          → ►×3 picks up the ammo (Ammo:5)          — MOVE
- *   9,12  facing east    → Fire alone shoots along the facing and  — SHOOT
+ *   6,12  start          → ►×3 picks up the ammo (Ammo:5) - MOVE
+ *   9,12  facing east    → Fire alone shoots along the facing and - SHOOT
  *                          the bullet #dies the target at 20,12
- *                        → Fire+◄ shoots west WITHOUT stepping     — SHOOT (Shift+dir)
- *                        → Pause freezes the game; a pad step lifts it — PAUSE
+ *                        → Fire+◄ shoots west WITHOUT stepping - SHOOT (Shift+dir)
+ *                        → Pause freezes the game; a pad step lifts it - PAUSE
  *   40,12 passage        → Control Dark, where a torch is lying at 9,12
- *   9,12  (dark)         → Torch lights it: Torches 1→0 and the hatch retreats — TORCH
+ *   9,12  (dark)         → Torch lights it: Torches 1→0 and the hatch retreats - TORCH
  *   20,12 passage back   → Control Field, for the chat/save surfaces below
  *
  * Every step is tick-locked on the input frame the server received, so a control
@@ -612,13 +612,13 @@ async function certifyTouchGameplay(page) {
 }
 
 /**
- * M21.5 — the two multiplayer windows, opened and closed with taps alone.
+ * M21.5 - the two multiplayer windows, opened and closed with taps alone.
  *
  * Chat and the Players window were on letter keys ('C' and 'L', main.ts's
  * play-mode branch) that a phone has no way to press: the bar offered neither,
  * and the soft keyboard that would type the letter is raised only for an already
  * open editable modal. This act is the proof that a finger can now do it, which
- * is why nothing here presses a key — a `keyboard.press("KeyL")` would pass on a
+ * is why nothing here presses a key - a `keyboard.press("KeyL")` would pass on a
  * phone that still cannot reach the window, which is exactly how the gap
  * survived the device matrix until now.
  *
@@ -626,7 +626,7 @@ async function certifyTouchGameplay(page) {
  * by the surface battery below (also by tap, on a bar profile). The window is
  * closed by tapping Esc: a window a phone can open and not close would be a
  * worse trap than the one this task is fixing, and no other control closes this
- * one — Enter is ignored while the header line is under the cursor, and the pad
+ * one - Enter is ignored while the header line is under the cursor, and the pad
  * only moves it.
  */
 async function certifyTouchWindows(page) {
@@ -636,7 +636,7 @@ async function certifyTouchWindows(page) {
     (cells) => boardHasText(cells, "Players"),
     "the Players control to open the Players window",
   );
-  // The run has one player, so the list is empty and the window is its header —
+  // The run has one player, so the list is empty and the window is its header -
   // which is the line that proves the window itself opened rather than the
   // sidebar row that advertises it (M21.3) being read off columns 60+.
   assert.ok(
@@ -662,14 +662,14 @@ async function certifyTouchWindows(page) {
 }
 
 /**
- * M21.5 — the answers a yes/no prompt takes, tapped rather than typed.
+ * M21.5 - the answers a yes/no prompt takes, tapped rather than typed.
  *
  * SidebarPromptYesNo answers to Y, N and Escape and to nothing else (modal.ts
  * yesNoKey), so a phone that can open the Players window and reach its "Block
  * X?" confirmation could still not answer it. This certifies both buttons on a
  * real prompt that crosses the wire: 'Q' is a command byte, the server replies
  * with GamePromptEndPlay's quitPrompt, and the two answers are the ones a player
- * can least afford to get wrong — No leaves the game running, Yes ends it.
+ * can least afford to get wrong - No leaves the game running, Yes ends it.
  *
  * It runs last in the file for that reason: after Yes the client is on the title
  * screen, which nothing after this act needs it not to be.
@@ -677,7 +677,7 @@ async function certifyTouchWindows(page) {
 async function certifyTouchPrompt(page) {
   const openPrompt = async (why, byMenu = false) => {
     if (byMenu) {
-      // M39.1: the ☰ menu's Quit, tapped — the way a phone reaches 'Q' at all.
+      // M39.1: the ☰ menu's Quit, tapped - the way a phone reaches 'Q' at all.
       // The menu is a sibling of the bar, so its rows are found by their own
       // data-touch ids rather than through `control()`.
       await tapControl(page, "more");
@@ -711,7 +711,7 @@ async function certifyTouchPrompt(page) {
   await openPrompt("the ☰ menu's Quit to raise the end-game prompt a second time", true);
   await tapControl(page, "yes");
   // The reply crosses the wire and the room drops the player on a tick, so this
-  // waits by TICKING rather than by wall clock — the matrix froze the clock at
+  // waits by TICKING rather than by wall clock - the matrix froze the clock at
   // the title screen and nothing else here would advance it.
   await tickUntilGrid(page, (cells) => hasText(cells, "P  Play"), "the Yes control to end the game", 40);
   observed.touchplay = {
@@ -726,7 +726,7 @@ async function certifyTouchPrompt(page) {
  * the pad. Called with an editable modal open and its native control focused.
  *
  * Two separate claims, and both matter. The bar must not be OFFERING a gameplay
- * control behind a text surface — Fire is a space, and a space belongs in the
+ * control behind a text surface - Fire is a space, and a space belongs in the
  * buffer. And the controls it does still offer (the pad drives the modal) must
  * not send an input frame or drop the keyboard: a tap that blurred the hidden
  * input would take the phone's keyboard down mid-sentence.
@@ -742,8 +742,8 @@ async function certifyTouchModalIsolation(page, where) {
     );
   }
   // Put the phone back where a typing player leaves it: the canvas tap is the
-  // gesture that raises the soft keyboard, and it is the hidden native control —
-  // not the canvas — that must still hold focus after a control is tapped.
+  // gesture that raises the soft keyboard, and it is the hidden native control -
+  // not the canvas - that must still hold focus after a control is tapped.
   await tapCanvas(page);
   const focusedBefore = await page.evaluate(() => document.activeElement?.tagName.toLowerCase() ?? "");
   assert.ok(
@@ -780,19 +780,19 @@ async function certifyTouchModalIsolation(page, where) {
  * save prompt's `alphanum` charset upper-cases what it accepts, and the color
  * picker's hex field takes `[0-9a-f]` and drops everything else. What the
  * battery types, and what it then expects to see, is therefore declared per
- * surface — the platform question underneath (does a composed character arrive
+ * surface - the platform question underneath (does a composed character arrive
  * exactly once, does a deletion delete one, does any of it reach the game) is
  * the same for all seven:
  *
- *   seed          — the text to type, in characters this surface accepts
- *   extra         — one more of them, typed with the seed and removed by the
+ *   seed - the text to type, in characters this surface accepts
+ *   extra - one more of them, typed with the seed and removed by the
  *                   deletion check, so composition and deletion are proven
  *                   against the same buffer and the surface is left holding
  *                   exactly `seed`
- *   shows(text)   — what `text` looks like once the surface has it (the chat
+ *   shows(text) - what `text` looks like once the surface has it (the chat
  *                   composer draws a "> " prompt in front of it; the picker
  *                   draws the '#' its field never stores)
- *   isolationEcho — what the play-mode letters below look like once the surface
+ *   isolationEcho - what the play-mode letters below look like once the surface
  *                   has them, which is what a surface that filters them keeps
  */
 async function certifySurface(page, { id, kind, expectTag, seed, extra = "X", shows, inRoom, isolationEcho = "stbq" }) {
@@ -867,11 +867,11 @@ async function certifySurface(page, { id, kind, expectTag, seed, extra = "X", sh
   // the canvas exactly as a tap on the board would aim them on a phone. That is
   // the hostile case: the modal, not the board, must swallow them.
   //
-  // Every letter below is also a play-mode binding — s saves, t lights a torch,
-  // b toggles sound, q quits — and the proof that the modal took them rather
+  // Every letter below is also a play-mode binding - s saves, t lights a torch,
+  // b toggles sound, q quits - and the proof that the modal took them rather
   // than the game is twofold: no input frame reached the server (the wire), and
   // whatever the surface keeps of them landed in the buffer (the screen). Up is
-  // the one arrow every text surface leaves the buffer alone for — left is an
+  // the one arrow every text surface leaves the buffer alone for - left is an
   // erase key in some of them, and down moves a line cursor in others.
   await page.locator("canvas[data-screen]").focus();
   const before = inRoom ? await roomPlayer() : null;
@@ -879,7 +879,7 @@ async function certifySurface(page, { id, kind, expectTag, seed, extra = "X", sh
   // surface's alphabet rather than the platform's: the save prompt's `alphanum`
   // charset upper-cases what it accepts (modal.ts) and the color picker's hex
   // field keeps only the "b" (color_picker.ts). Either way the claim is the
-  // same one — the modal took the keystroke and the game never saw it.
+  // same one - the modal took the keystroke and the game never saw it.
   const typed = isolationEcho;
   for (const code of ["KeyS", "KeyT", "KeyB", "KeyQ", "ArrowUp"]) {
     await page.keyboard.press(code);
@@ -947,7 +947,7 @@ async function roomPlayer() {
 // ---------------------------------------------------------------------------
 // Editor helpers (the program editor is only reachable through the editor)
 //
-// The predicates are the ones engine/web/test/editor_solo.test.mjs certifies —
+// The predicates are the ones engine/web/test/editor_solo.test.mjs certifies -
 // repeated here rather than shared, because a matrix run must not depend on
 // M16.13's script staying shaped the way it is today.
 // ---------------------------------------------------------------------------
@@ -955,7 +955,7 @@ async function roomPlayer() {
 const isEditorChrome = (cells) => textAt(cells, 62, 1, 15) === "  ZZT Editor   ";
 
 /**
- * The editor sidebar's cursor readout — the session's own cursor, not the one
+ * The editor sidebar's cursor readout - the session's own cursor, not the one
  * the client last drew. It reads "Pos: x,y" over a plain tile and "x,y Stat n:
  * …" over a stat, so both spellings are accepted.
  */
@@ -1038,7 +1038,7 @@ try {
   await installDecoder(page);
 
   // =========================================================================
-  // 1. popupEntry — the launch name prompt, the first thing every player meets
+  // 1. popupEntry - the launch name prompt, the first thing every player meets
   // =========================================================================
   await waitForGrid(page, (cells) => hasText(cells, "Type your name"), "the launch name prompt");
   await checkLayout(page, "launch-prompt");
@@ -1059,7 +1059,7 @@ try {
   await commit(page);
 
   // =========================================================================
-  // 2. worldSearch — the world picker's query field
+  // 2. worldSearch - the world picker's query field
   // =========================================================================
   await waitForGrid(page, (cells) => hasText(cells, "Choose a World"), "the world picker");
   await checkLayout(page, "world-picker");
@@ -1081,7 +1081,7 @@ try {
   await commit(page);
 
   // =========================================================================
-  // 3. The title screen — and the resize/rotation check
+  // 3. The title screen - and the resize/rotation check
   // =========================================================================
   // The sidebar's "W  World:" row naming CONTROL is what says the picker really
   // selected it: a query that matched but never committed leaves the client on
@@ -1096,7 +1096,7 @@ try {
   await screenshot(page, "title");
 
   // Rotate (or resize) without reloading: the CSS is pure vw/vh, so the screen
-  // must re-letterbox itself. This is the "resize/DPR" half of the contract —
+  // must re-letterbox itself. This is the "resize/DPR" half of the contract -
   // a phone that keeps a landscape layout after a rotation is unplayable, and a
   // client that re-fits only on load would pass every other check here.
   {
@@ -1118,7 +1118,7 @@ try {
   }
 
   // =========================================================================
-  // 3a. colorPicker — the title menu's ' C ' (M19.2), certified here since
+  // 3a. colorPicker - the title menu's ' C ' (M19.2), certified here since
   //     M16.18d gave the battery an alphabet
   // =========================================================================
   // A title-screen window, so it is reached from the title menu and never from
@@ -1140,7 +1140,7 @@ try {
       // the field rather than be dropped (color_picker.ts).
       seed: "a1c",
       extra: "f",
-      // s, t and q are not hex digits, so the field takes only the b — which is
+      // s, t and q are not hex digits, so the field takes only the b - which is
       // the picker filtering them, not the game taking them: the wire assertion
       // beside this one is what tells those two apart.
       isolationEcho: "b",
@@ -1158,7 +1158,7 @@ try {
   }
 
   // =========================================================================
-  // 4. multilineEntry — the Dream prompt (opened, never submitted)
+  // 4. multilineEntry - the Dream prompt (opened, never submitted)
   // =========================================================================
   if (wants("multilineEntry")) {
     await page.locator("canvas[data-screen]").focus();
@@ -1181,7 +1181,7 @@ try {
   }
 
   // =========================================================================
-  // 5. programEditor — the only multiline surface, reached through the editor
+  // 5. programEditor - the only multiline surface, reached through the editor
   // =========================================================================
   if (wants("programEditor")) {
     await page.locator("canvas[data-screen]").focus();
@@ -1191,7 +1191,7 @@ try {
     await screenshot(page, "editor");
 
     // The editor opens on the world's current board, which for CONTROL is the
-    // title board — and a title board has no objects. Switch to Control Field,
+    // title board - and a title board has no objects. Switch to Control Field,
     // where fixtures/control.zwd's "target" object stands at 20,12.
     await page.keyboard.press("KeyB");
     await waitForGrid(page, (cells) => boardHasText(cells, "Switch boards"), "the board switcher");
@@ -1242,7 +1242,7 @@ try {
   await screenshot(page, "playing");
 
   // The sidebar is the half of the screen a narrow viewport is most likely to
-  // eat, and it is drawn into the same grid — so its presence is proof the whole
+  // eat, and it is drawn into the same grid - so its presence is proof the whole
   // 80 columns survived the layout, not merely the 60-column board.
   {
     const cells = await readGrid(page);
@@ -1320,7 +1320,7 @@ try {
   // the DoD's "modal layout remains usable" screenshot.
   //
   // H travels as a command byte, so the tick that runs it has to be one this
-  // script takes — and the window it opens has to be looked for on the BOARD.
+  // script takes - and the window it opens has to be looked for on the BOARD.
   // A plain `hasText(cells, "Help")` matches the sidebar's own "H  Help" row,
   // which is on screen whether or not the window ever opened, so it would have
   // photographed the un-modal'd board and called it modal-help (M16.18a found
@@ -1365,9 +1365,9 @@ try {
   await browser.close();
   // Leaving the editor for play closes the editor session's socket while the
   // server is closing its own end, and the side that loses that race logs
-  // "Close received after close". It is the normal shape of a two-sided close —
+  // "Close received after close". It is the normal shape of a two-sided close -
   // the join that follows it succeeds, which every act after the editor depends
-  // on — so it is recorded in the observation rather than either ignored or
+  // on - so it is recorded in the observation rather than either ignored or
   // treated as a client fault. Anything else on the console is a real error.
   const closeRace = /Close received after close/;
   for (const text of consoleErrors.filter((text) => closeRace.test(text))) {

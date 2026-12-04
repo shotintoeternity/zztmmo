@@ -1,6 +1,6 @@
 package zztgo
 
-// M36.15 — restore is locked and stays in its own world.
+// M36.15 - restore is locked and stays in its own world.
 //
 // handleRestore swapped a hosted world's RoomManager contents without inst.mu,
 // so it raced the tick goroutine and every join on the same instance; and it

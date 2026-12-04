@@ -22,7 +22,7 @@ All commands are run from the `engine/` directory.
     ```
     > The server serves the **built** bundle in `web/dist`, which is gitignored.
     > Any change under `web/src` requires re-running `npm run build` (and a
-    > browser hard-refresh) before it is visible — editing source alone ships a
+    > browser hard-refresh) before it is visible - editing source alone ships a
     > stale UI. The server logs a `STALE build` warning at startup if `web/dist`
     > is older than `web/src`.
 
@@ -64,8 +64,8 @@ All commands are run from the `engine/` directory.
 
 The real-browser (Playwright) suites are **opt-in**: they declare-skip unless
 `ZZT_BROWSER=1`, so a one-line engine change does not pay ten minutes of
-browsers. A change under `engine/web/src` runs `make browser` before its commit
-— that target builds the client, runs its node unit suite, and runs the whole
+browsers. A change under `engine/web/src` runs `make browser` before its commit -
+that target builds the client, runs its node unit suite, and runs the whole
 family. Touching the protocol, or anything else a browser reads, earns the same
 run.
 

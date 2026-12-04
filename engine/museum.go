@@ -216,9 +216,9 @@ func (m *MuseumService) Play(ctx context.Context, req MuseumPlayRequest) (Museum
 	if err != nil {
 		return MuseumPlayResponse{}, err
 	}
-	// Caching is a post-validation commit (M16.16a): a refused request — a
+	// Caching is a post-validation commit (M16.16a): a refused request - a
 	// corrupt ZIP, an unsafe entry, no .ZZT worlds, a missing selection, or an
-	// invalid selected world — must leave no cache entry behind. commitCache
+	// invalid selected world - must leave no cache entry behind. commitCache
 	// runs only at a success return (a choices list or a hosted world).
 	commitCache := func() {
 		if !fromCache {
@@ -469,7 +469,7 @@ func validateMuseumDownloadName(letter, filename string) error {
 // Occupancy and ownership are generation's own guards, asked with no account.
 // The canonical check is narrower than generation's: M18.11 deliberately lets
 // the Museum write a classic's name, because putting the classic's own bytes on
-// this server is what the Museum is for — but only the archive the manifest
+// this server is what the Museum is for - but only the archive the manifest
 // says that classic comes from may do it. A classic with no archive (the
 // worlds that ship with the server, like TOWN) cannot be written by any.
 func museumRefuseOverwrite(server *WebSocketServer, dir, name, archive string) error {

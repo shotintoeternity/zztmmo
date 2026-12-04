@@ -1,11 +1,11 @@
 package zztgo
 
-// M34.3b — the same stale TOWN default, in the two handlers M34.3a's DoD did
+// M34.3b - the same stale TOWN default, in the two handlers M34.3a's DoD did
 // not name. `handleRestore` and `handleHighScores` each defaulted an absent
 // world to a hardcoded "TOWN" and answered a world nobody hosts with a 500 that
 // pasted the failed absolute path into the body. The shipped client always
 // names the world at both call sites (main.ts:2100,4461), so this was a latent
-// copy of a fixed bug rather than a live one — reachable by a direct API caller.
+// copy of a fixed bug rather than a live one - reachable by a direct API caller.
 //
 // These tests run against a server whose default world is deliberately not
 // TOWN, hosting out of an empty worlds directory, so the old default cannot
@@ -22,7 +22,7 @@ import (
 )
 
 // m343bServer is m343aServer plus a saves directory, so a restore reaches the
-// snapshot stage instead of stopping at ErrSavesDisabled — the point being to
+// snapshot stage instead of stopping at ErrSavesDisabled - the point being to
 // see which stage the request dies at.
 func m343bServer(t *testing.T) (*WebSocketServer, *httptest.Server) {
 	t.Helper()
@@ -49,7 +49,7 @@ func m343bPostRestore(t *testing.T, app *httptest.Server, body string) (int, str
 }
 
 // An unnamed high-score request resolves the server's own default world. Under
-// the old hardcoded "TOWN" this server — which hosts no TOWN anywhere — took a
+// the old hardcoded "TOWN" this server - which hosts no TOWN anywhere - took a
 // 500 where a high-score table belongs.
 func TestM343BUnnamedHighScoresAnswerFromTheServersOwnDefaultWorld(t *testing.T) {
 	server, app := m343bServer(t)
@@ -77,7 +77,7 @@ func TestM343BUnnamedHighScoresAnswerFromTheServersOwnDefaultWorld(t *testing.T)
 }
 
 // The same for restore. The world resolves, so the request now dies at the
-// SNAPSHOT stage — "no such saved game" — rather than at the world stage, which
+// SNAPSHOT stage - "no such saved game" - rather than at the world stage, which
 // is the whole difference between the old handler and this one.
 func TestM343BUnnamedRestoreAnswersFromTheServersOwnDefaultWorld(t *testing.T) {
 	_, app := m343bServer(t)

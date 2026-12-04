@@ -1,7 +1,7 @@
 package zztgo
 
 // The challenge HTTP surface (M32.1): what a browser needs to show the landing,
-// the leaderboard, and a ghost — and nothing that could decide a result.
+// the leaderboard, and a ghost - and nothing that could decide a result.
 //
 // Every write to the leaderboard happens on the tick goroutine, from an observed
 // completion (challenge_run.go). There is deliberately no POST here: an endpoint
@@ -15,7 +15,7 @@ import (
 )
 
 // ChallengeSummary is one catalogue row as a browser sees it. It carries no
-// world file, no OOP, and no path — just the identity, the human copy, and the
+// world file, no OOP, and no path - just the identity, the human copy, and the
 // routes the client already knows how to open.
 type ChallengeSummary struct {
 	ID          string   `json:"id"`

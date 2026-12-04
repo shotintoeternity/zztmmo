@@ -109,7 +109,7 @@ function memStore() {
   const resume = buildJoinMessage("join", "browser", "abc");
   assert.deepEqual(resume, { type: "join", name: "browser", resumeToken: "abc" });
 
-  // M19.1 — the picked color rides the join, and an unset one is OMITTED
+  // M19.1 - the picked color rides the join, and an unset one is OMITTED
   // rather than sent as "": JoinMessage.Color is `omitempty`, and an absent
   // color is what the server reads as the vanilla white-on-blue player.
   const uncolored = buildJoinMessage("join", "browser", "abc", "");
@@ -131,7 +131,7 @@ function memStore() {
   assert.equal(loadPlayerColor(store), "#00c0ff", "an empty write is ignored, as it is for a token");
   assert.notEqual(tokenKey("TOWN"), "zzt-color");
 
-  // M19.2 — the picker's "No color" row. It has to REMOVE the key: the empty
+  // M19.2 - the picker's "No color" row. It has to REMOVE the key: the empty
   // write above is ignored by design, so a player choosing vanilla again would
   // otherwise keep wearing the color they just took off.
   clearPlayerColor(store);
@@ -140,7 +140,7 @@ function memStore() {
   assert.equal(loadPlayerColor(store), "", "and clearing an unpicked color is not an error");
 }
 
-// M16.14f — the editor's membership token is a SEPARATE key. A browser can be
+// M16.14f - the editor's membership token is a SEPARATE key. A browser can be
 // holding a dropped run and a dropped editing session for one world at the same
 // time, and they name different things on the server; one prefix for both would
 // have the editor re-entering with a player's token and the reverse.
@@ -159,7 +159,7 @@ function memStore() {
 }
 
 // The editor token is keyed by world, absent reads as empty, an empty one is
-// never written, and a hostile store cannot throw — the resume token's rules,
+// never written, and a hostile store cannot throw - the resume token's rules,
 // because it is the same storage on the same page.
 {
   const store = memStore();

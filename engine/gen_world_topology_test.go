@@ -56,8 +56,8 @@ func TestGenWorldTopology(t *testing.T) {
 }
 
 // extractWorldTopology reads one world's architecture. Downloaded community
-// worlds carry corrupt boards that panic BoardOpen, so — as in
-// genWorldExamples — a recover skips the world rather than killing the run.
+// worlds carry corrupt boards that panic BoardOpen, so - as in
+// genWorldExamples - a recover skips the world rather than killing the run.
 func extractWorldTopology(t *testing.T, stem string) (topology WorldTopology, ok bool) {
 	defer func() {
 		if r := recover(); r != nil {

@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-// sessCheckpoint is the per-room StateHash captured at one tick — the fingerprint
+// sessCheckpoint is the per-room StateHash captured at one tick - the fingerprint
 // a replay must reproduce.
 type sessCheckpoint struct {
 	tick   int
@@ -91,7 +91,7 @@ func townWorld(t *testing.T) TWorld {
 }
 
 // TestSessionRecordReplayVendorQuit is the M14.2 DoD's TOWN half: a two-player
-// session — join, move, buy from the TOWN vendor via a scroll reply, one quits —
+// session - join, move, buy from the TOWN vendor via a scroll reply, one quits -
 // recorded and played back headless reproduces per-room StateHash at every 100
 // ticks and at the end. The two players sit on different boards so multiple
 // rooms are hashed.
@@ -230,7 +230,7 @@ func TestSessionRecordReplayTransfer(t *testing.T) {
 // the "state" op made every v1 recording unsafe to play back: a v1 file of a
 // session with a returning account carries no state op and no way to say one is
 // missing, so a v2 reader would reproduce it as a freshly spawned player and
-// report success — exactly the silent divergence M16.15a was filed for. The
+// report success - exactly the silent divergence M16.15a was filed for. The
 // header version is what stands between the two, so it has to refuse.
 func TestSessionRecordRefusesAnOlderVersion(t *testing.T) {
 	world := twoBoardPassageWorld(t)

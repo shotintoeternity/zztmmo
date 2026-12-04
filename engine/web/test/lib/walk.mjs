@@ -3,7 +3,7 @@
 //
 // Shared by e2e_journey.test.mjs and coop_journey.test.mjs. Both drive the
 // production zzt-server at its real 110ms tick; neither has a control endpoint
-// to step. Four tasks — M16.11a, M16.11b, M16.11c, M16.11d — were spent fixing
+// to step. Four tasks - M16.11a, M16.11b, M16.11c, M16.11d - were spent fixing
 // one sentence (*a step is not one tile*) one site at a time, in two files that
 // carried the same helper as separate copies. This module is the end of that
 // carry: the helper lives once, so the next fix lands in both journeys at once.
@@ -13,15 +13,15 @@
 // replaces stated it wrongly and the wrong model is what made "pick a hold and
 // hope" look like the only available design.
 //
-//   * The client sends on the key EDGES — handleKeyDown and handleKeyUp both
-//     call sendInput(currentMask()) immediately (main.ts:2871,2882) — AND
+//   * The client sends on the key EDGES - handleKeyDown and handleKeyUp both
+//     call sendInput(currentMask()) immediately (main.ts:2871,2882) - AND
 //     re-sends the current mask every 55ms from the inputTimer (main.ts:1451).
 //     So while a key is held, a nonzero mask keeps arriving; on release a zero
 //     mask goes out at once.
 //   * The server does NOT latch it. WorldInstance.Tick takes the pending map
 //     and replaces it with a fresh one (websocket_server.go:361-362), so each
 //     input is consumed by exactly one tick. A tick moves the player only if a
-//     nonzero mask arrived since the previous tick — which, while a key is
+//     nonzero mask arrived since the previous tick - which, while a key is
 //     held, the 55ms re-send guarantees.
 //
 // Tiles moved = server ticks (ServerTickDuration = 110ms,
@@ -31,7 +31,7 @@
 //
 // The predecessor comments said the SERVER latched the mask "until the key-up
 // sample arrives". That predicts the same three tiles, which is why it survived
-// four tasks unchallenged — but it is wrong about which side holds the state,
+// four tasks unchallenged - but it is wrong about which side holds the state,
 // and it invites the belief that a stale direction can go on being applied
 // after the key is up. It cannot: one input, one tick.
 //
@@ -42,9 +42,9 @@
 // fixed 95ms, so a step tracks load instead of assuming it.
 //
 // It does NOT buy a guaranteed one-tile step. Between the tick that moved the
-// player and the zero mask reaching the server there is a window — server
+// player and the zero mask reaching the server there is a window - server
 // broadcast, this driver's socket listener, its poll, the CDP keyup, the wire
-// back — and when that window crosses the next tick boundary the player takes a
+// back - and when that window crosses the next tick boundary the player takes a
 // second tile. Under steady load that window is steady, which is the
 // residue-class trap again at k=2. So the growing hold in walkOnto STAYS: it is
 // the only part that guarantees the walk terminates.
@@ -53,7 +53,7 @@
 // WHY NOT canvas.mjs's walk(), which already does this better. Its step() posts
 // to `${controlURL}/control/step` and its clock is page.clock.runFor: it needs
 // M16.9's tick-locked control server and faked page clock. /control/step exists
-// only in m16_9_test.go — the production server has no such endpoint, and these
+// only in m16_9_test.go - the production server has no such endpoint, and these
 // journeys run the production binary at real time on purpose, because that is
 // what makes them end-to-end. What transfers is the principle (wait for the
 // observable, never for the clock); the observable here is the diff stream the
@@ -92,7 +92,7 @@ const POLL_MS = 10;
  * up on it. Three ticks: long enough that a merely slow tile still lands inside
  * it, short enough that a genuinely blocked step (a wall, another player
  * standing there, a shot that moves nobody) is cheap. Giving up is not a
- * failure — the caller's stall detector is what decides that.
+ * failure - the caller's stall detector is what decides that.
  */
 const MAX_HOLD_MS = 3 * SERVER_TICK_MS;
 
@@ -187,7 +187,7 @@ export async function step(c, code, { hold = null, extra = 0 } = {}) {
  * progress.
  *
  * Safe for a one-way inequality ("x >= 10") and for a board change, and NOT
- * safe for an exact tile — a step can still cover two. Use walkOnto for a tile.
+ * safe for an exact tile - a step can still cover two. Use walkOnto for a tile.
  */
 export async function walkUntil(c, code, done, describe, options = {}) {
   const { maxSteps, stallLimit, hold = null } = { ...walkDefaults(c), ...options };
@@ -211,7 +211,7 @@ export async function walkUntil(c, code, done, describe, options = {}) {
  * Walk onto one exact tile, recomputing the direction after every step.
  *
  * WHY RE-AIM. walkUntil with a one-way inequality assumes a step covers exactly
- * one tile, and it does not. Along a row that is harmless — an extra tile still
+ * one tile, and it does not. Along a row that is harmless - an extra tile still
  * passes THROUGH whatever was being collected. Across rows it is not: a walk
  * that stops at "y <= 10" can stop on row 9, and everything done afterwards
  * along row 9 misses row 10 entirely. Re-aiming turns an overshoot into a
@@ -228,8 +228,8 @@ export async function walkUntil(c, code, done, describe, options = {}) {
  * target in another class is not merely missed, it is unreachable: k=3 from row
  * 12 visits 12, 9, 12, 9 and never row 11, and both copies of this helper were
  * watched doing exactly that until their steps ran out (M16.11c). So a step
- * that did not close the distance holds ~110ms longer next time — one more tick
- * with the key down, so a different k and a different class — cycling mod 330
+ * that did not close the distance holds ~110ms longer next time - one more tick
+ * with the key down, so a different k and a different class - cycling mod 330
  * rather than growing without bound. Nothing changes for a walk that is making
  * progress: the hold only grows after a step that failed to.
  *

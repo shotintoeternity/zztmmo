@@ -5,7 +5,7 @@
 // rubric with an LLM judge, and writes a scored Markdown report embedding the
 // screenshots.
 //
-// Owner-run only — it spends API on every generation and judge call; it is
+// Owner-run only - it spends API on every generation and judge call; it is
 // never wired into CI. Generated worlds and their prompt/plan/ZWD sidecars are
 // persisted under -out; nothing is hosted.
 //

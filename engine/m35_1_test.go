@@ -2,7 +2,7 @@ package zztgo
 
 import "testing"
 
-// M35.1 — the 3D view lives in the regular client.
+// M35.1 - the 3D view lives in the regular client.
 //
 // The 3D client was a separate app with a separate socket and no world picker,
 // no chat and no profile; it is now a second painter for the board half of the

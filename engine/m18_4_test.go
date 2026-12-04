@@ -1,6 +1,6 @@
 package zztgo
 
-// M18.4 — beta operational readiness.
+// M18.4 - beta operational readiness.
 //
 // Two of the four items have code behind them and are covered here:
 //

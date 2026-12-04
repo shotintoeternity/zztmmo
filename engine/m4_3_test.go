@@ -14,13 +14,13 @@ import (
 	"nhooyr.io/websocket/wsjson"
 )
 
-// M4.3 — title, world, save, and high-score flows.
+// M4.3 - title, world, save, and high-score flows.
 //
 // Three bugs this task names, all of the same shape: a non-gameplay flow that
 // vanilla could hard-code to "the player" because there was only ever one.
 //
 //   * QuitPromptEvent carried no StatId, so a room broadcast it to everybody.
-//   * GamePromptEndPlay read PlayerFor(0).Health — the wrong player's.
+//   * GamePromptEndPlay read PlayerFor(0).Health - the wrong player's.
 //   * HighScoresAdd took a bare score, read from PlayerFor(0).
 //
 // The quit prompt is the interesting one, because answering it must remove a
@@ -90,8 +90,8 @@ func TestM43EscapeOpensQuitPrompt(t *testing.T) {
 //
 // Called directly rather than through a key, because ElementPlayerTick returns
 // before its key switch while a player is dead (elements.go, M2.4's respawn).
-// Vanilla instead falls through — that is how "Game over - Press ESCAPE" works
-// (ELEMENTS.PAS:1340-1350) — so the dead branch is latent here, not dead code.
+// Vanilla instead falls through - that is how "Game over - Press ESCAPE" works
+// (ELEMENTS.PAS:1340-1350) - so the dead branch is latent here, not dead code.
 func TestM43EndPlayReadsOwnHealth(t *testing.T) {
 	e, p1, p2 := twoPlayerBoard(t)
 	e.PlayerFor(p1).Health = 0
@@ -277,7 +277,7 @@ func TestM43RoomQuitLeavesOthersUndisturbed(t *testing.T) {
 	}
 }
 
-// A score that does not beat the list still ends the game — it just carries no
+// A score that does not beat the list still ends the game - it just carries no
 // list position, so the client goes straight back to the title screen.
 func TestM43QuitWithoutQualifyingScore(t *testing.T) {
 	rm := NewRoomManager(testEmptyWorld(t))
@@ -577,7 +577,7 @@ func readUntilProtocolEvent(ctx context.Context, t *testing.T, conn *websocket.C
 }
 
 // The help filename reaches the server from the client, so it is confined to a
-// bare basename — the same rule M4.3a will need for save filenames.
+// bare basename - the same rule M4.3a will need for save filenames.
 func TestM43HelpFilenameRejectsTraversal(t *testing.T) {
 	valid := []string{"GAME.HLP", "ABOUT.HLP"}
 	for _, name := range valid {

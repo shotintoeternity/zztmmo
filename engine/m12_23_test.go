@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-// M12.23 — generated-world acceptance and targeted repair hardening.
+// M12.23 - generated-world acceptance and targeted repair hardening.
 //
 // A live BAKERY generation reached a browser with a board that panicked when a
 // player walked into it, a title the authoring gate would have rejected, and a
@@ -28,7 +28,7 @@ func rawSection(section string) string {
 
 // TestM1223MalformedOperationKindRepairsOnlyThatBoard covers item 1's acceptance
 // consequence: the blueprint decoder runs with DisallowUnknownFields, so a model
-// that writes `type` where the contract says `kind` is rejected — and that
+// that writes `type` where the contract says `kind` is rejected - and that
 // rejection must cost one board's attempt, not the world. The deployed build at
 // 6e7dc60 failed every generation this way.
 func TestM1223MalformedOperationKindRepairsOnlyThatBoard(t *testing.T) {
@@ -58,7 +58,7 @@ func TestM1223MalformedOperationKindRepairsOnlyThatBoard(t *testing.T) {
 
 // TestM1223CrashingBoardIsNamedAndRepaired is item 2: a board that panics under
 // play is caught before persistence, attributed to the board that produced it,
-// and repaired — rather than failing the whole world with an unattributed
+// and repaired - rather than failing the whole world with an unattributed
 // "headless validation panicked".
 func TestM1223CrashingBoardIsNamedAndRepaired(t *testing.T) {
 	plan := generationPlan("1. start: begin. #endgame")
@@ -100,7 +100,7 @@ func TestM1223CrashingBoardIsNamedAndRepaired(t *testing.T) {
 // TestM1223SelfErasingChangeRejectedBehindTouchLabel is item 3. Simulation alone
 // cannot catch this: nothing touches the object, so the label never runs and the
 // world ticks happily for its 200 acceptance steps. Only static analysis of the
-// whole program reaches it — which is why the check lives in OopAnalyze rather
+// whole program reaches it - which is why the check lives in OopAnalyze rather
 // than in a prompt instruction.
 func TestM1223SelfErasingChangeRejectedBehindTouchLabel(t *testing.T) {
 	plan := generationPlan("1. start: begin. #endgame")
@@ -157,7 +157,7 @@ func TestM1223SelfErasingChangeRejectedBehindTouchLabel(t *testing.T) {
 // charged to board 0 rather than sinking the world or shipping past the gate.
 func TestM1223BadTitleArtRepairsBoardZero(t *testing.T) {
 	plan := generationPlan("1. start: begin. #endgame")
-	// A Torch is on the title brief's banned list — the exact element the live
+	// A Torch is on the title brief's banned list - the exact element the live
 	// BAKERY title carried when the authoring build rejected it.
 	badTitle := strings.Replace(generatedBoard("Title", false),
 		"@o"+strings.Repeat(".", 58), "@ot"+strings.Repeat(".", 57), 1)
@@ -237,7 +237,7 @@ func TestM1223GeneratedWorldIsListedAndSelectable(t *testing.T) {
 	}
 	// M18.9 changed the fallback: a world this server dreamed is credited as
 	// such and grouped apart from uncatalogued community files, which keep the
-	// "Local" label. The point of this assertion is unchanged — a generated
+	// "Local" label. The point of this assertion is unchanged - a generated
 	// world reaches the picker with a title and a sensible author.
 	if listed.Title == "" || listed.Author != "Dreamed here" {
 		t.Fatalf("generated world listed as %+v, want a title and the dreamed author fallback", *listed)

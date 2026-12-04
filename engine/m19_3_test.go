@@ -16,12 +16,12 @@ import (
 	"nhooyr.io/websocket"
 )
 
-// M19.3 — the account-wide preferences store, with the color as its first key.
+// M19.3 - the account-wide preferences store, with the color as its first key.
 //
 // Two things are being proved here and they pull in opposite directions. The
-// store must be genuinely account-wide — the same player is the same color in
+// store must be genuinely account-wide - the same player is the same color in
 // another world and in another browser, which is exactly what localStorage
-// cannot do — and it must stay outside the simulation, which is what M19.1
+// cannot do - and it must stay outside the simulation, which is what M19.1
 // bought and what this task must not spend. So every test below either follows
 // a color somewhere localStorage cannot reach, or refuses something the store
 // must never accept.
@@ -139,8 +139,8 @@ type m193FuturePreferences struct {
 //
 // The limit, stated rather than discovered later: today's writer serializes
 // today's struct, so rewriting a document that carries a field this binary does
-// not know DROPS it. That is fine for the way the field will actually arrive —
-// added to AccountPreferences, so the binary that writes it knows it — and it
+// not know DROPS it. That is fine for the way the field will actually arrive -
+// added to AccountPreferences, so the binary that writes it knows it - and it
 // is why the field belongs in the struct rather than in a loose map.
 func TestM193PreferencesGrowByFieldsNotConventions(t *testing.T) {
 	dir := t.TempDir()
@@ -189,7 +189,7 @@ func TestM193PreferencesGrowByFieldsNotConventions(t *testing.T) {
 // The headline claim: a signed-in player's color follows them where
 // localStorage cannot go. Two servers hosting two differently-named worlds share
 // one database, which is both "a different world" and "a different process";
-// the joins that carry no color at all — or a stale one — are the different
+// the joins that carry no color at all - or a stale one - are the different
 // browser.
 func TestM193SignedInColorFollowsToAnotherWorldAndAnotherBrowser(t *testing.T) {
 	db := NewMemChatDatabase()
@@ -207,7 +207,7 @@ func TestM193SignedInColorFollowsToAnotherWorldAndAnotherBrowser(t *testing.T) {
 	cookie := signedAuthCookie(t, alpha.Auth, account)
 
 	// The browser that made the pick. Nothing is stored for this account yet,
-	// so the join adopts it — the migration path for everyone who picked a
+	// so the join adopts it - the migration path for everyone who picked a
 	// color before this store existed.
 	conn, snap := dialJoinWithCookie(t, ctx, alphaURL, JoinMessage{Type: MessageTypeJoin, Name: "ignored", Board: 1, Color: "#ff0000"}, cookie)
 	defer conn.Close(websocket.StatusNormalClosure, "")
@@ -227,7 +227,7 @@ func TestM193SignedInColorFollowsToAnotherWorldAndAnotherBrowser(t *testing.T) {
 		t.Fatalf("in another world from a fresh browser the roster color = %q, want the account's #ff0000", got)
 	}
 
-	// A browser holding a stale pick — one made as a guest, or before this
+	// A browser holding a stale pick - one made as a guest, or before this
 	// account signed in here. The account wins, which is what "account-wide"
 	// has to mean or the color is per-browser again.
 	stale, staleSnap := dialJoinWithCookie(t, ctx, betaURL, JoinMessage{Type: MessageTypeJoin, Name: "ignored", Board: 1, Color: "#00ff00"}, signedAuthCookie(t, beta.Auth, account))
@@ -264,8 +264,8 @@ func TestM193GuestColorIsNeverStored(t *testing.T) {
 }
 
 // The write path. The picker cannot store a signed-in player's choice through
-// the join — a join that carries no color is indistinguishable from a browser
-// that has none — so "no color" has to be sayable out loud, which is what this
+// the join - a join that carries no color is indistinguishable from a browser
+// that has none - so "no color" has to be sayable out loud, which is what this
 // endpoint is for. It is the same lesson as M19.2's "No color" row, one layer
 // down.
 func TestM193PreferencesEndpointIsTheWritePath(t *testing.T) {
@@ -319,7 +319,7 @@ func TestM193PreferencesEndpointIsTheWritePath(t *testing.T) {
 		t.Fatalf("PUT of hints = %d %+v, want hints merged without clearing color", code, body)
 	}
 
-	// "No color" — the way back to the vanilla white-on-blue player. The
+	// "No color" - the way back to the vanilla white-on-blue player. The
 	// account says it explicitly, and a browser still holding the old pick in
 	// localStorage does not undo it at the next join.
 	if _, body := m193PutPreferences(t, httpServer.URL, cookie, `{"color":""}`); !body.Stored || body.Color != "" {
@@ -398,7 +398,7 @@ func m193Server(t *testing.T, worldName string, db ChatDatabase, secret []byte) 
 	return server, "ws" + strings.TrimPrefix(httpServer.URL, "http")
 }
 
-// m193MyColor is the roster entry for the player this snapshot belongs to —
+// m193MyColor is the roster entry for the player this snapshot belongs to -
 // what this browser's own ☻ will be drawn on.
 func m193MyColor(t *testing.T, snap SnapshotMessage) string {
 	t.Helper()

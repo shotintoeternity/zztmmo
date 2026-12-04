@@ -1,6 +1,6 @@
 package zztgo
 
-// M16.3 — the oracle micro-worlds are authored as ZWD and compiled ONCE; the
+// M16.3 - the oracle micro-worlds are authored as ZWD and compiled ONCE; the
 // committed .ZZT bytes are the pinned input to both the real ZZT.EXE (via
 // `make oracle-regen`) and this engine's tests. This lock proves the committed
 // bytes still correspond to their .zwd source, so neither can drift silently:

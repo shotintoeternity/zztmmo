@@ -3,7 +3,7 @@ package zztgo
 // present_tcell.go is the ONLY file in the engine that touches a terminal. It
 // reads the E.Screen buffer (video.go) and draws it with tcell. Every entry
 // point here is invoked from video.go behind the E.Headless guard, so the
-// simulation can run with no terminal at all — tests and the future server
+// simulation can run with no terminal at all - tests and the future server
 // (ANALYSIS.md §1, the "luckiest structural break": the sim writes a buffer,
 // never the display). M0.2.
 

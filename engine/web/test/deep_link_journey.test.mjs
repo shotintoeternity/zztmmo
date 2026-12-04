@@ -1,4 +1,4 @@
-// M20.1 — the /play/<world> deep link, in a real browser.
+// M20.1 - the /play/<world> deep link, in a real browser.
 //
 // One headless Chromium drives the Vite-built client against the PRODUCTION
 // zzt-server binary (engine/m20_1_browser_test.go). The claim is about a URL a
@@ -14,10 +14,10 @@
 // identity) rather than passed along as typed.
 //
 // WHAT THIS SUITE IS EVIDENCE FOR:
-//   mode.deep-link      — /play/<world> lands on that world's title screen,
+//   mode.deep-link - /play/<world> lands on that world's title screen,
 //                         refuses a name nothing answers to, and keeps the
 //                         address bar shareable
-//   mode.title          — the title-screen pause a deep link must not bypass
+//   mode.title - the title-screen pause a deep link must not bypass
 //
 // WHAT A BROWSER CANNOT PROVE HERE, AND WHO PROVES IT. That /api/worlds lists
 // one entry per joinable world is M18.13's own (Go) claim; that the server
@@ -29,7 +29,7 @@
 // TWO THINGS THAT SILENTLY PRODUCE A "PASSING" TEST:
 //   1. Columns 60..79 are the sidebar. Every window search below is confined to
 //      the 60-column board area, so a sidebar match cannot stand in for a window.
-//   2. `go test` caches this test and the .mjs is not a tracked dependency —
+//   2. `go test` caches this test and the .mjs is not a tracked dependency -
 //      iterate with -count=1 or you will read a stale pass.
 
 import assert from "node:assert/strict";
@@ -57,7 +57,7 @@ const onBoard = (cells, needle) => findOnBoard(cells, needle) !== null;
  *
  * It carries the world's DISPLAY name, which is not its filename: ACCEPT.ZZT
  * calls itself "ACCEPTANCE". So the two names each world answers to are read off
- * /api/title below rather than assumed — the deep link is keyed on the filename
+ * /api/title below rather than assumed - the deep link is keyed on the filename
  * and the screen shows the title, and conflating them is how this suite would
  * come to assert nothing.
  */
@@ -72,7 +72,7 @@ async function displayName(world) {
 }
 
 /**
- * Poll a plain predicate — the address bar, a request the client made — with the
+ * Poll a plain predicate - the address bar, a request the client made - with the
  * same patience as waitForBoard. Every one of those is written by code that runs
  * AFTER the frame it belongs to (rememberWorldInPath runs after showTitle has
  * painted), so a bare assert right behind a screen wait is a race that passes
@@ -179,7 +179,7 @@ async function load(path, name = "Linker") {
 
 try {
   // =========================================================================
-  // ACT 1 — /play/ACCEPT lands on ACCEPT's title screen, and joins nothing
+  // ACT 1 - /play/ACCEPT lands on ACCEPT's title screen, and joins nothing
   // =========================================================================
   const beforeLink = { sockets: sockets.length, snapshots, titles: titleRequests.length };
   await load(`/play/${TARGET}`);
@@ -219,7 +219,7 @@ try {
   );
   console.log(`  - /play/${TARGET}: its title screen, no join, no snapshot, no picker`);
 
-  // P still starts play, exactly as from the picker — and joins that world only.
+  // P still starts play, exactly as from the picker - and joins that world only.
   await page.keyboard.press("KeyP");
   await waitForBoard(page, () => snapshots > beforeLink.snapshots, `the ${TARGET} join snapshot`);
   const joined = sockets.slice(beforeLink.sockets);
@@ -231,7 +231,7 @@ try {
   console.log(`  - P from the deep-linked title joined ${TARGET} and nothing else`);
 
   // =========================================================================
-  // ACT 2 — a dead link refuses, in a window, and leaves a usable picker
+  // ACT 2 - a dead link refuses, in a window, and leaves a usable picker
   // =========================================================================
   const beforeMissing = { sockets: sockets.length, snapshots };
   await load(`/play/${MISSING}`);
@@ -279,7 +279,7 @@ try {
   console.log(`  - the picker's URL reloads to the same title screen`);
 
   // =========================================================================
-  // ACT 3 — /play/town and /play/TOWN are one world, the one the join opens
+  // ACT 3 - /play/town and /play/TOWN are one world, the one the join opens
   // =========================================================================
   const listing = await (await fetch(`${baseURL}/api/worlds`)).json();
   const townEntries = (listing.worlds || []).filter((w) => (w.world || w).toUpperCase() === STARTUP);
@@ -294,7 +294,7 @@ try {
     await load(`/play/${spelling}`);
     // The screen cannot tell us this link resolved: a boot with no deep link
     // already shows the startup world. Only the client's own board request can,
-    // and WHICH name it carries is the whole claim — world=TOWN means the link
+    // and WHICH name it carries is the whole claim - world=TOWN means the link
     // was resolved through /api/worlds, world=town means it was passed as typed.
     await waitFor(
       () => titleRequests.slice(before).some((url) => url.includes("/api/title?world=")),
@@ -318,7 +318,7 @@ try {
   console.log(`  - /play/${STARTUP.toLowerCase()} and /play/${STARTUP} both resolved to the single ${STARTUP} entry`);
 
   // =========================================================================
-  // ACT 4 — signing in from a deep-linked title screen comes back to it
+  // ACT 4 - signing in from a deep-linked title screen comes back to it
   // =========================================================================
   const signInFrom = new URL(page.url()).pathname;
   assert.equal(signInFrom, `/play/${STARTUP}`, "act 4 must start from a deep-linked title screen");
@@ -331,8 +331,8 @@ try {
   // provider (M33.1 found this suite still expecting the old shape), and M31.1
   // then put "Comfort settings" above the sign-in row. The menu is opened and
   // the Sign in row is WALKED to rather than counted, so the next row anyone
-  // adds fails here instead of quietly choosing something else; the claim below
-  // — that the round trip returns to this path — is untouched.
+  // adds fails here instead of quietly choosing something else; the claim below -
+  // that the round trip returns to this path - is untouched.
   await page.keyboard.press("KeyG");
   await waitForBoard(page, (c) => hasText(c, "Sign in"), "the guest account menu");
   await pickListRow(page, "Sign in", "the guest account menu");
@@ -367,7 +367,7 @@ try {
   console.log("  - a sign-in started from a deep-linked title screen came back to it");
 
   // =========================================================================
-  // ACT 5 — leaving puts the path back to the app root
+  // ACT 5 - leaving puts the path back to the app root
   // =========================================================================
   await page.keyboard.press("KeyQ");
   // The title screen's quit is a SIDEBAR prompt (SidebarPromptYesNo), not a board

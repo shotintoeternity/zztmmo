@@ -1,5 +1,5 @@
 // M12.17 tier-1 structural gate: objective, deterministic checks over
-// generated ZWD text — the properties the generation prompting is supposed to
+// generated ZWD text - the properties the generation prompting is supposed to
 // guarantee. Used two ways: the CI fixture test (eval_test.go) runs it over
 // recorded generation outputs, and cmd/zzt-eval runs it as the objective half
 // of the live quality pass. No LLM call, no network, no simulation change.
@@ -70,7 +70,7 @@ func (r EvalReport) String() string {
 
 // evalTitleBanned are the elements the title-screen brief forbids on board 0:
 // creatures, projectiles, and collectible items. Objects, scrolls, and
-// passages stay legal — vanilla titles use objects for decoration and motion.
+// passages stay legal - vanilla titles use objects for decoration and motion.
 var evalTitleBanned = map[byte]string{
 	E_BEAR: "Bear", E_RUFFIAN: "Ruffian", E_LION: "Lion", E_TIGER: "Tiger",
 	E_SHARK: "Shark", E_SPINNING_GUN: "SpinningGun", E_SLIME: "Slime",
@@ -545,7 +545,7 @@ func EvalOOPSample(src string, maxBytes int) (string, error) {
 }
 
 // evalNoOrphanStatTiles checks every stat-backed tile on every board has a
-// stat at its coordinate — the class of defect that stops an element ticking
+// stat at its coordinate - the class of defect that stops an element ticking
 // or crashes draw procs (NOTES.md 2026-07-13, LEMWILLK). The ZWD compiler
 // rejects orphans at the source level; this guards the assembled binary.
 func evalNoOrphanStatTiles(e *Engine) EvalCheck {
@@ -589,8 +589,8 @@ func evalOrphanStatProblems(e *Engine) map[string][]string {
 	return problems
 }
 
-// evalTitleProblems runs the two title-screen acceptance checks — the exact
-// wordmark and the no-creatures/no-items rule — against the already-open board 0.
+// evalTitleProblems runs the two title-screen acceptance checks - the exact
+// wordmark and the no-creatures/no-items rule - against the already-open board 0.
 // zzt-build has always run these; M12.23 makes generation run them too, before
 // persistence, so a title the authoring gate would reject is repainted instead of
 // shipped.

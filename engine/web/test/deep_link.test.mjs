@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { build } from "esbuild";
 
-// M20.1 — the /play/<world> deep link's pure rules, under Node (the
+// M20.1 - the /play/<world> deep link's pure rules, under Node (the
 // preferences.ts pattern). What the browser does with these
-// answers — the title-screen pause, the refusal window, the address bar — is
+// answers - the title-screen pause, the refusal window, the address bar - is
 // proved against a real Chromium in web/test/deep_link_journey.test.mjs.
 //
 // The rule these tests exist to pin: a link names a world the way the JOIN path
@@ -81,7 +81,7 @@ const listing = [{ world: "ACCEPT" }, { world: "TOWN" }, { world: "CAVES" }];
 }
 
 {
-  // A name nothing answers to resolves to nothing — never to the first entry,
+  // A name nothing answers to resolves to nothing - never to the first entry,
   // never to a default. main.ts refuses on "", so this is what stops a dead
   // link falling through to Untitled.
   assert.equal(resolveDeepLinkWorld("NOSUCH", listing), "");
@@ -123,7 +123,7 @@ const listing = [{ world: "ACCEPT" }, { world: "TOWN" }, { world: "CAVES" }];
     `the refusal must point at the picker: ${JSON.stringify(lines)}`,
   );
   // Every line has to fit the CP437 window's inner span, or it bleeds into the
-  // sidebar — including one built from a name a link can make arbitrarily long.
+  // sidebar - including one built from a name a link can make arbitrarily long.
   for (const line of deepLinkRefusalLines("X".repeat(300), "the server did not answer")) {
     assert.ok(line.length <= 42, `refusal line too wide: ${JSON.stringify(line)}`);
   }

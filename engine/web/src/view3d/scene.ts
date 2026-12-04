@@ -1,4 +1,4 @@
-// scene.ts — the 60x25 board as a three.js scene.
+// scene.ts - the 60x25 board as a three.js scene.
 //
 // Every square is classified from its glyph and attribute (classify.ts) and
 // becomes one of three things: a floor tile, a block textured with its own

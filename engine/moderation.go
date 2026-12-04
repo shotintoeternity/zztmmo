@@ -1,6 +1,6 @@
 package zztgo
 
-// Operator actions: mute, kick and refuse — the half of moderation that acts
+// Operator actions: mute, kick and refuse - the half of moderation that acts
 // on a person on behalf of everybody, where a block acts on a person on
 // behalf of one recipient.
 //
@@ -11,7 +11,7 @@ package zztgo
 //     ZZT_MODERATOR_ACCOUNTS is an allowlist of account ids read from the
 //     environment (the auth.go pattern), so operator status cannot be granted,
 //     escalated or stolen from inside the game, and an unset or empty variable
-//     means there are no operators at all — never "everybody".
+//     means there are no operators at all - never "everybody".
 //  2. **Refusal binds to an accountID and to nothing else, and it is honest
 //     about it.** A guest has no durable identity, so a refused guest returns by
 //     reloading the page. The alternatives are IP-based (we hold no IPs today,
@@ -21,12 +21,12 @@ package zztgo
 //  3. **A refusal outlives the process; a mute does not.** Refusals are written
 //     to their own JSON document because the host restarts routinely and a
 //     sanction that a reboot lifts is not a sanction. A mute is the lighter,
-//     correctable sanction and is deliberately process-scoped — see
+//     correctable sanction and is deliberately process-scoped - see
 //     moderationMutes.
 //  4. **Every action is audited.** An unlogged moderation power is one nobody can
 //     review afterwards, so the audit is written before the operator is told the
 //     action succeeded, and refusals of an action (a non-operator asking) are
-//     recorded too — an attempt to moderate is exactly as interesting as an
+//     recorded too - an attempt to moderate is exactly as interesting as an
 //     action.
 //
 // All of this is service state: no lock here is ever held with inst.mu, nothing
@@ -46,7 +46,7 @@ import (
 // inverse because it is the correctable sanction; kick needs none, since the
 // kicked player returns by reconnecting; refuse is lifted from the operator
 // console rather than from inside the game, for the reason RefusalStore
-// gives — nothing in a room can name the account a refusal is addressed to.
+// gives - nothing in a room can name the account a refusal is addressed to.
 const (
 	ModerationActionMute   = "mute"
 	ModerationActionUnmute = "unmute"
@@ -65,7 +65,7 @@ func ModeratorAccountsFromEnv() map[string]bool {
 }
 
 // parseModeratorAccounts splits an allowlist on commas and whitespace, so a
-// deployment can write it either way, and drops empty entries — a trailing comma
+// deployment can write it either way, and drops empty entries - a trailing comma
 // must not put "" in the set, where it would match the empty accountID every
 // guest carries.
 func parseModeratorAccounts(raw string) map[string]bool {
@@ -84,8 +84,8 @@ func parseModeratorAccounts(raw string) map[string]bool {
 // chatBlockSet is: a guest has no account, and an account may be reconnecting
 // under a new connection id.
 //
-// It is deliberately NOT persisted. A mute is the correctable sanction — the one
-// an operator reaches for first and lifts when the room settles — and a process
+// It is deliberately NOT persisted. A mute is the correctable sanction - the one
+// an operator reaches for first and lifts when the room settles - and a process
 // that restarts is a natural expiry for it. Refusal is the durable one. A guest's
 // mute is weaker still: their PlayerID is never minted again, so it ends with
 // their connection, and the operator's UI says so.
@@ -96,7 +96,7 @@ type moderationMutes struct {
 }
 
 // set records or lifts a mute and reports whether it will survive this player's
-// connection — which is true exactly when there is an account to key it on.
+// connection - which is true exactly when there is an account to key it on.
 func (m *moderationMutes) set(target PlayerID, account string, muted bool) (keyedToAccount bool) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -152,7 +152,7 @@ type RefusedAccount struct {
 
 // RefusalStore is the durable half of moderation: the accounts that may not
 // rejoin. It is its own JSON document rather than a field on AccountPreferences,
-// because a refusal is not a preference of the refused player's — it is a server
+// because a refusal is not a preference of the refused player's - it is a server
 // fact ABOUT them, and storing it in a document they can otherwise cause writes
 // to would be putting the sanction inside the reach of the sanctioned.
 //
@@ -175,7 +175,7 @@ type RefusalStore struct {
 // NewRefusalStore opens (and loads) the document. A missing file is an empty
 // store, not an error; an unreadable or corrupt one is logged and treated as
 // empty, because a server that will not start is a worse outcome than one whose
-// refusals need re-imposing — and the file is the operator's own to inspect.
+// refusals need re-imposing - and the file is the operator's own to inspect.
 func NewRefusalStore(path string) *RefusalStore {
 	store := &RefusalStore{path: path, accounts: make(map[string]RefusedAccount)}
 	if path == "" {
@@ -238,7 +238,7 @@ func (s *RefusalStore) Refuse(rec RefusedAccount) error {
 // against whom without reading the document off the host.
 //
 // Account is filled from the map key rather than trusted from the record. The
-// document is hand-editable by design — Refuses tests membership, not the field —
+// document is hand-editable by design - Refuses tests membership, not the field -
 // so an entry somebody added by hand without the redundant "account" field must
 // still name the account it refuses, or the console would offer a row that cannot
 // be lifted.
@@ -267,7 +267,7 @@ func (s *RefusalStore) List() []RefusedAccount {
 
 // Lift removes one refusal and rewrites the document, returning the record it
 // removed so the audit line for the lift can name who imposed the refusal and
-// when — a lift with no reference to what it undid is half a record.
+// when - a lift with no reference to what it undid is half a record.
 //
 // A failed write puts the entry back, which is the opposite of what Refuse does
 // with its failure, and deliberately so: there the fail-safe direction is keeping

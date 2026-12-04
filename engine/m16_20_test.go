@@ -1,13 +1,13 @@
 package zztgo
 
-// M16.20 — clean-clone certification and claim reconciliation.
+// M16.20 - clean-clone certification and claim reconciliation.
 //
 // The certification run itself lives in `cmd/zzt-parity` (gate list, skip
 // recording, report, run record) and in the manifest validator
 // (parity_manifest_test.go). What belongs here is the one part of the evidence
 // chain neither of those covered: the independent oracle's INPUTS.
 //
-// fixtures/oracle/provenance.json pins every hash a `V` claim rests on — the
+// fixtures/oracle/provenance.json pins every hash a `V` claim rests on - the
 // pinned ZZT.EXE and ZZT.DAT, the Zeta commit and frontend, and the sha256 of
 // each committed scenario and oracle world. It was written by `make
 // oracle-regen` and, until now, believed. A required fixture nobody re-hashes

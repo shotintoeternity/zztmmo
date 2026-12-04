@@ -58,7 +58,7 @@ func (inst *WorldInstance) deleteResumeTokenLocked(playerID PlayerID) {
 // falls through to a normal fresh join.
 //
 // Newest-wins: if the token's player still has a live client, that socket is
-// displaced — the new client takes its place and the old connection is closed.
+// displaced - the new client takes its place and the old connection is closed.
 func (s *WebSocketServer) tryResume(inst *WorldInstance, client *webSocketClient, token string) (PlayerID, SnapshotMessage, bool) {
 	inst.mu.Lock()
 	playerID, ok := inst.ResumeTokens[token]
@@ -92,8 +92,8 @@ func (s *WebSocketServer) tryResume(inst *WorldInstance, client *webSocketClient
 
 	// CloseNow, not Close: the displaced socket is closed on the RESUMING
 	// player's own join, before their snapshot is written, and a graceful close
-	// waits up to five seconds for a close frame the displaced peer — a browser
-	// that has lost the network, or a tab nobody is reading — is the least
+	// waits up to five seconds for a close frame the displaced peer - a browser
+	// that has lost the network, or a tab nobody is reading - is the least
 	// likely of any to answer with (M18.17). The client's close listener takes
 	// no event, so the code and the reason were never read.
 	if old != nil && old != client {

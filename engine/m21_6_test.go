@@ -1,6 +1,6 @@
 package zztgo
 
-// M21.6 — the operator console: list and lift refusals without a restart.
+// M21.6 - the operator console: list and lift refusals without a restart.
 //
 // M21.2 shipped refusals and left one hole in them, which this closes: nothing
 // inside the game can name the account a refusal is addressed to, so lifting one
@@ -9,13 +9,13 @@ package zztgo
 // operator most wants it gone.
 //
 // The four things these tests exist to stop:
-//   1. a lift that only changes the process — the refusal has to leave the
+//   1. a lift that only changes the process - the refusal has to leave the
 //      document too, or the next restart re-imposes a sanction an operator
 //      believes they lifted
 //   2. a lift that is asserted against the store instead of proved: the claim is
 //      that the account can PLAY again, so the proof is a socket that gets a
 //      snapshot, in the same process, with no restart in between
-//   3. a console that answers anybody — it shows account ids, which M21.1 keeps
+//   3. a console that answers anybody - it shows account ids, which M21.1 keeps
 //      out of every player's browser, so a guest and a signed-in non-operator
 //      must each get nothing from all three routes
 //   4. a lift nobody can review afterwards: it is the one moderation action that
@@ -90,7 +90,7 @@ func m216AuditFor(t *testing.T, server *WebSocketServer, action, result string) 
 
 // TestM216ListAndLiftWithoutARestart is the DoD, end to end and in one process:
 // Ada refuses Bob from the game, sees him on the console with the record of who
-// refused him and where, lifts it, and Bob plays again — over a socket, because
+// refused him and where, lifts it, and Bob plays again - over a socket, because
 // "the store no longer contains him" is not the claim being made.
 func TestM216ListAndLiftWithoutARestart(t *testing.T) {
 	dir := t.TempDir()
@@ -163,7 +163,7 @@ func TestM216ListAndLiftWithoutARestart(t *testing.T) {
 		t.Fatalf("after the lift the account still could not rejoin: %q", got)
 	}
 
-	// The list is empty now, and — the half that a memory-only lift would fail —
+	// The list is empty now, and - the half that a memory-only lift would fail -
 	// so is the document. A restart must not re-impose it.
 	var after moderationRefusalsResponse
 	m216DecodeJSON(t, m216Do(t, console, http.MethodGet, "/api/moderation/refusals", "", adaCookie), &after)
@@ -175,7 +175,7 @@ func TestM216ListAndLiftWithoutARestart(t *testing.T) {
 	}
 }
 
-// TestM216LiftingWhatIsNotThereIsNotAnError — the list an operator read is
+// TestM216LiftingWhatIsNotThereIsNotAnError - the list an operator read is
 // already a moment out of date, and two operators reaching for the same row is
 // the normal case rather than a fault. It is still recorded, as a no-op.
 func TestM216LiftingWhatIsNotThereIsNotAnError(t *testing.T) {
@@ -204,7 +204,7 @@ func TestM216LiftingWhatIsNotThereIsNotAnError(t *testing.T) {
 	}
 }
 
-// TestM216ConsoleAnswersNobodyButAnOperator — the console shows account ids,
+// TestM216ConsoleAnswersNobodyButAnOperator - the console shows account ids,
 // which M21.1 keeps out of every player's browser. So a guest, a signed-in
 // non-operator and a server with no auth at all must each get nothing from every
 // route, and the refusal must still stand afterwards: a 404 that lifted something
@@ -272,7 +272,7 @@ func TestM216ConsoleAnswersNobodyButAnOperator(t *testing.T) {
 	}
 }
 
-// TestM216LiftIsAudited — the lift is the one moderation action that undoes
+// TestM216LiftIsAudited - the lift is the one moderation action that undoes
 // another, so the record has to hold both lines and they have to join up: same
 // account, same world, and a lift that names who imposed what it undid.
 func TestM216LiftIsAudited(t *testing.T) {
@@ -348,7 +348,7 @@ func TestM216LiftIsAudited(t *testing.T) {
 	}
 }
 
-// TestM216AuditTailIsReadableFromTheConsole — the third route. An operator
+// TestM216AuditTailIsReadableFromTheConsole - the third route. An operator
 // opening a moderation console is usually asking "what has been done here", and
 // the answer must not require reading a file off the host.
 func TestM216AuditTailIsReadableFromTheConsole(t *testing.T) {
@@ -424,7 +424,7 @@ func TestM216RefusalStoreListAndLift(t *testing.T) {
 	for _, rec := range listed {
 		got = append(got, rec.Account)
 	}
-	// Oldest first, ties broken by account — the same answer every time, because a
+	// Oldest first, ties broken by account - the same answer every time, because a
 	// console whose rows move between reads is a console you cannot click.
 	want := []string{"google:amy", "google:mid", "google:zed"}
 	if len(got) != len(want) {

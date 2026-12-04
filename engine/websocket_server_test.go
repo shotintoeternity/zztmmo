@@ -204,8 +204,8 @@ func TestM101EditorSessionBroadcastsDiffsAndPresence(t *testing.T) {
 // TestM1712EditorsOnDifferentBoardsDoNotSeeEachOthersEdits is the wire-level
 // half of M17.12: an edit diff must reach only the members viewing the board it
 // landed on. Before this, every member got every diff, so a collaborator on
-// board 1 had board 2's dirty cells painted over the board they were looking at
-// — the owner's "two people cannot edit different boards" report.
+// board 1 had board 2's dirty cells painted over the board they were looking at -
+// the owner's "two people cannot edit different boards" report.
 func TestM1712EditorsOnDifferentBoardsDoNotSeeEachOthersEdits(t *testing.T) {
 	world := testEmptyWorld(t)
 	world.Info.CurrentBoard = 1
@@ -237,7 +237,7 @@ func TestM1712EditorsOnDifferentBoardsDoNotSeeEachOthersEdits(t *testing.T) {
 	}
 
 	// M16.14a (a): A is told about the board B made, because the switcher's list
-	// is world-scoped — but is sent no frame of it, because A is not looking at
+	// is world-scoped - but is sent no frame of it, because A is not looking at
 	// it. That is the same split this test's diff claim rests on.
 	var addedForA EditorPropertiesMessage
 	readEditorMessage(t, ctx, connA, MessageTypeEditorProperties, &addedForA)
@@ -471,8 +471,8 @@ func TestM104EditorTestPlayUsesIsolatedTickingCopy(t *testing.T) {
 	}
 }
 
-// M5.5: the editorBoard dispatch over a real WebSocket — add, switch, export,
-// and import — replies with the shapes the browser client consumes.
+// M5.5: the editorBoard dispatch over a real WebSocket - add, switch, export,
+// and import - replies with the shapes the browser client consumes.
 func TestWebSocketEditorBoardManagement(t *testing.T) {
 	world := testMultiplayerSmokeWorld(t)
 	world.Info.CurrentBoard = 1
@@ -949,7 +949,7 @@ func TestPlayerInputPastBoardSentinelDoesNotPanic(t *testing.T) {
 // runServerAsync starts server.Run in a goroutine and registers a cleanup that
 // waits for it to return, so a server's tick goroutine never outlives its test
 // and leaks into the next one. A leaked ticker reads the package-global
-// ElementDefs that the next test's WorldCreate rewrites — a -count race the
+// ElementDefs that the next test's WorldCreate rewrites - a -count race the
 // detector flags (M13.4, see NOTES.md). The caller's own `defer cancel()` fires
 // before test cleanups, so it unblocks Run; this helper only joins it.
 func runServerAsync(t *testing.T, ctx context.Context, server *WebSocketServer) {
@@ -1513,7 +1513,7 @@ func testEdgeWorld(t *testing.T) TWorld {
 
 // The full browser path for a scroll: touch the vendor over a real WebSocket,
 // receive the scroll event, send back a scrollReply, and watch the trade land.
-// This exercises the JSON dispatch added alongside debugCommand — a message
+// This exercises the JSON dispatch added alongside debugCommand - a message
 // that is not an InputMessage must not be silently parsed as one.
 func TestWebSocketServerScrollReplyBuysFromVendor(t *testing.T) {
 	world := testTownWorld(t)
@@ -1643,7 +1643,7 @@ func testTownWorld(t *testing.T) TWorld {
 // TestAnnounceShutdownSkipsWedgedInstance is the M-fix guarantee for the graceful
 // shutdown warning: AnnounceShutdown must warn healthy worlds without blocking on
 // a world whose engine is wedged (its lock cannot be taken). If it blocked, the
-// whole shutdown drain would stall — the exact failure the warning exists to
+// whole shutdown drain would stall - the exact failure the warning exists to
 // survive ("as long as the engine for their world is still up").
 func TestAnnounceShutdownSkipsWedgedInstance(t *testing.T) {
 	world := testEmptyWorld(t)

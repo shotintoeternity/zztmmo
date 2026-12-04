@@ -27,7 +27,7 @@ import (
 // record and flip it, so titles live in their own sidecar.
 
 // WorldMeta is the display half of a world: what a player reads in the picker.
-// It never reaches a path — SanitizeSaveName has nothing to say about it and
+// It never reaches a path - SanitizeSaveName has nothing to say about it and
 // two worlds may carry the same title.
 type WorldMeta struct {
 	Title  string `json:"title,omitempty"`
@@ -87,7 +87,7 @@ var ErrNoFreeWorldName = errors.New("no free world name")
 // worldNameReservations holds the names minted but not yet persisted. Two
 // dreams painting at once (the shipped ZZT_GENERATION_CONCURRENCY=2) can carry
 // the same plan title, and neither has written a file for the other to see for
-// the several minutes they spend painting — so without this, "collision-checked"
+// the several minutes they spend painting - so without this, "collision-checked"
 // would only be true of names that already exist on disk. A reservation is
 // process-local, which is all it needs to be: one server owns one hosting
 // directory.
@@ -131,7 +131,7 @@ func reserveWorldName(dir, name string) bool {
 // stricter than any of the write guards: a minted name is one the server can
 // create from nothing, so ANY existing claim disqualifies it rather than being
 // weighed. That is what lets minting be the answer to a collision instead of a
-// refusal — there is nothing here to refuse over.
+// refusal - there is nothing here to refuse over.
 //
 // Callers must hold worldNameReservations.mu. Lock order is
 // worldNameReservations.mu → WebSocketServer.mu → WorldInstance.mu: minting is
@@ -156,7 +156,7 @@ func worldNameIsFreeLocked(dir, name string, server *WebSocketServer) bool {
 	if dir == "" {
 		return true
 	}
-	// The world file, and the ownership record — a sidecar outliving its world
+	// The world file, and the ownership record - a sidecar outliving its world
 	// still names an account, and inheriting it would hand a stranger's world
 	// to whoever mints the stem next.
 	for _, ext := range []string{".ZZT", ".access.json"} {
@@ -169,16 +169,16 @@ func worldNameIsFreeLocked(dir, name string, server *WebSocketServer) bool {
 
 // mintWorldName picks the identity for a world nobody named, and reserves it.
 //
-// It walks a deterministic family around the caller's preferred stem — SEED,
+// It walks a deterministic family around the caller's preferred stem - SEED,
 // then SEED2, SEED3, … with the stem truncated to keep the whole inside the
-// 8-character DOS name — and takes the first member no other world, sidecar,
+// 8-character DOS name - and takes the first member no other world, sidecar,
 // classic, live instance or in-flight mint has a claim on. The scan and the
 // reservation happen under one lock, so two concurrent mints cannot agree on
 // the same answer.
 //
 // This replaces "derive a name from the title and hope": generatedFallbackSaveName's
 // GEN%05X is 20 bits, which at ~1000 worlds is a near-even-odds birthday
-// collision. It survives here only as a SEED — one whose family is then checked
+// collision. It survives here only as a SEED - one whose family is then checked
 // like any other.
 //
 // The caller must releaseWorldName when the world is persisted or abandoned.
@@ -199,7 +199,7 @@ func mintWorldName(dir, seed string, server *WebSocketServer) (string, error) {
 }
 
 // worldNameFamily is the stem and its numbered variants, in the order minting
-// tries them. The stem is truncated — not extended — so every member is a legal
+// tries them. The stem is truncated - not extended - so every member is a legal
 // 8-character DOS name and the family stays inside the namespace the file
 // layout, the ?world= parameter and vanilla's .SAV/.HI stems all share.
 func worldNameFamily(stem string) []string {

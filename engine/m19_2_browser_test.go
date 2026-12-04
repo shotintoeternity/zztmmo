@@ -1,6 +1,6 @@
 package zztgo
 
-// M19.2's browser half: the color picker in a real Chromium — opened from the
+// M19.2's browser half: the color picker in a real Chromium - opened from the
 // title menu, driven by the keyboard and (a second profile) by the on-screen
 // touch bar, and read back off the canvas (web/test/color_picker_journey.test.mjs).
 //

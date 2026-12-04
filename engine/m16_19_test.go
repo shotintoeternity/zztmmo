@@ -678,7 +678,7 @@ func TestM1619ThirtyNetworkClientLoadAndMetrics(t *testing.T) {
 
 	// The reader goroutines below write these counters while the main
 	// goroutine reads them for the metrics assertions, so every access is
-	// guarded — an unsynchronized read here was a real race (`go test -race`).
+	// guarded - an unsynchronized read here was a real race (`go test -race`).
 	type clientBot struct {
 		conn *websocket.Conn
 		id   PlayerID
@@ -760,7 +760,7 @@ func TestM1619ThirtyNetworkClientLoadAndMetrics(t *testing.T) {
 	//
 	// NOTE ON WHAT THIS MEASURES: the timer below spans the client-side writes
 	// of one keymask per bot. It is the harness's own fan-out cost, NOT the
-	// server's tick duration and NOT a round-trip latency — a write returns
+	// server's tick duration and NOT a round-trip latency - a write returns
 	// once the frame is buffered. Server responsiveness is asserted separately,
 	// from the diffs each bot actually receives.
 	writeFanoutLatencies := make([]time.Duration, 0, runTicks)
@@ -811,7 +811,7 @@ func TestM1619ThirtyNetworkClientLoadAndMetrics(t *testing.T) {
 		b.mu.Unlock()
 
 		// A reader that died before the run finished means the server dropped
-		// a well-behaved client under load — the failure this test exists to
+		// a well-behaved client under load - the failure this test exists to
 		// catch, and one the latency number below cannot see.
 		if readErr != nil {
 			t.Errorf("bot %d (player %d) reader failed during the load run: %v", i, b.id, readErr)
@@ -833,7 +833,7 @@ func TestM1619ThirtyNetworkClientLoadAndMetrics(t *testing.T) {
 	}
 
 	// Over runTicks ticks at the server's 110ms cadence every joined client
-	// should see diffs on the same order. The floor is deliberately loose —
+	// should see diffs on the same order. The floor is deliberately loose -
 	// it is here to catch a stalled or starved fan-out, not to police jitter
 	// on a loaded CI box.
 	minExpectedDiffs := runTicks / 5

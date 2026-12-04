@@ -1,6 +1,6 @@
 package zztgo
 
-// M16.5 — the combat behaviors the creature/projectile sweep could not put in
+// M16.5 - the combat behaviors the creature/projectile sweep could not put in
 // front of the vanilla oracle, and why.
 //
 // Everything else in the sweep is compared against the real ZZT.EXE through
@@ -22,8 +22,8 @@ import "testing"
 // the player, a player shot damages anything but a player, and neither can
 // damage its own side.
 //
-// M16.5 found this line translated as `== (source >= SHOT_SOURCE_PLAYER_BASE)` —
-// "the shooter is a PLAYER", its negation — which inverted every point-blank
+// M16.5 found this line translated as `== (source >= SHOT_SOURCE_PLAYER_BASE)` -
+// "the shooter is a PLAYER", its negation - which inverted every point-blank
 // outcome, and M16.5a restored it in the form BulletTick already carries
 // (`Element = E_PLAYER or P1 = 0`, whose one extra case is the multiplayer
 // friendly-fire deviation gated inside the branch and pinned by m8_1_test.go).
@@ -72,7 +72,7 @@ func TestPointBlankShotOwnership(t *testing.T) {
 	})
 
 	// The other half of the same rule: an enemy shot may damage ONLY the player,
-	// so a creature standing in the way is not friendly fire — the shot simply
+	// so a creature standing in the way is not friendly fire - the shot simply
 	// does not resolve, and the shooter's ammo-free volley is wasted.
 	t.Run("enemy point-blank spares another creature", func(t *testing.T) {
 		e := setup()
@@ -89,7 +89,7 @@ func TestPointBlankShotOwnership(t *testing.T) {
 	// row that shot's delta is Signum(0) = 0: the tiger fires at its own square.
 	// Vanilla refuses it (the tiger is not a player, and neither is its shooter)
 	// and falls through to the horizontal shot. The inverted test accepted it and
-	// the tiger blew itself up — which is why no M16.5 scenario could put a tiger
+	// the tiger blew itself up - which is why no M16.5 scenario could put a tiger
 	// within two columns of the player. ORCLFIRE's Blank Bay now stands a spinning
 	// gun, whose firing half is the same code, right next to one (pb-point-blank).
 	t.Run("a tiger in the player's row does not shoot itself", func(t *testing.T) {
@@ -105,7 +105,7 @@ func TestPointBlankShotOwnership(t *testing.T) {
 		}
 		// The refused vertical shot falls through to the horizontal one, which has
 		// a walkable square to land in, so the tiger's turn ends with a bullet of
-		// its own between it and the player — and that bullet then blocks the seek
+		// its own between it and the player - and that bullet then blocks the seek
 		// step ElementLionTick would otherwise have taken.
 		if e.Board.Tiles[11][10].Element != E_BULLET {
 			t.Fatalf("no enemy bullet at 11,10 after the vertical shot was refused (tile=%d)",
@@ -123,8 +123,8 @@ func TestPointBlankShotOwnership(t *testing.T) {
 // Vanilla ends the game (ELEMENTS.PAS ElementPlayerTick): at Health <= 0 it
 // displays ' Game over  -  Press ESCAPE' for 32000 ticks, sets
 // TickTimeDuration to 0 and SoundBlockQueueing to true, and the board stops.
-// This fork treats death as a respawn — deviation `mp-respawn` in PARITY.md §4,
-// landed by M2.4/M4.3 — because a shared room cannot stop for one player.
+// This fork treats death as a respawn - deviation `mp-respawn` in PARITY.md §4,
+// landed by M2.4/M4.3 - because a shared room cannot stop for one player.
 //
 // So no oracle scenario in this sweep is allowed to reach 0 health; every one of
 // them ends with the player alive, and this test carries the death branch

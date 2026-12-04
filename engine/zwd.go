@@ -961,7 +961,7 @@ func scanUndefinedGridKeys(src zwdBoard) (firstLine, firstCol int, missing []str
 //
 // Both conveyors sit in the gap. Vanilla's editor gives a stat to every element
 // whose ElementDefs.Cycle is >= 0 (EDITOR.PAS), and a conveyor's TickProc reads
-// Board.Stats[statId].X/Y, so a conveyor only turns when it has one — but real
+// Board.Stats[statId].X/Y, so a conveyor only turns when it has one - but real
 // worlds are full of stat-less conveyors used as scenery (TOWN board 19 alone
 // has 46, and CUTLASS, DUNGEONS, LLAMA1, and ZZKEY have their own). Those are
 // legal and simply never turn, so a conveyor must not be an orphan; it must

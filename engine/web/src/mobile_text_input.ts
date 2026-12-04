@@ -27,7 +27,7 @@ export class MobileTextInputBridge {
   /** Covers hybrid devices whose maxTouchPoints is unreliable. This is also the
    *  sole place we raise the keyboard: iOS only shows it when focus() runs inside
    *  a real user gesture, and a modal can open outside one (launch, a server
-   *  event). Focusing here — inside the canvas touchstart — is what makes the
+   *  event). Focusing here - inside the canvas touchstart - is what makes the
    *  keyboard appear and, because the canvas tap no longer steals focus, stay up. */
   noteTouchStart() {
     this.touchSeen = true;
@@ -47,7 +47,7 @@ export class MobileTextInputBridge {
 
   /** The on-screen ⌨ button: raise the soft keyboard if it is down, dismiss it if
    *  it is up. A no-op when no editable modal is open (nothing to type into).
-   *  Must run inside the button's own tap gesture — that is when iOS will show it. */
+   *  Must run inside the button's own tap gesture - that is when iOS will show it. */
   toggleKeyboard() {
     if (!this.element) {
       return;
@@ -68,7 +68,7 @@ export class MobileTextInputBridge {
       return;
     }
     if (unchanged && this.element) {
-      // Already mounted. Do NOT focus here — a non-gesture focus() will not raise
+      // Already mounted. Do NOT focus here - a non-gesture focus() will not raise
       // the iOS keyboard, and re-focusing an already-focused field is what makes
       // it flicker. The canvas touchstart handler focuses inside the gesture.
       return;
@@ -97,7 +97,7 @@ export class MobileTextInputBridge {
     input.style.padding = "0";
     input.style.pointerEvents = "none";
     input.style.zIndex = "1";
-    // iOS zooms the whole page when focusing an input whose font is under 16px —
+    // iOS zooms the whole page when focusing an input whose font is under 16px -
     // that zoom is the "layout is broken on my phone" symptom. 16px suppresses it.
     input.style.fontSize = "16px";
     input.addEventListener("compositionstart", () => {
@@ -148,7 +148,7 @@ export class MobileTextInputBridge {
       // 229-composing problem) and/or a `beforeinput` insertLineBreak. Route
       // either to the same commit path desktop Enter uses, so name popups, chat,
       // and single-line editor prompts submit from the on-screen keyboard. The
-      // textarea (programEditor) is excluded — there Enter is real newline content.
+      // textarea (programEditor) is excluded - there Enter is real newline content.
       input.enterKeyHint = modal!.kind === "chat" ? "send" : "go";
       const submitEnter = () => {
         input.value = "";

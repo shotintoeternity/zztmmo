@@ -14,7 +14,7 @@ import (
 // client-side filter is bypassable, and it would still deliver the text to the
 // machine of the person who asked not to receive it. It is per-recipient, so it
 // changes nothing about what anybody else is sent, and the author is told
-// nothing at all — a block that announces itself invites the retaliation it
+// nothing at all - a block that announces itself invites the retaliation it
 // exists to prevent.
 //
 // Server announcements do not come through here (AnnounceMessage has its own
@@ -140,8 +140,8 @@ func (s *WebSocketServer) submitPrivateMessage(ctx context.Context, client *webS
 // submitChatBlock records one player's block (or lifts it) and tells only them.
 //
 // The target is resolved through the server's own instances rather than trusted
-// from the request: the client names a PlayerID, and what that id's account is —
-// the thing durability depends on — is not the client's to say. A target that has
+// from the request: the client names a PlayerID, and what that id's account is -
+// the thing durability depends on - is not the client's to say. A target that has
 // already gone is a no-op with an explanation, not an error: the roster a player
 // read a moment ago is always slightly out of date.
 func (s *WebSocketServer) submitChatBlock(ctx context.Context, client *webSocketClient, blocker PlayerID, req BlockMessage) {
@@ -334,8 +334,8 @@ func publicAccountName(fallback, accountID string, load func(string) (AccountPre
 //
 // The roster is the whole visible set, and that is not an approximation: the
 // window's other source of rows is the recent chat senders, and a blocked
-// sender's lines never reach this socket at all — neither the live fan-out nor
-// the history replay writes them — so nobody blockable can be offered from
+// sender's lines never reach this socket at all - neither the live fan-out nor
+// the history replay writes them - so nobody blockable can be offered from
 // there.
 //
 // Only ids go out. The durable half of a block is keyed on the target's
@@ -454,7 +454,7 @@ func (s *WebSocketServer) friendPresenceByWorld(accountID string) map[string][]F
 	for _, inst := range instances {
 		// M32.1: a challenge run is not a place friends can be seen. Its key is
 		// not a world anyone can join, so reporting it would put an unreachable
-		// location in the picker — and it would tell followers that someone is
+		// location in the picker - and it would tell followers that someone is
 		// mid-attempt, which is a run's business and not the roster's.
 		if inst.Challenge != nil {
 			continue
@@ -540,7 +540,7 @@ func (s *WebSocketServer) seedAccountBlocks(playerID PlayerID, accountID string)
 }
 
 // persistBlockedAccounts writes a signed-in blocker's durable half back to the
-// M19.3 preferences store — a field on the document that store was shaped to
+// M19.3 preferences store - a field on the document that store was shaped to
 // grow, not a store of its own. A read-modify-write of the whole document
 // because that is what the store's shape is: one document per account.
 func (s *WebSocketServer) persistBlockedAccounts(accountID string, blocker PlayerID) {

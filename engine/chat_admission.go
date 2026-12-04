@@ -2,7 +2,7 @@ package zztgo
 
 // Chat admission (M16.16a): every chat message is normalized and rate-limited
 // before it is persisted or broadcast. Refusals create no chat record and no
-// broadcast. All state here is server-side presentation/service state — it
+// broadcast. All state here is server-side presentation/service state - it
 // never touches the simulation or the replay hash.
 
 import (

@@ -1,13 +1,13 @@
 package zztgo
 
-// M16.15 — persistence, reconnect, and replay service journey.
+// M16.15 - persistence, reconnect, and replay service journey.
 //
 // WHAT THIS ADDS. The persistence seams each have unit coverage already:
 // M4.3a save/restore, M13.2 reconnect grace, M13.3 autosave/restore-on-boot,
 // M14.2 record/replay. Every one of those drives a RoomManager or a
 // WebSocketServer object in the test process. None of them proves that the
-// *shipped* server — the cmd/zzt-server binary, with its own flags, its own
-// directories and its own boot order — puts the promised bytes on disk and
+// *shipped* server - the cmd/zzt-server binary, with its own flags, its own
+// directories and its own boot order - puts the promised bytes on disk and
 // hands them back after a crash. That is what this file does: one journey
 // through the production binary over real WebSockets, plus the two boundaries
 // a subprocess cannot reach (a 60-second reconnect grace, and a divergence
@@ -17,19 +17,19 @@ package zztgo
 // matched passage, an item row that gives a measurable inventory, a keeper
 // object that sets a world flag from the FAR board (so a snapshot has to union
 // flags across two live rooms), and a reaper that kills without ending the
-// run — the boundary the score-on-quit deviation lives on.
+// run - the boundary the score-on-quit deviation lives on.
 //
 // EVIDENCE MAP (the manifest rows this file certifies):
-//   service.save-restore        — …Journey + …RestoreRoutesThroughTheBinary
-//   service.account-persistence — …Journey + …CrashRestart… + …GraceExpiry…
-//   service.reconnect           — …Journey (near side) + …GraceExpiry… (far side)
-//   service.session-replay      — …Journey; the account restore M16.15 found
+//   service.save-restore - …Journey + …RestoreRoutesThroughTheBinary
+//   service.account-persistence - …Journey + …CrashRestart… + …GraceExpiry…
+//   service.reconnect - …Journey (near side) + …GraceExpiry… (far side)
+//   service.session-replay - …Journey; the account restore M16.15 found
 //                                 missing and M16.15a closed is held by
 //                                 …AccountRestoreIsCarriedByTheRecording and
 //                                 …aReturningAccountReplaysThroughTheServer
-//   service.high-scores         — …Journey (a death enters nothing; a quit does)
-//   route.api.saves/.restore/.loadworld — …RestoreRoutesThroughTheBinary
-//   input.title-restore         — those routes, plus M16.11's real-browser 'R'
+//   service.high-scores - …Journey (a death enters nothing; a quit does)
+//   route.api.saves/.restore/.loadworld - …RestoreRoutesThroughTheBinary
+//   input.title-restore - those routes, plus M16.11's real-browser 'R'
 
 import (
 	"bytes"
@@ -213,9 +213,9 @@ type m1615Server struct {
 }
 
 // m1615Start launches cmd/zzt-server over dirs with Google auth enabled against
-// a known cookie secret. Every test that needs the shipped boot order — flag
+// a known cookie secret. Every test that needs the shipped boot order - flag
 // parsing, RestoreAutosaves before the first client, recorder attach after
-// restore — goes through here rather than constructing a WebSocketServer.
+// restore - goes through here rather than constructing a WebSocketServer.
 func m1615Start(t *testing.T, dirs m1615Dirs, extra ...string) *m1615Server {
 	t.Helper()
 	bin := getM1619ServerBinary(t)
@@ -389,7 +389,7 @@ type m1615Client struct {
 }
 
 // m1615ScreenKey packs a cell coordinate; the client keeps a live screen model
-// the way the browser does — full paint from a snapshot, then diff cells.
+// the way the browser does - full paint from a snapshot, then diff cells.
 func m1615ScreenKey(x, y int16) int32 { return int32(x)<<16 | int32(uint16(y)) }
 
 // m1615Dial joins a world over a real WebSocket. cookie nil is a guest; a
@@ -765,7 +765,7 @@ func m1615AssertTracksReplayed(t *testing.T, tracks []m1615Track, replay map[int
 
 // TestM1615PersistenceReconnectAndReplayJourney is the DoD's single journey: a
 // multi-board run with a shared flag and a real inventory, carried across every
-// boundary this task promises — a manual save, an account sidecar, a guest with
+// boundary this task promises - a manual save, an account sidecar, a guest with
 // no sidecar at all, an autosave taken under play, a dropped socket resumed
 // inside the grace window, a second connection claiming the same run, a death
 // that enters no high score, a quit that does, and finally a recording whose
@@ -851,11 +851,11 @@ func TestM1615PersistenceReconnectAndReplayJourney(t *testing.T) {
 
 	// --- act 7: the socket drops; the account keeps the run ----------------
 	// The sidecar's claim is that it mirrors THIS run, so it is checked against
-	// what the run's own HUD said at the moment the socket went away — not
+	// what the run's own HUD said at the moment the socket went away - not
 	// against act 3's sample, which the walks since have made stale (M16.15b:
 	// act 5's bound is only a lower one, so a gem crossed on the way, or one
 	// overshot into before the check next fires, leaves an act-3 expectation
-	// short — and only under load).
+	// short - and only under load).
 	// The sample point needs no quiescence wait: act 5's queued walk inputs can
 	// land a step or two late, but act 6 dials and walks the guest across many
 	// ticks with Ada idle, so by here the server has stopped changing her
@@ -953,7 +953,7 @@ func TestM1615PersistenceReconnectAndReplayJourney(t *testing.T) {
 	// --- act 11: the autosave, written under play --------------------------
 	m1615WaitForFile(t, dirs.autosavePath(), "the first autosave", 15*time.Second)
 	// Atomicity: the cadence keeps firing while both players move, and every
-	// read of the file must be a complete, loadable world — never a truncated
+	// read of the file must be a complete, loadable world - never a truncated
 	// one. A temp file is fine mid-write; a torn .SAV is not.
 	for i := 0; i < 15; i++ {
 		m1615LoadWorldFile(t, dirs.autosavePath())
@@ -1327,8 +1327,8 @@ func m1615PostJSON(t *testing.T, url string, body interface{}) (int, string) {
 }
 
 // TestM1615RestoreRoutesThroughTheBinary drives the three HTTP routes the title
-// screen's 'R' (and world picker) stand on — /api/saves, /api/restore,
-// /api/loadworld — against the production binary. The browser half of this
+// screen's 'R' (and world picker) stand on - /api/saves, /api/restore,
+// /api/loadworld - against the production binary. The browser half of this
 // journey (pressing R, choosing the save, playing the restored world) is
 // covered in a real browser by M16.11's e2e_journey; what is proven here is the
 // server contract underneath it, including every refusal.
@@ -1416,7 +1416,7 @@ func TestM1615RestoreRoutesThroughTheBinary(t *testing.T) {
 	}
 
 	// Last, because a joiner re-occupies the world for the rest of the run: a
-	// rejoin after the restore is a fresh run in the restored world — the gem
+	// rejoin after the restore is a fresh run in the restored world - the gem
 	// stays collected (the world was saved) and the player starts new
 	// (snapshot-player-drop).
 	rejoined := m1615Dial(t, srv, "after-restore", nil, "")
@@ -1460,7 +1460,7 @@ func m1615TestWorld(t *testing.T) TWorld {
 // clock. Driving server.Tick directly makes it exact instead of slow.
 //
 // The statement being proven is the pair: when the grace runs out the RUN is
-// gone — no stat, no token, no reclaimable position — while a signed-in
+// gone - no stat, no token, no reclaimable position - while a signed-in
 // player's INVENTORY is not, because it lives in the account sidecar
 // (DEVIATION account-sidecar-restore).
 func TestM1615GraceExpiryEndsTheRunButNotTheAccount(t *testing.T) {
@@ -1598,7 +1598,7 @@ func TestM1615GraceExpiryEndsTheRunButNotTheAccount(t *testing.T) {
 // ---------------------------------------------------------------------------
 
 // TestM1615AccountRestoreIsCarriedByTheRecording is M16.15a, inverted. It was
-// filed by M16.15 as a PINNED DEFECT — it asserted the wrong behaviour on
+// filed by M16.15 as a PINNED DEFECT - it asserted the wrong behaviour on
 // purpose so that the day the recorder learned to carry an account restore it
 // would go red and be flipped, the same convention M16.13a/M16.14a were filed
 // under. This is that flip; the name lost its "IsMissingFrom" too.
@@ -1609,7 +1609,7 @@ func TestM1615GraceExpiryEndsTheRunButNotTheAccount(t *testing.T) {
 // account sidecar (websocket_server.go, the authenticated fresh-join branch),
 // and nothing recorded it. A replay therefore re-ran the same session with a
 // freshly-spawned player: different ammo, different gems, different score, and
-// from the first tick a different StateHash — silently, because the replay
+// from the first tick a different StateHash - silently, because the replay
 // completed and reported success.
 //
 // It could not happen on a server without auth, and could not happen on a
@@ -1677,7 +1677,7 @@ func TestM1615AccountRestoreIsCarriedByTheRecording(t *testing.T) {
 
 // TestM1615aReturningAccountReplaysThroughTheServer proves the fix on the path
 // that actually has the defect. The test above calls ApplyPlayerState itself;
-// this one never mentions it — it signs in, earns an inventory, drops (which
+// this one never mentions it - it signs in, earns an inventory, drops (which
 // writes the account sidecar), rejoins as a returning account through the real
 // WebSocket join handler, plays on, and requires the recording that server wrote
 // to reproduce every room's StateHash. In-process rather than through the

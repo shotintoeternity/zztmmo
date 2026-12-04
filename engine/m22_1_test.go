@@ -1,6 +1,6 @@
 package zztgo
 
-// M22.1 — a read-only client: the browser can render a room it is not in.
+// M22.1 - a read-only client: the browser can render a room it is not in.
 //
 // The recorder shipped and the viewer did not, and the reason the viewer could
 // not be built is that there was no way for a connection to receive a room
@@ -8,7 +8,7 @@ package zztgo
 //
 // The claims these tests exist to keep, in the order the DoD makes them:
 //
-//  1. a watcher and a player looking at the same room see the same board — one
+//  1. a watcher and a player looking at the same room see the same board - one
 //     step, one dirty-cell drain, two audiences;
 //  2. a watcher's arrival and departure change no state hash on any tick, which
 //     is the whole reason a watcher may exist in a fork whose determinism is
@@ -16,8 +16,8 @@ package zztgo
 //  3. a watcher's input is DISCARDED, proved by the messages arriving and being
 //     counted rather than by the room happening not to move;
 //  4. the watcher count reaches the players in the room and the other watchers;
-//  5. a watcher is invisible everywhere a player is visible — the roster, the
-//     picker's occupancy, the resume table — by construction.
+//  5. a watcher is invisible everywhere a player is visible - the roster, the
+//     picker's occupancy, the resume table - by construction.
 //
 // The inversions worth naming, because each of them passes every other
 // assertion here: a watcher rendered from a SECOND pass over the room (claim 1
@@ -39,8 +39,8 @@ import (
 	"nhooyr.io/websocket/wsjson"
 )
 
-// m221Server is reconnectServer's shape — no tick goroutine, so every tick in
-// these tests is one this test asked for — over the real multi-board TOWN rather
+// m221Server is reconnectServer's shape - no tick goroutine, so every tick in
+// these tests is one this test asked for - over the real multi-board TOWN rather
 // than an empty board, because a blank room renders identically however it is
 // rendered and would prove claim 1 by accident.
 func m221Server(t *testing.T) (*WebSocketServer, string, context.Context) {
@@ -231,8 +231,8 @@ func TestM221WatcherAndPlayerRenderTheSameBoard(t *testing.T) {
 
 // m221HashRun plays one scripted run and returns the state hash of every tick,
 // optionally letting a watcher come and go partway through. The two runs differ
-// in nothing else — same world bytes, same fresh server, same single player, no
-// wall-clock anywhere — so any difference in the returned hashes is the
+// in nothing else - same world bytes, same fresh server, same single player, no
+// wall-clock anywhere - so any difference in the returned hashes is the
 // watcher's doing.
 func m221HashRun(t *testing.T, ticks int, withWatcher bool) []uint64 {
 	t.Helper()
@@ -434,7 +434,7 @@ func TestM221WatcherIsInvisibleToEveryPlayerCount(t *testing.T) {
 	// The picker's occupancy, and the question every overwrite path asks before
 	// it writes: watching is not playing, so a watched-but-unplayed world is
 	// still free to be republished over. That is a consequence worth stating
-	// rather than an oversight — a watcher holds no claim on a world.
+	// rather than an oversight - a watcher holds no claim on a world.
 	if server.WorldIsOccupied(inst.Name) {
 		t.Fatal("a watcher made the world read as occupied")
 	}
@@ -448,8 +448,8 @@ func TestM221WatcherIsInvisibleToEveryPlayerCount(t *testing.T) {
 		t.Fatalf("a watcher reached the client tables: %d clients, %d tokens", clients, tokens)
 	}
 	// The load-bearing one: watching does not START a room. An idle board is
-	// rendered from the frozen world, so a watcher cannot make a world simulate
-	// — which is what keeps claim 2 true for boards nobody is playing at all.
+	// rendered from the frozen world, so a watcher cannot make a world simulate -
+	// which is what keeps claim 2 true for boards nobody is playing at all.
 	if rooms != 0 {
 		t.Fatalf("watching created %d live rooms", rooms)
 	}
@@ -495,7 +495,7 @@ func TestM221AnIdleBoardIsWatchableAndWakesUp(t *testing.T) {
 	// reason: the room drained its opening dirty cells into the arriving player's
 	// own join snapshot (RoomManager.Snapshot, when they are alone), so a watcher
 	// handed only diffs across that boundary would render the frozen picture
-	// forever. Prove it by moving — the watcher's mirror must track the player's
+	// forever. Prove it by moving - the watcher's mirror must track the player's
 	// from the frame it was just given, and must end up somewhere the idle
 	// picture never was.
 	playerScreen := newM221Screen(playerJoin.Screen)

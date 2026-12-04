@@ -1,4 +1,4 @@
-// M16.13 — the solo browser editor, end to end, and the files it produces.
+// M16.13 - the solo browser editor, end to end, and the files it produces.
 //
 // Driven by engine/m16_13_test.go (TestM1613BrowserEditorAndPortableOutput),
 // which hosts the EDIT world (fixtures/editor.zwd) on the production server
@@ -7,7 +7,7 @@
 // never disturb a live room.
 //
 // TWO KINDS OF ASSERTION, ON PURPOSE.
-//   * Chrome, dialogs and readouts are asserted on the DECODED CANVAS — that is
+//   * Chrome, dialogs and readouts are asserted on the DECODED CANVAS - that is
 //     the only place a handler that never registered, or a modal that swallowed
 //     a key, shows up.
 //   * Every world change is asserted against the EDITOR SESSION ITSELF, through
@@ -148,7 +148,7 @@ const waitForTile = (x, y, pred, describe) =>
 // honest probe for "is a stat prompt open".
 const isEditorChrome = (cells) => textAt(cells, 62, 1, 15) === "  ZZT Editor   ";
 // The command block permanently carries a "W  Who's here" row, so the legend is
-// detected by its own header banner at (62,3) — the row it clears and claims.
+// detected by its own header banner at (62,3) - the row it clears and claims.
 const presencePanelOpen = (cells) => textAt(cells, 62, 3, 15) === "  Who's here   ";
 const statPromptOpen = (cells) => !isEditorChrome(cells);
 const modeText = (cells) => textAt(cells, 68, 24, 11);
@@ -208,7 +208,7 @@ async function moveCursor(page, code, x, y) {
 
 // A select list draws its entries as `!entry;entry` hyperlinks, whose caption
 // starts at column 14 (textwindow.ts drawLine: TEXT_WINDOW_X + 4 + 5), and the
-// selected line is always screen row 13 — the same probe M16.10 uses.
+// selected line is always screen row 13 - the same probe M16.10 uses.
 const WINDOW_CURSOR_ROW = 13;
 // 14..50 is the caption region: the window's inner area is columns 7..51, and
 // the selected line's own marker arrows (0xAF, 0xAE) sit on 7 and 51.
@@ -265,7 +265,7 @@ try {
   });
 
   // =========================================================================
-  // Act 0 — reach the editor through the production launch flow
+  // Act 0 - reach the editor through the production launch flow
   // =========================================================================
   const response = await page.goto(baseURL);
   assert.equal(response?.status(), 200, "the client index must be served, not the build-me 404 page");
@@ -299,7 +299,7 @@ try {
     assert.ok(hasText(cells, "Switch boards"), "the editor sidebar's board command");
   }
 
-  // The editor opened on the world's current board — an isolated COPY of it.
+  // The editor opened on the world's current board - an isolated COPY of it.
   // Nothing joined the room: an EditorSession is not a RoomManager room, and
   // that is the whole isolation claim.
   {
@@ -314,7 +314,7 @@ try {
   }
 
   // =========================================================================
-  // Act 1 — the vocabulary, on the authored draft board
+  // Act 1 - the vocabulary, on the authored draft board
   // =========================================================================
 
   // --- H: the editor help file -------------------------------------------
@@ -370,7 +370,7 @@ try {
     }
   }
 
-  // gotoTile is gotoCell for the commands that READ the tile they land on —
+  // gotoTile is gotoCell for the commands that READ the tile they land on -
   // Enter copies it into the brush, Enter over a stat opens its editor. The
   // readout is the session's own editorInspect reply, so waiting for it to name
   // the element is waiting for the client to have the authoritative tile rather
@@ -413,7 +413,7 @@ try {
   // The five patterns are Solid, Normal, Breakable, Empty and Line
   // (EDITOR.PAS:169-186). P leaves the copied tile behind and then cycles in
   // that order. All five are stamped on ONE cell, so each stamp is a real
-  // change from the one before it — including Empty, which on a fresh cell
+  // change from the one before it - including Empty, which on a fresh cell
   // would have been indistinguishable from doing nothing at all.
   const PATTERNS = [21, 22, 23, 0, 31];
   await gotoCell(page, 44, 15);
@@ -555,7 +555,7 @@ try {
   }
 
   // =========================================================================
-  // Act 1b — stats, parameters and ZZT-OOP
+  // Act 1b - stats, parameters and ZZT-OOP
   // =========================================================================
 
   // --- the Lion's slider: digits, arrows and Enter ------------------------
@@ -612,7 +612,7 @@ try {
   await pressKey(page, "Enter");
   await waitForGrid(page, (cells) => hasText(cells, "Source direction"), "the direction choice");
   // The fixture's duplicator has no step at all, and statDirection reads (0,0)
-  // as east — the last of the four — so LEFT is the press that moves the choice.
+  // as east - the last of the four - so LEFT is the press that moves the choice.
   // Right would leave the selection where it was and send nothing, which is a
   // passing-looking way to test nothing.
   await pressKey(page, "ArrowLeft");
@@ -667,8 +667,8 @@ try {
   // Edit a line and save. The code editor is TextWindowEdit's vocabulary
   // (modal.ts programEditorKey): Down clamps at the last line, typing inserts at
   // the cursor, and Escape is what saves. The marker is typed rather than a line
-  // appended, so the assertion does not depend on where the cursor came to rest
-  // — and the rest of the program has to survive it.
+  // appended, so the assertion does not depend on where the cursor came to rest -
+  // and the rest of the program has to survive it.
   for (let i = 0; i < 8; i += 1) await pressKey(page, "ArrowDown");
   await page.keyboard.type("EDITED-", { delay: 8 });
   await pressKey(page, "Escape");
@@ -687,7 +687,7 @@ try {
   note("the object's program was read, extended and written back through the session");
 
   // =========================================================================
-  // Act 1c — board and world dialogs
+  // Act 1c - board and world dialogs
   // =========================================================================
 
   // --- I: Board Information, every row ------------------------------------
@@ -712,7 +712,7 @@ try {
 
   // M16.13a (a): the session installs InitElementsEditor's element table
   // (editor.go:513), whose ForceDarknessOff keeps a dark board drawn cell for
-  // cell — otherwise turning darkness on blacks out the 1500 cells the author
+  // cell - otherwise turning darkness on blacks out the 1500 cells the author
   // is trying to edit. TileToColorAndChar's darkness branch is exactly
   // {ch:0xB0, color:0x07}, and the lit board has none of those, so counting them
   // discriminates cleanly.
@@ -797,7 +797,7 @@ try {
   note('"Switch boards" listed board 0 under its own name and switched back to it');
 
   // =========================================================================
-  // Act 2 — a new world, authored from nothing
+  // Act 2 - a new world, authored from nothing
   // =========================================================================
   await pressKey(page, "KeyN");
   record("key.editor.KeyN");
@@ -915,7 +915,7 @@ try {
           await waitForGrid(page, (c) => !hasText(c, "Room thru passage"), `${item.name}'s board picker to close`);
           break;
         default:
-          // No dialog to wait for — but a stat-backed element still runs the
+          // No dialog to wait for - but a stat-backed element still runs the
           // lease round trip, and openEditorStatSettings clears the sidebar's
           // menus on its way to discovering there is nothing to edit. Pressing
           // the next F-key into that window opens a picker the late reply then
@@ -1003,7 +1003,7 @@ try {
 
   // --- name the board and the world ---------------------------------------
   // The row captions carry the CURRENT names, which for a brand-new world are
-  // whatever WorldCreate left behind — read them rather than assume.
+  // whatever WorldCreate left behind - read them rather than assume.
   const fresh = (await editorBoard()).properties;
   await pressKey(page, "KeyI");
   await waitForGrid(page, (cells) => hasText(cells, "Board Information"), "Board Information");
@@ -1021,7 +1021,7 @@ try {
 
   // --- T: export the authored board as .BRD, then import it back ----------
   // Board 0 is where everything above was authored, and it is where the run
-  // stays — this world has no other board yet.
+  // stays - this world has no other board yet.
   await pressKey(page, "KeyT");
   record("key.editor.KeyT");
   await waitForGrid(page, (cells) => hasText(cells, "Transfer board:"), "the transfer menu");
@@ -1036,8 +1036,8 @@ try {
   record("key.menu.Escape");
   await waitForGrid(page, (cells) => !hasText(cells, "Transfer board:"), "the transfer menu to close");
 
-  // Enter picks the selected item. Export is the harmless one to pick twice —
-  // it only serialises the board — and this download is discarded, because the
+  // Enter picks the selected item. Export is the harmless one to pick twice -
+  // it only serialises the board - and this download is discarded, because the
   // committed one comes from the shortcut path below.
   await pressKey(page, "KeyT");
   await waitForGrid(page, (cells) => hasText(cells, "Transfer board:"), "the transfer menu");
@@ -1068,7 +1068,7 @@ try {
 
   // Import it back onto the same board: the round trip must leave every tile
   // where it was. (ImportBoard also clears the four edge exits, which is why
-  // this board has none to lose — EDITOR.PAS:534 does the same, because a .BRD
+  // this board has none to lose - EDITOR.PAS:534 does the same, because a .BRD
   // names boards that need not exist in the receiving world.)
   {
     const before = await editorBoard();
@@ -1093,7 +1093,7 @@ try {
   }
 
   // =========================================================================
-  // Act 3 — the files, the gate, and test play
+  // Act 3 - the files, the gate, and test play
   // =========================================================================
 
   // The session's own serialization, taken at the same moment as the download,
@@ -1189,7 +1189,7 @@ try {
   await idle(6);
   await waitForQuiet(page, 2000);
 
-  // Back to the editor the long way round — the client left the session when it
+  // Back to the editor the long way round - the client left the session when it
   // went to play, so this is the production path a returning author walks.
   await page.reload();
   await page.waitForSelector("canvas[data-screen]", { timeout: 15000 });
@@ -1197,8 +1197,8 @@ try {
   await waitForGrid(page, (cells) => hasText(cells, "Type your name"), "the launch name prompt");
   await page.keyboard.type("Edna");
   await pressKey(page, "Enter");
-  // M20.1: this reload starts at /play/EDIT — enterWorld left the world in the
-  // address bar — so the launch flow selects EDIT itself and no picker opens.
+  // M20.1: this reload starts at /play/EDIT - enterWorld left the world in the
+  // address bar - so the launch flow selects EDIT itself and no picker opens.
   if (launchOpensPicker(page)) {
     await waitForGrid(page, (cells) => hasText(cells, "Choose a World"), "the world picker");
     await page.keyboard.type("EDIT");
@@ -1233,7 +1233,7 @@ try {
   await waitForGrid(page, (cells) => hasText(cells, "Save world as:"), "the publish prompt");
   // Published under the world's own name: GameWorldSave writes the name it is
   // given into World.Info, and the downloaded file above is being compared with
-  // this session field for field — a rename here would be a difference the file
+  // this session field for field - a rename here would be a difference the file
   // could not have known about.
   await replaceEntry(page, "ORCLEDIT");
   record("op.world.save");
@@ -1244,7 +1244,7 @@ try {
   // --- re-arm the modified flag, without moving a byte --------------------
   // The publish above cleared it, and the exit below needs it set. Vanilla
   // raises wasModified on ANY accepted Board Information line (editor.go:242),
-  // so a toggle and its undo both count — and they leave the world exactly where
+  // so a toggle and its undo both count - and they leave the world exactly where
   // it was, which matters because the checks in engine/m16_13_test.go compare
   // the downloaded file against the session as it stands at the END of this run.
   // The second pick is also the proof the first reply landed: its row label is

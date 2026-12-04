@@ -67,26 +67,26 @@ const N = BOARD_COLS * ROWS; // 1500
 
 // Full run of the fill/reveal decision: at the start every board cell is the old
 // board; at the end of fill every cell is purple; at the end of reveal every
-// cell is the new board — the complete-reveal invariant (nothing left purple or
+// cell is the new board - the complete-reveal invariant (nothing left purple or
 // stale).
 {
   const order = boardCellIndices(COLS, BOARD_COLS, ROWS); // identity order is fine here
   const t = createTransition(order);
   const total = t.total;
 
-  // step 0 — nothing touched yet.
+  // step 0 - nothing touched yet.
   t.step = 0;
   for (const idx of order) {
     assert.equal(cellSource(t.orderPos.get(idx), t.step, total), "old");
   }
 
-  // end of fill — whole viewport is purple.
+  // end of fill - whole viewport is purple.
   t.step = total;
   for (const idx of order) {
     assert.equal(cellSource(t.orderPos.get(idx), t.step, total), "purple");
   }
 
-  // end of reveal — whole viewport is the new board, none left purple/old.
+  // end of reveal - whole viewport is the new board, none left purple/old.
   t.step = transitionSteps(total);
   let purpleOrOld = 0;
   for (const idx of order) {

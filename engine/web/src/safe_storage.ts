@@ -1,4 +1,4 @@
-// safe_storage.ts — M36.27: reaching web storage must not throw.
+// safe_storage.ts - M36.27: reaching web storage must not throw.
 //
 // Every storage helper in this client (resume.ts, preferences.ts, the hint and
 // comfort stores) catches errors from its own getItem/setItem calls. But the

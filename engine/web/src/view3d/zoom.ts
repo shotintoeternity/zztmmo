@@ -1,11 +1,11 @@
-// zoom.ts — the one axis the 3D view moves along, and the one state on it.
+// zoom.ts - the one axis the 3D view moves along, and the one state on it.
 //
 // Overhead, chase and diorama were never three modes: they are one orbit
 // camera at three distances, and the wheel already moved between them. So the
 // view is a single distance, from the whole board down to your own shoulder.
 //
-// First person is the exception. It is not an angle — it is a different set of
-// controls, where left and right turn instead of walking — so it is a state,
+// First person is the exception. It is not an angle - it is a different set of
+// controls, where left and right turn instead of walking - so it is a state,
 // entered by pushing past the closest orbit step and left by pulling back out.
 // The two thresholds are deliberately not the same number: you enter at
 // ORBIT_MIN and leave at FIRST_EXIT, which is further out, so a wheel resting

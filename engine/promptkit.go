@@ -12,14 +12,14 @@ import (
 // Generation prompt kit (M12.3). Assembles the system prompt that instructs a
 // real LLM to author ZZT boards/worlds as ZWD, from three embedded ingredients:
 //
-//   - spec.md   — the ZWD format grammar AND the M12.0 limits table, verbatim
+//   - spec.md - the ZWD format grammar AND the M12.0 limits table, verbatim
 //                 (a byte-for-byte copy of the repo-root ZWD.md; a drift test
 //                 in promptkit_test.go asserts they stay identical). STYLE.md is
 //                 idiom-only and teaches no syntax, so the format spec is a
 //                 required ingredient for the model to emit compilable ZWD.
-//   - STYLE.md  — the distilled corpus idiom analysis (composition, shading,
+//   - STYLE.md - the distilled corpus idiom analysis (composition, shading,
 //                 lettering, the OOP rituals), copied from llmworld/STYLE.md.
-//   - few-shots — a hand-picked archetype spread of real decompiled boards.
+//   - few-shots - a hand-picked archetype spread of real decompiled boards.
 //
 // Nothing here calls an LLM or touches simulation state; it produces a string.
 // The kit is embedded (not read from disk) so the M12.4 server carries its own

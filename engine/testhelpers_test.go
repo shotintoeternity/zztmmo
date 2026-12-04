@@ -7,7 +7,7 @@ import (
 )
 
 // parityRegenEnv gates the one-time (re)generation of committed parity
-// fixtures. When it is unset — the required, certified path — a missing
+// fixtures. When it is unset - the required, certified path - a missing
 // required fixture is a hard failure, never a silent t.Skip or an auto-write
 // that would dirty a clean tree. Set ZZT_PARITY_REGEN=1 (the maintainer
 // command) to deliberately rewrite a fixture. This mirrors the PARITY_SCAFFOLD
@@ -51,7 +51,7 @@ func townRoomManager(t *testing.T) *RoomManager {
 // That file is gitignored like every other world, so on a clean clone there was
 // no TOWN: the client's first `/api/title` asked for its default world, the
 // server answered 500, and every browser suite failed on "the console must
-// carry no errors" — a dependency on the developer's own working tree, invisible
+// carry no errors" - a dependency on the developer's own working tree, invisible
 // on the machine that wrote it. The bytes are committed at fixtures/TOWN.ZZT,
 // so read those and fail closed if they are gone.
 func committedTownBytes(t *testing.T) []byte {
@@ -66,7 +66,7 @@ func committedTownBytes(t *testing.T) []byte {
 }
 
 // findEvent scans a ProtocolEvent slice for the first event whose Type matches
-// and returns it plus a found flag — the same shape as a map lookup.
+// and returns it plus a found flag - the same shape as a map lookup.
 func findEvent(events []ProtocolEvent, eventType string) (ProtocolEvent, bool) {
 	for _, e := range events {
 		if e.Type == eventType {

@@ -1,13 +1,13 @@
 package zztgo
 
-// M16.14e — a collaborator is no longer dropped to the title screen because the
+// M16.14e - a collaborator is no longer dropped to the title screen because the
 // server could not hand them one message inside a second.
 //
 // What M16.20's clean-clone run kept hitting was M16.14's act 11 timing out on a
 // browser showing the TITLE SCREEN of the world it had been editing. The cause,
 // instrumented rather than argued (NOTES.md 2026-08-01): `webSocketClient.write`
 // gave every message a one-second context, and nhooyr.io/websocket CLOSES the
-// connection when a write's context expires — there is no "this message failed,
+// connection when a write's context expires - there is no "this message failed,
 // the socket lives" path. A member whose browser was busy for one second lost
 // its editor socket, its read loop ended, `serveEditor`'s defer ran
 // `session.Exit`, and the client's `close` listener drew the title screen. The
@@ -21,7 +21,7 @@ package zztgo
 // member nothing but latency. These tests FORCE the stall rather than waiting
 // for load to supply one (the M16.14b/M16.18c shape): the reader's kernel
 // receive buffer is shrunk, it stops reading, and each test asserts the stall
-// was really provoked — a green that provoked nothing would prove nothing.
+// was really provoked - a green that provoked nothing would prove nothing.
 
 import (
 	"context"
@@ -104,7 +104,7 @@ func m1614eSlowReaderClient() *http.Client {
 }
 
 // m1614eDialStalled enters the editor as a member that reads its entry snapshot
-// and then reads nothing at all — a browser whose thread is busy.
+// and then reads nothing at all - a browser whose thread is busy.
 func m1614eDialStalled(t *testing.T, ctx context.Context, wsURL, worldName string) (*websocket.Conn, EditorSnapshotMessage) {
 	t.Helper()
 	conn, _, err := websocket.Dial(ctx, wsURL, &websocket.DialOptions{HTTPClient: m1614eSlowReaderClient()})
@@ -143,7 +143,7 @@ func m1614eMember(t *testing.T, session *EditorSession, memberID string) *webSoc
 // having provoked nothing.
 //
 // A write that FAILS ends the run here, and that is the bug itself stated as an
-// assertion — a member finished off for reading slowly. That is how these tests
+// assertion - a member finished off for reading slowly. That is how these tests
 // go red against the synchronous write they replaced.
 func m1614eStall(t *testing.T, ctx context.Context, client *webSocketClient, limit int) int {
 	t.Helper()
@@ -211,7 +211,7 @@ func TestM1614eStalledCollaboratorKeepsItsSessionAndCatchesUp(t *testing.T) {
 
 	// (b) The session keeps serving everyone else. The fan-out gate orders
 	// enqueues now, not network writes, so the stalled member is not in anyone's
-	// way — this is the property M16.14's act 11 needs.
+	// way - this is the property M16.14's act 11 needs.
 	const cellX, cellY = 40, 9
 	for i := 0; i < 3; i++ {
 		start := time.Now()
@@ -256,7 +256,7 @@ func TestM1614eStalledCollaboratorKeepsItsSessionAndCatchesUp(t *testing.T) {
 
 // TestM1614eHopelessClientIsDisconnectedAloneAndSaysSo pins the other half of
 // the owner's decision (2026-08-02): the queue is bounded, and a client that has
-// stopped reading for longer than that budget IS disconnected — deliberately,
+// stopped reading for longer than that budget IS disconnected - deliberately,
 // with a log line, and without touching anybody else.
 func TestM1614eHopelessClientIsDisconnectedAloneAndSaysSo(t *testing.T) {
 	server, wsURL := m1614eServer(t)
@@ -314,8 +314,8 @@ func TestM1614eHopelessClientIsDisconnectedAloneAndSaysSo(t *testing.T) {
 // TestM1614eStalledPlayerDoesNotStallTheTick covers the same defect on the path
 // that costs the most: WorldInstance.Tick writes to every client of every hosted
 // world, serially, on the one tick goroutine. A single stalled browser used to
-// cost that goroutine up to a second — every world, every player, once per
-// stalled client — which is a beta-scale problem and not only a collaborative
+// cost that goroutine up to a second - every world, every player, once per
+// stalled client - which is a beta-scale problem and not only a collaborative
 // editing one.
 func TestM1614eStalledPlayerDoesNotStallTheTick(t *testing.T) {
 	world := testFightWorld(t)

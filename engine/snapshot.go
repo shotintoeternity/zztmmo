@@ -2,8 +2,8 @@
 //
 // A snapshot is an ordinary .ZZT file plus a small JSON sidecar. That split is
 // the point: the world a party saves is still a real ZZT world that opens in
-// the 1991 executable, and the things ZZT had no concept of — which account
-// saved it, per-player state — live beside it rather than corrupting the
+// the 1991 executable, and the things ZZT had no concept of - which account
+// saved it, per-player state - live beside it rather than corrupting the
 // format.
 //
 // SanitizeSaveName is a security boundary, not a formatting helper. Save names
@@ -22,7 +22,7 @@ import (
 	"strings"
 )
 
-// M4.3a — savable, rejoinable room snapshots. A snapshot is the whole world:
+// M4.3a - savable, rejoinable room snapshots. A snapshot is the whole world:
 // every live room's board re-serialized, every frozen board as it was left, and
 // the union of the flags the rooms have set. The decisions behind it (players
 // are dropped, flags are unioned, restore is refused while anyone plays) are
@@ -157,7 +157,7 @@ func (rm *RoomManager) PrepareSnapshot(dir, name string, playerID PlayerID) (*Pr
 		return nil, ErrNoSuchPlayer
 	}
 	// Log the save as a submit for session fidelity. It has no simulation effect
-	// (it only writes a file), so playback skips it — but a recording should still
+	// (it only writes a file), so playback skips it - but a recording should still
 	// show that a player saved (M14.2).
 	rm.recorder.record(recOp{Op: "submit", Kind: "save", Player: playerID, Name: CP437String(name)})
 	job := &PreparedSnapshot{dir: dir, name: name, world: world, worldName: rm.WorldName()}
@@ -387,7 +387,7 @@ func (rm *RoomManager) snapshotWorld(playerID PlayerID) (TWorld, bool) {
 
 // snapshotWorldNoSaver is the world copy for an autosave, which has no saving
 // player. The vanilla one-player inventory fields are zeroed rather than left at
-// whatever the frozen world happened to carry — the server ignores them on join
+// whatever the frozen world happened to carry - the server ignores them on join
 // anyway (M4.3a decision 1), so they describe nobody.
 func (rm *RoomManager) snapshotWorldNoSaver() TWorld {
 	world := rm.snapshotWorldBase()

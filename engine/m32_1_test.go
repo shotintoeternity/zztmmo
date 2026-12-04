@@ -1,13 +1,13 @@
 package zztgo
 
-// M32.1 — daily challenge runs with replay-verified leaderboards and ghosts.
+// M32.1 - daily challenge runs with replay-verified leaderboards and ghosts.
 //
 // The claims these tests exist to keep, in the order the spec's three boundaries
 // make them:
 //
 //  1. Only server-created runs count. A challenge is resolvable only through the
 //     committed catalogue, its world only through /play's identity path, and the
-//     run's instance key is a string SanitizeSaveName refuses — so there is no
+//     run's instance key is a string SanitizeSaveName refuses - so there is no
 //     `?world=` that reaches a run and no HTTP verb that posts a time.
 //  2. The clock is service time only at the choice of row. A run's stored result
 //     is ticks and in-sim counters; the same recording verifies to the same
@@ -17,7 +17,7 @@ package zztgo
 //
 // And the isolation the spec spells out: no play count, no autosave, no
 // friends-here presence, no account sidecar, no `.HI`, no cheat prompt, no save,
-// no transit out — each asserted rather than argued.
+// no transit out - each asserted rather than argued.
 
 import (
 	"bytes"
@@ -138,7 +138,7 @@ func (h *m321Harness) run(t *testing.T, query string, account *AuthenticatedAcco
 // m321Finish walks the run east until the server observes the goal met, and
 // returns the run and how many ticks the test spent. The inputs are set on the
 // instance rather than sent over the wire so the tick that consumes each one is
-// the tick this test took — the socket path itself is exercised by the join
+// the tick this test took - the socket path itself is exercised by the join
 // above and by the browser journey.
 func m321Finish(t *testing.T, h *m321Harness, inst *WorldInstance, playerID PlayerID) *ChallengeRun {
 	t.Helper()
@@ -215,7 +215,7 @@ func TestM321CatalogueResolutionAndRefusals(t *testing.T) {
 	}
 
 	// Date addressing: the same UTC day always names the same row, and the row
-	// is one of the catalogue's — never something derived from the request.
+	// is one of the catalogue's - never something derived from the request.
 	day := time.Date(2026, 8, 9, 23, 59, 0, 0, time.UTC)
 	first, ok := ChallengeForDate(day)
 	if !ok {
@@ -887,7 +887,7 @@ func TestM321APIRoutesAndPrecedence(t *testing.T) {
 		t.Fatalf("an unknown ghost answered %d, want 404", status)
 	}
 	// A traversal is stripped to its base name by sanitizeReplayID and then
-	// refused as a row nobody stored — it never reaches a path.
+	// refused as a row nobody stored - it never reaches a path.
 	if status, _, _ := get("/api/challenge/ghost?challenge=gem-dash&recording=../../etc/passwd", nil); status != http.StatusNotFound {
 		t.Fatalf("a traversal recording id answered %d, want a plain refusal", status)
 	}

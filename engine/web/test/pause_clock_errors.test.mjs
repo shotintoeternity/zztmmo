@@ -1,7 +1,7 @@
-// M16.18c — pauseClock's recovered attempt must not redden the run it recovered.
+// M16.18c - pauseClock's recovered attempt must not redden the run it recovered.
 //
 // M16.14d made pauseClock retry the "Cannot fast-forward to the past" it loses
-// under load, on the reasoning that the retry cannot lose. It cannot — but on
+// under load, on the reasoning that the retry cannot lose. It cannot - but on
 // Firefox the failed FIRST attempt also reaches `page.on("pageerror")`, the
 // channel every browser suite ends by asserting is empty, so a loaded machine
 // still turned a passing run red (twice during M16.18a, on firefox-desktop).
@@ -15,8 +15,8 @@
 // Page.uncaughtError. Every rejected evaluate is therefore reported twice.
 //
 // This script forces the losing attempt rather than waiting for a loaded
-// machine to supply one — Date.now is shadowed in the page to answer once from
-// the past, which is exactly what a slow round trip does — and then checks all
+// machine to supply one - Date.now is shadowed in the page to answer once from
+// the past, which is exactly what a slow round trip does - and then checks all
 // four halves of the claim: the run is green, the error was accounted for
 // rather than never provoked, an unprovoked one still lands, and so does a
 // second one.
@@ -39,7 +39,7 @@ async function ready(page) {
 /**
  * Make the page's next clock read answer from the past, and only the next one.
  * pauseClock reads Date.now() and pauses at now+1, so a single stale answer
- * makes attempt 0 fail and leaves attempt 1 — the one that must recover — with
+ * makes attempt 0 fail and leaves attempt 1 - the one that must recover - with
  * an honest clock. Shadowing the read is the same thing a slow round trip does
  * and far more repeatable than arranging real load.
  */
@@ -76,7 +76,7 @@ async function settle() {
   await settle();
 
   // Both halves matter. Green alone would also be what a test that never
-  // provoked the failure reports — M16.18a found one of those.
+  // provoked the failure reports - M16.18a found one of those.
   assert.deepEqual(pageErrors, [], "the recovered attempt still reddened the run");
   assert.deepEqual(
     suppressed,
@@ -121,7 +121,7 @@ async function settle() {
 
   // A page fault of the shape a suite exists to catch, raised while the credit
   // from the pause above is still outstanding. The fake clock re-raises a
-  // timer's exception to whoever advanced it, so runFor rejects — and that
+  // timer's exception to whoever advanced it, so runFor rejects - and that
   // rejection is what carries the fault into the page-error channel, by the
   // very Firefox path the accounting above sits on. If the accounting were a
   // string match with no credit behind it, this is the report it would eat.
@@ -153,7 +153,7 @@ async function settle() {
 
   assert.deepEqual(pageErrors, []);
   // Chromium reports the rejection only to the caller, so the credit is owed
-  // and never spent — which is the point: nothing is moved aside speculatively.
+  // and never spent - which is the point: nothing is moved aside speculatively.
   assert.deepEqual(suppressed, [], "chromium moved an error aside it never reported");
   console.log("· chromium: unchanged — no page error to account for, and none invented");
 

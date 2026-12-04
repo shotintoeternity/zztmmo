@@ -1,4 +1,4 @@
-// classify.ts — what a screen cell becomes in three dimensions.
+// classify.ts - what a screen cell becomes in three dimensions.
 //
 // The server never tells this client which element sits on a square; it sends
 // the CP437 byte and DOS attribute it drew there, exactly as the 2D client

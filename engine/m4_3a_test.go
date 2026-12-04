@@ -16,7 +16,7 @@ import (
 	"nhooyr.io/websocket/wsjson"
 )
 
-// M4.3a — savable, rejoinable room snapshots.
+// M4.3a - savable, rejoinable room snapshots.
 
 // openSnapshotBoard reads one board out of a world without joining anybody, so
 // a test can inspect what a snapshot actually holds.
@@ -193,7 +193,7 @@ func TestM43aSaveRestoreRoundTrip(t *testing.T) {
 	}
 
 	// DECISION (NOTES.md): B joins a restored snapshot exactly as B would join
-	// any running world — fresh stats, not A's.
+	// any running world - fresh stats, not A's.
 	stateB, ok := restored.PlayerState(playerB)
 	if !ok {
 		t.Fatal("B has no state")
@@ -595,7 +595,7 @@ func TestM43aSavedHeaderPaddingIsZeroed(t *testing.T) {
 	e.BoardOpen(1)
 	// Alternating tiles defeat the RLE, so serializing this board fills
 	// thousands of bytes of IoTmpBuf. That is the memory the header padding
-	// used to leak — a board that serializes to under 279 bytes never reaches
+	// used to leak - a board that serializes to under 279 bytes never reaches
 	// the padding and would hide the bug.
 	for ix := int16(1); ix <= BOARD_WIDTH; ix++ {
 		for iy := int16(1); iy <= BOARD_HEIGHT; iy++ {

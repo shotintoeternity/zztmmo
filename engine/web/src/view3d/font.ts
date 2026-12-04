@@ -1,4 +1,4 @@
-// font.ts — Zeta's 8x14 EGA font sheet (pc_ega.png): 256 glyphs as 32 columns
+// font.ts - Zeta's 8x14 EGA font sheet (pc_ega.png): 256 glyphs as 32 columns
 // by 8 rows in CP437 order, so glyph N sits at (N % 32, N / 32). It is loaded
 // once into a white-on-transparent canvas, which both the 2D overlay (tinted
 // per EGA color) and the 3D atlas texture draw from.

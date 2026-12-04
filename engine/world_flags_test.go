@@ -94,7 +94,7 @@ func worldScopeSetterWorld() string {
 
 // TestRoomManagerFlagVisibleToLaterRoomSameTick drives an actual StepDiffs: an
 // object on board 1 (which ticks before board 2) sets SHARED, and board 2's
-// player must observe it in that same StepDiffs — the refresh-before-step /
+// player must observe it in that same StepDiffs - the refresh-before-step /
 // publish-after-step seam ordering.
 func TestRoomManagerFlagVisibleToLaterRoomSameTick(t *testing.T) {
 	world, err := CompileZWDWorld(worldScopeSetterWorld())

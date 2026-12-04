@@ -1,6 +1,6 @@
 package zztgo
 
-// M37.5 — accented names keep their accents.
+// M37.5 - accented names keep their accents.
 //
 // Typed text (chat, player names, high-score names) used to be folded to
 // printable ASCII, so a Google display name "José" was shown as "Jos". It is

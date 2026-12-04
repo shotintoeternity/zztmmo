@@ -2,19 +2,19 @@
 //
 // A WebSocketServer owns a set of WorldInstances, each one a hosted world with
 // its own RoomManager, its own tick and the lock that serializes access to it.
-// Gameplay never runs on a connection's goroutine — a client goroutine parses a
+// Gameplay never runs on a connection's goroutine - a client goroutine parses a
 // message and hands it to the instance, and the instance's tick is the only
 // thing that touches engine state. That is what keeps the simulation
 // deterministic while several sockets talk to it at once.
 //
 // A webSocketClient is one connection: a write loop behind a bounded queue. A
 // client that falls far enough behind is disconnected rather than stalling the
-// world everybody else is standing in — and disconnected rather than having its
+// world everybody else is standing in - and disconnected rather than having its
 // messages dropped, because a client that misses a diff is left drawing tiles
 // the world no longer has.
 //
-// Instances are evicted when nothing is left holding them — players, detached
-// reconnects, spectators, title subscribers or a pending autosave — counted in
+// Instances are evicted when nothing is left holding them - players, detached
+// reconnects, spectators, title subscribers or a pending autosave - counted in
 // ticks rather than wall-clock so the rule stays deterministic and testable.
 
 package zztgo
@@ -71,8 +71,8 @@ type WebSocketServer struct {
 	// directory, then the working directory.
 	WorldsDir string
 	// FriendlyFire is the deployment's projectile policy for every instance this
-	// server hosts. It is server-owned rather than authored — the same split
-	// RoomManager.WorldIdentity documents — so a downloaded world can never
+	// server hosts. It is server-owned rather than authored - the same split
+	// RoomManager.WorldIdentity documents - so a downloaded world can never
 	// decide to make a party hostile. Set it through SetFriendlyFire, which also
 	// reaches instances that already exist. cmd/zzt-server sets it from
 	// -friendly-fire; NewWebSocketServer leaves it false, the co-op default every
@@ -133,7 +133,7 @@ type WebSocketServer struct {
 	postcardLimiter postcardRateLimiter
 
 	// Now is the injected non-simulation clock; nil means time.Now.
-	// It feeds only service-layer state like the chat rate limiter — never the
+	// It feeds only service-layer state like the chat rate limiter - never the
 	// simulation or the replay hash.
 	Now func() time.Time
 	// chatLimiter holds each connected player's rolling chat-admission window;
@@ -144,7 +144,7 @@ type WebSocketServer struct {
 	// per recipient inside the chat fan-out.
 	chatBlocks chatBlocks
 	// Moderators is the account allowlist that decides who may mute, kick and
-	// refuse. Nil or empty means there are no operators — every operator
+	// refuse. Nil or empty means there are no operators - every operator
 	// action fails closed, which is what an unset ZZT_MODERATOR_ACCOUNTS must
 	// mean. Set at startup and read-only afterwards: operator status is
 	// deployment configuration and cannot be granted from inside the game.
@@ -155,7 +155,7 @@ type WebSocketServer struct {
 	Refusals *RefusalStore
 	Audit    *ModerationAudit
 	// mutes is who may not speak. Its own lock, like chatBlocks, and process
-	// scoped by decision — see moderation.go.
+	// scoped by decision - see moderation.go.
 	mutes moderationMutes
 	// moderateLimiter bounds how often one connection may ask for an operator
 	// action, on the same policy as chat. It is what keeps the audit (which
@@ -214,7 +214,7 @@ type WorldInstance struct {
 	recordingPath string
 	Inputs        map[PlayerID]PlayerInput
 	// Title animates board 0 for browsers sitting on the title screen. It owns
-	// its own Engine and shares no state with RoomManager — see TitleSim.
+	// its own Engine and shares no state with RoomManager - see TitleSim.
 	Title *TitleSim
 	// Detached, ResumeTokens, and TokensByPlayer implement reconnect grace.
 	// A dropped socket detaches its player (leaves Clients/Inputs but
@@ -226,7 +226,7 @@ type WorldInstance struct {
 	ResumeTokens   map[string]PlayerID
 	TokensByPlayer map[PlayerID]string
 	// Spectators are the read-only watchers of this world, keyed by their
-	// own connection because they have no PlayerID to be keyed by — which is the
+	// own connection because they have no PlayerID to be keyed by - which is the
 	// point: they are not in Clients, so nothing that walks the players of a world
 	// (the roster, occupancy, chat, autosave, the resume tokens) can see them.
 	// Guarded by mu, like Clients.
@@ -253,7 +253,7 @@ type WorldInstance struct {
 	evicted bool
 	// Private marks an instance nobody chose to make public: today that is an
 	// editor test-play copy. That copy is the one private instance kind NOT
-	// excluded by construction — randomTestPlayWorldName mints TP+6 hex, which
+	// excluded by construction - randomTestPlayWorldName mints TP+6 hex, which
 	// sanitizes as cleanly as TOWN does. The mark keeps the copy out of autosave.
 	Private bool
 	// Challenge is set only on a challenge run's instance. Its presence
@@ -340,7 +340,7 @@ func (s *WebSocketServer) Tick(ctx context.Context) {
 	// removed on this same tick goroutine.
 	s.expireDetached()
 
-	// Every hosted world — including the default instance — ticks through the
+	// Every hosted world - including the default instance - ticks through the
 	// same WorldInstance.Tick path under its own inst.mu, so the tick and every
 	// join/leave/detach on one RoomManager are mutually exclusive. A RoomManager
 	// must never be guarded by s.mu on one path and inst.mu on another.
@@ -502,7 +502,7 @@ func (inst *WorldInstance) Tick(ctx context.Context, s *WebSocketServer) {
 	watched := inst.spectatorMessagesLocked(boardDiffs, watchers)
 	transits = append(transits, inst.RoomManager.DrainWorldTransits()...)
 	// A challenge run counts its own tick and is asked whether the goal
-	// is met, under the same lock the step just ran beneath — so the count can
+	// is met, under the same lock the step just ran beneath - so the count can
 	// never drift from the simulation it measures. The completion itself is
 	// carried out of the lock: closing the recording and writing a leaderboard
 	// row are file work, and the tick does not wait on either.
@@ -627,7 +627,7 @@ func (s *WebSocketServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// The color is validated once, here, where the untrusted join is read —
+	// The color is validated once, here, where the untrusted join is read -
 	// beside the name it sits next to on the wire. Everything
 	// downstream stores and broadcasts whatever this returns, so anything that
 	// is not "#" plus six hex digits must become the empty string at this line
@@ -639,7 +639,7 @@ func (s *WebSocketServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	pj.account, pj.authenticated = s.authAccount(r)
 	// Before anything is joined, spawned or resumed (M21.2). A refusal that took
 	// effect after the join would put the player in the room for a tick and take
-	// the reconnect path out of it, which is a drop rather than a refusal — and
+	// the reconnect path out of it, which is a drop rather than a refusal - and
 	// the resume token below would let them reclaim it.
 	if notice, refused := s.refusedAtTheDoor(pj.account, pj.authenticated); refused {
 		_ = pj.client.write(ctx, notice)
@@ -658,7 +658,7 @@ func (s *WebSocketServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// A watcher takes none of the paths below — no stored state, no color,
+	// A watcher takes none of the paths below - no stored state, no color,
 	// no resume, no stat, no read of anything they typed.
 	if pj.join.Spectate {
 		s.serveSpectator(ctx, conn, pj.client, pj.inst, pj.join)
@@ -683,7 +683,7 @@ func (s *WebSocketServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	// player into somebody's measured run. The refusal is the one an ended run
 	// gets, because from outside those are the same fact.
 	if pj.challengeRunRequested != "" && !pj.resumed {
-		// Nothing to tidy: no id has been minted and no stat spawned — the
+		// Nothing to tidy: no id has been minted and no stat spawned - the
 		// refusal happens before the fresh-join path below, which is the point.
 		_ = pj.client.write(ctx, ChallengeErrorMessage{
 			Type:        MessageTypeChallengeError,
@@ -726,7 +726,7 @@ func (s *WebSocketServer) resolveJoinTarget(w http.ResponseWriter, r *http.Reque
 	pj := &playerJoin{}
 	// A challenge join names a catalogue id (start a fresh attempt) or a
 	// run key (reclaim the attempt this browser is already in). Both resolve
-	// AFTER the socket is accepted and the account is known — the instance a run
+	// AFTER the socket is accepted and the account is known - the instance a run
 	// gets is minted per attempt and per player, so there is nothing to resolve
 	// until we know who is asking.
 	pj.challengeID = strings.TrimSpace(r.URL.Query().Get("challenge"))
@@ -819,9 +819,9 @@ func (s *WebSocketServer) resumeJoin(pj *playerJoin) {
 	// reclaimed roomPlayer predates this connection, and the color is
 	// a property of the browser that is here now. Re-applying
 	// it means a reconnect looks the same as it did before the drop.
-	// The snapshot tryResume already built is left alone — rebuilding
+	// The snapshot tryResume already built is left alone - rebuilding
 	// it would drain the room's dirty cells a second time (see
-	// Snapshot) — so the color reaches this client on the first diff
+	// Snapshot) - so the color reaches this client on the first diff
 	// instead, one tick later, which is how the roster reaches it
 	// every other time it changes.
 	inst.RoomManager.SetPlayerColor(pj.playerID, pj.joinColor)
@@ -959,7 +959,7 @@ func (s *WebSocketServer) sendFirstFrame(ctx context.Context, pj *playerJoin) bo
 		return false
 	}
 	// A challenge run is not a play of the source world. Counting it would
-	// put the popularity shelf — and the front page built on it — under the
+	// put the popularity shelf - and the front page built on it - under the
 	// control of whoever cares to restart a challenge.
 	if !pj.resumed && pj.challengeRun == nil && s.Activity != nil {
 		if err := s.Activity.IncrementPlay(pj.safeWorld); err != nil {
@@ -973,8 +973,8 @@ func (s *WebSocketServer) sendFirstFrame(ctx context.Context, pj *playerJoin) bo
 			for _, rec := range recs {
 				// A block applies to the backlog too, or reconnecting would hand
 				// the blocked lines straight back. The record's PlayerID
-				// is only trustworthy in the process that wrote it — the loader
-				// clears the ones read from disk — so across a restart this is
+				// is only trustworthy in the process that wrote it - the loader
+				// clears the ones read from disk - so across a restart this is
 				// the AccountID's job alone.
 				if s.chatBlocks.suppresses(pj.playerID, rec.PlayerID, rec.AccountID) {
 					continue
@@ -1068,7 +1068,7 @@ func (s *WebSocketServer) handlePlayerMessage(ctx context.Context, client *webSo
 		activeInst.mu.Unlock()
 		// The line travels with something addressable. The
 		// PlayerID is this connection's, not anything the client claimed,
-		// and the accountID stays server-side — it is what makes a
+		// and the accountID stays server-side - it is what makes a
 		// signed-in recipient's block outlive the connection, and it is
 		// not another player's to see.
 		author := ChatAuthor{Name: name, PlayerID: playerID, AccountID: client.accountID}
@@ -1154,7 +1154,7 @@ func (s *WebSocketServer) quitOutcome(rm *RoomManager, quit QuitResult) EventMes
 
 // submitQuitReplyInInstance routes a client's answer to the quit prompt. A
 // confirmed quit becomes a QuitEvent on the next step, which RoomManager turns
-// into a DrainQuits entry — the player is never removed from a room mid-tick.
+// into a DrainQuits entry - the player is never removed from a room mid-tick.
 func (s *WebSocketServer) submitQuitReplyInInstance(inst *WorldInstance, playerID PlayerID, quit bool) {
 	inst.mu.Lock()
 	defer inst.mu.Unlock()
@@ -1165,8 +1165,8 @@ func (s *WebSocketServer) submitQuitReplyInInstance(inst *WorldInstance, playerI
 	// Quitting a challenge run is allowed and IS the abandon: vanilla's
 	// Q takes the player out of the game, the run's player leaves the room with
 	// it, and a run with nobody in it can never complete (advanceChallengeLocked
-	// finds no player state). So an abandoned attempt simply produces no result
-	// — it is not refused, and it is not scored.
+	// finds no player state). So an abandoned attempt simply produces no result -
+	// it is not refused, and it is not scored.
 	inst.RoomManager.SubmitQuitReply(playerID, quit)
 }
 
@@ -1195,7 +1195,7 @@ func (s *WebSocketServer) submitHighScoreNameInInstance(ctx context.Context, ins
 // the player what their snapshot is called, or why it was refused.
 //
 // The snapshot deliberately does NOT go through Engine.SubmitSaveFilename: that
-// writes one room engine's world — a single board, with the other rooms stale —
+// writes one room engine's world - a single board, with the other rooms stale -
 // to the process working directory. It is the terminal's path. The server saves
 // the whole world through the RoomManager.
 //
@@ -1228,7 +1228,7 @@ func (s *WebSocketServer) submitSaveFilenameInInstance(ctx context.Context, inst
 	}
 	// A challenge run cannot be saved. A save is a mid-run checkpoint the
 	// player could restore from, which is the same hole as the cheat prompt by a
-	// different door — and the run's world is not one a .SAV could be restored
+	// different door - and the run's world is not one a .SAV could be restored
 	// into anyway. Refused out loud so the player is not left waiting on a reply.
 	if inst.Challenge != nil {
 		inst.mu.Unlock()
@@ -1469,7 +1469,7 @@ func (s *WebSocketServer) worldIsOccupiedLocked(name string) bool {
 }
 
 // worldsDir resolves where published worlds live. An explicit WorldsDir wins;
-// otherwise it matches the picker's historical behavior — the loaded world's
+// otherwise it matches the picker's historical behavior - the loaded world's
 // directory, then the working directory.
 func (s *WebSocketServer) worldsDir() string {
 	if s.WorldsDir != "" {
@@ -1484,7 +1484,7 @@ func (s *WebSocketServer) worldsDir() string {
 // LoadWorldBytes parses vanilla .ZZT bytes into a TWorld without touching
 // disk. data is untrusted (an uploaded/generated/museum world reaching a live
 // server goroutine outside any per-tick recover), so every board is validated
-// here — see validateWorldBoards — rather than left to panic whenever a room
+// here - see validateWorldBoards - rather than left to panic whenever a room
 // first opens one.
 func LoadWorldBytes(data []byte) (TWorld, error) {
 	scratch := newSnapshotEngine()
@@ -1528,7 +1528,7 @@ func (s *WebSocketServer) submitDebugCommandInInstance(inst *WorldInstance, play
 	}
 	// Vanilla's `?` cheat prompt is refused inside a challenge run. It is
 	// a server-created stimulus that replays faithfully, so a cheated run would
-	// not merely score — it would VERIFY, and replay verification would confirm
+	// not merely score - it would VERIFY, and replay verification would confirm
 	// a time nobody played. The one place to stop that is before it is applied.
 	if inst.Challenge != nil {
 		return
@@ -1820,7 +1820,7 @@ func (s *WebSocketServer) LoadWorld(name string) error {
 //
 // It never blocks on a wedged engine: the global lock is taken with a bounded
 // TryLock, and each instance lock with a plain TryLock. An instance we cannot
-// lock is skipped — that engine is already stuck, which is exactly the case we
+// lock is skipped - that engine is already stuck, which is exactly the case we
 // cannot warn a player through ("as long as the engine for their world is up").
 // It returns the number of reachable players it messaged, so a caller draining
 // for shutdown can skip the wait when nobody is connected.
@@ -1834,7 +1834,7 @@ func (s *WebSocketServer) AnnounceShutdown(ctx context.Context, seconds int, tex
 	var clients []*webSocketClient
 	for _, inst := range insts {
 		if !inst.mu.TryLock() {
-			continue // wedged engine — its players cannot be reached
+			continue // wedged engine - its players cannot be reached
 		}
 		for _, client := range inst.Clients {
 			clients = append(clients, client)

@@ -110,7 +110,7 @@ func TestZWDBucket1ProceduralRepair(t *testing.T) {
 
 // TestZWDOrphanPassageDerivesTargetFromLegend proves folded bullet 1: an orphan
 // Passage glyph whose legend carries a `to` destination is synthesized with that
-// board as its target — the coordinate and the target both derived, not guessed.
+// board as its target - the coordinate and the target both derived, not guessed.
 func TestZWDOrphanPassageDerivesTargetFromLegend(t *testing.T) {
 	src := addLegendAndGlyph(zwdOneRoomExample, "    P = Passage color 0x0F to \"Title screen\"\n", 'P')
 	_, repaired, diags, err := compileZWDBytesWithRepair(src)
@@ -127,7 +127,7 @@ func TestZWDOrphanPassageDerivesTargetFromLegend(t *testing.T) {
 
 // TestZWDBucket2FallsThroughToLLM proves a semantic error (an exit to a
 // nonexistent board) has no procedural fixer and is returned unchanged for the
-// LLM path — the repair layer must never guess intent.
+// LLM path - the repair layer must never guess intent.
 func TestZWDBucket2FallsThroughToLLM(t *testing.T) {
 	src := strings.Replace(zwdOneRoomExample, "exits north none", `exits north "Nowhere"`, 1)
 	plainErr := ""

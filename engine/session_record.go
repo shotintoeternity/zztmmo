@@ -1,14 +1,14 @@
 package zztgo
 
 // Session recording (M14.2): a complete multiplayer session is just its world
-// identity, the seeds, and the per-tick external stimuli — the inputs and the
+// identity, the seeds, and the per-tick external stimuli - the inputs and the
 // submits. Because the simulation is deterministic, replaying
 // those stimuli through the same entry points reproduces every room's state
 // exactly. That is the determinism dividend: kilobytes of log stand in for
 // gigabytes of frames, and it is the foundation for shareable replays, ghost
 // racing, and verified leaderboards.
 //
-// The recorder sits at the RoomManager seam — the single serialized apply path
+// The recorder sits at the RoomManager seam - the single serialized apply path
 // the server funnels every join/leave/submit/step through under inst.mu. Every
 // hook is a no-op when the recorder is nil, so recording OFF is byte-for-byte
 // today's behavior. The recorder only ever READS simulation state (never mutates
@@ -32,7 +32,7 @@ import (
 //
 // v2 (M16.15a) added the "state" op: the account-sidecar inventory a returning
 // signed-in player is joined with. A v1 file is refused rather than replayed,
-// because the two are indistinguishable from the inside — a v1 recording of a
+// because the two are indistinguishable from the inside - a v1 recording of a
 // returning account has no state op and no way to say one is missing, so this
 // reader would reproduce it as a freshly spawned player and report success.
 // Refusing is the only honest answer for a file recorded before the stimulus
@@ -48,7 +48,7 @@ const recordChannelCap = 4096
 // starting world (the same bytes worldWriteTo produces), so a replay file is
 // self-contained: a recipient needs nothing but the file. WorldHash is an
 // FNV-1a integrity check over those bytes. Seed is the RandSeed every room
-// engine is created with — 0 on the server path today, recorded explicitly so
+// engine is created with - 0 on the server path today, recorded explicitly so
 // playback cannot silently diverge if that ever changes.
 type recHeader struct {
 	V          int    `json:"v"`
@@ -67,7 +67,7 @@ type recHeader struct {
 	// the recording started. It used to be re-derived at playback from the world
 	// identity; that derivation is gone (owner 2026-08-11), so a recording that
 	// does not carry the flag has no way to say the session was played under it.
-	// Recorded on the same terms as the challenge fields above — omitempty, no
+	// Recorded on the same terms as the challenge fields above - omitempty, no
 	// recordVersion bump. A recording written before this field replays with the
 	// policy off, which is what an absent flag has always meant everywhere else.
 	FriendlyFire bool `json:"friendlyFire,omitempty"`
@@ -81,14 +81,14 @@ type recHeader struct {
 // recOp is one external stimulus applied before a tick's step: a join, a name,
 // a state restore, a leave, or a submit (scroll reply, quit reply, debug
 // command, save name, high-score name). Consequences the simulation derives
-// from these — transfers, respawns, quit-driven removals — are NOT recorded;
+// from these - transfers, respawns, quit-driven removals - are NOT recorded;
 // playback regenerates them.
 //
 // "state" is the one stimulus that does not originate at a keyboard: when a
 // signed-in player rejoins, the server hands the fresh run the inventory it
 // read out of that account's sidecar (ApplyPlayerState). It is external to the
-// simulation in exactly the way a join is — a value the room could not have
-// derived — so it is logged the same way, and State carries the whole struct
+// simulation in exactly the way a join is - a value the room could not have
+// derived - so it is logged the same way, and State carries the whole struct
 // rather than a diff so playback needs no knowledge of what a fresh spawn holds.
 type recOp struct {
 	Op     string       `json:"op"`             // join | name | state | leave | submit

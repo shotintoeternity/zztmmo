@@ -1,14 +1,14 @@
-// challenge.ts — the /challenge landing, its leaderboard, and the local ghost
+// challenge.ts - the /challenge landing, its leaderboard, and the local ghost
 // (M32.1).
 //
-// Everything here is pure — a function of the payloads the server sent and the
-// tick the client is on — in the deep_link.ts / comfort.ts shape: main.ts owns
+// Everything here is pure - a function of the payloads the server sent and the
+// tick the client is on - in the deep_link.ts / comfort.ts shape: main.ts owns
 // the fetches, the windows and the canvas.
 //
 // The boundary this file exists to keep is the ghost's. A ghost is a track of
 // positions read out of a finished recording. It is drawn over this browser's
 // own canvas and NOTHING here produces input, joins anything, or reaches the
-// wire — ghostOverlayCell returns a cell to paint, and that is the whole of a
+// wire - ghostOverlayCell returns a cell to paint, and that is the whole of a
 // ghost's power.
 
 export type ChallengeSummary = {
@@ -83,7 +83,7 @@ export const ASSISTED_DIVISION = "assisted";
 const WINDOW_WIDTH = 44;
 
 /** The glyph a ghost is drawn as: a hollow ring, deliberately NOT the player's
- * ☻. A ghost that looked like a player would be read as one — and the reduced
+ * ☻. A ghost that looked like a player would be read as one - and the reduced
  * -flashing filter (M31.1) rewrites the player glyph, which would then rewrite
  * the ghost too. */
 export const GHOST_CHAR = 0x09;
@@ -139,7 +139,7 @@ export function challengeLandingLines(
 
 /**
  * challengeLeaderboardLines renders the table. Rows are shown in the order the
- * server sent them — the ranking is the server's, and a client that re-sorted
+ * server sent them - the ranking is the server's, and a client that re-sorted
  * would be inventing a second answer to the same question.
  */
 export function challengeLeaderboardLines(rows: ChallengeLeaderboardRow[], assisted?: ChallengeLeaderboardRow[]): string[] {
@@ -228,7 +228,7 @@ export function ghostTrackMatches(track: ChallengeGhostTrack | null, challenge: 
  *
  * The track is indexed by elapsed ticks rather than by the recorded tick number,
  * so a ghost races the run the player is making now: both start at zero. Past
- * the end of the track the ghost is gone — a finished ghost that lingered on its
+ * the end of the track the ghost is gone - a finished ghost that lingered on its
  * last tile would read as a player standing there.
  */
 export function ghostOverlayCell(

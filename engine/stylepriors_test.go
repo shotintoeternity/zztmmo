@@ -9,7 +9,7 @@ import (
 )
 
 // M12.15d: the mined style priors are an artifact, not an assertion. These
-// tests hold the mining honest — it regenerates from the committed corpus, it
+// tests hold the mining honest - it regenerates from the committed corpus, it
 // is deterministic, every number it emits is grounded in corpus text, and no
 // part of it reaches for an LLM at runtime.
 

@@ -1,6 +1,6 @@
 package zztgo
 
-// M18.8a — a dreamed object written `@name` / `:touch` / text, with no #end
+// M18.8a - a dreamed object written `@name` / `:touch` / text, with no #end
 // above the label, talks the moment the board opens. ZZT reads past label lines
 // (OOP.PAS:559-563), so the run falls straight into the :touch body. This is
 // every object in TIMSWEEN ("Tim Sweeney Buys AWS", owner-reported

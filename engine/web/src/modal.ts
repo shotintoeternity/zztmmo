@@ -1,4 +1,4 @@
-// M4.1 — the modal text-window layer.
+// M4.1 - the modal text-window layer.
 //
 // One renderer (renderModal) and one input router (handleModalKey) for every
 // modal ZZT puts on screen: read-only text, selectable "!label;text" links,
@@ -6,7 +6,7 @@
 // consumes every key, so gameplay input cannot leak through to the board.
 //
 // Geometry is transcribed from the engine, which was converted from the Pascal.
-// Do not "tidy" these coordinates — they are what ZZT draws:
+// Do not "tidy" these coordinates - they are what ZZT draws:
 //   * yes/no      game.go SidebarPromptYesNo:  message at 63,5 in 0x1F, 0x9E cursor
 //   * text entry  game.go SidebarPromptString: label right-aligned to col 75 on
 //                 row 3; the field itself is PromptString at 63,5
@@ -27,7 +27,7 @@ import {
   type TextWindowState,
 } from "./textwindow";
 // M19.2: the color picker keeps its own rules and its own screen in
-// color_picker.ts (the player_tint.ts shape) — modal.ts stays the router.
+// color_picker.ts (the player_tint.ts shape) - modal.ts stays the router.
 import { colorPickerKey, renderColorPicker, type ColorPickerModal } from "./color_picker";
 
 export type WriteText = (x: number, y: number, color: number, text: string) => void;
@@ -74,14 +74,14 @@ export type TextModal = {
    *  rather than dismissing the window. Escape still closes. Scrolls leave this
    *  unset, because there Enter on any line is how you close them. */
   requireSelection?: boolean;
-  /** M5.12 — help/file-viewing windows (vanilla TextWindowSelect viewingFile).
+  /** M5.12 - help/file-viewing windows (vanilla TextWindowSelect viewingFile).
    *  When set, this window resolves hyperlinks itself instead of replying to the
    *  engine: Enter on a "!-FILE" link calls onOpenFile(FILE) (the caller refetches
    *  and replaces the contents), and Enter on a bare "!label" link jumps to the
    *  ":label" line in the current window. Real object scrolls leave this unset so
    *  their Enter keeps sending sendScrollReply (M3.10). */
   onOpenFile?: (file: string) => void;
-  /** M5.12 — help sub-windows opened via a "!-FILE" link: Escape returns to the
+  /** M5.12 - help sub-windows opened via a "!-FILE" link: Escape returns to the
    *  previous file instead of tearing the window down. Undefined at the root, so
    *  Escape there closes as usual. */
   onBack?: () => void;
@@ -109,7 +109,7 @@ export type EntryModal = {
 
 /**
  * PopupEntryModal is PopupPromptString: the centered box ZZT uses for the one
- * question it asks outside the sidebar — "Congratulations!  Enter your name:"
+ * question it asks outside the sidebar - "Congratulations!  Enter your name:"
  * after a qualifying score. Editing behaves exactly like EntryModal (the box is
  * drawn around an ordinary PromptString), so the two share entryKey.
  */
@@ -153,7 +153,7 @@ export type ChatModal = {
  * ProgramEditorModal is the M5.4 object/scroll code editor: a faithful port of
  * TextWindowEdit (engine/txtwind.go, from TXTWIND.PAS) on top of the M4.1 window
  * layer. Lines render raw (withoutFormatting), a block cursor tracks charPos, and
- * Escape saves — vanilla's EditorEditStatText always rebuilds Data on exit, so
+ * Escape saves - vanilla's EditorEditStatText always rebuilds Data on exit, so
  * there is no cancel. onSubmit receives the final lines to send as a save.
  */
 // OopLabel / OopWarning mirror the server's M5.7 authoring aids: the object's
@@ -189,7 +189,7 @@ export type WorldSearchEntry = {
   editors?: number;
   friendsHere?: { name: string; handle?: string }[];
   source?: "local" | "museum";
-  // M18.9: how the server grouped this world — "classic" (the museum manifest
+  // M18.9: how the server grouped this world - "classic" (the museum manifest
   // knows it), "dreamed" (this server generated it), "local" (neither). Absent
   // on museum search results, which are always catalogued.
   kind?: string;
@@ -479,10 +479,10 @@ function worldSearchSections(m: WorldSearchModal): WorldSearchSection[] {
         }))
         .filter((section) => section.entries.length > 0);
     }
-    // M18.9 — the first screen is curated. Empty query lists the worlds the
+    // M18.9 - the first screen is curated. Empty query lists the worlds the
     // museum manifest can title and credit, then this server's own dreams.
     // Worlds with neither (uncatalogued community .ZZT files, editor-published
-    // ones) are still hosted and still joinable — they are found by typing,
+    // ones) are still hosted and still joinable - they are found by typing,
     // rather than filling the first click with entries that read
     // "by Local ????". Museum search is reached by typing too.
     const shown = m.entries.filter((entry) => entry.kind !== "local");
@@ -507,7 +507,7 @@ function worldSearchLines(m: WorldSearchModal): string[] {
   const matches = sections.flatMap((section) => section.entries);
   const lines = [
     // M18.9: the first screen is curated, so the instruction has to say that
-    // typing reaches more than what is listed — otherwise the uncatalogued
+    // typing reaches more than what is listed - otherwise the uncatalogued
     // worlds read as missing rather than unlisted. Keep this exactly two lines:
     // renderWorldSearchCount right-aligns its count on the second one, and
     // worldSearchLinePos counts from here.
@@ -655,7 +655,7 @@ function renderWorldSearch(write: WriteText, m: WorldSearchModal) {
 function renderWorldSearchCount(write: WriteText, matchCount: number, linePos: number) {
   // The instruction is a centered TextWindow line; its result count sits on the
   // blank line just beneath it (worldSearchLines' second, empty line),
-  // right-aligned, so the two never overprint — the header text is wide enough to
+  // right-aligned, so the two never overprint - the header text is wide enough to
   // reach the far-right column the count wants. It scrolls away with the
   // instruction once the player moves down the list.
   const countY = TEXT_WINDOW_Y + 2 - linePos + Math.floor(TEXT_WINDOW_HEIGHT / 2) + 1;
@@ -690,7 +690,7 @@ function renderProgramEditor(write: WriteText, m: ProgramEditorModal) {
 // renderProgramAidsPanel is the M5.7 right-margin panel: the object's :labels
 // (with 1-based line numbers, for navigation) over the tokenizer's advisory
 // warnings. It lives in the free columns beside the editor window and is purely
-// informational — the aid never blocks a save.
+// informational - the aid never blocks a save.
 const AIDS_PANEL_X = TEXT_WINDOW_X + TEXT_WINDOW_WIDTH + 1; // 56
 const AIDS_PANEL_W = 80 - AIDS_PANEL_X; // 24
 function renderProgramAidsPanel(write: WriteText, m: ProgramEditorModal) {

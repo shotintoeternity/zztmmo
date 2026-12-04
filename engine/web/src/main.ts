@@ -1,4 +1,4 @@
-// main.ts — the browser client's shell: the canvas, the socket, and the state
+// main.ts - the browser client's shell: the canvas, the socket, and the state
 // machine that moves between title, play, watch, replay and editor.
 //
 // The client is a dumb terminal by design. It owns no game state and simulates
@@ -10,8 +10,8 @@
 // It is the largest file in the client, and the reason is the seam it sits on:
 // this is where the DOM, the WebSocket and the render loop meet, and all three
 // are awkward to test. So the parts that CAN be tested live in the
-// modules imported below — modal.ts, sidebar.ts, keys.ts, title.ts, sound.ts,
-// museum.ts, resume.ts and the rest — each of which is pure enough to exercise
+// modules imported below - modal.ts, sidebar.ts, keys.ts, title.ts, sound.ts,
+// museum.ts, resume.ts and the rest - each of which is pure enough to exercise
 // under node, and each of which has a matching suite in ../test. What is left
 // here is the impure remainder plus the wiring between them. That split is why
 // the module list is long, and it is the direction to keep pushing: a new
@@ -206,7 +206,7 @@ import { WATCH_LIVE_CYCLE_MS, nextWatchLiveIndex, watchLiveEmbedMode, watchLiveE
 
 const COLS = 80;
 // The server streams board columns 0..59 only. Columns 60..79 are the sidebar,
-// which this client draws itself from HUD data — see drawSidebar/updateSidebar,
+// which this client draws itself from HUD data - see drawSidebar/updateSidebar,
 // transcribed from the engine's GameDrawSidebar/GameUpdateSidebar.
 const BOARD_COLS = 60;
 const SIDEBAR_COLS = COLS - BOARD_COLS;
@@ -260,7 +260,7 @@ const MessageTypeAnnounce = "announce";
 // bypassable and would still deliver the text to this machine.
 const MessageTypeBlock = "block";
 const MessageTypeBlockResult = "blockResult";
-// An operator acting on a person for everybody — mute, kick, refuse.
+// An operator acting on a person for everybody - mute, kick, refuse.
 // Where a block is answered only to the sender and never mentioned to its
 // target, a sanction is announced to the person it lands on: that is what
 // moderationNotice carries, and a notice that ends the session is what stops the
@@ -362,7 +362,7 @@ type ProtocolEvent = {
   entryX?: number;
   entryY?: number;
   paused?: boolean;
-  /** Raw tone frequency on a "walkClick" event — bypasses SoundQueue entirely. */
+  /** Raw tone frequency on a "walkClick" event - bypasses SoundQueue entirely. */
   freqHz?: number;
 };
 
@@ -405,7 +405,7 @@ type SnapshotMessage = {
    * This frame is addressed to a WATCHER, not a player. It carries no
    * `you`, no HUD and no events; it is what puts this client into read-only
    * mode. Said by the server rather than inferred here, because the one time a
-   * guess would be wrong is a malformed frame — and the wrong guess is a
+   * guess would be wrong is a malformed frame - and the wrong guess is a
    * browser sampling input into a room it is not in.
    */
   spectator?: boolean;
@@ -447,7 +447,7 @@ type ChatMessage = {
   /**
    * The sender's PlayerID, absent from anything the server says on its own
    * behalf. It is what makes a chat line
-   * addressable — `from` is a display name, and display names are neither unique
+   * addressable - `from` is a display name, and display names are neither unique
    * nor claimed.
    */
   playerId?: number;
@@ -506,7 +506,7 @@ type ModerateResultMessage = {
 };
 
 // What a moderated PLAYER is told. `ended` marks the sanctions that finish this
-// session — a kick, a refusal, and a refused account's rejected reconnect — and
+// session - a kick, a refusal, and a refused account's rejected reconnect - and
 // the client has to honour it, or the reconnect backoff walks the player it just
 // removed straight back into the room.
 type ModerationNoticeMessage = {
@@ -644,7 +644,7 @@ type InputMessage = {
 
 // Zeta's 8x14 EGA font (fonts/pc_ega.png upstream): 256 glyphs as 32 columns by
 // 8 rows, CP437 order, so glyph N sits at (N%32, N/32). Character codes go to
-// the sheet directly — there is no Unicode round trip.
+// the sheet directly - there is no Unicode round trip.
 import pcEgaUrl from "./pc_ega.png";
 import { ScrollQueue, type PendingScroll } from "./scroll_queue";
 import { joinRefusalFrom, type JoinRefusal } from "./join_refusal";
@@ -764,7 +764,7 @@ const zztSound = new ZztSound();
 // says whether the AudioContext is running.
 (window as unknown as { zztSound: ZztSound }).zztSound = zztSound;
 
-// The client's modes. "title" is GameTitleLoop — no socket, no player, the
+// The client's modes. "title" is GameTitleLoop - no socket, no player, the
 // monitor sidebar over a static board 0. "playing" is GamePlayLoop: joined to a
 // room, streaming diffs; 'P' enters, quitting leaves. "editor" is an
 // EditorSession, and "watching" is a room this browser renders and does not play.
@@ -799,7 +799,7 @@ let watchLiveLabel = "";
 let watchLiveEmbed = false;
 // Challenge state. `challengeID` is the catalogue id this browser is
 // playing or looking at, and `challengeRun` is the server-minted run key a
-// reconnect presents — the key is not a world name, so it cannot be derived and
+// reconnect presents - the key is not a world name, so it cannot be derived and
 // must be remembered. `challengeGhost` is a LOCAL overlay track and
 // `challengeElapsed` is how many ticks this attempt has drawn, which is what the
 // ghost is indexed by.
@@ -842,7 +842,7 @@ function setPlayBoardId(next: number) {
 // The on-screen control bar, or null on anything without touch
 // points. Declared here rather than at its construction site because
 // syncTouchControls() below is reached from drawScreen(), which runs before that
-// site — a `const` there would be in its temporal dead zone for the first frame.
+// site - a `const` there would be in its temporal dead zone for the first frame.
 let touchControls: TouchControls | null = null;
 let worldName = "Untitled";
 let titleFriendlyName = "Untitled";
@@ -1012,8 +1012,8 @@ let accountPrefsLoaded = false;
 // triggers: a socket we closed on purpose must not come back.
 let leavingToTitle = false;
 // Occupancy: how many people are playing or editing, server-wide for the
-// title screen and per-world for the picker. Server-observed presentation state
-// — it never enters the simulation. See refreshOccupancy.
+// title screen and per-world for the picker. Server-observed presentation state -
+// it never enters the simulation. See refreshOccupancy.
 let serverOccupancy: ServerOccupancy = NO_OCCUPANCY;
 let worldPickerEntries: WorldSearchEntry[] = [];
 let worldPickerShelves: WorldShelf[] = [];
@@ -1028,7 +1028,7 @@ let bindingCaptureAction: KeyAction | "" = "";
 const mobileTextInput = new MobileTextInputBridge(document);
 // Per-player pause: the server tells us via PauseEvent whether OUR stat
 // is paused. The room keeps running for everyone else, so this is presentation
-// only — we draw what vanilla's GamePlayLoop pause branch drew.
+// only - we draw what vanilla's GamePlayLoop pause branch drew.
 let paused = false;
 let pauseBlink = false;
 let pauseTimer = 0;
@@ -1072,7 +1072,7 @@ const WORLD_SEARCH_TITLE = "Choose a World";
 //
 // The name prompt still comes first on a deep link. /play/<world> changes
 // which world the visitor lands on, not who the server thinks they are, and the
-// OAuth return round-trips this same path — so a visitor who signs in from a
+// OAuth return round-trips this same path - so a visitor who signs in from a
 // deep-linked title screen comes back through here and lands there again.
 function promptNicknameOnLaunch() {
   if (hasPromptedNameOnLaunch) {
@@ -1259,7 +1259,7 @@ async function openLaunchDestination() {
 
   // /challenge is today's and /challenge/<id> is a named one. The route
   // is checked BEFORE the world deep links, so a challenge id can never be read
-  // as a world name — and an empty id is a real answer here (the server picks
+  // as a world name - and an empty id is a real answer here (the server picks
   // today's from its own clock), so it is not treated as a dead link.
   if (isChallengePath(window.location.pathname)) {
     await openChallengeLanding(challengeLinkID(window.location.pathname), { rememberPath: false });
@@ -1322,7 +1322,7 @@ function refuseDeepLink(requested: string, reason = "") {
 }
 
 // rememberWorldInPath keeps the address bar shareable: whatever title screen is
-// on show, the URL is the link that reaches it. replaceState, not pushState —
+// on show, the URL is the link that reaches it. replaceState, not pushState -
 // Back should leave the app, not walk a history of title screens.
 function rememberWorldInPath(destination: LaunchDestination = "play") {
   if (worldName === "" || worldName === "Untitled") {
@@ -1370,7 +1370,7 @@ canvas.addEventListener(
     // While an editable modal is open on a touch device, keep the soft keyboard
     // up: swallow the tap's default so the focusable (tabindex=0) canvas cannot
     // steal focus and dismiss the keyboard, then (re)focus the hidden input inside
-    // this gesture — the one moment iOS will actually raise it. Outside a text
+    // this gesture - the one moment iOS will actually raise it. Outside a text
     // modal the tap is left alone.
     if (mobileTextInput.isActive()) {
       event.preventDefault();
@@ -1472,7 +1472,7 @@ let titleEpoch = 0;
 
 // leftTitleDuring is showTitle's check after its await. A P pressed
 // while /api/title was in flight has already started play, and painting the
-// title over it — or opening the title stream and the occupancy poll behind it —
+// title over it - or opening the title stream and the occupancy poll behind it -
 // would leave title residue on the board. startPlay does not change mode (the
 // first snapshot does), so the socket it opened is the tell; every other way
 // off the title screen changes mode at once.
@@ -1486,7 +1486,7 @@ async function showTitle() {
   mobileTextInput.close();
   playerId = 0;
   myStatId = -1;
-  // The room's roster does not survive leaving it — a stale one would
+  // The room's roster does not survive leaving it - a stale one would
   // tint squares of a board nobody in it is standing on.
   roster = [];
   // Nor does the block mirror. The server is the authority and this is only
@@ -1674,9 +1674,9 @@ function startPlay(options: { challenge?: boolean } = {}) {
 // startWatch is startPlay's read-only twin: the same socket to the same
 // world, joined as a spectator.
 //
-// Sound stays off. A watcher receives no events at all — the server shuts that
+// Sound stays off. A watcher receives no events at all - the server shuts that
 // channel rather than half-opening it for the one safe member (a room-wide
-// #play) — so a watcher with sound enabled would be a client waiting for notes
+// #play) - so a watcher with sound enabled would be a client waiting for notes
 // that are never sent.
 function startWatch(options: { channel?: boolean } = {}) {
   leaveChallenge();
@@ -1995,7 +1995,7 @@ function showWorldEntries(worlds: WorldSearchEntry[]) {
 // Occupancy is live, not a join-time snapshot. /api/worlds is the path
 // the picker already reads, so one poll feeds both the picker's per-world
 // playing/editing split and the title screen's server-wide total. It runs only
-// on the title screen — in play or the editor the sidebar belongs to the game.
+// on the title screen - in play or the editor the sidebar belongs to the game.
 const OCCUPANCY_POLL_MS = 5000;
 
 function startOccupancyPolling() {
@@ -2202,7 +2202,7 @@ async function startDreamGeneration(prompt: string, ground = false) {
 //
 // A dream that lost a room is complete AND retryable: the world is
 // hosted and playable, the lost rooms are stub boards, and the server is still
-// holding the resume state that repaints them. The world comes first — the
+// holding the resume state that repaints them. The world comes first - the
 // offer arrives with it, not instead of it, which is what separates this from
 // handleDreamFailure below.
 //
@@ -2283,13 +2283,13 @@ async function resumeDreamGeneration(jobId: string) {
 // /api/loadworld: that swaps the server's single default world for everybody
 // and is refused while anyone is playing. Each world already has its own
 // RoomManager server-side (WebSocketServer.GetOrCreateInstance), reached by the
-// ?world= parameter wsURL sends — which is what makes worlds independent.
+// ?world= parameter wsURL sends - which is what makes worlds independent.
 async function enterWorld(name: string, destination: LaunchDestination = "play") {
   leaveChallenge();
   worldName = name;
   await showTitle();
-  // Every route into a world funnels through here — picker, Museum row,
-  // dream, restore — so this one line is what makes the address bar the link
+  // Every route into a world funnels through here - picker, Museum row,
+  // dream, restore - so this one line is what makes the address bar the link
   // that works. It runs AFTER showTitle because showTitle adopts the filename
   // /api/title answers with, and the path must name what we actually landed on.
   rememberWorldInPath(destination);
@@ -2300,7 +2300,7 @@ async function enterWorld(name: string, destination: LaunchDestination = "play")
 
 // showSavedGames is GameWorldLoad(".SAV"): the selectable "Saved Games" window.
 // Picking one restores it server-side, which is refused while anybody is still
-// in a room — a restore rewrites every board.
+// in a room - a restore rewrites every board.
 async function showSavedGames() {
   let saves: string[] = [];
   try {
@@ -2542,7 +2542,7 @@ function connectEditor() {
 }
 
 // reconnectEditor is the editor's half of the game socket's reconnect. A close
-// of any kind — a blip, a server restart, a lid — leaves the session on the
+// of any kind - a blip, a server restart, a lid - leaves the session on the
 // server, so the recovery is a re-enter with the same capped backoff, and the
 // author keeps everything they had not saved.
 //
@@ -2569,7 +2569,7 @@ function reconnectEditor() {
   editor.drawing = false;
   // The reconnect may be handed a different membership (a fresh entry when the
   // server noticed the drop first), so the identity is dropped and re-claimed
-  // from the entry snapshot — applyEditorSnapshot only adopts one it is not
+  // from the entry snapshot - applyEditorSnapshot only adopts one it is not
   // already holding.
   editor.memberId = "";
   editor.restore = { boardId: editor.properties.boardId, x: editor.cursor.x, y: editor.cursor.y };
@@ -2630,7 +2630,7 @@ function wsURL(): string {
     }
   } else if (challengeMode) {
     // A run key reclaims the attempt this browser is already in; a bare id
-    // starts a new one. Both go to the same socket the picker uses — a
+    // starts a new one. Both go to the same socket the picker uses - a
     // challenge is play, not a second protocol.
     if (challengeRun) {
       url.searchParams.set("run", challengeRun);
@@ -2806,8 +2806,8 @@ function applyEditorSnapshot(message: EditorSnapshotMessage) {
 // restoreEditorAfterReconnect puts the browser's own state back around a
 // reconnect's snapshot. A resumed membership is already on the right
 // board and inspecting the right cell, and this changes nothing; a fresh entry
-// opens on the SESSION's current board — whichever board somebody acted on last
-// — with its cursor in the middle, so both are asked for again.
+// opens on the SESSION's current board - whichever board somebody acted on last -
+// with its cursor in the middle, so both are asked for again.
 function restoreEditorAfterReconnect(message: EditorSnapshotMessage) {
   const restore = editor.restore;
   if (!restore) {
@@ -2824,7 +2824,7 @@ function restoreEditorAfterReconnect(message: EditorSnapshotMessage) {
   }
   editor.restore = null;
   editor.cursor = { x: restore.x, y: restore.y };
-  // The session's presence — the cursor other collaborators see — is moved by
+  // The session's presence - the cursor other collaborators see - is moved by
   // an inspect, and its reply refreshes the sidebar readout for this cell.
   sendEditorInspect();
 }
@@ -2902,8 +2902,8 @@ function applyEditorDiff(message: EditorDiffMessage) {
   // its cells would then paint the previous board's tiles onto this one.
   if (!editorMessageIsForBoard(message.boardId, editor.properties.boardId)) return;
   // EditorPrepareModifyTile's `wasModified := true` (editor.go:169), set on
-  // the reply. A refused edit — a read-only member, an unheld lease, a
-  // placement the session declined — sends no diff or an empty one, and so
+  // the reply. A refused edit - a read-only member, an unheld lease, a
+  // placement the session declined - sends no diff or an empty one, and so
   // cannot dirty a world it never changed. A collaborator's edit counts too: the
   // world this browser would save has changed either way.
   if (message.cells.length > 0) editor.modified = true;
@@ -2930,7 +2930,7 @@ function applyEditorDiff(message: EditorDiffMessage) {
 
 function applyEditorProperties(message: EditorPropertiesMessage) {
   // The board-info half of vanilla's flag (editor.go:242): this message is only
-  // ever sent for an ACCEPTED Board Information / world-name change — a refused
+  // ever sent for an ACCEPTED Board Information / world-name change - a refused
   // field returns before the reply is built (editor_session.go SetProperty).
   // A collaborator's accepted change counts too: the world this browser would
   // save has changed either way.
@@ -2944,8 +2944,8 @@ function applyEditorProperties(message: EditorPropertiesMessage) {
 }
 
 // adoptEditorProperties takes only what a properties payload is entitled to
-// change. The board half — its name, darkness, exits, and the open
-// board's id — is ours to take when the payload is about the board we are
+// change. The board half - its name, darkness, exits, and the open
+// board's id - is ours to take when the payload is about the board we are
 // looking at, or when it is a snapshot addressed to us, which is what a board
 // switch is. From a collaborator editing another board it is not: it would
 // retitle our board, and it would move editor.properties.boardId, which is this
@@ -3015,7 +3015,7 @@ function applySnapshot(message: SnapshotMessage) {
     saveResumeToken(safeStorage("sessionStorage"), challengeMode && challengeRun ? challengeRun : worldName, message.resumeToken);
   }
   // A challenge frame names its run. The elapsed counter restarts here
-  // and nowhere else — it is what the ghost is indexed by, so it must count the
+  // and nowhere else - it is what the ghost is indexed by, so it must count the
   // ticks of THIS attempt, and a reconnect inside the grace resumes the count
   // rather than restarting the race.
   setPlayBoardId(message.boardId);
@@ -3033,7 +3033,7 @@ function applySnapshot(message: SnapshotMessage) {
   myX = message.you.x;
   myY = message.you.y;
   // The roster arrives with the snapshot too, and it is the only one a client
-  // gets before the first diff — without this a newcomer sees the room in
+  // gets before the first diff - without this a newcomer sees the room in
   // vanilla blue for a tick.
   trackMyStatId(message.players);
   // And with it, which of that roster this player had already blocked.
@@ -3043,7 +3043,7 @@ function applySnapshot(message: SnapshotMessage) {
   followedPlayerIds = mergeServerBlocks(followedPlayerIds, message.followedPlayers);
   // Whether this account may moderate. The server sets it on the arrival
   // snapshots only, like the resume token, so a frame that omits the field
-  // leaves the answer standing rather than revoking it — a board change must
+  // leaves the answer standing rather than revoking it - a board change must
   // not quietly take an operator's actions away.
   if (message.operator !== undefined) {
     isOperator = message.operator;
@@ -3059,8 +3059,8 @@ function applySnapshot(message: SnapshotMessage) {
 // applyWatchSnapshot renders a whole board this browser is not in.
 //
 // The server sends one of these at the join and again whenever the room is
-// created or replaced under us — the first player arriving on a board builds it
-// and the last one leaving freezes it away — because an incremental diff stream
+// created or replaced under us - the first player arriving on a board builds it
+// and the last one leaving freezes it away - because an incremental diff stream
 // has no past to build on across that boundary.
 //
 // Everything a player's snapshot claims is deliberately dropped: no resume token
@@ -3121,7 +3121,7 @@ function startBoardTransition(snapshot: SnapshotMessage) {
       old.set(i, { ch: cells[i].ch, color: cells[i].color });
     }
   }
-  // Local shuffle — presentation only, so Math.random is fine (the determinism
+  // Local shuffle - presentation only, so Math.random is fine (the determinism
   // rule governs the simulation, not the client).
   const order = shuffle(boardCellIndices(COLS, BOARD_COLS, ROWS), Math.random);
   boardTransition = createTransition(order);
@@ -3175,14 +3175,14 @@ function startTransitionTimer() {
   transitionRaf = window.requestAnimationFrame(tick);
 }
 
-// Stat ids shift when other players leave the board, so track ours — and our
-// position, which the pause blink draws over — from every message that carries
+// Stat ids shift when other players leave the board, so track ours - and our
+// position, which the pause blink draws over - from every message that carries
 // the roster.
 function trackMyStatId(players: PlayerSnapshot[] | undefined) {
   if (!players) {
     return;
   }
-  // The same pass keeps the whole roster, not just our own row — every
+  // The same pass keeps the whole roster, not just our own row - every
   // other player's square is what the color tint is painted on.
   roster = players;
   if (mode === "playing") {
@@ -3262,7 +3262,7 @@ function setCell(cell: ScreenCell) {
 
 // The on-screen control bar mirrors the screen behind it: gameplay controls
 // (Fire/Torch/Pause) only while a room is being played, the title menu's World /
-// Play only on the title, and neither behind an open window — a Fire tap is a
+// Play only on the title, and neither behind an open window - a Fire tap is a
 // space, and behind a text surface a space belongs in the buffer rather than in
 // the game. drawScreen is the one place every mode and modal change already
 // passes through, so hanging the sync here is what keeps the bar from falling
@@ -3342,10 +3342,10 @@ function drawScreen() {
 
     // A player's 24-bit background cannot be expressed as a bg nibble,
     // so it is consulted here, after the overlay has had its say, and only
-    // where the cell being painted is STILL the vanilla player — so a modal, a
+    // where the cell being painted is STILL the vanilla player - so a modal, a
     // scroll or a fade drawn over that square suppresses the tint for free.
     // The glyph stays on the existing path: always the white font canvas, which
-    // already exists (playerTintForeground — a white ☻ is the player and only
+    // already exists (playerTintForeground - a white ☻ is the player and only
     // the player, whatever it is standing on).
     const tint = playerTints.get(i);
     if (tint !== undefined && ch === CHAR_PLAYER && color === COLOR_PLAYER) {
@@ -3447,7 +3447,7 @@ let currentHintMessage = "";
 let currentHintTimer = 0;
 
 // A server announcement (currently the shutdown/save warning). Unlike chat it is
-// a persistent banner across every mode — the player must not miss it — that
+// a persistent banner across every mode - the player must not miss it - that
 // clears itself a few seconds after the countdown it carries would elapse.
 let serverAnnounce = "";
 let serverAnnounceTimer = 0;
@@ -3604,7 +3604,7 @@ function openChatWindow() {
 // which of them this player has stopped hearing.
 //
 // The candidates are the union of the board roster and the recent chat senders,
-// because global chat crosses boards and worlds while the roster does not — the
+// because global chat crosses boards and worlds while the roster does not - the
 // server only sends the players on the board this client is looking at, so the
 // roster alone cannot offer the person who just said something from elsewhere
 // (blocks.ts).
@@ -3720,7 +3720,7 @@ function handlePrivateResultMessage(message: PrivateResultMessage) {
 
 // The block's confirmation, and the only message either party gets: the blocked
 // player is told nothing at all. The server writes the line because the server is
-// what knows which outcome happened — in particular whether the block is durable,
+// what knows which outcome happened - in particular whether the block is durable,
 // which it is not when the target is a guest, and which the player must be told
 // rather than left to discover tomorrow.
 function handleBlockResultMessage(message: BlockResultMessage) {
@@ -3750,14 +3750,14 @@ function sendModerate(targetId: number, action: string) {
 }
 
 // An operator's confirmation, and only the operator's: the server writes the
-// line because the server is what knows which outcome happened — in particular
+// line because the server is what knows which outcome happened - in particular
 // whether a refusal actually bound to anything, which it does not for a guest.
 function handleModerateResultMessage(message: ModerateResultMessage) {
   openWindow("Players", ["", `  ${message.text}`, ""], true);
 }
 
 // The other side of the same action, on the screen of the person it landed on. A
-// sanction announces itself — that is what separates a mute from a block — and a
+// sanction announces itself - that is what separates a mute from a block - and a
 // notice that ended the session ends it here too, rather than letting the
 // reconnect backoff walk a kicked player straight back in.
 function handleModerationNoticeMessage(message: ModerationNoticeMessage) {
@@ -3900,7 +3900,7 @@ function showChallengeRow(row: ChallengeLeaderboardRow, division = "") {
     if (choice === "watch") {
       // Leave the room first. connect() will not replace a socket that is still
       // open, so watching a replay from inside a run would show the replay
-      // shell with no replay in it — and would leave the player standing in
+      // shell with no replay in it - and would leave the player standing in
       // their own attempt while they watched somebody else's.
       closeModal();
       disconnectSocket();
@@ -4220,8 +4220,8 @@ function handleChallengeError(message: ChallengeErrorMessage) {
 // a track is loaded for a challenge, and carrying one into ordinary play would
 // draw a stranger's path over a world it was never recorded in.
 //
-// A full page reload orphans a run for the same reason — the run key lives only
-// here — and that is the intended rule: the run idles out and is evicted, and
+// A full page reload orphans a run for the same reason - the run key lives only
+// here - and that is the intended rule: the run idles out and is evicted, and
 // nothing was scored, exactly as an abandon.
 function leaveChallenge() {
   challengeMode = false;
@@ -4446,8 +4446,8 @@ function openProfileEditor() {
 // readStoredPlayerColor is this browser's answer to "what color is my ☻": the
 // account's, for a signed-in player who has chosen one, and this browser's own
 // localStorage pick otherwise. Everything that needs the
-// color reads it through here — the join, the title swatch, and the picker's
-// starting row — so the three cannot drift apart. A stored value that is not a
+// color reads it through here - the join, the title swatch, and the picker's
+// starting row - so the three cannot drift apart. A stored value that is not a
 // "#RRGGBB" triple, from either source, is read as no pick at all rather than
 // sent on to other people's canvases.
 function readStoredPlayerColor(): string {
@@ -4497,7 +4497,7 @@ function writeEffectiveComfort(next: ComfortPreferences) {
 // openColorPicker is the title menu's ' C '. The pick is stored and
 // nothing else happens: the color is read again at every join (see connect()),
 // so it reaches the room the next time P is pressed, and a pick made after a
-// drop reaches the reconnect — without a rejoin being anyone's problem.
+// drop reaches the reconnect - without a rejoin being anyone's problem.
 //
 // Where it is stored: a signed-in player's pick goes to their
 // account, so it is waiting for them in the next world and the next browser; a
@@ -4553,12 +4553,12 @@ function openColorPicker() {
 
 // repaintPlayerTints rebuilds the player color layer from the live roster and
 // the cells the server drew. It is rebuilt with the overlay because the two
-// have the same lifetime — one message changes both — and it is empty outside a
+// have the same lifetime - one message changes both - and it is empty outside a
 // room, where there is no roster and the board is a title screen.
 function repaintPlayerTints() {
   playerTints.clear();
   // The title menu's ' C ' row and the picker's preview are the same
-  // paint as the board — a ☻ the server would have drawn (char 2 in 0x1F) with
+  // paint as the board - a ☻ the server would have drawn (char 2 in 0x1F) with
   // a 24-bit background over it. Going through the one override rather than a
   // second drawing path is what stops a preview from promising a color the
   // game would not actually give you.
@@ -4589,7 +4589,7 @@ function paintOverlay() {
   overlay.clear();
   repaintPlayerTints();
   // Server announcements (the shutdown/save warning) sit at the very top in
-  // white-on-red across every mode — losing this one is losing your game.
+  // white-on-red across every mode - losing this one is losing your game.
   if (serverAnnounce) {
     writeOverlay(0, 0, 0x4f, serverAnnounce.slice(0, 60).padEnd(60, " "));
   }
@@ -4600,7 +4600,7 @@ function paintOverlay() {
       writeOverlay(0, 24, 0x1e, currentChatMessage.slice(0, 60).padEnd(60, " "));
     }
     // The challenge ghost. It is one overlay cell drawn over this browser's canvas
-    // at the position the recorded run held after the same number of ticks —
+    // at the position the recorded run held after the same number of ticks -
     // local, read-only, and invisible to everyone else in the room, because it
     // is painted here rather than sent anywhere.
     if (challengeMode && challengeGhost) {
@@ -4615,7 +4615,7 @@ function paintOverlay() {
   }
   if (mode === "editor") {
     // The cross cursor and collaborator markers blink off on phase 0 so the
-    // board tile (and any object beneath) shows through — see editor_cursor.ts.
+    // board tile (and any object beneath) shows through - see editor_cursor.ts.
     const cells = editorCursorOverlay({
       blink: editor.blink,
       cursor: editor.cursor,
@@ -4759,7 +4759,7 @@ function openWindow(title: string, lines: string[], viewingFile: boolean, replyS
     // whatever the link led to.
     //
     // The title rides along unchanged because TextWindowOpenFile never sets
-    // one — the window a link opens is still the window you opened.
+    // one - the window a link opens is still the window you opened.
     onOpenFile: (pointer) => openHelp(helpFileFor(pointer), title, { fetchLines: fetchHelpLines, openModal }),
   });
 }
@@ -5147,7 +5147,7 @@ function handleProtocolEvent(event: ProtocolEvent) {
       break;
     case "quitPrompt":
       // GamePromptEndPlay's SidebarPromptYesNo("End this game? ")
-      // (ELEMENTS.PAS:1308) — not the title screen's "Quit ZZT? ". The event
+      // (ELEMENTS.PAS:1308) - not the title screen's "Quit ZZT? ". The event
       // names the player who asked, so it opens on their screen only.
       if (isMine(event)) {
         openYesNo("End this game? ", (yes) => sendQuitReply(yes));
@@ -5225,7 +5225,7 @@ function stopHeldInput() {
   sendInput(0);
 }
 
-// The page is the ZZT screen only — there is no on-page event log. Events with
+// The page is the ZZT screen only - there is no on-page event log. Events with
 // no vanilla presentation (transfer, death, respawn) go to the devtools console
 // instead.
 function appendLog(text: string) {
@@ -5242,8 +5242,8 @@ function routeModalKey(event: KeyboardEvent) {
 }
 
 // routeMobileModalInput receives committed `input`/composition text from the
-// hidden native control. It deliberately bypasses keydown — Android reports
-// keyCode 229 while composing — then returns through the exact same close and
+// hidden native control. It deliberately bypasses keydown - Android reports
+// keyCode 229 while composing - then returns through the exact same close and
 // redraw path as desktop keyboard input.
 function routeMobileModalInput(input: ModalTextInput) {
   if (!modal) {
@@ -5354,7 +5354,7 @@ function handleKeyDown(event: KeyboardEvent) {
   // A watcher answers to one key. Everything else returns here rather
   // than falling through, so no command byte, no movement mask and no letter
   // window can be reached from a screen whose whole claim is that it changes
-  // nothing — the server would drop them, and a control that is silently
+  // nothing - the server would drop them, and a control that is silently
   // ignored is how a watcher learns the client is broken.
   if (mode === "watching") {
     if (event.code === "Escape" || event.code === "KeyQ") {
@@ -5409,7 +5409,7 @@ function handleKeyDown(event: KeyboardEvent) {
   }
 
   // 'L' lists the people you could stop hearing. Handled here, like 'C',
-  // so it never reaches the engine's key switch — and 'L' specifically because
+  // so it never reaches the engine's key switch - and 'L' specifically because
   // it is the one letter this decision could take: W/A/D are inert by an
   // explicit decision the M16.10 vocabulary asserts (input.play-wasd-removed),
   // and every other letter on the sidebar is vanilla's.
@@ -5667,7 +5667,7 @@ function handleEditorKey(event: KeyboardEvent) {
     return;
   }
   if (editor.textMode && handleEditorTextKey(event)) return;
-  // Escape closes the collaborator legend before it means "leave the editor" —
+  // Escape closes the collaborator legend before it means "leave the editor" -
   // the panel covers the command block, so dismissing it is what Escape reads as
   // while it is up.
   if (editor.presencePanel && event.code === "Escape") {

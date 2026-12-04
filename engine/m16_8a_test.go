@@ -12,7 +12,7 @@ import (
 	"nhooyr.io/websocket/wsjson"
 )
 
-// M16.8a, gap 1 — filed by M16.8's side-by-side harness (NOTES.md 2026-07-30):
+// M16.8a, gap 1 - filed by M16.8's side-by-side harness (NOTES.md 2026-07-30):
 // ElementDefs[E_PLAYER].Character (elements.go ElementPlayerTick's
 // energizer-flash/steady-state toggle) was a package-level global, not
 // Engine-scoped, despite gamevars.go documenting ElementDefs as "immutable
@@ -22,9 +22,9 @@ import (
 // Engine.PlayerCharacter (gamevars.go) and reading it from
 // TileToColorAndChar's E_PLAYER case (game.go) instead of the shared table.
 //
-// This interleaves two Engines — one with an energized player (glyph
+// This interleaves two Engines - one with an energized player (glyph
 // alternates '\x01'/'\x02' every tick), one without (glyph must stay the
-// steady '\x02') — ticking back and forth, and asserts neither's rendered
+// steady '\x02') - ticking back and forth, and asserts neither's rendered
 // player glyph is affected by the other.
 func TestM168aEnergizerBlinkIsPerEngineNotSharedGlobal(t *testing.T) {
 	newSinglePlayerEngine := func() *Engine {
@@ -63,11 +63,11 @@ func TestM168aEnergizerBlinkIsPerEngineNotSharedGlobal(t *testing.T) {
 	}
 }
 
-// M16.8a, gap 2 — filed by M16.8 while inventorying the protocol surface
+// M16.8a, gap 2 - filed by M16.8 while inventorying the protocol surface
 // (NOTES.md 2026-07-30): RoomManager.StepDiffs's TransferEvent case resolved
-// the traveler and queued the board transfer itself, but — unlike every
-// sibling case (SoundEvent, WalkClickEvent, ScrollEvent, the default branch)
-// — never appended anything to pendingPlayerEvents. So the wire "transfer"
+// the traveler and queued the board transfer itself, but - unlike every
+// sibling case (SoundEvent, WalkClickEvent, ScrollEvent, the default branch) -
+// never appended anything to pendingPlayerEvents. So the wire "transfer"
 // ProtocolEvent (protocol.go's ProtocolEvents already converts a
 // TransferEvent; main.ts already has a `case "transfer":` waiting for it) was
 // dead code: never delivered to any client. Fixed by queuing the traveler's
@@ -75,7 +75,7 @@ func TestM168aEnergizerBlinkIsPerEngineNotSharedGlobal(t *testing.T) {
 //
 // Two players start on testEdgeWorld's board 1 ("West"); only "mover" walks
 // into the east edge. Asserts mover's arriving BoardChangeMessage carries a
-// "transfer" event naming board 2, and "stayer" — who never crosses — sees no
+// "transfer" event naming board 2, and "stayer" - who never crosses - sees no
 // "transfer" event at all during the same window: traveler-only, not
 // room-wide, the same shape M7.4 already established for per-player sound.
 func TestM168aTransferEventReachesOnlyTheTraveler(t *testing.T) {
@@ -121,7 +121,7 @@ func TestM168aTransferEventReachesOnlyTheTraveler(t *testing.T) {
 	// ProtocolEvents regardless of message shape: a DiffMessage carries them
 	// in its own top-level "events", a BoardChangeMessage nests them under
 	// "snapshot.events" instead. A read timeout (nothing buffered this tick)
-	// is not a failure — it just means try again next tick.
+	// is not a failure - it just means try again next tick.
 	readEvents := func(conn *websocket.Conn) []ProtocolEvent {
 		readCtx, cancelRead := context.WithTimeout(ctx, 200*time.Millisecond)
 		defer cancelRead()

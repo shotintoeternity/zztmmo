@@ -1,4 +1,4 @@
-// preferences.ts — the account-wide preferences a signed-in player carries from
+// preferences.ts - the account-wide preferences a signed-in player carries from
 // browser to browser (M19.3), kept free of the DOM and of module state so every
 // rule below is unit-testable under Node (the resume.ts / player_tint.ts shape).
 // main.ts owns when these are fetched and what is redrawn afterwards.
@@ -107,7 +107,7 @@ export async function putPreferences(fetchFn: FetchLike, patch: object): Promise
 }
 
 // The picker's write path for a signed-in player. It sends the color even when
-// it is empty — that is how "No color" is said out loud — and returns the
+// it is empty - that is how "No color" is said out loud - and returns the
 // document the server stored, so the caller holds what the server holds rather
 // than what it hoped for.
 export async function saveAccountColor(fetchFn: FetchLike, color: string): Promise<AccountPreferences | null> {
@@ -172,7 +172,7 @@ export async function saveAccountComfort(fetchFn: FetchLike, comfort: ComfortPre
 // vanilla player, and a pick left behind in this browser must not resurrect the
 // color the player just took off. An account with no document falls back to
 // this browser's pick, which is what makes the first signed-in join adopt it
-// (the server does the adopting — see resolveAccountPlayerColor).
+// (the server does the adopting - see resolveAccountPlayerColor).
 export function effectivePlayerColor(sources: { account: AccountPreferences | null; local: string }): string {
   const { account, local } = sources;
   if (account && account.authenticated && account.stored) {

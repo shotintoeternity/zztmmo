@@ -1,22 +1,22 @@
-// M33.2 — the browser-suite drift lint.
+// M33.2 - the browser-suite drift lint.
 //
 // M33.1 found seven real-browser suites red across nine commits, and the finding
 // that matters is not the seven: it is that nothing said so. Five shipped
 // product changes each moved a surface an older suite drives, each added a
-// browser journey for itself, and none re-ran the suites it moved — because the
+// browser journey for itself, and none re-ran the suites it moved - because the
 // real-browser family is opt-in (owner decision 2026-08-01).
 //
 // This file is the half of M33.2 that costs nothing. It runs in the everyday
 // `go test ./...`, launches no browser, reads no client source, and takes
 // milliseconds: it looks at the HARNESSES and forbids the two habits that let a
 // product change move a suite silently. The other half is `make browser` and
-// rule 3's instruction to run it — see NOTES.md 2026-08-09 for the choice and
+// rule 3's instruction to run it - see NOTES.md 2026-08-09 for the choice and
 // the alternatives it beat.
 //
 // What this lint deliberately does NOT do: it does not re-run browsers, it does
 // not mirror the client's strings, and it does not police arrow presses (arrows
 // drive the board here as well as menus, so no crisp static rule separates a
-// counted menu from a walked player — that habit lives in rule 3, where
+// counted menu from a walked player - that habit lives in rule 3, where
 // `pickListRow` is named).
 package zztgo
 
@@ -32,7 +32,7 @@ import (
 // world. m16_19_test.go is the production-boundary suite: running the shipped
 // defaults is part of its subject, and M29.1 kept it green by shipping a
 // LOBBY.ZZT into its fixture directory rather than by naming a world. If the
-// default moves again, this file is the one to update — which is the point of
+// default moves again, this file is the one to update - which is the point of
 // naming it here rather than skipping the whole check.
 var m332DefaultWorldAllowed = map[string]string{
 	"m16_19_test.go": "production-boundary harness: the shipped default is part of what it tests",
@@ -49,7 +49,7 @@ var m332DefaultWorldAllowed = map[string]string{
 // (nothing is excused) rather than an absence.
 var m332ColdVisitAllowed = map[string]string{}
 
-// TestM332BrowserHarnessesNameTheirWorld — check A.
+// TestM332BrowserHarnessesNameTheirWorld - check A.
 //
 // M29.1 changed the server's default `-world` from TOWN to LOBBY. Three
 // harnesses were inheriting that default and all three changed subject
@@ -99,13 +99,13 @@ func TestM332BrowserHarnessesNameTheirWorld(t *testing.T) {
 	}
 }
 
-// TestM332BrowserScriptsDeclareTheirVisit — check B.
+// TestM332BrowserScriptsDeclareTheirVisit - check B.
 //
 // M23.3 gave a fresh guest's root visit WELCOME's title screen instead of the
 // picker. Every browser script opens a brand-new context, so every script is a
 // first visit unless it says otherwise, and the ones that walk the launch flow
 // were left typing a world name at a title screen. Whether that fires today depends on whether the
-// script's harness happens to host WELCOME — a decision made in a different
+// script's harness happens to host WELCOME - a decision made in a different
 // file. A script that goes through the launch flow must say which visitor it is
 // rather than inherit the answer.
 func TestM332BrowserScriptsDeclareTheirVisit(t *testing.T) {
@@ -131,14 +131,14 @@ func TestM332BrowserScriptsDeclareTheirVisit(t *testing.T) {
 			// A page that never loads the client is not a visit at all
 			// (`page.goto("about:blank")`, which the pause-clock suites use to
 			// test the harness itself). A literal that does not name the server
-			// is that case; anything the lint cannot read is NOT — an unreadable
+			// is that case; anything the lint cannot read is NOT - an unreadable
 			// destination is a reason to declare, not a reason to skip.
 			if !strings.Contains(arg, "baseURL") && m332IsStringLiteral(arg) {
 				continue
 			}
 			// A deep link into a world or a watch feed bypasses the launch flow
 			// entirely (launchOpensPicker in web/test/lib/canvas.mjs asks the URL
-			// the same way). Every other route reaches it — /replay/ and
+			// the same way). Every other route reaches it - /replay/ and
 			// /challenge included.
 			if strings.Contains(arg, "/play/") || strings.Contains(arg, "/watch/") {
 				continue
@@ -176,8 +176,8 @@ func TestM332BrowserScriptsDeclareTheirVisit(t *testing.T) {
 //
 // Both checks iterate the files on disk and look the allowlist up as they go,
 // so an entry naming a file that is gone is never reached and never evaluated.
-// That entry is unfalsifiable — the one property this file exists to deny its
-// subjects — and it goes on excusing whatever is next given the name. M34.5 was
+// That entry is unfalsifiable - the one property this file exists to deny its
+// subjects - and it goes on excusing whatever is next given the name. M34.5 was
 // filed on exactly that: m332ColdVisitAllowed still excused
 // first_visit_journey.test.mjs nine days after 918c9da deleted it.
 //
@@ -228,7 +228,7 @@ func m332GotoArgs(t *testing.T, name, text string) []string {
 	}
 }
 
-// m332IsStringLiteral reports whether an argument is one plain quoted string —
+// m332IsStringLiteral reports whether an argument is one plain quoted string -
 // the only shape this lint is willing to read as "not the client".
 func m332IsStringLiteral(arg string) bool {
 	if len(arg) < 2 {

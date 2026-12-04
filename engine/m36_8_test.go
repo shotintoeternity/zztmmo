@@ -2,7 +2,7 @@ package zztgo
 
 import "testing"
 
-// Task M36.8 — client movement input is clamped at the boundary.
+// Task M36.8 - client movement input is clamped at the boundary.
 //
 // inputMessageToPlayerInput used to pass the wire's raw int16 dx/dy straight
 // into the sim whenever keymask was 0. Vanilla's keyboard can only ever produce
@@ -10,7 +10,7 @@ import "testing"
 // reads InputDeltaX/Y assumes that: ElementPlayerTick indexes the tile at
 // X+dx, BoardShoot indexes X+dx, and the paused branch of GameStepWithInputs
 // does the same. So {dx:5} stepped a player five squares through a wall, and
-// {dx:200} with shift indexed Tiles[x+200] and panicked — which stepRoom
+// {dx:200} with shift indexed Tiles[x+200] and panicked - which stepRoom
 // contains by dropping the room and everyone in it. Anonymous, one message.
 //
 // These tests go through the exact conversion the read loop uses and then the

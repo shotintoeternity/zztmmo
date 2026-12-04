@@ -90,7 +90,7 @@ func TestBlueprintPromptIsSemanticAndBounded(t *testing.T) {
 	}
 	// The ceiling rose from 18000 with M12.15d: the corpus-mined style priors
 	// add ~4KB of measured palette/architecture/OOP numbers to this cached
-	// block. It stays a ceiling — the per-request material is still separate.
+	// block. It stays a ceiling - the per-request material is still separate.
 	if len(system) > 20_000 {
 		t.Fatalf("blueprint system prompt is %d bytes; expected <=20000", len(system))
 	}
@@ -178,7 +178,7 @@ func TestPromptKitAssetsMatchSource(t *testing.T) {
 
 // TestPromptKitCarriesStylePriors is the M12.15d exposure gate: the mined
 // artifact loads with the kit and reaches every generation prompt that has a
-// use for it — board painting, the legacy ZWD path, and the planner — while
+// use for it - board painting, the legacy ZWD path, and the planner - while
 // staying out of the per-request block that would move the cache key.
 func TestPromptKitCarriesStylePriors(t *testing.T) {
 	kit, err := LoadPromptKit()

@@ -1,6 +1,6 @@
 package zztgo
 
-// M16.13 — solo browser editor and portable-output parity.
+// M16.13 - solo browser editor and portable-output parity.
 //
 // WHAT THIS IS. The editor is the one part of the product a player uses to
 // produce a FILE, and a file is the only artifact that outlives this server. So
@@ -8,7 +8,7 @@ package zztgo
 //
 //  1. THE VOCABULARY. Every editor key and every dialog is driven as a real
 //     KeyboardEvent (or a real mouse drag, or a real file chooser) on the built
-//     client, against the production server objects — the same harness M16.9
+//     client, against the production server objects - the same harness M16.9
 //     stood up and M16.10 reused. Unit tests over web/src/editor*.ts cannot see
 //     a handler that never registered, a modal that ate the key first, or an
 //     `op` string the server spells differently from the client that sent it.
@@ -18,7 +18,7 @@ package zztgo
 //     an editor key or an editor op without covering it reddens this test.
 //
 //  2. THE OUTPUT. The browser downloads the .ZZT and .BRD the session produced,
-//     and those bytes are then read back by m1613ReadVanillaWorld — a reader
+//     and those bytes are then read back by m1613ReadVanillaWorld - a reader
 //     written from the published ZZT file format (reference/fileformat.html;
 //     the same record layout as reference/reconstruction-of-zzt SRC/GAME.PAS
 //     WorldLoad and BoardOpen), NOT from this fork's worldReadFrom. A file that
@@ -65,8 +65,8 @@ const m1613World = "EDIT"
 // ---------------------------------------------------------------------------
 
 // m1613EditorWorld compiles fixtures/editor.zwd. The editor session opens
-// World.Info.CurrentBoard, which a ZWD-compiled world always leaves at 0 —
-// BoardOpen does not move it — so board 0 is the draft board the browser edits.
+// World.Info.CurrentBoard, which a ZWD-compiled world always leaves at 0 -
+// BoardOpen does not move it - so board 0 is the draft board the browser edits.
 func m1613EditorWorld(t *testing.T) TWorld {
 	t.Helper()
 
@@ -132,7 +132,7 @@ func m1613NewHarness(t *testing.T) *m169Harness {
 
 // editorControlRoutes adds M16.13's endpoints to the harness control listener
 // (m169Harness.controlMux). They exist so the browser script and this test can
-// read the EDITING WORLD — the authority the browser is editing — without going
+// read the EDITING WORLD - the authority the browser is editing - without going
 // through the browser's own screen, which is the thing under test.
 func (h *m169Harness) editorControlRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("/control/editor/world", func(w http.ResponseWriter, r *http.Request) {
@@ -158,7 +158,7 @@ func (h *m169Harness) editorControlRoutes(mux *http.ServeMux) {
 	// /control/editor/board is the authority the browser is editing, read
 	// straight off the session engine: the tiles it believes are there and the
 	// stats behind them. The browser script asserts against THIS for every world
-	// change, and against its own canvas for every piece of chrome — a client
+	// change, and against its own canvas for every piece of chrome - a client
 	// that drew a convincing tile it never sent would satisfy only one of the two.
 	mux.HandleFunc("/control/editor/board", func(w http.ResponseWriter, r *http.Request) {
 		session := h.editorSession()
@@ -205,7 +205,7 @@ func (h *m169Harness) editorControlRoutes(mux *http.ServeMux) {
 }
 
 // m1613MenusWithPrompts is editorElementMenus plus, per item, WHICH dialog the
-// browser will be looking at the moment that element lands — because vanilla
+// browser will be looking at the moment that element lands - because vanilla
 // runs EditorEditStat straight after AddStat, and the shape of that dialog is
 // decided by the element's own parameter names (openEditorStatSettings builds
 // its item list in exactly this order). Telling the script up front turns a
@@ -246,7 +246,7 @@ func m1613MenusWithPrompts() []map[string]interface{} {
 				// Whether placing it adds a stat at all. The client asks for a
 				// stat lease after ANY stat-backed placement, even one with no
 				// parameters to edit, and opening that (empty) dialog clears
-				// whatever menu is on the sidebar — so the script has to let the
+				// whatever menu is on the sidebar - so the script has to let the
 				// round trip finish before pressing the next F-key.
 				"statBacked": ElementDefs[item.ElementID].Cycle != -1 && item.ElementID != E_PLAYER,
 			})
@@ -316,9 +316,9 @@ func TestM1613SessionWorldBytesMatchesTheSessionsOwnSerializer(t *testing.T) {
 // binds or an operation the server accepts, and the evidence that it works.
 //
 // Evidence is one of:
-//   - "browser" — engine/web/test/editor_solo.test.mjs records this id in its
+//   - "browser" - engine/web/test/editor_solo.test.mjs records this id in its
 //     run report, having actually pressed the key or driven the dialog.
-//   - "go:TestName" — a Go test covers it, for the operations with no key of
+//   - "go:TestName" - a Go test covers it, for the operations with no key of
 //     their own. The named test must exist (existingGoTestNames).
 type m1613Command struct {
 	ID       string
@@ -583,7 +583,7 @@ func m1613DerivedCommands(t *testing.T) map[string]string {
 
 // TestM1613EditorCommandManifestHasNoUntestedKeyOrDialog is the DoD's first
 // clause, made fail-closed. Bind a new editor key in main.ts, or accept a new
-// `op` in the session, and this reddens until the manifest gains a row — and a
+// `op` in the session, and this reddens until the manifest gains a row - and a
 // row may not claim evidence that does not exist.
 func TestM1613EditorCommandManifestHasNoUntestedKeyOrDialog(t *testing.T) {
 	derived := m1613DerivedCommands(t)
@@ -659,7 +659,7 @@ func TestM1613EditorCommandManifestHasNoUntestedKeyOrDialog(t *testing.T) {
 // ForceDarknessOff so a dark board is EDITED LIT, and gives E_INVISIBLE the
 // 0xB0 glyph so invisible walls can be seen and moved. NewEditorSession did
 // neither, so a board became unreadable the moment its "Board is dark" was
-// turned on, and an invisible wall was invisible to the person placing it — you
+// turned on, and an invisible wall was invisible to the person placing it - you
 // cannot edit what you cannot see.
 //
 // The override cannot be vanilla's write into ElementDefs: that table is shared
@@ -754,7 +754,7 @@ func TestM1613aRoomKeepsGameElementsBesideAnEditorSession(t *testing.T) {
 	m1613aRequireGameRoom(t, server, dweller, visitor, "before an editor session exists")
 
 	// The editor opens on the same world, on the same server, and on the same
-	// two boards — the arrangement vanilla never has to survive.
+	// two boards - the arrangement vanilla never has to survive.
 	session := server.editorSessionForWorld("DARK", world)
 	member := &webSocketClient{}
 	if err := session.Enter(member); err != nil {
@@ -897,8 +897,8 @@ func m1613aDarkRoomWorld(t *testing.T) TWorld {
 }
 
 // m1613DrawnBoardCells counts the board-area cells a snapshot paints with
-// something other than blank floor. Empty floor is (0x20, 0x0F) — the first
-// branch of TileToColorAndChar — and a darkened cell is not.
+// something other than blank floor. Empty floor is (0x20, 0x0F) - the first
+// branch of TileToColorAndChar - and a darkened cell is not.
 func m1613DrawnBoardCells(screen []ScreenCell) int {
 	drawn := 0
 	for _, cell := range screen {
@@ -945,7 +945,7 @@ func m1613BoardCellDiffs(want, got []ScreenCell) []string {
 // (editor.go:668-669): titleScreenIsNone is FALSE there, so board 0 is listed
 // under its own name and can be selected like any other. The browser's list is
 // built from EditorProperties.Boards, where board 0 used to be named "None"
-// unconditionally, and main.ts openEditorBoardList then filtered it out — so an
+// unconditionally, and main.ts openEditorBoardList then filtered it out - so an
 // author who switched away from a world's first board could never switch back.
 //
 // The wire list now carries every board under its own name; "None" is applied by
@@ -1002,7 +1002,7 @@ func TestM1613aSwitchBoardsReachesTheTitleBoard(t *testing.T) {
 
 // TestM1613aExitAndPassagePickersStillSayNone keeps the other half of the board
 // list honest: the wire names board 0, and the client substitutes "None" exactly
-// where vanilla passes titleScreenIsNone true — EditorGetBoardName at the board
+// where vanilla passes titleScreenIsNone true - EditorGetBoardName at the board
 // edges (editor.go:260) and at a passage's room (editor.go:377,393).
 func TestM1613aExitAndPassagePickersStillSayNone(t *testing.T) {
 	main := m1613ReadSource(t, filepath.Join("web", "src", "main.ts"))
@@ -1036,16 +1036,16 @@ func TestM1613aExitAndPassagePickersStillSayNone(t *testing.T) {
 // `leaveEditor` (web/src/main.ts) is a faithful transcription of
 // EditorAskSaveChanged (editor.go:155-165): if the world was modified, offer
 // "Save first?" on the way out. But nothing in the client ever set
-// `editor.modified` to true — the flag was declared false, reset to false when the
-// editor opened and when a save succeeded, and never raised — so the branch was
+// `editor.modified` to true - the flag was declared false, reset to false when the
+// editor opened and when a save succeeded, and never raised - so the branch was
 // unreachable and an author who edited a world and pressed Q or Escape lost the
 // work with no question asked.
 //
 // Vanilla raises its `wasModified` in EditorPrepareModifyTile (editor.go:169),
 // on a board-info edit (242) and on a stat edit (401). The client raises it on
 // the REPLY to each of those three classes rather than on the keystroke, so a
-// refusal — a read-only member, an unheld lease, a placement the session
-// declined — cannot dirty a world it never changed.
+// refusal - a read-only member, an unheld lease, a placement the session
+// declined - cannot dirty a world it never changed.
 //
 // This is a source-level pin because the behaviour IS a statement's presence.
 // The browser half is in engine/web/test/editor_solo.test.mjs, which answers the
@@ -1100,7 +1100,7 @@ func TestM1613aLeavingTheEditorOffersToSave(t *testing.T) {
 }
 
 // m1613FunctionBody returns the source between a function's opening line and the
-// next top-level "\n}" — enough to tell which handler a statement sits in.
+// next top-level "\n}" - enough to tell which handler a statement sits in.
 func m1613FunctionBody(source, header string) (string, bool) {
 	start := strings.Index(source, header)
 	if start < 0 {
@@ -1146,7 +1146,7 @@ type m1613VanillaBoard struct {
 	TimeLimit         int
 	Stats             []m1613VanillaStat
 	// Record is the board's own bytes as they sit in the file, length prefix
-	// included — which is exactly the .BRD format (EDITOR.PAS:556).
+	// included - which is exactly the .BRD format (EDITOR.PAS:556).
 	Record []byte
 }
 
@@ -1339,7 +1339,7 @@ func m1613ReadVanillaBoard(data []byte) (parsed *m1613VanillaBoard, err error) {
 // The session authority, in the same shape
 // ---------------------------------------------------------------------------
 
-// m1613SessionView reads the editor session's LIVE state — not a file — into
+// m1613SessionView reads the editor session's LIVE state - not a file - into
 // the same shape the independent reader produces, so the two can be compared
 // field by field. It works on a clone of the session world, so walking every
 // board does not disturb the board the session has open.

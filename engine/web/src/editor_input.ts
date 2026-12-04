@@ -1,4 +1,4 @@
-// editor_input.ts — optimistic local echo for editor typing.
+// editor_input.ts - optimistic local echo for editor typing.
 //
 // Typing a character or pressing delete draws the result immediately rather
 // than waiting for the server to confirm it, so the editor feels like a text

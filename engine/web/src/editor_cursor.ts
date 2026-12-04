@@ -1,9 +1,9 @@
-// editor_cursor.ts — the editor's blinking cursor and the presence overlay that
+// editor_cursor.ts - the editor's blinking cursor and the presence overlay that
 // shows where everybody else's cursor is.
 //
 // Split out from main.ts because it is pure: given a cursor, a blink phase and
 // the other editors' positions, it returns the cells to draw. That makes the
-// overlay testable under node without a canvas — see ../test/editor_cursor.test.mjs.
+// overlay testable under node without a canvas - see ../test/editor_cursor.test.mjs.
 //
 // editorReplyMatchesCursor is the interesting one. A cursor move is optimistic,
 // so a reply from the server may arrive after the player has moved on; it is
@@ -24,8 +24,8 @@ export function editorReplyMatchesCursor(current: EditorCursor, reply: EditorCur
 
 // EditorLoop's idle cursor blink (editor.go:534-551 / EDITOR.PAS): cursorBlinker
 // runs a 3-phase 0,1,2 cycle. Phase 0 redraws the underlying board tile
-// (BoardDrawTile), so whatever sits under the cursor — including a stat-backed
-// object — stays visible; phases 1 and 2 draw the cross cursor glyph 0xC5 in
+// (BoardDrawTile), so whatever sits under the cursor - including a stat-backed
+// object - stays visible; phases 1 and 2 draw the cross cursor glyph 0xC5 in
 // 0x0F over it. The phase advances every SoundHasTimeElapsed(_, 15) = 15
 // hundredths of a second, so the browser drives it from a 150ms timer.
 export const EDITOR_BLINK_PHASES = 3;
@@ -46,7 +46,7 @@ export type EditorPresenceCursor = {
   color: number;
   // M17.12: the board this member is editing. Members of one session can be on
   // different boards, and a cursor only means anything to viewers on the same
-  // one — otherwise you get ghost cursors from boards you cannot see.
+  // one - otherwise you get ghost cursors from boards you cannot see.
   boardId?: number;
   x: number;
   y: number;
@@ -84,7 +84,7 @@ export function editorPresenceLegend(opts: {
   presence: EditorPresenceCursor[];
   selfId: string;
   // The board the viewer is on. Left undefined, no member is classed as
-  // elsewhere — the pre-M17.12 behaviour, where every cursor was drawn.
+  // elsewhere - the pre-M17.12 behaviour, where every cursor was drawn.
   boardId?: number;
 }): EditorPresenceLegend {
   const here: EditorPresenceLegendEntry[] = [];
@@ -148,7 +148,7 @@ export function editorCursorOverlay(opts: {
     const x = member.x - 1;
     const y = member.y - 1;
     if (x < 0 || x >= opts.boardCols || y < 0 || y >= opts.rows) continue;
-    // M17.9: a collaborator is the ordinary editor cursor in their own colour —
+    // M17.9: a collaborator is the ordinary editor cursor in their own colour -
     // same glyph as the local cross cursor, never a distinct marker, and no name
     // label (it spilled up to ten cells across the board, hiding tiles). Identity
     // is colour-only here; the collaborator list carries the colour-to-name map.

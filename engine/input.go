@@ -126,10 +126,10 @@ func InputReadWaitKey() {
 
 // InputSource is the M0.3 seam that lets InputUpdate take a tick's input from
 // something other than a live keyboard. Poll returns the same shape the input
-// state holds — movement delta, shift, and the raw key — and InputUpdate
+// state holds - movement delta, shift, and the raw key - and InputUpdate
 // copies it into e.InputDeltaX/e.InputDeltaY/e.InputShiftPressed/
 // e.InputKeyPressed, which the simulation reads unchanged (do NOT rename those
-// fields — rule 6).
+// fields - rule 6).
 type InputSource interface {
 	Poll() (dx, dy int16, shift bool, key byte)
 }
@@ -164,7 +164,7 @@ type ScriptedTick struct {
 	Key            byte
 }
 
-// ScriptedInput replays a fixed slice of ticks with no terminal — the basis of
+// ScriptedInput replays a fixed slice of ticks with no terminal - the basis of
 // the deterministic replay harness (M0.6). Once the script is exhausted it
 // reports idle input (no movement, no key) rather than blocking.
 type ScriptedInput struct {

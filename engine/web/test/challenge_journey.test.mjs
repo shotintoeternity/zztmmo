@@ -1,4 +1,4 @@
-// M32.1 — a signed-in player runs the daily challenge in a real browser.
+// M32.1 - a signed-in player runs the daily challenge in a real browser.
 //
 // The journey the DoD asks for, end to end: /challenge opens the landing inside
 // the playable client, starting a run joins an isolated instance, finishing it
@@ -157,7 +157,7 @@ try {
   assert.equal(ada.sockets.length, 0, "the landing must not join anything");
   console.log("  - /challenge opens the daily challenge landing in the playable client");
 
-  // 2. Starting a run joins a challenge instance — asserted from the socket the
+  // 2. Starting a run joins a challenge instance - asserted from the socket the
   //    browser actually opened, not from the screen.
   await ada.page.keyboard.press("Enter");
   await waitFor(() => ada.snapshots > 0 && ada.you && ada.challenge === "gem-dash", "the challenge join snapshot");
@@ -219,8 +219,8 @@ try {
   console.log("  - a leaderboard row loads its ghost");
 
   // 7. A second attempt runs against it, started from the ghost window itself.
-  //    The ghost is a CELL on this canvas — asserted as the glyph, on the board
-  //    columns — and the run's socket carries nothing about it.
+  //    The ghost is a CELL on this canvas - asserted as the glyph, on the board
+  //    columns - and the run's socket carries nothing about it.
   const socketsBefore = ada.sockets.length;
   const firstRun = ada.challengeRun;
   await ada.page.keyboard.press("Enter");
@@ -233,8 +233,8 @@ try {
   );
   console.log(`  - a second attempt started as ${secondRun}`);
 
-  // The player stands still, so the ghost — which advances with the ticks this
-  // attempt has drawn — walks away from them and is unmistakably a second thing
+  // The player stands still, so the ghost - which advances with the ticks this
+  // attempt has drawn - walks away from them and is unmistakably a second thing
   // on the board. (It is deliberately not drawn while it is standing on you,
   // which is every run's first tile.)
   const GHOST_CH = 0x09;

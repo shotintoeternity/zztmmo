@@ -1,8 +1,8 @@
-// M19.2 — the color picker, in a real browser.
+// M19.2 - the color picker, in a real browser.
 //
 // Driven by engine/m19_2_browser_test.go, which hosts ACCEPT on the PRODUCTION
 // zzt-server binary and runs this script against it (the M19.1 shape: no control
-// listener, no test hooks — the claim is about the software we ship).
+// listener, no test hooks - the claim is about the software we ship).
 //
 // WHAT THIS PROVES THAT color_picker.test.mjs CANNOT. The unit test owns the
 // rules; only a browser can show that the window is on the screen, that its keys
@@ -15,7 +15,7 @@
 // THE TOUCH LEG is the DoD's "reachable on a touch profile". A phone reaches the
 // title menu's ' C ' through the on-screen bar (M16.18a) and then drives the
 // window with the pad and Enter, which is why the picker's whole vocabulary is
-// arrows plus Enter plus Escape — and why the hex field is typed rather than
+// arrows plus Enter plus Escape - and why the hex field is typed rather than
 // dragged.
 
 import assert from "node:assert/strict";
@@ -65,7 +65,7 @@ async function openClient(label, { hasTouch = false } = {}) {
   // this suite reloads twice (that is the reload and the reconnect it exists to
   // prove) and an init script is re-installed on every navigation, where a
   // listener attached to the first socket is not. Each load starts a fresh
-  // record, which is what the assertions want anyway — "the join THIS load sent".
+  // record, which is what the assertions want anyway - "the join THIS load sent".
   await page.addInitScript(() => {
     window.__wire = { joins: [], frames: [] };
     const OriginalWS = window.WebSocket;
@@ -99,12 +99,12 @@ async function openClient(label, { hasTouch = false } = {}) {
 const sleep = (c, ms) => c.page.waitForTimeout(ms);
 const settle = (c) => sleep(c, 700);
 
-/** The launch flow up to the title menu of `world` — name, then world, no play. */
+/** The launch flow up to the title menu of `world` - name, then world, no play. */
 async function reachTitle(c, name, world) {
   // M20.1: the two reloads below start at /play/<world> (enterWorld leaves the
   // world in the address bar), so those loads select it in the launch flow and no
-  // picker opens. Typing the world name blind would then land on the title MENU —
-  // 'A' opens About over the swatch this suite reads — so the leg is conditional.
+  // picker opens. Typing the world name blind would then land on the title MENU -
+  // 'A' opens About over the swatch this suite reads - so the leg is conditional.
   const deepLinked = !launchOpensPicker(c.page);
   await c.page.keyboard.type(name);
   await c.page.keyboard.press("Enter");
@@ -148,7 +148,7 @@ const wireOf = (c) =>
  * This is the M19.1 observation used deliberately rather than worked around: a
  * 24-bit tint is exactly what the M16.9 decoder maps no index onto, so the
  * library's readGrid throws on the very cells this feature exists to paint. The
- * cells it cannot read come back as '?' and are read as pixels instead — every
+ * cells it cannot read come back as '?' and are read as pixels instead - every
  * text assertion below is about ordinary text, and every color assertion is
  * about pixels.
  */
@@ -262,7 +262,7 @@ try {
   // -------------------------------------------------------------------------
   await openPicker(ada);
   cells = await readCells(ada.page);
-  // "Default (white on blue)" is the vanilla row's label as 17cb7e9 renamed it —
+  // "Default (white on blue)" is the vanilla row's label as 17cb7e9 renamed it -
   // that commit moved the row to the top and updated this suite's navigation but
   // not this needle, which is the whole of M19.2a.
   for (const needle of ["Dark Blue", "Yellow", "Any color:", "Default (white on blue)", "Esc cancels"]) {
@@ -294,7 +294,7 @@ try {
   assert.ok(hasText(cells, "P  Play"), "Escape returns to the title menu");
 
   // -------------------------------------------------------------------------
-  // 5. A quick pick, with the arrows alone — the pad-only path a phone uses.
+  // 5. A quick pick, with the arrows alone - the pad-only path a phone uses.
   //    The window opens on the default row at the top: down into the grid's
   //    top-left (Black), right to the bright column (Dark Grey), then down four
   //    to Red.
@@ -336,7 +336,7 @@ try {
   await assertCellIs(ada, SWATCH_X, COLOR_ROW, QUICK_PICK, "and the menu still wears it after a reload");
 
   // -------------------------------------------------------------------------
-  // 7. A typed color — the half the 16 quick picks cannot express.
+  // 7. A typed color - the half the 16 quick picks cannot express.
   // -------------------------------------------------------------------------
   await openPicker(ada);
   await ada.page.keyboard.type(TYPED_PICK.slice(1).toUpperCase());
@@ -346,7 +346,7 @@ try {
   assert.ok(field, "the typed color is shown in the field, in lower case");
   // The one row a DOS attribute cannot draw: its ☻ is painted by the same
   // per-cell override the board uses, so this is the color the room would give
-  // you — not a second drawing path. Read as pixels, since the M16.9 decoder
+  // you - not a second drawing path. Read as pixels, since the M16.9 decoder
   // maps a 24-bit background onto no EGA index at all.
   const typedPreviewX = field.x + "#7f3fbf".length + 1;
   assert.ok(
@@ -416,13 +416,13 @@ try {
   await colorButton.tap();
   await waitForCells(pip.page, pickerIsOpen, "Pip's color picker, opened by tapping the bar");
 
-  // A gameplay control must not be on screen over the window — a Fire tap is a
+  // A gameplay control must not be on screen over the window - a Fire tap is a
   // space, and this window has a text field (M16.18a).
   assert.equal(await pip.page.locator('[data-touch="fire"]').isVisible(), false, "no Fire button over the picker");
   assert.equal(await colorButton.isVisible(), false, "and the title-only controls step aside too");
 
   // The window opens on the default row at the TOP (17cb7e9), so the pad route
-  // to Grey — the foot of the dark column, #aaaaaa — is one Down into the grid's
+  // to Grey - the foot of the dark column, #aaaaaa - is one Down into the grid's
   // top-left and seven more down the column. Up from the top row is a no-op,
   // which is what this leg used to rely on when the default sat at the bottom
   // (M19.2a).

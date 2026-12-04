@@ -7,7 +7,7 @@ import (
 	"time"
 )
 
-// Task M36.11 — no editor action can crash or wedge a session.
+// Task M36.11 - no editor action can crash or wedge a session.
 //
 // Three ways in, one class: bytes from a client reach a board unchecked, the
 // board accepts them, and a later draw, BoardClose, publish or download

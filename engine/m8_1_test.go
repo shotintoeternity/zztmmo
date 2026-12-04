@@ -51,7 +51,7 @@ func TestPointBlankRespectsTargetEnergizer(t *testing.T) {
 	}
 }
 
-// With FriendlyFire on, point-blanking an un-energized target damages it — and
+// With FriendlyFire on, point-blanking an un-energized target damages it - and
 // the target resolved is the player on the square, not player 0.
 func TestPointBlankDamagesUnenergizedTargetWithFriendlyFire(t *testing.T) {
 	e, bId := pointBlankSetup(t)
@@ -109,7 +109,7 @@ func TestPointBlankNeverSelfDamage(t *testing.T) {
 }
 
 // A creature (enemy source) shooting an energized player on a nonzero stat does
-// no damage — the target's energizer is read, not player 0's.
+// no damage - the target's energizer is read, not player 0's.
 func TestPointBlankCreatureVsEnergizedPlayer(t *testing.T) {
 	e, bId := pointBlankSetup(t)
 

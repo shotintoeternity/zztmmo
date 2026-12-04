@@ -2,7 +2,7 @@ package zztgo
 
 import "testing"
 
-// M4.6 — Full TOWN playthrough smoke.
+// M4.6 - Full TOWN playthrough smoke.
 //
 // This is deliberately semi-scripted: it drives the same RoomManager/protocol
 // inputs the browser sends, but stages the player beside TOWN landmarks so the

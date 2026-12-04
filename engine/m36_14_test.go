@@ -13,7 +13,7 @@ import (
 	"time"
 )
 
-// M36.14 — generation retry is admitted, owned and non-destructive.
+// M36.14 - generation retry is admitted, owned and non-destructive.
 //
 // A retry resumes a salvaged or failed dream and spends model calls doing it.
 // It used to skip admit(), so it paid no attention to the per-client pace or the
@@ -72,7 +72,7 @@ func TestM3614ARetryPastTheDailyCapIsRefused(t *testing.T) {
 
 // TestM3614ARetryIsNotPacedByTheCooldown: the cooldown paces new dreams, and a
 // salvaged dream offers its repaint at once (owner decision 2026-11-02), so an
-// immediate retry is admitted — and does not restart the client's cooldown.
+// immediate retry is admitted - and does not restart the client's cooldown.
 func TestM3614ARetryIsNotPacedByTheCooldown(t *testing.T) {
 	service, _, salvaged := m3614Salvage(t, GenerationConfig{RateLimit: time.Hour, DailyMax: -1}, "PROMPT", AuthenticatedAccount{})
 	service.mu.Lock()
@@ -91,7 +91,7 @@ func TestM3614ARetryIsNotPacedByTheCooldown(t *testing.T) {
 
 // TestM3614ARetryAfterAPublishIsRefused: the owner opened the dream in the
 // editor and published over it. The retry must not write the dream back over
-// their edits — and, refused before admission, it spends nothing.
+// their edits - and, refused before admission, it spends nothing.
 func TestM3614ARetryAfterAPublishIsRefused(t *testing.T) {
 	service, fake, salvaged := m3614Salvage(t, GenerationConfig{RateLimit: -1, DailyMax: -1}, "EDITED", AuthenticatedAccount{})
 	path := filepath.Join(service.outputDir, "EDITED.ZZT")
@@ -187,7 +187,7 @@ func TestM3614ARetryNeedsTheDreamsAccount(t *testing.T) {
 }
 
 // TestM3614AGuestRetryNeedsTheGuestsClient: a guest's job is bound to the
-// client key that started it — the same key the rate limiter paces.
+// client key that started it - the same key the rate limiter paces.
 func TestM3614AGuestRetryNeedsTheGuestsClient(t *testing.T) {
 	service, _, salvaged := m3614Salvage(t, GenerationConfig{RateLimit: -1, DailyMax: -1}, "GUESTDRM", AuthenticatedAccount{})
 	api, auth, handler := m3614RetryAPI(t, service, salvaged, AuthenticatedAccount{}, "192.0.2.1")

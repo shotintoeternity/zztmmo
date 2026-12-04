@@ -1,4 +1,4 @@
-// M37.8 — the launch name box offers Google sign-in, quietly, and only there.
+// M37.8 - the launch name box offers Google sign-in, quietly, and only there.
 //
 // Driven by engine/m37_8_browser_test.go, which hosts COLLAB on M16.14's
 // harness: the production server objects with sign-in on and a hermetic fake

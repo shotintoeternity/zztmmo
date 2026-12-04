@@ -7,7 +7,7 @@
 // redraws it from its own HUDSnapshot.
 //
 // Keep this in step with the engine, coordinate for coordinate. In particular
-// the trailing spaces after each number are load-bearing — they are how ZZT
+// the trailing spaces after each number are load-bearing - they are how ZZT
 // erases the tail of a previous, longer value, and dropping them would silently
 // change what the player sees.
 
@@ -53,7 +53,7 @@ export function drawSidebar(write: WriteText) {
   // DEVIATION: vanilla's banner reads "ZZT"; ours is "ZZTMMO". The 6-letter word
   // is centered on the sidebar interior (cols 61-79, centre 70): the 15-cell box
   // sits at 63-77 (equal 2-cell margins) with "ZZTMMO" at 67-72. The dashes are
-  // an even 4-dash row (was 5) so they line up symmetrically under that word — a
+  // an even 4-dash row (was 5) so they line up symmetrically under that word - a
   // 5-dash row centres on a cell, the 6-letter word on a boundary, so they could
   // never share a centre.
   write(61, 0, 0x1f, "    -  -  -  -     ");
@@ -85,7 +85,7 @@ export function drawSidebar(write: WriteText) {
   write(72, 19, 0x1f, " Shoot");
   // M21.3: row 20 is the other row vanilla leaves blank (GAME.PAS:1441-1455
   // writes 14-19 and 21-23), which is the whole reason the Players window can be
-  // advertised at all — 'L' opened it and nothing on screen said so. Like ' C '
+  // advertised at all - 'L' opened it and nothing on screen said so. Like ' C '
   // above, it is handled client-side and never reaches the engine's key switch.
   write(62, 20, 0x30, " L ");
   write(65, 20, 0x1f, " Players");
@@ -99,7 +99,7 @@ export function drawSidebar(write: WriteText) {
 
 // watchersLine is the count a watched room shows, in the room's own words. It
 // is deliberately the same sentence a player's sidebar gets (M22.1): "3
-// watching" is the honest thing to say, and it is a COUNT and never a list —
+// watching" is the honest thing to say, and it is a COUNT and never a list -
 // naming watchers is the stalking tool M21 spent a milestone refusing to build.
 export function watchersLine(watchers: number): string {
   const count = watchers > 0 ? watchers : 0;
@@ -107,7 +107,7 @@ export function watchersLine(watchers: number): string {
 }
 
 // drawWatchSidebar is the sidebar a read-only watcher gets (M22.1). It is
-// drawSidebar minus everything a watcher cannot do — no health, ammo, torches,
+// drawSidebar minus everything a watcher cannot do - no health, ammo, torches,
 // gems, score or keys, because those are one player's and a watcher is not a
 // player; no Move/Shoot/Torch/Pause/Save, because the input sampler is off and a
 // control that does nothing is worse than no control; no Chat or Players,

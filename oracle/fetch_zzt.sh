@@ -1,5 +1,5 @@
 #!/bin/sh
-# oracle/fetch_zzt.sh — fetch the pinned vanilla ZZT v3.2 program the oracle
+# oracle/fetch_zzt.sh - fetch the pinned vanilla ZZT v3.2 program the oracle
 # runs. Downloads the Museum of ZZT's registered release (freeware since Epic's
 # 1997 release; redistributed by the Museum) and verifies every byte by sha256.
 # The program is never committed; reference/ is gitignored.

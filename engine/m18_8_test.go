@@ -1,13 +1,13 @@
 package zztgo
 
-// M18.8 — objects that run their program at board load instead of waiting for
+// M18.8 - objects that run their program at board load instead of waiting for
 // :touch.
 //
 // The engine side is vanilla and is not under test here: ElementObjectTick runs
 // a program while DataPos >= 0 and #end parks it, which is why the leading #end
 // above the first label is the whole mechanism. What is under test is the
-// generation-side audit that catches a generated object missing it, and — just
-// as important — that the audit stays quiet about the many objects which
+// generation-side audit that catches a generated object missing it, and - just
+// as important - that the audit stays quiet about the many objects which
 // legitimately do work at load.
 
 import (
@@ -20,7 +20,7 @@ import (
 )
 
 // M18.8a: the prelude is what ZZT reaches from the top, and a label is not a
-// place to wait — OopExecute skips label lines and runs on (OOP.PAS:559-563).
+// place to wait - OopExecute skips label lines and runs on (OOP.PAS:559-563).
 // The M18.8 version of this test stopped at the first label, which is how
 // `@name` / `:touch` / text (every object in TIMSWEEN) passed the audit.
 func TestM188OopPreludeFollowsExecution(t *testing.T) {
@@ -195,7 +195,7 @@ func zwdWorldWithObjects(t *testing.T, programs ...string) []byte {
 func TestM188AuditFlagsTheTalkerAndNotThePatroller(t *testing.T) {
 	// Two objects, one board. The first is the reported bug: a labeled NPC whose
 	// greeting sits above the label, so it fires the moment the board opens. The
-	// second is the pattern a blunter rule would break — it legitimately walks
+	// second is the pattern a blunter rule would break - it legitimately walks
 	// and sets its cycle at load, and is also touchable.
 	data := zwdWorldWithObjects(t,
 		"@talker\nYou are late. By nine nights.\n#give ammo 15\n#end\n:touch\nAgain?\n#end",
@@ -297,7 +297,7 @@ func TestM188CommittedCorpusHasNoTalkativeObjects(t *testing.T) {
 }
 
 // talkativeGeneratedBoard is generatedBoard's fixture with the leading #end
-// left out — the exact defect the owner reported: the object's greeting sits
+// left out - the exact defect the owner reported: the object's greeting sits
 // above :touch, so it fires the moment the board opens. #endgame stays under
 // the label so the board still satisfies the plan's promised finale.
 func talkativeGeneratedBoard(name string) string {
@@ -315,8 +315,8 @@ func talkativeGeneratedBoard(name string) string {
 }
 
 // TestM188TalkativeBoardIsRepairedNotStubbed drives the real pipeline: the
-// first paint of Start talks at load, and the audit must push that board — and
-// only that board — back through the repair loop. It must not stub the board
+// first paint of Start talks at load, and the audit must push that board - and
+// only that board - back through the repair loop. It must not stub the board
 // (M17.13's floor is for boards that crash, and deleting a room over a
 // misplaced #end trades a small defect for a large one) and must not fail the
 // world at the final validate gate.

@@ -569,7 +569,7 @@ func (st *zwdGridState) synthesizeUnclaimedStats(claimed map[zwdGridCoord]bool, 
 func (st *zwdGridState) defineUndefinedGlyphs() {
 	// Any grid char that still lacks a legend entry (and is not the
 	// player or empty char) is prose the LLM drew straight into the
-	// board — the top cause of dream failures. The compiler reports
+	// board - the top cause of dream failures. The compiler reports
 	// one undefined char per compile, so with 31 distinct undefined
 	// chars the K=3 repair budget can never converge. Give each one a
 	// legend entry here instead: space -> Empty (walkable blank);
@@ -577,9 +577,9 @@ func (st *zwdGridState) defineUndefinedGlyphs() {
 	// the CP437 char code (the ZZT lettering idiom, the likely intent).
 	// Build the true set of legend keys the way the compiler tokenizes
 	// them (first whitespace token, parsed by parseByteToken). We can't
-	// reuse the legendMap above: it mis-parses keys it cannot split —
+	// reuse the legendMap above: it mis-parses keys it cannot split -
 	// notably '=', whose key equals the "=" separator, and any
-	// pre-existing cp437:0xNN entry — which would make this scan treat
+	// pre-existing cp437:0xNN entry - which would make this scan treat
 	// them as undefined and inject a duplicate legend key. Scan the
 	// current lines (which already carry the stat block's injected
 	// entries) so stat rep chars are excluded too.

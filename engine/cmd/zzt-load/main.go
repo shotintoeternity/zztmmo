@@ -48,7 +48,7 @@ func main() {
 }
 
 // emit writes a run's result and returns the exit code (M36.27d). An error
-// from a run that measured something — the final metrics fetch failing, say —
+// from a run that measured something - the final metrics fetch failing, say -
 // still writes those measurements and then fails the command; only a run that
 // never got as far as driving the bots has nothing to write. main used to
 // log.Fatal any error, discarding a whole run's numbers over its last request.

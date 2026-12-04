@@ -5,22 +5,22 @@ package zztgo
 // The manifest at fixtures/parity/manifest.json is the machine-readable half of
 // the M16 feature-parity contract (PARITY.md). This file is its validator: it
 // derives the authoritative inventory of five *mechanical* surfaces from the
-// code at test time — checked tasks, element procs, ZZT-OOP words, protocol
-// message/event types, and HTTP routes — and proves the manifest carries
+// code at test time - checked tasks, element procs, ZZT-OOP words, protocol
+// message/event types, and HTTP routes - and proves the manifest carries
 // exactly one row for each, plus internal-consistency rules for the curated
 // dimensions. A newly added element/command/route/task therefore reddens the
 // build until a manifest row is added; it cannot be silently unlisted.
 //
-// TestParityManifest             — the gate (runs under `go test ./...`).
-// TestParityManifestScaffold     — regenerates the manifest from code; run with
+// TestParityManifest - the gate (runs under `go test ./...`).
+// TestParityManifestScaffold - regenerates the manifest from code; run with
 //                                  PARITY_SCAFFOLD=1 to (re)write it, merging it
 //                                  into the manifest already on disk.
-// TestParityManifestIsCanonical  — proves that regeneration is a no-op diff, so
+// TestParityManifestIsCanonical - proves that regeneration is a no-op diff, so
 //                                  the documented workflow cannot corrupt the
 //                                  certification record (task M16.20a).
 //
 // Merge ownership (task M16.20a). Regeneration is additive by default:
-//   - The deriver owns id, dimension and subject — the mechanical description of
+//   - The deriver owns id, dimension and subject - the mechanical description of
 //     a code surface. A changed subject is reported when it overwrites a
 //     differing on-disk one, so it is never silent.
 //   - The curator owns everything else (contract, authority, parity, deviation,
@@ -91,7 +91,7 @@ var (
 
 // validAssignedTasks are the later-M16 tasks a row may be assigned to (M16.1
 // onward, including the audit sub-tasks M16.5a and M16.16a and the M16.0
-// touch-controls gap task M16.18a). M16.0 itself is not a valid target — a row cannot be verified
+// touch-controls gap task M16.18a). M16.0 itself is not a valid target - a row cannot be verified
 // by the task that only defines the contract.
 func validAssignedTask(id string) bool {
 	// M16.5a is the point-blank shot-ownership gap task filed by the M16.5
@@ -256,7 +256,7 @@ func TestParityManifest(t *testing.T) {
 // the manifest already on disk must reproduce that file byte for byte. If this
 // fails, either a code surface changed (regenerate with PARITY_SCAFFOLD=1 and
 // commit the result) or a hand edit was written in a shape the scaffold does not
-// round-trip — never fix it by weakening the merge.
+// round-trip - never fix it by weakening the merge.
 func TestParityManifestIsCanonical(t *testing.T) {
 	onDisk, err := os.ReadFile(parityManifestPath)
 	if err != nil {
@@ -295,7 +295,7 @@ func TestParityManifestIsCanonical(t *testing.T) {
 
 // parityScaffoldDropEnv is the explicit opt-in a regeneration needs before it
 // may delete a row that is on disk but no longer derivable: a comma-separated
-// list of row ids. Without it, such rows are carried forward (M16.20a — three
+// list of row ids. Without it, such rows are carried forward (M16.20a - three
 // M16.7a service rows were being silently deleted on every run).
 const parityScaffoldDropEnv = "PARITY_SCAFFOLD_DROP"
 
@@ -338,7 +338,7 @@ func TestParityManifestScaffold(t *testing.T) {
 type mergeReport struct {
 	added     []string // derived rows the manifest did not carry
 	preserved []string // on-disk rows the deriver cannot re-derive
-	stale     []string // preserved rows in a mechanical dimension — the gate rejects these
+	stale     []string // preserved rows in a mechanical dimension - the gate rejects these
 	dropped   []string // on-disk rows deleted via the explicit opt-in
 	resubject []string // rows whose on-disk subject the deriver overwrote
 	overrode  []string // curator fields kept in place of a differing derived value
@@ -482,7 +482,7 @@ func mergeParityRow(disk, derived parityRow) (parityRow, []string) {
 }
 
 // marshalParityManifest renders the manifest the one way the fixture is stored:
-// two-space indent, a trailing newline, and no HTML escaping — notes quote ZZT
+// two-space indent, a trailing newline, and no HTML escaping - notes quote ZZT
 // source containing `<`, `>` and `&`, and re-escaping those to backslash-u
 // forms would make every regeneration a diff of its own.
 func marshalParityManifest(m parityManifest) ([]byte, error) {
@@ -906,7 +906,7 @@ func curatedInputRows() []parityRow {
 		{"title-about", "A about", "title", "M16.11", ""},
 		{"title-editor", "E editor", "title", "M16.13", ""},
 		// M16.17: the title screen's D was missing from this inventory
-		// altogether. G (sign in) and F (feedback) still are — they belong to
+		// altogether. G (sign in) and F (feedback) still are - they belong to
 		// M16.16's auth surface and M18's feedback pointer.
 		{"title-dream", "D dream a world", "title", "M16.17", "presentation-additions"},
 		{"title-speed-omitted", "S game speed (omitted, server owns tick)", "title", "M16.11", "omitted-game-speed"},
@@ -951,8 +951,8 @@ func curatedBrowserModeRows() []parityRow {
 		{"identity-overlay", "Per-player identity overlay", "E", "M16.12", "presentation-additions"},
 		{"mobile-textentry", "Mobile on-screen keyboard for text surfaces", "E", "M16.18", ""},
 		// M20.1: /play/<world>. Assigned to M16.11 because the contract it must
-		// not break is M16.11's — the title-screen pause asserted at every world
-		// selection — and a deep link is one more selection route.
+		// not break is M16.11's - the title-screen pause asserted at every world
+		// selection - and a deep link is one more selection route.
 		{"deep-link", "Deep-link entry (/play/<world>) to a world's title screen", "E", "M16.11", "presentation-additions"},
 		{"mobile-touchplay", "Mobile touch movement/shoot/torch/pause controls", "E", "M16.18a", "mobile-touch-gap"},
 	}
@@ -1082,7 +1082,7 @@ func distinctMatches(re *regexp.Regexp, src string) []string {
 
 // existingGoTestNames scans every *_test.go under the engine module for
 // func Test…, including the commands under cmd/ (task M16.20: a row whose only
-// evidence is a command's test — zzt-validate's, for the M7.5 world gate — must
+// evidence is a command's test - zzt-validate's, for the M7.5 world gate - must
 // be nameable, and every name in the manifest must still be checked for
 // staleness).
 func existingGoTestNames(t *testing.T) map[string]bool {

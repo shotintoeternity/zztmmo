@@ -1,6 +1,6 @@
 package zztgo
 
-// Task M16.20a — PARITY_SCAFFOLD=1 regeneration must be non-destructive.
+// Task M16.20a - PARITY_SCAFFOLD=1 regeneration must be non-destructive.
 //
 // The scaffold used to rebuild fixtures/parity/manifest.json from the deriver
 // and keep only a subset of the manifest's own content: rows it could not
@@ -86,7 +86,7 @@ func TestM1620aScaffoldPreservesHandEdits(t *testing.T) {
 	}
 	byID := m1620aRowsByID(t, merged)
 
-	// The row the deriver cannot produce survives — the M16.7a failure.
+	// The row the deriver cannot produce survives - the M16.7a failure.
 	hand, ok := byID["service.hand-added"]
 	if !ok {
 		t.Fatal("hand-added row was dropped by regeneration")
@@ -98,7 +98,7 @@ func TestM1620aScaffoldPreservesHandEdits(t *testing.T) {
 		t.Errorf("preserved rows misreported: %v", report.preserved)
 	}
 
-	// Every curator-owned field on a derived row keeps its on-disk value — the
+	// Every curator-owned field on a derived row keeps its on-disk value - the
 	// M16.6b failure (notes and authority) plus the fields around them.
 	got := byID["elem.demo"]
 	for _, c := range []struct{ field, want, have string }{
@@ -173,7 +173,7 @@ func TestM1620aScaffoldDropRequiresOptIn(t *testing.T) {
 	}
 
 	// A row whose code surface really is gone (an element deleted, a task box
-	// unticked) is still kept — TestParityManifest then rejects it as stale,
+	// unticked) is still kept - TestParityManifest then rejects it as stale,
 	// which is the loud version of the failure this task fixes. The scaffold
 	// says so rather than leaving the red gate to explain itself.
 	_, report, err = mergeParityManifest(prev, m1620aDerived()[:1], nil)

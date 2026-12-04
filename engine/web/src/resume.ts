@@ -1,4 +1,4 @@
-// resume.ts — the browser's reconnect + resume-token state machine (M13.2),
+// resume.ts - the browser's reconnect + resume-token state machine (M13.2),
 // deliberately free of the DOM and WebSocket so it can be unit-tested under Node
 // (the M4.1 test pattern). main.ts owns the socket and wires these helpers in.
 
@@ -13,7 +13,7 @@ export interface TokenStore {
 const TOKEN_PREFIX = "zzt-resume:";
 // The editor's membership token (M16.14f) is stored under its own prefix: a
 // browser can hold a dropped run and a dropped editing session for the same
-// world at once, and they name different things on the server — one a player in
+// world at once, and they name different things on the server - one a player in
 // a room, the other a member of an EditorSession.
 const EDITOR_TOKEN_PREFIX = "zzt-editor:";
 
@@ -49,7 +49,7 @@ function dropToken(store: TokenStore, key: string): void {
   try {
     store.removeItem(key);
   } catch {
-    // ignore — see writeToken.
+    // ignore - see writeToken.
   }
 }
 
@@ -98,7 +98,7 @@ export function buildJoinMessage(
   if (token) {
     message.resumeToken = token;
   }
-  // M19.1: omitted when unset, matching JoinMessage.Color's `omitempty` — an
+  // M19.1: omitted when unset, matching JoinMessage.Color's `omitempty` - an
   // absent color is the vanilla white-on-blue player, not a color of "".
   if (color) {
     message.color = color;
@@ -133,7 +133,7 @@ export function clearPlayerColor(store: TokenStore): void {
 // same join, marked as a spectate.
 //
 // It carries neither a name, a color nor a resume token, and that is the point
-// rather than an omission — a watcher has nobody on the board to name or color,
+// rather than an omission - a watcher has nobody on the board to name or color,
 // and no run to reclaim. Sending them anyway would be a client claiming an
 // identity the server has already decided it will not give it.
 export function buildWatchMessage(type: string): Record<string, unknown> {

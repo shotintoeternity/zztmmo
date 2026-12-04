@@ -1,6 +1,6 @@
 package zztgo
 
-// M16.16a — chat admission and Museum cache-commit hardening.
+// M16.16a - chat admission and Museum cache-commit hardening.
 //
 // Chat: a message is persisted and broadcast only after normalization (at most
 // 120 printable CP437 bytes, control/unmappable input removed, empty refused)
@@ -8,8 +8,8 @@ package zztgo
 // it. Refusals create no chat record and no broadcast. The rate window runs on
 // the injected server clock, never the simulation's.
 //
-// Museum: archive caching is a post-validation commit. Every refusal — corrupt
-// ZIP, unsafe entry, no .ZZT, missing selection, invalid selected world —
+// Museum: archive caching is a post-validation commit. Every refusal - corrupt
+// ZIP, unsafe entry, no .ZZT, missing selection, invalid selected world -
 // creates neither a cache entry, a hosted .ZZT, nor a server instance.
 
 import (
@@ -102,7 +102,7 @@ func TestM1616aChatRateLimiterRollingWindow(t *testing.T) {
 // TestM1616aChatRefusalPersistsAndBroadcastsNothing drives real WebSocket
 // connections through the production handler with an injected clock. The clock
 // counts its own calls, and the handler consults it exactly once per
-// normalization-admitted message — so waiting on the call count is a
+// normalization-admitted message - so waiting on the call count is a
 // deterministic fence for "the server has processed that message".
 func TestM1616aChatRefusalPersistsAndBroadcastsNothing(t *testing.T) {
 	server := NewWebSocketServer(testEmptyWorld(t), 1)
@@ -146,7 +146,7 @@ func TestM1616aChatRefusalPersistsAndBroadcastsNothing(t *testing.T) {
 		}
 	}
 
-	// Phase 1: a normalization refusal, then five admitted messages — the
+	// Phase 1: a normalization refusal, then five admitted messages - the
 	// fifth oversized so truncation is visible end to end.
 	long := strings.Repeat("x", 121)
 	send("\x01\x02")
@@ -173,7 +173,7 @@ func TestM1616aChatRefusalPersistsAndBroadcastsNothing(t *testing.T) {
 
 	// Phase 3: one full window later the slots are free again. The watcher's
 	// next broadcast being "after" proves the refused messages were never
-	// broadcast — same-sender broadcasts arrive in processing order.
+	// broadcast - same-sender broadcasts arrive in processing order.
 	clockNanos.Store(base.Add(chatRateLimitWindow).UnixNano())
 	send("after")
 	chat := readChatMessage(t, ctx, watcher)
@@ -192,8 +192,8 @@ func TestM1616aChatRefusalPersistsAndBroadcastsNothing(t *testing.T) {
 	}
 }
 
-// TestM1616aChatHistorySurvivesRestart proves admitted messages — and only
-// admitted ones — persist across a FileChatDatabase reopen and replay to a
+// TestM1616aChatHistorySurvivesRestart proves admitted messages - and only
+// admitted ones - persist across a FileChatDatabase reopen and replay to a
 // client joining the restarted server.
 func TestM1616aChatHistorySurvivesRestart(t *testing.T) {
 	dbPath := filepath.Join(t.TempDir(), "chat.jsonl")

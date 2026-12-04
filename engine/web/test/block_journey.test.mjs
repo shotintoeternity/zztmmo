@@ -1,4 +1,4 @@
-// M21.1 — one player stops hearing another, in two real browsers.
+// M21.1 - one player stops hearing another, in two real browsers.
 //
 // Driven by engine/m21_1_browser_test.go, which hosts ACCEPT on the production
 // zzt-server binary. Two separate Chromium instances rather than two tabs, for
@@ -7,7 +7,7 @@
 //
 // WHAT THIS SUITE IS FOR, given that m21_1_test.go already proves the block at
 // the socket. It proves the half a socket test cannot: that a player can actually
-// DO it — that 'L' opens the list, that the person who just spoke is on it, that
+// DO it - that 'L' opens the list, that the person who just spoke is on it, that
 // the confirmation says whether the block will last, and that the blocked lines
 // then stop appearing in the chat window. A server that filtered perfectly behind
 // an unreachable window would pass every Go test in the tree.
@@ -16,7 +16,7 @@
 // for: Bo's blocked line is sent first and read back on Bo's OWN screen (so it
 // was broadcast), and only then does Ada say something that nobody blocks. Each
 // client's socket is FIFO, so Ada's chat window showing her own line without Bo's
-// is proof Bo's was dropped — not proof that we did not wait long enough.
+// is proof Bo's was dropped - not proof that we did not wait long enough.
 
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
@@ -111,7 +111,7 @@ async function joinWorld(c) {
 
 /**
  * Say something in the chat window. Enter submits AND closes (modal.ts chatKey),
- * so there is nothing to dismiss afterwards — an extra Escape here would reach
+ * so there is nothing to dismiss afterwards - an extra Escape here would reach
  * PLAY mode and open the quit prompt, which then swallows every later key.
  */
 async function say(c, text) {
@@ -124,8 +124,8 @@ async function say(c, text) {
 
 /**
  * The Players WINDOW, told apart from the sidebar row that advertises it (M21.3).
- * Both carry the word, and columns 0-59 are the board — every CP437 window is
- * drawn inside x=5..55 — so a whole-screen search would find the advertisement
+ * Both carry the word, and columns 0-59 are the board - every CP437 window is
+ * drawn inside x=5..55 - so a whole-screen search would find the advertisement
  * and report the window open before a key was ever pressed.
  */
 const blockWindowIsOpen = (cells) => {
@@ -167,8 +167,8 @@ try {
   console.log("  - Bo's line reached Ada, carrying Bo's player id");
 
   // -------------------------------------------------------------------------
-  // 2. The sidebar says the window is there, and says which key opens it (M21.3
-  //    — before this, 'L' worked and nothing on screen mentioned it). The key
+  // 2. The sidebar says the window is there, and says which key opens it (M21.3 -
+  //    before this, 'L' worked and nothing on screen mentioned it). The key
   //    pressed below is READ OFF the sidebar rather than typed in here: a row
   //    advertising a letter that does not open the window is the same failure as
   //    no row at all, and only deriving it can catch that.
@@ -209,7 +209,7 @@ try {
   assert.ok(confirm, "the pick must ask before blocking");
   await ada.page.keyboard.press("KeyY");
   const told = await screen(ada, (cells) => hasText(cells, "Blocked Bo"), "the block result window");
-  // Both players are guests here, so the block CANNOT be durable — and the spec's
+  // Both players are guests here, so the block CANNOT be durable - and the spec's
   // rule is that the UI must say so rather than silently forgetting it.
   assert.ok(
     hasText(told, "session"),
@@ -225,8 +225,8 @@ try {
   const adaChatBefore = ada.chat.length;
   await say(bo, BLOCKED_LINE);
   await waitFor(bo, () => bo.chat.some((m) => m.text === BLOCKED_LINE), "Bo's own copy of the blocked line");
-  // The fence: Ada says something nobody blocks, so Ada's socket must deliver it
-  // — and if Bo's line were coming it would already be queued ahead of it.
+  // The fence: Ada says something nobody blocks, so Ada's socket must deliver it -
+  // and if Bo's line were coming it would already be queued ahead of it.
   await say(ada, FENCE_LINE);
   await waitFor(ada, () => ada.chat.some((m) => m.text === FENCE_LINE), "Ada's own line coming back");
   const delivered = ada.chat.slice(adaChatBefore).map((m) => m.text);

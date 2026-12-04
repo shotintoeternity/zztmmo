@@ -101,8 +101,8 @@ func main() {
 			server.ChallengeStore = challenges
 		}
 	}
-	// Moderation (M21.2). Operator status is deployment configuration — an
-	// allowlist of account ids in ZZT_MODERATOR_ACCOUNTS — so it cannot be granted
+	// Moderation (M21.2). Operator status is deployment configuration - an
+	// allowlist of account ids in ZZT_MODERATOR_ACCOUNTS - so it cannot be granted
 	// from inside the game, and an unset variable means there are no operators
 	// rather than any. The refusals a moderator imposes and the audit of every
 	// action they take live beside the other durable service state; without a
@@ -265,7 +265,7 @@ func drainAndAnnounce(server *zztgo.WebSocketServer, grace time.Duration, sigCh 
 // warnIfClientStale logs a loud warning when the built browser bundle (webDir,
 // e.g. web/dist) is older than the client source next to it (web/src). The
 // server serves the BUILT bundle, so editing web/src without re-running
-// `npm run build` silently ships stale UI — the trap behind the M17.1/M17.4
+// `npm run build` silently ships stale UI - the trap behind the M17.1/M17.4
 // "already fixed but still broken" reports. Catching it at boot turns a
 // confusing runtime symptom into an actionable one-line message. It is advisory
 // only: a deploy that shipped just dist/ (no src/ beside it) is not flagged.

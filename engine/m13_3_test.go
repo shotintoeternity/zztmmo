@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-// M13.3 — autosave and restore-on-boot. Nothing snapshots automatically before
+// M13.3 - autosave and restore-on-boot. Nothing snapshots automatically before
 // this, so a crash or restart loses every live room. These tests drive the two
 // seams directly: Autosave (write) and RestoreAutosaves (boot).
 
@@ -184,7 +184,7 @@ func TestM133CorruptAutosaveSkipped(t *testing.T) {
 }
 
 // -fresh is a boot-time gate: it simply does not call RestoreAutosaves. Prove the
-// mechanism — an autosave present, but a server that skips RestoreAutosaves keeps
+// mechanism - an autosave present, but a server that skips RestoreAutosaves keeps
 // the pristine world, while one that calls it picks the autosave up.
 func TestM133FreshSkipsRestore(t *testing.T) {
 	saves := t.TempDir()

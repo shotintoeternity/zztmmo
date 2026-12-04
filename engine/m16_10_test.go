@@ -1,6 +1,6 @@
 package zztgo
 
-// M16.10 — real-browser control, modal, and audio parity.
+// M16.10 - real-browser control, modal, and audio parity.
 //
 // WHAT THIS ADDS TO M16.9. M16.9 proved what the client DRAWS. This proves what
 // it DOES with input, and what it does with sound. The existing
@@ -28,7 +28,7 @@ import (
 const m1610World = "CONTROL"
 
 // m1610ControlWorld compiles fixtures/control.zwd. Unlike M16.9's world it is
-// authored end to end — nothing is painted in by the harness, so what a reader
+// authored end to end - nothing is painted in by the harness, so what a reader
 // of the .zwd sees is exactly what the browser drives.
 func m1610ControlWorld(t *testing.T) TWorld {
 	t.Helper()
@@ -84,12 +84,12 @@ func TestM1610BrowserControlVocabulary(t *testing.T) {
 //
 // That is the mechanism M16.10a was filed for. A diff reaches the canvas when
 // the socket delivers it, and nothing in this harness makes that happen before
-// the next CDP round trip — Chromium alone routes the frame through the network
+// the next CDP round trip - Chromium alone routes the frame through the network
 // service and an IPC hop to the renderer, while /control/step's reply goes
 // straight back to Node. Measured under load on an unmodified checkout, the read
 // after the shot caught the previous frame in three runs out of eight; two
 // frames behind is the same thing one step further, and produces exactly what
-// M16.18a saw — "bullets found on rows []" over a sidebar still reading Ammo:4,
+// M16.18a saw - "bullets found on rows []" over a sidebar still reading Ammo:4,
 // for a shot the server had already fired.
 //
 // Forcing it here is what keeps the fix from being the kind of vacuous pass

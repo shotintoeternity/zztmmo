@@ -1,10 +1,10 @@
 package zztgo
 
-// M16.16 — the auth, chat, and Museum service journey.
+// M16.16 - the auth, chat, and Museum service journey.
 //
-// WHAT THIS IS. Everything a stranger touches on their way in — Google sign-in,
+// WHAT THIS IS. Everything a stranger touches on their way in - Google sign-in,
 // the identity their chat carries, the world picker, and the Museum of ZZT
-// import — driven through the SAME mux cmd/zzt-server mounts (`/ws` on the
+// import - driven through the SAME mux cmd/zzt-server mounts (`/ws` on the
 // WebSocketServer, `/api/` on the WebAPI) against two hermetic fakes: an
 // identity provider and a Museum, both served by this test binary. Nothing here
 // reaches accounts.google.com or museumofzzt.com, and nothing is injected past
@@ -22,7 +22,7 @@ package zztgo
 //
 // THE THREE THINGS EVERY REFUSAL ROW ASSERTS. A security refusal is only
 // certified if it changed nothing: no session cookie, no cache entry, no hosted
-// .ZZT, no new instance, and — for the auth rows — a WebSocket join carrying
+// .ZZT, no new instance, and - for the auth rows - a WebSocket join carrying
 // whatever cookie the refusal left behind is still a guest. Those are checked
 // from the server's own maps and from the filesystem, never from the response
 // body alone.
@@ -98,7 +98,7 @@ func m1616AccountByKey(t *testing.T, key string) m1616Account {
 }
 
 // m1616Verifier maps an id_token the fake token endpoint issued back to its
-// account. Anything else — including m1616BadToken — is refused, so a callback
+// account. Anything else - including m1616BadToken - is refused, so a callback
 // that skipped or faked the exchange cannot authenticate.
 type m1616Verifier struct{}
 
@@ -235,7 +235,7 @@ type m1616MuseumFake struct {
 	// results is keyed by search field ("title", "author", "filename", "genre",
 	// "year") and holds the raw result objects that field's query returns.
 	results map[string][]string
-	// searchStatus, when non-zero, is returned instead of a result set — the
+	// searchStatus, when non-zero, is returned instead of a result set - the
 	// Museum being down.
 	searchStatus int
 
@@ -639,7 +639,7 @@ func TestM1616SignInJourneyThroughTheRealServer(t *testing.T) {
 		t.Errorf("redirect_uri = %q, want this server's callback", authorize.Get("redirect_uri"))
 	}
 	// PKCE end to end: the verifier the token call sent hashes to the challenge
-	// the authorize call declared. The provider enforces this too — this asserts
+	// the authorize call declared. The provider enforces this too - this asserts
 	// it was exercised rather than skipped.
 	sum := sha256.Sum256([]byte(tokenForms[0].Get("code_verifier")))
 	if got := base64.RawURLEncoding.EncodeToString(sum[:]); got != authorize.Get("code_challenge") {
@@ -773,8 +773,8 @@ func TestM1616AuthRefusalsAdmitNobodyAndChangeNothing(t *testing.T) {
 			// The unverifiable row is the only one that has to reach the token
 			// endpoint, so the provider must really have bound its code to THIS
 			// sign-in's PKCE challenge. The verifier is read out of the state
-			// cookie the server just minted, with the server's own signer — no
-			// forgery, just the test looking at state it owns — and the
+			// cookie the server just minted, with the server's own signer - no
+			// forgery, just the test looking at state it owns - and the
 			// authorize hop is driven with the challenge that verifier hashes
 			// to. The exchange that follows is the server's own.
 			if tc.name == "unverifiable-id-token" {
@@ -867,8 +867,8 @@ func firstSessionCookie(resp *http.Response) *http.Cookie {
 
 // TestM1616ForgedSessionCookiesAuthenticateNobody is the other half of the
 // rejection surface: not the sign-in dance but the cookie a later request
-// carries. Each row is asked twice — of /api/auth/me, and of a real WebSocket
-// join — because they are two independent readers of the same cookie
+// carries. Each row is asked twice - of /api/auth/me, and of a real WebSocket
+// join - because they are two independent readers of the same cookie
 // (AccountFromRequest via HandleMe, and via WebSocketServer.authAccount).
 func TestM1616ForgedSessionCookiesAuthenticateNobody(t *testing.T) {
 	svc := m1616NewService(t, true)
@@ -1141,7 +1141,7 @@ func TestM1616MuseumSearchDedupesAcrossFieldsAndReportsNoMatches(t *testing.T) {
 	if search.Count != 2 || len(search.Results) != 2 {
 		t.Fatalf("search count=%d results=%d, want 2 deduped hits: %+v", search.Count, len(search.Results), search.Results)
 	}
-	// Sorted by title, case-insensitively — the order the picker shows.
+	// Sorted by title, case-insensitively - the order the picker shows.
 	if search.Results[0].Title != "Amazing Yapok" || search.Results[1].Title != "Teen Priest" {
 		t.Fatalf("search order = %q,%q, want Amazing Yapok then Teen Priest", search.Results[0].Title, search.Results[1].Title)
 	}
@@ -1240,7 +1240,7 @@ func m1616Search(t *testing.T, svc *m1616Service, query string) MuseumSearchResp
 }
 
 // ---------------------------------------------------------------------------
-// Museum: play — refusals, then the journey
+// Museum: play - refusals, then the journey
 // ---------------------------------------------------------------------------
 
 type m1616PlayResult struct {
@@ -1273,8 +1273,8 @@ func m1616Play(t *testing.T, svc *m1616Service, req MuseumPlayRequest) m1616Play
 // TestM1616MuseumRefusalsThroughTheRouteMutateNothing is the security half of
 // the DoD, driven through /api/museum/play rather than through the service
 // (which is where M16.16a pinned it). Each row states what it refuses AND that
-// the refusal left no cache entry, no hosted .ZZT, no instance, and — where the
-// name itself is the problem — that the Museum was never contacted at all.
+// the refusal left no cache entry, no hosted .ZZT, no instance, and - where the
+// name itself is the problem - that the Museum was never contacted at all.
 func TestM1616MuseumRefusalsThroughTheRouteMutateNothing(t *testing.T) {
 	svc := m1616NewService(t, false)
 
@@ -1491,7 +1491,7 @@ func m1616WorldEntry(worlds []WorldListEntry, name string) (WorldListEntry, bool
 
 // TestM1616TitleScreenRoutesServeAndRefuse covers the read-only routes a browser
 // hits before it ever has a socket: the title board and its animation stream,
-// the high-score list, and the help files — each with the traversal/bad-name
+// the high-score list, and the help files - each with the traversal/bad-name
 // refusal that guards it.
 func TestM1616TitleScreenRoutesServeAndRefuse(t *testing.T) {
 	svc := m1616NewService(t, false)
@@ -1499,7 +1499,7 @@ func TestM1616TitleScreenRoutesServeAndRefuse(t *testing.T) {
 	HelpDir = "."
 	t.Cleanup(func() { HelpDir = oldHelpDir })
 
-	// /api/title — the first paint.
+	// /api/title - the first paint.
 	var title struct {
 		World    string       `json:"world"`
 		Filename string       `json:"filename"`
@@ -1511,7 +1511,7 @@ func TestM1616TitleScreenRoutesServeAndRefuse(t *testing.T) {
 	}
 	m1616ExpectStatus(t, svc, "/api/title?world=../../etc/passwd", http.StatusBadRequest)
 
-	// /api/highscores — the H window's contents.
+	// /api/highscores - the H window's contents.
 	var scores struct {
 		Title string   `json:"title"`
 		Lines []string `json:"lines"`
@@ -1522,7 +1522,7 @@ func TestM1616TitleScreenRoutesServeAndRefuse(t *testing.T) {
 	}
 	m1616ExpectStatus(t, svc, "/api/highscores?world=..%2Fsecret", http.StatusBadRequest)
 
-	// /api/help — a .HLP file, by basename only.
+	// /api/help - a .HLP file, by basename only.
 	var help struct {
 		Title string   `json:"title"`
 		Lines []string `json:"lines"`
@@ -1541,7 +1541,7 @@ func TestM1616TitleScreenRoutesServeAndRefuse(t *testing.T) {
 	}
 	m1616ExpectStatus(t, svc, "/api/help?file=NOSUCHFILE.HLP", http.StatusNotFound)
 
-	// /api/title/stream — the title board's animation, as Server-Sent Events.
+	// /api/title/stream - the title board's animation, as Server-Sent Events.
 	// It idles until somebody subscribes, so the frames only start once this
 	// request is open; the ticker below is this test standing in for the server
 	// loop cmd/zzt-server runs.
@@ -1691,7 +1691,7 @@ func m1616NewBrowserHarness(t *testing.T) (*m169Harness, *m1616MuseumFake) {
 // TestM1616BrowserAuthAndMuseumJourney is the DoD's browser clause: one real
 // Chromium signs in through the identity provider, searches the Museum from the
 // world picker, sees the archive's metadata, selects a world out of it, and is
-// hosted into that world — where its chat carries the Google display name.
+// hosted into that world - where its chat carries the Google display name.
 //
 // The browser proves what a browser can see (the sidebar, the picker rows, the
 // selection window, the chat line). Everything else is checked here, from the
@@ -1721,7 +1721,7 @@ func TestM1616BrowserAuthAndMuseumJourney(t *testing.T) {
 	}
 
 	// That the instance held exactly this one client WHILE the browser was in it
-	// is the script's claim (/control/instances, act 6) — by the time this runs
+	// is the script's claim (/control/instances, act 6) - by the time this runs
 	// the browser has closed and the socket with it. What survives the browser is
 	// the instance itself, which is what an import is.
 	h.server.mu.Lock()

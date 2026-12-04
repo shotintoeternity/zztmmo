@@ -10,8 +10,8 @@ const playerNameMax = highScoreNameMax
 // admitPlayerName is the one fold every player name goes through on its way in
 // (M36.6): a guest's typed name and an account's Google display name alike. A
 // name is text a person typed, so it arrives as UTF-8, but the client draws it
-// one glyph per byte against the CP437 atlas — the editor's presence list, the
-// moderation and profile popups — so a raw "José" came out as "JosΘ". It is
+// one glyph per byte against the CP437 atlas - the editor's presence list, the
+// moderation and profile popups - so a raw "José" came out as "JosΘ". It is
 // encoded the way chat and high-score names are (encodeTypedCP437, M37.5):
 // printable ASCII passes, typographic punctuation folds, a character with a
 // CP437 form becomes that byte, and anything else is dropped, so "José" is
@@ -33,8 +33,8 @@ func admitPlayerName(raw string) string {
 }
 
 // admitDebugCommandText folds the `?` prompt's text the same way (M36.6). It
-// is typed text that becomes simulation state — `+flag` writes World.Info.Flags,
-// which StateHash covers — so a multi-byte flag name must not be stored as
+// is typed text that becomes simulation state - `+flag` writes World.Info.Flags,
+// which StateHash covers - so a multi-byte flag name must not be stored as
 // UTF-8 bytes the board's OOP could never spell.
 func admitDebugCommandText(raw string) string {
 	return foldWordmark(raw)

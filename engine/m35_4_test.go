@@ -2,7 +2,7 @@ package zztgo
 
 import "testing"
 
-// M35.4 — a board change, seen from inside the board.
+// M35.4 - a board change, seen from inside the board.
 //
 // A passage is the one moment the 3D view has to survive the whole model being
 // replaced underneath it: new cells, a new player square, a fresh full snapshot,

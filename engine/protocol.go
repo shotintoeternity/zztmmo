@@ -6,8 +6,8 @@
 // field on one side without the other is the failure this file exists to make
 // obvious, and the browser suites under web/test are what catch it.
 //
-// The traffic is deliberately asymmetric. Clients send intent — a keymask, a
-// command byte, a menu choice — and never game state. The server sends what
+// The traffic is deliberately asymmetric. Clients send intent - a keymask, a
+// command byte, a menu choice - and never game state. The server sends what
 // changed: board diffs, HUD updates, sounds, modal events. A client that
 // invents state is wrong by construction, because it has no simulation to
 // invent it from.
@@ -88,7 +88,7 @@ const (
 	// is sent when the SERVER observed the goal met, never on a client's
 	// request, and says whether the result became a durable leaderboard row.
 	MessageTypeChallengeResult = "challengeResult"
-	// MessageTypeChallengeError is an honest refusal on the challenge path — an
+	// MessageTypeChallengeError is an honest refusal on the challenge path - an
 	// unknown id, an unavailable world, a run that no longer exists, or a server
 	// with recording switched off.
 	MessageTypeChallengeError = "challengeError"
@@ -98,7 +98,7 @@ const (
 //
 // Rank and Durable are separate deliberately: a guest completes a run and sees
 // their ticks (Durable false, Rank 0), and a signed-in player sees where the row
-// landed. Nothing here is taken from the client — Ticks and the counters are the
+// landed. Nothing here is taken from the client - Ticks and the counters are the
 // server's own count of the run it hosted.
 type ChallengeResultMessage struct {
 	Type        string `json:"type"`
@@ -121,7 +121,7 @@ type ChallengeErrorMessage struct {
 }
 
 // ModerateMessage is an operator's request. Like BlockMessage it names its
-// target by PlayerID — the only addressable thing on a chat line — and states
+// target by PlayerID - the only addressable thing on a chat line - and states
 // the action rather than toggling one, so the server never has to guess which
 // way a disagreement should resolve.
 type ModerateMessage struct {
@@ -326,7 +326,7 @@ type FollowResultMessage struct {
 }
 
 // BlockMessage is the client's block/unblock request. The target is named by the
-// PlayerID that rides every chat line and every roster row — a display name
+// PlayerID that rides every chat line and every roster row - a display name
 // would not do, since names are neither unique nor claimed.
 //
 // Blocked is explicit rather than a toggle: a toggle computed on the client
@@ -340,7 +340,7 @@ type BlockMessage struct {
 
 // BlockResultMessage is the blocker's own confirmation. Durable says whether the
 // block outlives this session, which the UI must say out loud: a block on a
-// guest cannot be made durable — there is no id to key it on — and a player who
+// guest cannot be made durable - there is no id to key it on - and a player who
 // thinks they are done with someone should not be surprised tomorrow.
 type BlockResultMessage struct {
 	Type     string      `json:"type"`
@@ -663,7 +663,7 @@ type EditorProgramRequestMessage struct {
 // so the editor window titles itself the way vanilla does.
 // Labels and Warnings are authoring aids: the object's :labels (for
 // navigation) and advisory diagnostics from OopAnalyze. They are informational
-// only — a program with warnings still saves.
+// only - a program with warnings still saves.
 type EditorProgramMessage struct {
 	Type     string         `json:"type"`
 	StatID   int16          `json:"statId"`
@@ -674,8 +674,8 @@ type EditorProgramMessage struct {
 }
 
 // EditorProgramSaveMessage writes an edited program back. The server rebuilds
-// Data/DataLen the way EditorEditStatText does — a carriage return after every
-// line — so the text round-trips through the vanilla serializer.
+// Data/DataLen the way EditorEditStatText does - a carriage return after every
+// line - so the text round-trips through the vanilla serializer.
 type EditorProgramSaveMessage struct {
 	Type   string     `json:"type"`
 	StatID int16      `json:"statId"`
@@ -684,13 +684,13 @@ type EditorProgramSaveMessage struct {
 
 // EditorBoardMessage manages the boards of an editor session. Op is:
 //
-//	"add"    — EditorAppendBoard: append a new board named Name, make it current
-//	"switch" — BoardChange to BoardID (0..BoardCount), keeping session edits
-//	"export" — EditorTransferBoard export: reply with the current board's .BRD
-//	"import" — EditorTransferBoard import: replace the current board with Data,
+//	"add" - EditorAppendBoard: append a new board named Name, make it current
+//	"switch" - BoardChange to BoardID (0..BoardCount), keeping session edits
+//	"export" - EditorTransferBoard export: reply with the current board's .BRD
+//	"import" - EditorTransferBoard import: replace the current board with Data,
 //	           base64-encoded .BRD bytes (2-byte length prefix + board data)
-//	"clear"  — EditorLoop 'Z': empty the current board (EDITOR.PAS:591)
-//	"new"    — EditorLoop 'N': reset to a fresh one-board world (EDITOR.PAS:600)
+//	"clear" - EditorLoop 'Z': empty the current board (EDITOR.PAS:591)
+//	"new" - EditorLoop 'N': reset to a fresh one-board world (EDITOR.PAS:600)
 //
 // add/switch/import/clear/new reply with a full EditorSnapshotMessage because a
 // board change repaints the whole frame; export replies with EditorBoardDataMessage.
@@ -716,18 +716,18 @@ type EditorBoardDataMessage struct {
 // EditorWorldMessage saves, downloads, or uploads the whole editor session
 // world. Op is:
 //
-//	"save"     — serialize the session world and write it to the hosted worlds
+//	"save" - serialize the session world and write it to the hosted worlds
 //	             directory as Name.ZZT (SanitizeSaveName), then host it so the
 //	             world picker sees it. Refused if a world of that name is being
 //	             played (RestoreSnapshot's occupancy rule). Replies
 //	             EditorSaveResultMessage.
-//	"download" — reply EditorWorldDataMessage with the session world's vanilla
+//	"download" - reply EditorWorldDataMessage with the session world's vanilla
 //	             .ZZT bytes, so a creator owns a portable file.
-//	"upload"   — replace the session world with Data (base64 .ZZT bytes from a
+//	"upload" - replace the session world with Data (base64 .ZZT bytes from a
 //	             client file) after the upload gate (headless load + 200 steps,
 //	             no panic). Replies a full EditorSnapshotMessage, or an
 //	             EditorSaveResultMessage carrying the gate error on refusal.
-//	"invite"   — owner-only collaborator invite by AccountID.
+//	"invite" - owner-only collaborator invite by AccountID.
 type EditorWorldMessage struct {
 	Type      string `json:"type"`
 	Op        string `json:"op"`
@@ -785,7 +785,7 @@ type DebugCommandMessage struct {
 
 // ScrollReplyMessage is the client's hyperlink selection from a scroll window.
 // StatID is the object that showed the scroll, and Label is the text between
-// '!' and ';' — i.e. the ZZT-OOP label to send it.
+// '!' and ';' - i.e. the ZZT-OOP label to send it.
 type ScrollReplyMessage struct {
 	Type     string      `json:"type"`
 	PlayerID PlayerID    `json:"playerId"`
@@ -984,7 +984,7 @@ type ProtocolEvent struct {
 	ToBoard  int16    `json:"toBoard,omitempty"`
 	EntryX   int16    `json:"entryX,omitempty"`
 	EntryY   int16    `json:"entryY,omitempty"`
-	// FreqHz is the raw tone frequency on a "walkClick" event — unlike "sound"'s
+	// FreqHz is the raw tone frequency on a "walkClick" event - unlike "sound"'s
 	// Notes/Priority, a walk click bypasses SoundQueue entirely.
 	FreqHz uint16 `json:"freqHz,omitempty"`
 	// Paused is the new paused state on a "pause" event. Explicitly not

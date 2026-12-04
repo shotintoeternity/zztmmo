@@ -4,8 +4,8 @@
 //
 // # Where the code came from, and why it looks like this
 //
-// About a quarter of this package — twelve files, some 9,000 of its 41,000
-// non-test lines — was not written by hand. It arrived by machine conversion:
+// About a quarter of this package - twelve files, some 9,000 of its 41,000
+// non-test lines - was not written by hand. It arrived by machine conversion:
 // Adrian Siekierka reconstructed ZZT's original Turbo Pascal source from the
 // 1991 binary, and Ben Hoyt ran that through his pas2go converter to produce
 // zztgo. ZZTMMO is a fork of zztgo. The converted files still carry their
@@ -15,15 +15,15 @@
 //
 // That shape is deliberate and it is load-bearing. The contract of this project
 // is that a 1991 world behaves the way it behaved in 1991, so the original's
-// behavior — including its bugs — is the specification. A quirk gets ported and
+// behavior - including its bugs - is the specification. A quirk gets ported and
 // marked `// ZZT-QUIRK:` rather than fixed, and code that reads awkwardly gets
 // left awkward, because the reference implementation it must agree with is a
 // DOS executable and the diff against the Pascal is the only proof available.
 // Tidying converted code is how you silently break a twenty-year-old world.
 // ../NOTICE.md has the full provenance chain and the licensing.
 //
-// Code written for ZZTMMO — the server, the protocol, rooms, persistence, world
-// generation, the editor session layer — is ordinary Go and is held to ordinary
+// Code written for ZZTMMO - the server, the protocol, rooms, persistence, world
+// generation, the editor session layer - is ordinary Go and is held to ordinary
 // Go standards.
 //
 // # Determinism
@@ -40,8 +40,8 @@
 // # References in comments to documents that are not here
 //
 // Comments throughout this package cite NOTES.md, ANALYSIS.md and
-// similar files. Those are the project's internal working documents — a
-// decision log and a line-by-line analysis of the converted code — and they
+// similar files. Those are the project's internal working documents - a
+// decision log and a line-by-line analysis of the converted code - and they
 // are kept out of the distribution rather than shipped. A citation is there so a maintainer can
 // find the reasoning behind an unobvious decision; nothing in the build, the
 // tests or the running server depends on those files, with one deliberate
@@ -66,7 +66,7 @@
 // web_api.go for the HTTP surface beside the socket.
 //
 // Commands live under cmd/: zzt-server is the real server, zztgo the original
-// single-player terminal game, and the rest are maintainer tools — zzt-parity
+// single-player terminal game, and the rest are maintainer tools - zzt-parity
 // runs the certification gates, zzt-replay and zzt-shot reproduce and picture a
 // recorded session, zzt-build compiles a world from ZWD text.
 package zztgo

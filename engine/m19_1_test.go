@@ -7,18 +7,18 @@ import (
 	"testing"
 )
 
-// M19.1 — the player color on the wire.
+// M19.1 - the player color on the wire.
 //
 // The milestone's governing constraint is that a 24-bit background must never
 // reach the simulation: not Board.Tiles, not StateHash, not a recording. These
 // tests are the proof of that constraint rather than a demonstration of the
-// feature — the feature itself (a smiley drawn on a colored square) is proved
+// feature - the feature itself (a smiley drawn on a colored square) is proved
 // on a canvas, by web/test/player_color.test.mjs.
 //
 // The inverse of M16.15a is the thing to keep in view. There, an account
 // sidecar the player was JOINED WITH changed simulation state, so it had to
 // become a recorded op and recordVersion had to move. A color changes nothing
-// the simulation can observe, so it must ride the wire WITHOUT being recorded —
+// the simulation can observe, so it must ride the wire WITHOUT being recorded -
 // and TestM191AColoredSessionRecordsByteIdenticallyIsTheProof.
 
 func TestM191SanitizePlayerColorAcceptsOnlySixHexDigits(t *testing.T) {

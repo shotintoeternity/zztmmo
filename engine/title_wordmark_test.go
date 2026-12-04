@@ -86,7 +86,7 @@ func TestStampTitleWordmarkStripsStrayText(t *testing.T) {
 }
 
 // TestStampTitleWordmarkPreservesPlayerAndObjects proves the stamp leaves the
-// title's single player and its decorative Object stats intact — the strip only
+// title's single player and its decorative Object stats intact - the strip only
 // touches Text tiles, never stat-backed or player cells.
 func TestStampTitleWordmarkPreservesPlayerAndObjects(t *testing.T) {
 	name := "Castle of the Crimson Count"

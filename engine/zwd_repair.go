@@ -10,7 +10,7 @@ import (
 // dominant "bucket 1" bookkeeping/syntactic failures before a board is ever
 // resent to the LLM: LLM repair rounds are slow, cost tokens, and do not always
 // converge. A fixpoint loop parses the source, dispatches a fixer on the error's
-// typed code, applies it to the source, and retries — until success, an
+// typed code, applies it to the source, and retries - until success, an
 // unfixable error (bucket 2 / unknown, which has no fixer and so is handed back
 // to the LLM path unchanged), or no progress. See NOTES.md 2026-07-11 for the
 // bucket boundary and 2026-07-12 for this implementation's decisions.
@@ -229,7 +229,7 @@ func fixZWDBoardSection(src string, e *zwdError) (string, string, bool) {
 }
 
 // fixZWDOrphanGlyphs synthesizes a stat for every stat-backed glyph with no
-// declaration (aggregate — one pass repairs them all, M12.16 folded bullet 2),
+// declaration (aggregate - one pass repairs them all, M12.16 folded bullet 2),
 // then derives passage targets from the legend's `to` clause (folded bullet 1).
 func fixZWDOrphanGlyphs(src string, e *zwdError) (string, string, bool) {
 	fixed, _, applied := reprocessEnclosingBoard(src, e.line)
@@ -262,7 +262,7 @@ func reprocessEnclosingBoard(src string, errLine int) (string, string, bool) {
 
 // zwdBoardSectionByLine returns the [start, end) line indices of the board
 // section containing errLine, where a section runs from its `board "..."` header
-// to just before the next header (or end of source) — identical to the split the
+// to just before the next header (or end of source) - identical to the split the
 // generator applies before preprocessing.
 func zwdBoardSectionByLine(lines []string, errLine int) (start, end int, ok bool) {
 	idx := errLine - 1
@@ -291,7 +291,7 @@ func zwdBoardSectionByLine(lines []string, errLine int) (start, end int, ok bool
 
 // refineSynthesizedPassageTargets rewrites synthesized passage stats that carry
 // no board target (`p3 0`) to point at the destination named in the glyph's
-// legend `to` clause — both coordinate and target derived, never guessed. A
+// legend `to` clause - both coordinate and target derived, never guessed. A
 // passage whose legend names no destination keeps board 0, and if the legend
 // names a board that does not exist the compiler rejects it (bucket 2 → LLM).
 func refineSynthesizedPassageTargets(src string) string {
@@ -353,7 +353,7 @@ func diagDetail(warnings []string) string {
 // Vanilla BoardPassageTeleport lands the traveller on the first color-matched
 // passage in the destination, else the start square; a one-way color leaves the
 // player somewhere the author likely did not intend. The warnings are routed to
-// the LLM / plan repair — the color is never changed procedurally.
+// the LLM / plan repair - the color is never changed procedurally.
 func CheckZWDPassageReciprocity(world TWorld) []string {
 	var warnings []string
 	for bid := int16(0); bid <= world.BoardCount; bid++ {

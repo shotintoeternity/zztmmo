@@ -10,27 +10,27 @@ import (
 	"strings"
 )
 
-// Corpus-mined style priors (M12.15d) — the offline "adapter weights" half of
+// Corpus-mined style priors (M12.15d) - the offline "adapter weights" half of
 // the M12.15 world-style adapter. We cannot fine-tune a closed API model, so
 // everything a LoRA would bake into weights we instead compute deterministically
 // from real ZZT worlds and inject at prompt time.
 //
 // Three artifact families, all mined by pure Go with no LLM anywhere:
 //
-//   - palette/tile priors — element and color frequencies, the adjacent
+//   - palette/tile priors - element and color frequencies, the adjacent
 //     pairings that read as shading, and the lettering conventions, mined from
 //     the committed authorable corpus in llmworld/examples/;
-//   - architecture priors — board-count norms, edge-exit degree distribution,
+//   - architecture priors - board-count norms, edge-exit degree distribution,
 //     exit reciprocity, passage/object/dark-board density and connectivity,
 //     mined from llmworld/topology.json (written by the canary generator in
 //     gen_world_topology_test.go from the untracked whole .ZZT worlds);
-//   - ZZT-OOP idiom priors — command frequencies, the consecutive-command pairs
+//   - ZZT-OOP idiom priors - command frequencies, the consecutive-command pairs
 //     that recur, the labels authors actually define, and the named rituals.
 //
 // These regenerate STYLE.md's quantitative claims from data instead of asserting
 // them. The mined artifact is versioned, committed at llmworld/style_priors.json,
 // embedded under promptkit_assets/, and rendered into the stable (cacheable)
-// system prompts — never into the per-request block, so it cannot move the
+// system prompts - never into the per-request block, so it cannot move the
 // prompt-cache key.
 //
 // Regenerate the mined artifact with:
@@ -120,7 +120,7 @@ type TilePrior struct {
 	Colors        []ColorPrior `json:"colors"`
 }
 
-// PairPrior is an adjacent pairing of two different painted tiles — the
+// PairPrior is an adjacent pairing of two different painted tiles - the
 // mechanism behind corpus shading and texture. Sides are sorted so that a
 // pairing is counted once regardless of which cell comes first.
 type PairPrior struct {
@@ -131,7 +131,7 @@ type PairPrior struct {
 
 // LetteringPrior is one Text-* element's on-board lettering usage. A Text
 // element's color byte is the CP437 character it draws, not a palette color, so
-// BlankPerMille — the share of its cells whose byte is 0x20, a space — measures
+// BlankPerMille - the share of its cells whose byte is 0x20, a space - measures
 // how much of the corpus uses it as a colored blank block rather than a glyph.
 type LetteringPrior struct {
 	Element       string `json:"element"`
@@ -173,7 +173,7 @@ type CommandPrior struct {
 	ProgramPerMille int    `json:"programPerMille"`
 }
 
-// SequencePrior is one consecutive command pair — the mined n-gram that shows
+// SequencePrior is one consecutive command pair - the mined n-gram that shows
 // how commands are actually chained (e.g. `#play` then `#give`).
 type SequencePrior struct {
 	First string `json:"first"`
@@ -204,7 +204,7 @@ type OOPPriors struct {
 }
 
 // CorpusBoard is one parsed authorable corpus board: the raw material the
-// palette and OOP miners read. Parsing is deliberately strict — the corpus is
+// palette and OOP miners read. Parsing is deliberately strict - the corpus is
 // decompiler output, so an unexpected shape means the corpus, not the parser,
 // needs looking at.
 type CorpusBoard struct {
@@ -271,7 +271,7 @@ func ParseCorpusBoard(name, src string) (CorpusBoard, error) {
 
 // parseLegendLine reads `    K = Element color 0xHH`. The key is one CP437
 // byte, written literally (and it may be a space, so it is taken positionally)
-// or as `cp437:0xNN` when the byte is not printable — see ZWD.md.
+// or as `cp437:0xNN` when the byte is not printable - see ZWD.md.
 func parseLegendLine(line string) (byte, LegendEntry, error) {
 	if !strings.HasPrefix(line, "    ") {
 		return 0, LegendEntry{}, fmt.Errorf("malformed legend line %q", line)
@@ -290,8 +290,8 @@ func parseLegendLine(line string) (byte, LegendEntry, error) {
 		}
 		key, rest = rest[0], rest[4:]
 	}
-	// A legend entry may carry trailing clauses after its color — a passage's
-	// `to "Board"`, for instance — so the color is read at a fixed width rather
+	// A legend entry may carry trailing clauses after its color - a passage's
+	// `to "Board"`, for instance - so the color is read at a fixed width rather
 	// than as the rest of the line.
 	idx := strings.Index(rest, " color 0x")
 	if idx < 0 {
@@ -728,7 +728,7 @@ func mineArchitecturePriors(topology WorldTopologyCorpus) ArchitecturePriors {
 	priors.ReciprocityPerMille = perMille(reciprocal, edges)
 	priors.DarkBoardPerMille = perMille(dark, boards)
 	// Board 0 is a title screen nothing links to, so reachability is measured
-	// against playable boards only — one title board per world.
+	// against playable boards only - one title board per world.
 	priors.ReachablePerMille = perMille(reachable, boards-len(topology.Worlds))
 	priors.HubWorldPerMille = perMille(hubWorlds, len(topology.Worlds))
 	priors.PassagesPerWorldMed = percentileInt(passages, 50)
@@ -916,7 +916,7 @@ func (p StylePriors) PromptBlock() string {
 	return b.String()
 }
 
-// ArchitectureBlock is the topology-only slice of the priors, for the planner —
+// ArchitectureBlock is the topology-only slice of the priors, for the planner -
 // the step that decides board count, hubs, and how the graph is wired.
 func (p StylePriors) ArchitectureBlock() string {
 	var b strings.Builder

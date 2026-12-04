@@ -1,14 +1,14 @@
 package zztgo
 
-// M16.8 — engine -> room -> protocol equivalence.
+// M16.8 - engine -> room -> protocol equivalence.
 //
 // The M16.2 oracle scenarios (fixtures/oracle/*.scn, replayed by
 // oracle_parity_test.go) already prove a bare Engine matches real ZZT.EXE.
 // This file replays the SAME scenario scripts a second time, side by side,
 // through a RoomManager-wrapped Engine (and, for a representative subset, a
 // real WebSocket client) and asserts the room/protocol projection reconstructs
-// bit-identical state — board cells, HUD, player position, sounds, scrolls,
-// prompts, and StateHash — at every checkpoint the oracle scenarios already
+// bit-identical state - board cells, HUD, player position, sounds, scrolls,
+// prompts, and StateHash - at every checkpoint the oracle scenarios already
 // declare. No new fixtures are needed: this compares path to path, not to the
 // oracle capture.
 //
@@ -34,7 +34,7 @@ package zztgo
 // a passage/board-edge touch transfers the player to a DIFFERENT Engine,
 // unlike the single-player direct-swap path), two things follow:
 //   - The room side's diff-only board reconstruction must resync from a full
-//     Snapshot the moment PlayerLocation reports a new board — precisely
+//     Snapshot the moment PlayerLocation reports a new board - precisely
 //     mirroring what WorldInstance.Tick does with a BoardChangeMessage.
 //   - Each RoomManager room is a FRESH Engine with its OWN RandSeed starting
 //     at 0 (room_manager.go's ensureRoom), never inheriting whatever RNG state
@@ -42,13 +42,13 @@ package zztgo
 //     continuous simulation, carries ONE evolving RandSeed across every board
 //     it ever visits. So the instant a scenario crosses a board, StateHash and
 //     any RNG-dependent rendering (monster movement draws, device animation
-//     phase) are NOT expected to agree between the two paths — this is a
+//     phase) are NOT expected to agree between the two paths - this is a
 //     real, load-bearing architectural property (one independently-seeded
 //     simulation per board), not a bug. This harness therefore compares full
 //     checkpoints (board+HUD+hash+events) only up to and including the FIRST
 //     post-transfer checkpoint's position/HUD (deterministic: PlayerState
 //     transfers by value copy) and skips hash/board-cell comparison from
-//     there once a scenario has crossed a board — see runM168RoomPass's
+//     there once a scenario has crossed a board - see runM168RoomPass's
 //     rngTainted.
 //
 // A fourth, unrelated fact this harness discovered the hard way: it originally
@@ -56,12 +56,12 @@ package zztgo
 // tick, in one loop. That corrupted results, because
 // ElementDefs[E_PLAYER].Character (elements.go ElementPlayerTick) is a
 // package-level global mutated by whichever Engine ticks a player with
-// EnergizerTicks>0 (or restores the steady state) — not per-Engine state, in
+// EnergizerTicks>0 (or restores the steady state) - not per-Engine state, in
 // spite of gamevars.go documenting ElementDefs as "immutable after init" and
 // M1.2 promising interleaved Engines "no cross-talk". Filed as M16.8a
 // (TASKS.md); NOT fixed here (out of this task's remit). This harness instead
 // runs the direct Engine to completion FIRST, recording every checkpoint, and
-// only THEN drives RoomManager to completion — no two Engines ever tick in
+// only THEN drives RoomManager to completion - no two Engines ever tick in
 // the same process at overlapping times, so the shared global is never
 // contended between the two passes.
 
@@ -81,7 +81,7 @@ import (
 	"nhooyr.io/websocket/wsjson"
 )
 
-// m168Board is a reconstructed board (columns 0..59, rows 0..24 — the
+// m168Board is a reconstructed board (columns 0..59, rows 0..24 - the
 // protocol's netScreenWidth for a MultiRoom engine), rebuilt purely from
 // ScreenCell writes: a SnapshotMessage.Screen full dump, or a sequence of
 // DiffMessage.Cells applied over one.
@@ -108,13 +108,13 @@ func m168BoardFromEngine(e *Engine) m168Board {
 }
 
 // diff returns the first mismatching coordinate, in row-major order, so the
-// failure message pins exactly one cell — the same diagnostic philosophy as
+// failure message pins exactly one cell - the same diagnostic philosophy as
 // oracle_parity_test.go's compareCheckpoint.
 func m168BoardDiff(want, got m168Board) (x, y int16, mismatch bool) {
 	return m168BoardDiffExcept(want, got, -1, -1)
 }
 
-// m168BoardDiffExcept is m168BoardDiff with one square exempted — the
+// m168BoardDiffExcept is m168BoardDiff with one square exempted - the
 // pause-blink normalization below is the only caller that needs it.
 func m168BoardDiffExcept(want, got m168Board, exceptX, exceptY int16) (x, y int16, mismatch bool) {
 	for yy := int16(0); yy < BOARD_HEIGHT; yy++ {
@@ -161,7 +161,7 @@ func m168CountersFromSnapshot(hud HUDSnapshot, you PlayerSnapshot) m168Counters 
 // (roomEvents) and a per-player one (pendingPlayerEvents, drained separately)
 // is an artifact of which internal queue RoomManager used, not something the
 // direct Engine's single linear Events slice can be expected to reproduce
-// exactly — so content and count are what this harness pins, not order.
+// exactly - so content and count are what this harness pins, not order.
 func m168EventKeys(events []ProtocolEvent) []string {
 	keys := make([]string, len(events))
 	for i, ev := range events {
@@ -189,7 +189,7 @@ type m168NamedCheckpoint struct {
 	// this checkpoint. See the file header: RoomManager gives every board its
 	// own independently-seeded Engine, so RandSeed (and CurrentTick, also
 	// reset per fresh room Engine) diverge from the bare Engine's one
-	// continuous stream the instant a transfer happens — board cells, hash,
+	// continuous stream the instant a transfer happens - board cells, hash,
 	// and events are no longer expected to agree from there on. Position and
 	// HUD counters still are: they cross via a PlayerState value copy, not
 	// simulation replay.
@@ -198,7 +198,7 @@ type m168NamedCheckpoint struct {
 
 // m168Compare compares a checkpoint from an authoritative path (bare Engine)
 // against a projected path (Room/WS), returning the first mismatch as an
-// error (nil means full parity) — the same "return the error, let the caller
+// error (nil means full parity) - the same "return the error, let the caller
 // decide" shape as oracleAdapterRun, which is what lets the fail-closed tests
 // below inject a corruption and assert the comparison catches it rather than
 // aborting the whole test via t.Fatal. pauseX/pauseY, when >= 0, name the
@@ -206,7 +206,7 @@ type m168NamedCheckpoint struct {
 // draws that square's blink-on phase (it defers presentation to the client,
 // same as the real oracle harness's pause-blink normalization), while a fresh
 // full-board redraw (e.g. RoomManager's TransitionDrawToBoard on room
-// creation) draws the plain player glyph there — so that one square is
+// creation) draws the plain player glyph there - so that one square is
 // exempted rather than compared.
 func m168Compare(scenario, label, pathName string, want, got m168Checkpoint, pauseX, pauseY int16, tainted, compareCounters bool) error {
 	if compareCounters && want.Counters != got.Counters {
@@ -284,11 +284,11 @@ func runM168EngineRoomScenario(t *testing.T, scenarioFile string) {
 	}
 	// A `phase`-declaring scenario (oracle_parity_test.go's oracleSolvePhases)
 	// has devices on the SAME board the title monitor sits on, so vanilla's
-	// title/boot span is not just presentational — it is 120 real ticks of
+	// title/boot span is not just presentational - it is 120 real ticks of
 	// board simulation (conveyors turning, guns rotating) that the bare Engine
 	// experiences (it steps the title board during `boot`) and RoomManager
 	// never does (a room does not exist, let alone simulate, before its first
-	// join — M3.1's "empty rooms freeze"). So CurrentTick and RandSeed are
+	// join - M3.1's "empty rooms freeze"). So CurrentTick and RandSeed are
 	// tainted from the very first post-play checkpoint, not just after a board
 	// transfer. Position/HUD counters still are NOT expected to diverge from
 	// this alone: every phase-sensitive fixture (dev.scn) is deliberately
@@ -312,8 +312,8 @@ func runM168EngineRoomScenario(t *testing.T, scenarioFile string) {
 	}
 }
 
-// runM168EnginePass replays a scenario through a bare Engine ONLY — no
-// RoomManager involved — recording a checkpoint (and the direct Engine's own
+// runM168EnginePass replays a scenario through a bare Engine ONLY - no
+// RoomManager involved - recording a checkpoint (and the direct Engine's own
 // PlayerState right after `play`, for the room pass to seed from) at every
 // post-title `capture` op. See the file header for why title checkpoints are
 // skipped and why this must run to completion before any Room stepping
@@ -481,24 +481,24 @@ func runM168EnginePass(t *testing.T, scenarioFile, world string, ops []oracleOp)
 
 // runM168RoomPass replays the SAME scenario ops through a RoomManager-wrapped
 // Engine only, seeded at `play` with initialState (captured by
-// runM168EnginePass — see the file header for why RoomManager's own join
+// runM168EnginePass - see the file header for why RoomManager's own join
 // defaults cannot be trusted for a fair comparison). It must run only AFTER
-// runM168EnginePass has fully finished — see the file header's fourth fact.
+// runM168EnginePass has fully finished - see the file header's fourth fact.
 //
 // initialTimerTicks seeds the room engine's own TimerTicks (BoardTimeElapsed's
-// clock, game.go) to match the direct Engine's value right after `play` — the
+// clock, game.go) to match the direct Engine's value right after `play` - the
 // direct Engine bumps TimerTicks by 30 there (vanilla's own play-start
 // convention) and has already accumulated more from any `boot` span, while a
 // fresh room Engine starts at zero (JoinPlayer has no notion of "leaving a
 // title screen"). Left unseeded, a per-board time-limit world's remaining-time
 // countdown and "Running out of time!" message drift out of phase between the
-// two paths — not a bug, the same "boot span has no room analog" fact as the
+// two paths - not a bug, the same "boot span has no room analog" fact as the
 // RandSeed/CurrentTick taint above, just for a scenario that never crosses a
 // board.
 //
 // corruptCells, if non-nil, is called with a 1-based tick counter and the
 // dirty cells RoomManager.StepDiffs actually produced for this tick, and its
-// return value is what gets applied to the diff-only reconstruction instead —
+// return value is what gets applied to the diff-only reconstruction instead -
 // the injection seam TestM168DroppedDirtyCellFailsClosed uses to prove a
 // dropped cell is caught rather than silently accepted. Pass nil for a normal
 // replay.
@@ -537,7 +537,7 @@ func runM168RoomPass(t *testing.T, scenarioFile, world string, ops []oracleOp, i
 		if newBoardID, _, ok := rm.PlayerLocation(pid); ok && newBoardID != roomBoardID {
 			// The player crossed a passage/board edge this tick. RoomManager
 			// always runs MultiRoom=true, so this Engine's diff describes the
-			// room the player LEFT — the same reason WorldInstance.Tick sends a
+			// room the player LEFT - the same reason WorldInstance.Tick sends a
 			// BoardChangeMessage instead of a DiffMessage on a board change.
 			roomBoardID = newBoardID
 			if snap, ok := rm.Snapshot(pid); ok {
@@ -548,7 +548,7 @@ func runM168RoomPass(t *testing.T, scenarioFile, world string, ops []oracleOp, i
 			roomBoard.apply(cells)
 		}
 		// Per-player sound/walk-click events are queued separately
-		// (pendingPlayerEvents) for whoever calls DrainPlayerEvents — normally
+		// (pendingPlayerEvents) for whoever calls DrainPlayerEvents - normally
 		// WorldInstance.Tick. Driving RoomManager directly, this harness is that
 		// caller.
 		playerEvents := ProtocolEvents(rm.DrainPlayerEvents(pid))
@@ -572,7 +572,7 @@ func runM168RoomPass(t *testing.T, scenarioFile, world string, ops []oracleOp, i
 	for _, op := range ops {
 		switch op.Kind {
 		case "boot":
-			// No room/monitor counterpart — see the file header.
+			// No room/monitor counterpart - see the file header.
 
 		case "play":
 			pid = rm.JoinPlayer(roomWorld.Info.CurrentBoard, 0, 0)
@@ -671,7 +671,7 @@ func runM168RoomPass(t *testing.T, scenarioFile, world string, ops []oracleOp, i
 			// Full-snapshot fallback vs. diff-only: a fresh Snapshot must
 			// reconstruct exactly what accumulating every diff's Cells already
 			// built, proving the two client strategies (resync vs. incremental)
-			// converge on identical state. This is Room-internal — unaffected by
+			// converge on identical state. This is Room-internal - unaffected by
 			// the cross-board RNG divergence above, since both reconstructions
 			// read the same room Engine.
 			snap, ok := rm.Snapshot(pid)
@@ -692,7 +692,7 @@ func runM168RoomPass(t *testing.T, scenarioFile, world string, ops []oracleOp, i
 }
 
 // TestM168DroppedDirtyCellFailsClosed proves the seam detects a single
-// dropped dirty cell in the room path's diff-only reconstruction — the DoD's
+// dropped dirty cell in the room path's diff-only reconstruction - the DoD's
 // "a deliberately dropped dirty cell ... makes the test fail at the producing
 // tick", mirroring TestOracleComparisonFailsClosed's perturbation idiom for
 // the room/protocol layer. move.scn's very first `move right` always redraws
@@ -734,13 +734,13 @@ func TestM168DroppedDirtyCellFailsClosed(t *testing.T) {
 }
 
 // TestM168MisroutedPerPlayerEventFailsClosed proves the seam detects a
-// per-player event (M7.4's sound attribution) leaking to the wrong player —
+// per-player event (M7.4's sound attribution) leaking to the wrong player -
 // the DoD's "a ... misrouted per-player event makes the test fail". Two
 // players share testMultiplayerSmokeWorld's board; player A steps onto the
 // gem at (11,12), producing a per-player "sound" event queued only for A
 // (RoomManager.pendingPlayerEvents, room_manager.go). This test captures that
-// REAL event, then exercises m168Compare — the same comparison every scenario
-// in this file relies on — with it deliberately leaked into player B's
+// REAL event, then exercises m168Compare - the same comparison every scenario
+// in this file relies on - with it deliberately leaked into player B's
 // checkpoint, and asserts the comparison rejects it.
 func TestM168MisroutedPerPlayerEventFailsClosed(t *testing.T) {
 	world := testMultiplayerSmokeWorld(t)
@@ -776,7 +776,7 @@ func TestM168MisroutedPerPlayerEventFailsClosed(t *testing.T) {
 	}
 
 	// want: B's real, correctly-empty event stream. got: the SAME checkpoint
-	// with A's gem sound spliced in — the exact regression M7.4's per-player
+	// with A's gem sound spliced in - the exact regression M7.4's per-player
 	// routing exists to prevent (a "sound" meant for the toucher reaching
 	// every player in the room instead).
 	base := m168Checkpoint{
@@ -799,8 +799,8 @@ func TestM168MisroutedPerPlayerEventFailsClosed(t *testing.T) {
 }
 
 // TestWebSocketReconstructsAuthoritativeScreen drives move.scn's full input
-// script over a REAL dialed WebSocket client — not RoomManager called
-// in-process, unlike every other test in this file — reconstructing the board
+// script over a REAL dialed WebSocket client - not RoomManager called
+// in-process, unlike every other test in this file - reconstructing the board
 // purely from the wire protocol (the join snapshot's Screen, then each
 // subsequent DiffMessage's Cells or BoardChangeMessage's full Snapshot.Screen)
 // and comparing it, HUD, position, and StateHash to the direct authoritative
@@ -821,7 +821,7 @@ func TestM168MisroutedPerPlayerEventFailsClosed(t *testing.T) {
 // The join uses a pre-minted resume token rather than an ordinary
 // JoinMessage: the oracle micro-worlds' one board is index 0
 // (fixtures/oracle/*.ZZT), and JoinMessage.Board == 0 is the wire protocol's
-// own "let the server pick" sentinel (ServeHTTP, websocket_server.go) — there
+// own "let the server pick" sentinel (ServeHTTP, websocket_server.go) - there
 // is no way to name board 0 explicitly over the wire. Joining server-side via
 // RoomManager.JoinPlayer(0, ...) has no such ambiguity, and resuming that
 // player over the socket is a real, already-shipped path (M13.2 reconnect),
@@ -935,7 +935,7 @@ func TestWebSocketReconstructsAuthoritativeScreen(t *testing.T) {
 	for _, op := range ops {
 		switch op.Kind {
 		case "boot":
-			// No room/protocol counterpart — see the file header.
+			// No room/protocol counterpart - see the file header.
 		case "play":
 			joined = true
 		case "move", "shoot":
@@ -978,7 +978,7 @@ func TestWebSocketReconstructsAuthoritativeScreen(t *testing.T) {
 // TestM42CommandKeyOverWebSocket), save (M4.3a's TestM43aSaveOverWebSocket),
 // and high-score (M4.3's TestM43QuitAndHighScoreOverWebSocket) all already
 // have a WS-wire test; death/respawn did not. Death is forced directly via
-// killPlayer (game.go) rather than through a combat scenario — this test's
+// killPlayer (game.go) rather than through a combat scenario - this test's
 // job is wire delivery of the two events, not damage mechanics, which
 // m3_11_test.go/m16_5_test.go already cover at the Engine level.
 func TestWebSocketDeathAndRespawnEvents(t *testing.T) {
@@ -1049,14 +1049,14 @@ func TestWebSocketDeathAndRespawnEvents(t *testing.T) {
 // into InputMessage's all-optional fields, so this specifically exercises the
 // "unknown type" path, not a decode failure) and a recognized `type` whose
 // payload doesn't match its Go struct (a string where a number is wanted,
-// failing json.Unmarshal into that message type — the `continue` branches
+// failing json.Unmarshal into that message type - the `continue` branches
 // each typed case has). A real input on the SAME connection afterward must
 // still land, proving the read loop kept going rather than desyncing.
 //
 // What this does NOT cover (see the sibling test right below): a frame that
 // is not valid JSON at all. wsjson.Read itself fails on that, and
 // ServeHTTP's outer loop `break`s on that specific error
-// (websocket_server.go's read loop) — ending THIS connection's read loop
+// (websocket_server.go's read loop) - ending THIS connection's read loop
 // (a clean detach, M13.2 reconnect grace applies), not "silently ignored".
 func TestWebSocketUnrecognizedMessageIsIgnoredNotCrashed(t *testing.T) {
 	world := testEmptyWorld(t)
@@ -1128,8 +1128,8 @@ func TestWebSocketUnrecognizedMessageIsIgnoredNotCrashed(t *testing.T) {
 // TestWebSocketInvalidJSONDetachesOnlyThatConnection proves a frame that
 // isn't valid JSON at all (as opposed to well-formed JSON with an
 // unrecognized shape, covered above) ends only the SENDING connection's read
-// loop — via ServeHTTP's `break` on a wsjson.Read error, handleReadLoopExit's
-// normal M13.2 detach path — without panicking the server or affecting any
+// loop - via ServeHTTP's `break` on a wsjson.Read error, handleReadLoopExit's
+// normal M13.2 detach path - without panicking the server or affecting any
 // other connection. A second, unrelated player on the same room must be
 // completely unaffected.
 func TestWebSocketInvalidJSONDetachesOnlyThatConnection(t *testing.T) {
@@ -1204,7 +1204,7 @@ func TestWebSocketInvalidJSONDetachesOnlyThatConnection(t *testing.T) {
 }
 
 // TestWebSocketDebugCommandMessageOverWire closes the one M16.8-assigned
-// protocol message no test — new or pre-existing — constructed over a real
+// protocol message no test - new or pre-existing - constructed over a real
 // socket: debug_prompt_test.go's TestDebugCommandCreditsTypingPlayer already
 // proves the "ammo" cheat credits the right player, but calls
 // RoomManager.SubmitDebugCommand directly, never the wire DebugCommandMessage
@@ -1271,7 +1271,7 @@ func TestWebSocketDebugCommandMessageOverWire(t *testing.T) {
 // the failure reproduces 5/5 as an off-by-one position and a diverged board
 // cell.
 //
-// THE MECHANISM, corrected by M16.11e — an earlier version of this comment said
+// THE MECHANISM, corrected by M16.11e - an earlier version of this comment said
 // `Inputs` was a latch the server re-applied every tick until overwritten, and
 // that the ZERO input ending a move was the one that bit. Both are wrong.
 // WorldInstance.Tick takes the pending map and replaces it with a fresh one
@@ -1279,7 +1279,7 @@ func TestWebSocketDebugCommandMessageOverWire(t *testing.T) {
 // one tick and then gone. What bites is a NONZERO input that has not arrived
 // when its tick runs: that tick moves nobody, the late input is consumed by the
 // NEXT tick instead, and every scripted step from there on is applied one step
-// late — which is how the run ends two tiles from where the engine pass ended.
+// late - which is how the run ends two tiles from where the engine pass ended.
 //
 // Returning as soon as the map already holds `want` is correct rather than a
 // shortcut: the tick that follows consumes `want` either way, and inputs on one

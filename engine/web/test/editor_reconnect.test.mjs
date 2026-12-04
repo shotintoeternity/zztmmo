@@ -1,4 +1,4 @@
-// M16.14f — the editor socket reconnects, in a real browser.
+// M16.14f - the editor socket reconnects, in a real browser.
 //
 // Driven by engine/m16_14f_test.go (TestM1614fBrowserEditorReconnectsAfterIts
 // SocketIsClosed), which hosts the EDIT world (fixtures/editor.zwd) on the
@@ -13,7 +13,7 @@
 // simply froze would satisfy any one of them alone:
 //
 //   * the canvas is the EDITOR, on the board the author was on, with the cursor
-//     where they left it — and not the title screen;
+//     where they left it - and not the title screen;
 //   * a tile painted into the session WHILE THE BROWSER WAS AWAY is on that
 //     canvas, which only a fresh snapshot can put there;
 //   * the socket is live afterwards: a keystroke reaches the session.
@@ -183,7 +183,7 @@ try {
   });
 
   // =========================================================================
-  // Act 1 — an author, editing
+  // Act 1 - an author, editing
   // =========================================================================
   const response = await page.goto(baseURL);
   assert.equal(response?.status(), 200, "the client index must be served, not the build-me 404 page");
@@ -201,7 +201,7 @@ try {
 
   // The clock is deliberately NOT paused: this suite is about timers. The
   // reconnect backoff is a window.setTimeout, and a frozen clock would never
-  // fire it — the recovery has to happen on the client's own schedule.
+  // fire it - the recovery has to happen on the client's own schedule.
   await pressKey(page, "KeyE");
   await waitForGrid(page, (cells) => isEditorChrome(cells), "the editor sidebar");
   await waitForGrid(page, (cells) => cursorAt(cells, 30, 12), "the editor cursor readout");
@@ -236,7 +236,7 @@ try {
   }
 
   // =========================================================================
-  // Act 2 — the socket dies underneath the page
+  // Act 2 - the socket dies underneath the page
   // =========================================================================
   recovering = true;
   const dropped = await control("/control/editor/drop", { method: "POST" });
@@ -254,7 +254,7 @@ try {
   note(`a wall was painted at ${PAINT_X},${PAINT_Y} of board ${painted.boardId} while the browser was disconnected`);
 
   // =========================================================================
-  // Act 3 — it comes back, untouched
+  // Act 3 - it comes back, untouched
   // =========================================================================
   // The session sees the reconnect before the canvas can: waiting here first
   // means a canvas timeout below is a repaint failure rather than an ambiguity

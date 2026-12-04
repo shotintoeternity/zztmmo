@@ -1,4 +1,4 @@
-// view3d_worlds.test.mjs — M35.3: the 3D view in worlds nobody authored for it.
+// view3d_worlds.test.mjs - M35.3: the 3D view in worlds nobody authored for it.
 //
 // Driven once per world by engine/m35_3_test.go, which names the world in
 // M353_WORLD and hosts that world and no other.

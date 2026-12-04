@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-// M16.7 — world/title/portable-file parity sweep.
+// M16.7 - world/title/portable-file parity sweep.
 //
 // This file covers the load-boundary hardening the sweep's DoD line
 // ("malformed fixtures cannot panic") turned up: BoardOpen and worldReadFrom
@@ -186,11 +186,11 @@ func TestRoomManagerRestoreSnapshotRejectsCorruptFile(t *testing.T) {
 }
 
 // TestVanillaSaveRoundTripPreservesDarknessAndTime drives the real vanilla
-// .SAV byte format (WorldSave/WorldLoad, game.go — the same GameWorldSave
+// .SAV byte format (WorldSave/WorldLoad, game.go - the same GameWorldSave
 // routine as .ZZT, just a different extension per GAME.PAS:1660), not
 // snapshot.go's engine-only JSON persistence (m4_3a_test.go covers that
 // mechanism; this is the byte-format contract M16.7 needs and neither
-// m4_3a_test.go nor m3_11_test.go had covered before this task — no existing
+// m4_3a_test.go nor m3_11_test.go had covered before this task - no existing
 // test drives darkness or the per-board timer through a save boundary).
 func TestVanillaSaveRoundTripPreservesDarknessAndTime(t *testing.T) {
 	dir := t.TempDir()

@@ -9,7 +9,7 @@ import (
 // M36.16: a scroll reply must answer a scroll this player was shown, with a
 // label that scroll offered. The reply's stat id and label both come straight
 // off the wire, so before this a client could send any object to any label at
-// any time — buy from a vendor it never visited, run a label no hyperlink
+// any time - buy from a vendor it never visited, run a label no hyperlink
 // offered, or delete a Scroll element from the board with a dismissal it was
 // never owed (GameStepWithInputs removes a Scroll on any reply).
 
@@ -281,7 +281,7 @@ func TestM3616ForgedDismissalLeavesTheScroll(t *testing.T) {
 
 // An object that speaks from its own code, with nobody touching it, opens its
 // scroll on every client on the board (isMyScroll), and each of them answers
-// it. The gate must owe each of them that answer — and only one each.
+// it. The gate must owe each of them that answer - and only one each.
 func TestM3616BoardWideScrollIsAnsweredByEveryReader(t *testing.T) {
 	rm := NewRoomManager(m36_16World(t, m36_16CrierOnce))
 	first := rm.JoinPlayer(m36_16Board, m36_16Reader[0], m36_16Reader[1])

@@ -1,4 +1,4 @@
-// M16.16 — the auth and Museum journey, in a real browser.
+// M16.16 - the auth and Museum journey, in a real browser.
 //
 // One headless Chromium drives the Vite-built client against the M16.9 harness
 // (engine/m16_16_test.go), whose identity provider and Museum of ZZT are both
@@ -11,19 +11,19 @@
 //   C → the chat window          → the line comes back under the ACCOUNT's name
 //
 // WHAT THIS SUITE IS EVIDENCE FOR:
-//   service.auth        — the browser half: G signs in, and the sidebar names
+//   service.auth - the browser half: G signs in, and the sidebar names
 //                         the account the identity provider issued
-//   service.world-picker— the picker's own listing and metadata rows
-//   mode.modal-picker   — the picker window, read off the canvas
-//   mode.modal-museum   — the Museum rows and the "Choose World" selection
-//   input.title-world   — W is what opens the picker
-//   service.museum      — the browser half of search → select → host → join
-//   service.chat        — the identity a chat line carries, on screen
+//   service.world-picker - the picker's own listing and metadata rows
+//   mode.modal-picker - the picker window, read off the canvas
+//   mode.modal-museum - the Museum rows and the "Choose World" selection
+//   input.title-world - W is what opens the picker
+//   service.museum - the browser half of search → select → host → join
+//   service.chat - the identity a chat line carries, on screen
 //
 // WHAT A BROWSER CANNOT PROVE, AND WHO PROVES IT. That the archive was fetched
 // once and cached, that only the selected world was written to the hosting
 // directory, that the instance has exactly this client, and that the PERSISTED
-// chat record is attributed to the account — all of that is asserted by the Go
+// chat record is attributed to the account - all of that is asserted by the Go
 // test that runs this script, and the chat record is also read back here
 // through the control listener so the two agree.
 //
@@ -31,7 +31,7 @@
 //   1. The sidebar carries its own menu rows; every canvas search here is
 //      confined to the 60-column board area where the windows live, so a
 //      sidebar match can never stand in for a window.
-//   2. `go test` caches this test and the .mjs is not a tracked dependency —
+//   2. `go test` caches this test and the .mjs is not a tracked dependency -
 //      iterate with -count=1 or you will read a stale pass.
 
 import assert from "node:assert/strict";
@@ -190,7 +190,7 @@ await waitForBoard(page, (c) => onBoard(c, "Type your name"), "the launch prompt
 await page.keyboard.type("Ada", { delay: 8 });
 await page.keyboard.press("Enter");
 // M20.1: the sign-in returned to the path the client was on, which is the deep
-// link enterWorld left in the address bar — so this load selects the world itself
+// link enterWorld left in the address bar - so this load selects the world itself
 // and no picker opens. Before M20.1 the return was always "/".
 if (launchOpensPicker(page)) {
   await waitForBoard(page, (c) => onBoard(c, "Choose a World"), "the world picker after signing in");

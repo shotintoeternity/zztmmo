@@ -1,4 +1,4 @@
-// view3d_passage.test.mjs — M35.4: what a board change looks like at eye level.
+// view3d_passage.test.mjs - M35.4: what a board change looks like at eye level.
 //
 // Driven by engine/m35_4_test.go on fixtures/view3d.zwd, whose passage sits due
 // north of the start, clear of the row M35.2 walks.

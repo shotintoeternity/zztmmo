@@ -1,4 +1,4 @@
-// palette.ts — the sixteen EGA colors, in DOS attribute order.
+// palette.ts - the sixteen EGA colors, in DOS attribute order.
 
 export const EGA: readonly string[] = [
   "#000000", "#0000aa", "#00aa00", "#00aaaa", "#aa0000", "#aa00aa", "#aa5500", "#aaaaaa",

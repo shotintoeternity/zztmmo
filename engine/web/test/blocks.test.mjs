@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import { build } from "esbuild";
 
-// M21.1 — who the block window offers, and what its rows say, under Node (the
+// M21.1 - who the block window offers, and what its rows say, under Node (the
 // preferences.ts / deep_link.ts pattern). The block itself is enforced on the
 // SERVER, at the chat fan-out, and engine/m21_1_test.go is what proves that; what
 // is proved here is the list a player chooses from.
 //
 // The two rules these tests exist to pin:
-//   1. Every row is addressable. A display name is not — names are neither
-//      unique nor claimed — so a candidate with no PlayerID is not offered at
+//   1. Every row is addressable. A display name is not - names are neither
+//      unique nor claimed - so a candidate with no PlayerID is not offered at
 //      all, and two people with one name are two rows.
 //   2. The roster alone is not enough. Global chat crosses boards and worlds
 //      while the roster is per-board, so the person who just said something from
@@ -51,7 +51,7 @@ const none = new Set();
 }
 
 {
-  // A chat sender who is NOT on this board is still offerable — the whole reason
+  // A chat sender who is NOT on this board is still offerable - the whole reason
   // the roster alone will not do.
   const candidates = blockCandidates({
     roster: [{ id: 1, name: "Me" }],
@@ -98,7 +98,7 @@ const none = new Set();
 }
 
 {
-  // An unaddressable line — an older server sends no playerId — is not offered.
+  // An unaddressable line - an older server sends no playerId - is not offered.
   // Blocking it would have to guess, and the guess is somebody real.
   const candidates = blockCandidates({
     roster: [],
@@ -224,7 +224,7 @@ const none = new Set();
 
 {
   // Additive, never authoritative. The server's list covers only the players in
-  // that snapshot, so an id it omits means "not in your roster" — reading it as
+  // that snapshot, so an id it omits means "not in your roster" - reading it as
   // "not blocked" would unmark somebody who had walked off the board.
   const merged = mergeServerBlocks(new Set([7]), [2]);
   assert.deepEqual([...merged].sort((a, b) => a - b), [2, 7]);

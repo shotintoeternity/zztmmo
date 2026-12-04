@@ -1,6 +1,6 @@
 package zztgo
 
-// M36.23 — a full board refuses a join instead of hijacking a stat.
+// M36.23 - a full board refuses a join instead of hijacking a stat.
 //
 // SpawnPlayer ignored AddStat's silent no-op at MAX_STAT and returned
 // Board.StatCount anyway: the last stat on the board, usually an object. The

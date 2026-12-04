@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { build } from "esbuild";
 
-// M22.1 — the read-only client's pure half: the join a watcher sends, and the
+// M22.1 - the read-only client's pure half: the join a watcher sends, and the
 // sidebar a watcher gets instead of a player's.
 //
 // Both are DOM-free by construction (sidebar.ts writes through an injected
@@ -35,7 +35,7 @@ assert.equal("name" in watch, false, "a watcher named itself");
 assert.equal("color" in watch, false, "a watcher picked a color for a smiley it has not got");
 assert.equal("resumeToken" in watch, false, "a watcher offered a token for a run it never had");
 
-// And a player's join is untouched by it — the two are separate messages, so a
+// And a player's join is untouched by it - the two are separate messages, so a
 // future field on one cannot leak into the other.
 assert.equal("spectate" in buildJoinMessage("join", "browser", "tok", "#a1b2c3"), false);
 
@@ -73,7 +73,7 @@ drawWatchSidebar(watcher, 3);
 const watcherText = watcher.all();
 
 // Row 7 is the health row. A watcher has no health, and the row says what is
-// true instead of standing empty — an empty row reads as a player with nothing
+// true instead of standing empty - an empty row reads as a player with nothing
 // left, which is the opposite of what is happening.
 assert.ok(watcher.row(7).includes("Watching"), `row 7 is ${JSON.stringify(watcher.row(7))}`);
 assert.ok(watcherText.includes("3 watching"), "the count is not on the sidebar");

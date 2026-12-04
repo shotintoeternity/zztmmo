@@ -2,7 +2,7 @@
 //
 // Split out of main.ts so it can be exercised without a DOM: everything here is
 // a pure function of KeyboardEvent.code / .key and the set of held keys. That
-// matters because the failure mode is silent — a mistyped code string like
+// matters because the failure mode is silent - a mistyped code string like
 // "NumPad8" typechecks perfectly and simply never moves the player.
 //
 // Two rules govern the mapping, and they are the whole of M4.2:

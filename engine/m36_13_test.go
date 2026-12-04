@@ -12,7 +12,7 @@ import (
 	"time"
 )
 
-// M36.13 — a Museum play cannot overwrite a published world.
+// M36.13 - a Museum play cannot overwrite a published world.
 //
 // POST /api/museum/play is anonymous and names the world it hosts after the
 // .ZZT inside the archive, so any archive that ships a CAVES.ZZT used to land
@@ -114,7 +114,7 @@ func TestM3613MuseumPlayRefusesAnOwnedWorld(t *testing.T) {
 }
 
 // TestM3613MuseumPlayRefusesAnOccupiedWorld: a world somebody is standing in is
-// refused before the write, not after it — the hosted instance is the same one
+// refused before the write, not after it - the hosted instance is the same one
 // and the bytes on disk are the bytes it was loaded from.
 func TestM3613MuseumPlayRefusesAnOccupiedWorld(t *testing.T) {
 	original := museumTestWorldBytes(t, "BUSY")
@@ -179,7 +179,7 @@ func TestM3613MuseumPlayRefusesAForeignClassic(t *testing.T) {
 
 // TestM3613MuseumPlayStillHostsAnUnownedWorld pins the other side: a world with
 // no ownership record, nobody in it and no classic's name stays open, as it is
-// for generation — a replay of an already-hosted Museum world must keep working.
+// for generation - a replay of an already-hosted Museum world must keep working.
 func TestM3613MuseumPlayStillHostsAnUnownedWorld(t *testing.T) {
 	stale := museumTestWorldBytes(t, "OPEN")
 	fresh := museumTestWorldBytes(t, "OPENER")

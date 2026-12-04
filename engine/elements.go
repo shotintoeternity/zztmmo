@@ -1345,7 +1345,7 @@ func (e *Engine) DrawPlayerSurroundings(x, y int16, bombPhase int16) {
 // GamePromptEndPlay asks statId's player whether to end their game.
 //
 // ELEMENTS.PAS:1302 reads World.Info.Health, i.e. the one player's, and when
-// that player is dead it skips the prompt and exits play at once — vanilla's
+// that player is dead it skips the prompt and exits play at once - vanilla's
 // "Game over - Press ESCAPE". Reading PlayerFor(statId) instead is the direct
 // per-player generalization.
 //
@@ -1365,7 +1365,7 @@ func (e *Engine) GamePromptEndPlay(statId int16) {
 }
 
 // walkClickFreqHz is vanilla's direct Sound(110) footstep poke
-// (ELEMENTS.PAS:1394) — a raw hardware frequency, not a SoundFreqTable note
+// (ELEMENTS.PAS:1394) - a raw hardware frequency, not a SoundFreqTable note
 // index, so it is not itself close to any table entry (M16.6b: the nearest
 // table entries are 107 and 114 Hz).
 const walkClickFreqHz = 110
@@ -1422,7 +1422,7 @@ func (e *Engine) ElementPlayerTick(statId int16) {
 		if pState.RespawnTicks == 0 {
 			// Place player at their own board entry point. Board.Info.StartPlayerX/Y
 			// is the world file's stale value on the server (RoomManager never
-			// calls BoardEnter) and can be a wall — TOWN board 19 stores (30,25),
+			// calls BoardEnter) and can be a wall - TOWN board 19 stores (30,25),
 			// an E_NORMAL tile. See Engine.ReenterPoint.
 			spawnX, spawnY := e.ReenterPoint(statId)
 			oldX := int16(stat.X)
@@ -1430,13 +1430,13 @@ func (e *Engine) ElementPlayerTick(statId int16) {
 			e.Board.Tiles[oldX][oldY].Element = E_EMPTY
 			e.BoardDrawTile(oldX, oldY)
 			e.DrawPlayerSurroundings(oldX, oldY, 0)
-			// M4.3b: the entry square may be held by another stat — a second player
+			// M4.3b: the entry square may be held by another stat - a second player
 			// (two players share an entry square whenever one joins where another
 			// entered) or a monster. Overwriting it orphans that stat: because
 			// GameStepWithInputs dispatches by tile element, whoever loses the
 			// square stops ticking as itself. Push the arriving player to open
 			// ground; the incumbent never moves. With nowhere open, respawn in
-			// place — the old square was cleared above, so it is open ground too.
+			// place - the old square was cleared above, so it is open ground too.
 			if _, held := e.StatAt(spawnX, spawnY, statId); held {
 				if x, y, ok := e.FindPlacement(spawnX, spawnY, statId); ok {
 					spawnX, spawnY = x, y
@@ -1660,7 +1660,7 @@ func (e *Engine) ResetMessageNotShownFlags() {
 
 // InitElementDefs is vanilla's ElementDefs initializer, split in two here
 // (M16.17a): the table half runs at most once per process (ensureElementDefs),
-// and only the engine-local half — the editor pattern palette below — runs on
+// and only the engine-local half - the editor pattern palette below - runs on
 // every call. Vanilla could rebuild the table freely because it had one world
 // and one thread; this fork's ElementDefs is a package-level global that every
 // live room reads each tick, so rebuilding it blanked all 256 entries under
@@ -2062,7 +2062,7 @@ func initElementDefsTable() {
 }
 
 // EditorInvisibleChar is the glyph InitElementsEditor gives an invisible wall so
-// it can be seen — and therefore moved, filled over, or deleted — while editing.
+// it can be seen - and therefore moved, filled over, or deleted - while editing.
 const EditorInvisibleChar = '\xb0'
 
 func (e *Engine) InitElementsEditor() {
@@ -2078,8 +2078,8 @@ func (e *Engine) InitElementsEditor() {
 //	ElementDefs[28].Character = 0xB0
 //	ElementDefs[28].Color     = COLOR_CHOICE_ON_BLACK
 //
-// The second changes nothing — InitElementDefs already gives every element
-// COLOR_CHOICE_ON_BLACK — so only the glyph is modelled, and it rides the Engine
+// The second changes nothing - InitElementDefs already gives every element
+// COLOR_CHOICE_ON_BLACK - so only the glyph is modelled, and it rides the Engine
 // (see EditorElements) rather than the table. ForceDarknessOff was already
 // per-Engine, and is what edits a dark board lit.
 func (e *Engine) InstallEditorElements() {
@@ -2088,7 +2088,7 @@ func (e *Engine) InstallEditorElements() {
 }
 
 // ZZT-QUIRK: this un-installs the editor element table, and WorldCreate calls it
-// (GAME.PAS:331) — including the WorldCreate that EditorLoop's 'N' runs without
+// (GAME.PAS:331) - including the WorldCreate that EditorLoop's 'N' runs without
 // leaving the editor (EDITOR.PAS:777). So in real ZZT, a world made with N is
 // edited with the GAME table until the editor is re-entered: its dark boards go
 // dark on the editing screen and its invisible walls stop drawing 0xB0. Faithful
@@ -2100,7 +2100,7 @@ func (e *Engine) InitElementsGame() {
 }
 
 // ElementCharacter is the glyph an element draws with under THIS engine's
-// element table (M16.13a) — the same relocation M16.8a and M16.12a made for the
+// element table (M16.13a) - the same relocation M16.8a and M16.12a made for the
 // player glyph. Everything that draws an element in a context the editor table
 // can reach must read it here rather than ElementDefs[...].Character.
 func (e *Engine) ElementCharacter(element byte) byte {

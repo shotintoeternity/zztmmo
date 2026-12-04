@@ -319,9 +319,9 @@ func TestEvalGateChecksOnMutatedWorld(t *testing.T) {
 
 // TestEvalGateFixtures is the CI regression gate over recorded generation
 // outputs committed under fixtures/gen. Sibling files per fixture:
-//   - NAME.title.txt — the display name the title wordmark must spell (the
+//   - NAME.title.txt - the display name the title wordmark must spell (the
 //     plan's world name, not the sanitized file name).
-//   - NAME.expect.txt — one check name per line that the recording is KNOWN
+//   - NAME.expect.txt - one check name per line that the recording is KNOWN
 //     to fail (the honest-measurement shape of M12.7). Without it the fixture
 //     must pass every check. With it the failing set must match EXACTLY:
 //     a new failure is a prompting/pipeline regression, and a silently fixed

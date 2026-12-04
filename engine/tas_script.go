@@ -4,8 +4,8 @@ package zztgo
 //
 // A submission is an input script, not a recording (TASKS.md M38, boundary 1):
 // per tick, one player's input and the scroll replies that player gave. The
-// server supplies everything else — the canonical world, the join at the
-// challenge start, the player's name — and writes the recording itself after
+// server supplies everything else - the canonical world, the join at the
+// challenge start, the player's name - and writes the recording itself after
 // judging. So admission parses a narrow schema rather than filtering a hostile
 // file: anything the schema does not name cannot enter.
 //

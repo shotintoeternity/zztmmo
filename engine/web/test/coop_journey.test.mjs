@@ -1,4 +1,4 @@
-// The co-op product cutline — three real browsers in one shared world.
+// The co-op product cutline - three real browsers in one shared world.
 //
 // Driven by engine/coop_cutline_test.go, which hosts ACCEPT (fixtures/accept.zwd)
 // and TOWN (fixtures/TOWN.ZZT) on the production zzt-server binary and runs this
@@ -6,36 +6,36 @@
 //
 // WHY THIS SUITE EXISTS. Every other browser suite drives ONE player, or drives
 // several through the editor. Nothing asserted that a small group can play a
-// world together and see the same world while they do it — which is the whole
+// world together and see the same world while they do it - which is the whole
 // product. The cutline is that claim, written down once and kept green: before
 // another roadmap system is promoted, this journey still passes.
 //
 // THE CAST. Ada, Bo and Cy, in three separate Chromium instances rather than
 // three tabs of one. Separate browsers give each player their own sessionStorage
 // (so each has their own resume token and their own identity) and keep all three
-// pages foreground — a background tab has its timers throttled, and the client
+// pages foreground - a background tab has its timers throttled, and the client
 // samples held keys on a 55ms interval, so a backgrounded player would simply
 // stop walking.
 //
 // THE FOUR CLAIMS, and where each is asserted:
-//   1. one world, not three copies — a pickup one player takes is gone for the
+//   1. one world, not three copies - a pickup one player takes is gone for the
 //      others, and a door one player unlocks stays open for the group;
-//   2. one authoritative result — clients in the same room report the SAME
+//   2. one authoritative result - clients in the same room report the SAME
 //      server StateHash on the same tick (agreeOnWorld);
-//   3. the group survives a reconnect — a reload resumes in place, with the same
+//   3. the group survives a reconnect - a reload resumes in place, with the same
 //      player id, and leaves no ghost in anybody else's roster;
-//   4. the group survives save/restore — a restore is refused while the world is
+//   4. the group survives save/restore - a restore is refused while the world is
 //      occupied, and once taken it rolls the shared world back for everyone.
 //
 // PLUS a leg in a shipped classic (TOWN), because a purpose-built fixture is not
 // evidence that a real ZZT world is playable by a group: three players meet in
 // Room One, agree on the world, and watch one of them leave through a board edge.
 //
-// FOUR THINGS THAT SILENTLY PRODUCE A "PASSING" TEST THAT NEVER PLAYS AT ALL —
+// FOUR THINGS THAT SILENTLY PRODUCE A "PASSING" TEST THAT NEVER PLAYS AT ALL -
 // inherited from e2e_journey.test.mjs, and all four still bite here:
 //  1. An instantaneous keyboard.press() usually moves nobody. The client sends
 //     a frame on the key edges and re-sends the held mask every 55ms, and the
-//     server consumes each frame on one tick (110ms) and clears it — so a press
+//     server consumes each frame on one tick (110ms) and clears it - so a press
 //     that is over before a tick boundary is simply never seen. Movement holds
 //     the key down until the tile is observed to land: lib/walk.mjs, whose
 //     header states the mechanism in full.
@@ -43,7 +43,7 @@
 //     half is only reachable by walking around it.
 //  3. Modal-opening events arrive BEFORE the client has drawn the modal, so
 //     typing immediately after the event races it. settle() after each.
-//  4. `go test` caches the Go driver and this .mjs is not a tracked dependency —
+//  4. `go test` caches the Go driver and this .mjs is not a tracked dependency -
 //     iterate with `-count=1` or you will read a stale pass.
 //
 // ON THE HASH COMPARISON. StateHash is a uint64 and JSON.parse would round it
@@ -94,8 +94,8 @@ async function openClient(label, name) {
     sockets: [],
     titleRequests: [],
     // The status of every save/restore call the CLIENT made. A refused restore
-    // is drawn as a "Not restored: ..." window and nothing else — no event, no
-    // socket — so without this the script would press on and test the world it
+    // is drawn as a "Not restored: ..." window and nothing else - no event, no
+    // socket - so without this the script would press on and test the world it
     // was already in, which looks exactly like a restore that worked.
     apiCalls: [],
     transcript: [],
@@ -186,7 +186,7 @@ async function openClient(label, name) {
 
       // The exact hash digits, taken from the frame text rather than from the
       // parsed number (see the header). boardChange nests its snapshot, and the
-      // first "hash" in the payload is that snapshot's — which is the one whose
+      // first "hash" in the payload is that snapshot's - which is the one whose
       // tick `body.tick` names.
       const digits = /"hash":(\d+)/.exec(raw);
       if (digits && typeof body.tick === "number") {
@@ -213,13 +213,13 @@ const eventTypes = (c) => [...new Set(c.events.map((e) => e.type))];
 const has = (c, type, match) => c.events.some((e) => e.type === type && (!match || match(e)));
 /**
  * The same, for the events a room broadcasts to EVERYONE in it even though they
- * belong to one player — quitPrompt, savePrompt, highScoreEntry all carry the
+ * belong to one player - quitPrompt, savePrompt, highScoreEntry all carry the
  * stat id of the player who raised them. Without this filter a second player's
  * prompt reads as your own, and the script would answer a dialog that is not on
  * its screen.
  *
- * ProtocolEvent.StatID is `omitempty`, so stat 0 — the first player to join a
- * board, who claims its existing player stat — arrives as no field at all.
+ * ProtocolEvent.StatID is `omitempty`, so stat 0 - the first player to join a
+ * board, who claims its existing player stat - arrives as no field at all.
  * Both sides are normalised, or the one player most likely to be driving the
  * dialog would never match it.
  */
@@ -248,7 +248,7 @@ const ids = (c) => c.roster.map((p) => p.id).sort();
  *
  * Joiners do NOT all land on the start square: the first one claims the board's
  * player stat, and everybody after it is placed by FindPlacement on whatever
- * square near it happens to be free — which is how Bo and Cy arrive on row 11
+ * square near it happens to be free - which is how Bo and Cy arrive on row 11
  * with the pickups they are here to test one row below them. A vertical step
  * that does not move is almost always another player standing there, so sidestep
  * once and try again rather than declaring the board impassable.
@@ -263,7 +263,7 @@ async function alignToRow(c, row) {
 }
 
 /**
- * The counters that must not move while a world is merely being selected —
+ * The counters that must not move while a world is merely being selected -
  * the M16.11 title-screen contract, re-proved for each of the three players.
  */
 const titleMark = (c) => ({ sockets: c.sockets.length, snapshots: c.snapshots, titles: c.titleRequests.length });
@@ -282,8 +282,8 @@ function expectTitleScreenPause(c, world, mark) {
 /**
  * Leave the title screen with nothing standing over it.
  *
- * Quitting a run leaves a variable stack of windows behind — the high-score
- * table when the score qualified, a notice when it did not — and every one of
+ * Quitting a run leaves a variable stack of windows behind - the high-score
+ * table when the score qualified, a notice when it did not - and every one of
  * them swallows the next keystroke (main.ts handleKeyDown routes to the modal
  * before the title menu). A test that guesses how many Escapes to press either
  * leaves a window up, so the next R or W does nothing at all, or presses one
@@ -326,8 +326,8 @@ async function ensureCleanTitle(c) {
  * into the picker's search box.
  */
 async function selectWorld(c, world, { name } = {}) {
-  // M20.1: a load whose address bar already names a world (Cy's reload in act 5
-  // — enterWorld left /play/ACCEPT there) selects it in the launch flow itself,
+  // M20.1: a load whose address bar already names a world (Cy's reload in act 5 -
+  // enterWorld left /play/ACCEPT there) selects it in the launch flow itself,
   // so there is no picker to type into and the selection to watch happens at the
   // name submit. The mark moves up front in both cases, which only widens the
   // window the title-screen pause is asserted over.
@@ -387,13 +387,13 @@ async function quitToTitle(c) {
 }
 
 /**
- * CLAIM 2 — one authoritative result.
+ * CLAIM 2 - one authoritative result.
  *
  * Everyone in a room is served the same broadcast, so at a given tick their
  * StateHash must be identical: that is what "server-authoritative" means on the
  * wire. Clearing the window first and letting the room tick for a moment keeps
  * every sample inside one 420-tick wrap, so a tick number cannot mean two
- * different instants — and it makes the comparison about NOW rather than about
+ * different instants - and it makes the comparison about NOW rather than about
  * whatever the clients happened to be doing minutes ago.
  */
 async function agreeOnWorld(group, describe) {
@@ -436,7 +436,7 @@ async function agreeOnWorld(group, describe) {
  * eastward walk and a bare step down, which assumed a step is one tile: under
  * load the step down covered two, the eastward walk then travelled the row BELOW
  * the passage, and the down-step fallback that existed for a player left ABOVE
- * row 12 walked them further from it until its steps ran out — M16.11b, filed
+ * row 12 walked them further from it until its steps ran out - M16.11b, filed
  * from a run that ended eight rows past the passage and still walking away.
  * There is no fallback now, because there is no longer a row to guess at.
  */
@@ -486,7 +486,7 @@ try {
   group = [ada, bo, cy];
 
   // ==========================================================================
-  // ACT 1 — the group gathers in one world
+  // ACT 1 - the group gathers in one world
   // ==========================================================================
   for (const c of group) {
     await sleep(c, 800);
@@ -511,7 +511,7 @@ try {
   console.log(`  - authoritative agreement on arrival: ${await agreeOnWorld(group, "on arrival")} shared ticks`);
 
   // ==========================================================================
-  // ACT 2 — save the pristine world, so the restore has something to roll back to
+  // ACT 2 - save the pristine world, so the restore has something to roll back to
   // ==========================================================================
   await ada.page.keyboard.press("KeyS");
   await waitFor(ada, () => hasMine(ada, "savePrompt"), "Ada's save prompt");
@@ -528,7 +528,7 @@ try {
   console.log(`  - Ada saved the shared world as ${SAVE_NAME}.SAV while all three were in it`);
 
   // ==========================================================================
-  // ACT 3 — one world, not three copies (claim 1)
+  // ACT 3 - one world, not three copies (claim 1)
   // ==========================================================================
   // Ada walks the row of pickups. Everything she takes is taken from the world.
   //
@@ -552,18 +552,18 @@ try {
   await waitFor(ada, () => ada.hud.keys.some(Boolean), "Ada to collect the key");
   console.log(`  - Ada collected torch, gem, ammo and key: ${JSON.stringify(ada.hud)}`);
 
-  // The door at x=22 spends her key and stays open — for everybody. She then
+  // The door at x=22 spends her key and stays open - for everybody. She then
   // walks on out of the way: a player is a solid tile, and three players queued
   // on one row would read as a wall to whoever is behind. Each of the three ends
   // this act on a square of their own.
   //
   // AND SHE LEAVES ROW 12 TO DO IT (M16.11d). A step is not one tile, and
-  // `walkUntil` stops as soon as the player is SEEN at its target — so aiming an
+  // `walkUntil` stops as soon as the player is SEEN at its target - so aiming an
   // eastward walk at row 12's x=25 means the step that arrives there may have two
   // tiles left in it, and the second one walks INTO the vendor at (26,12). The
   // vendor is a solid Object, so she does not move; she touches it, its scroll
   // opens, and from then on every arrow goes to the text window instead of to the
-  // game — ACT 4 then reports Ada stuck at (25,12) with the vendor's window over
+  // game - ACT 4 then reports Ada stuck at (25,12) with the vendor's window over
   // her screen. So this leg ends on the detour row instead, where nothing east of
   // her is touchable for the board's whole width, and `walkOnto` re-aims an
   // overshoot there into a correction. It is also exactly the tile ACT 4's
@@ -571,7 +571,7 @@ try {
   //
   // ACT 3's OTHER eastward walks are not this: they end beside PICKUPS (torch,
   // gem, ammo, key), which vanish the moment they are touched, so an overshoot
-  // through one collects it and walks on — which is the whole point of the walk.
+  // through one collects it and walks on - which is the whole point of the walk.
   // Only the vendor is permanently solid, and only this leg finishes next to it.
   // Bo's and Cy's walks stop at x>=24 and x>=23, two and three tiles short of it,
   // so reaching the vendor would take a step of three tiles or more from one
@@ -602,7 +602,7 @@ try {
   console.log("  - Cy followed through the same open door");
 
   // ==========================================================================
-  // ACT 4 — the group completes a multi-board segment together
+  // ACT 4 - the group completes a multi-board segment together
   // ==========================================================================
   for (const c of group) {
     const from = await crossMainBoard(c);
@@ -617,7 +617,7 @@ try {
   console.log(`  - the whole group is on board 2: ${await agreeOnWorld(group, "after the board transfer")} shared ticks agree`);
 
   // ==========================================================================
-  // ACT 5 — the group survives a reconnect (claim 3)
+  // ACT 5 - the group survives a reconnect (claim 3)
   // ==========================================================================
   await walkUntil(cy, "ArrowUp", () => (cy.you?.y ?? 99) <= 10, "a square Cy can be recognised by", { maxSteps: 8 });
   const cyBefore = { id: cy.you.id, x: cy.you.x, y: cy.you.y, board: cy.boardId };
@@ -648,11 +648,11 @@ try {
   console.log(`  - authoritative agreement after the reconnect: ${await agreeOnWorld(group, "after Cy's reconnect")} shared ticks`);
 
   // ==========================================================================
-  // ACT 6 — the group survives save/restore (claim 4)
+  // ACT 6 - the group survives save/restore (claim 4)
   // ==========================================================================
   // A restore rewrites every board, so it is refused while anybody is still in
   // the world: that refusal is what stops one player wiping the room out from
-  // under the others. Asked of the server directly — the client only offers
+  // under the others. Asked of the server directly - the client only offers
   // restore from the title screen, which is exactly where nobody is playing.
   const occupied = await fetch(`${baseURL}/api/restore`, {
     method: "POST",
@@ -665,7 +665,7 @@ try {
   for (const c of group) await quitToTitle(c);
   console.log("  - all three quit to the title");
 
-  // Ada restores from the client's own R flow — the path a player uses.
+  // Ada restores from the client's own R flow - the path a player uses.
   ada.apiCalls.length = 0;
   await ada.page.keyboard.press("KeyR");
   await sleep(ada, 1500); // /api/saves, then the select list
@@ -704,7 +704,7 @@ try {
   console.log("ACCEPT CUTLINE PASSED");
 
   // ==========================================================================
-  // ACT 7 — the same group, in a shipped classic
+  // ACT 7 - the same group, in a shipped classic
   // ==========================================================================
   console.log("=== CO-OP CUTLINE: the TOWN leg ===");
   for (const c of group) await quitToTitle(c);

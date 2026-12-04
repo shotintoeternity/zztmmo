@@ -3,7 +3,7 @@
 // This is the layer that turns single-player ZZT into something several people
 // can occupy. The engine below knows about one player; a RoomManager keeps a
 // Room per board, tracks who is on which, and advances only the boards that
-// have somebody on them — an empty board is frozen, which is both faithful to
+// have somebody on them - an empty board is frozen, which is both faithful to
 // ZZT (where only the current board ticks) and what makes a large world
 // affordable to host.
 //
@@ -11,8 +11,8 @@
 // shifts the ones after it, so anything that has to remember a player across
 // ticks holds a PlayerID rather than an index.
 //
-// This type does no locking of its own. The caller — the WorldInstance in
-// websocket_server.go — holds the instance lock around every entry point here,
+// This type does no locking of its own. The caller - the WorldInstance in
+// websocket_server.go - holds the instance lock around every entry point here,
 // which is what makes the tick a single-threaded region.
 
 package zztgo
@@ -70,8 +70,8 @@ type RoomManager struct {
 	pendingPlayerEvents  map[PlayerID][]Event
 	pendingWorldTransits []WorldTransit
 
-	// recorder, when non-nil, logs the external stimuli this manager applies —
-	// joins, leaves, submits, and per-tick inputs — for deterministic replay.
+	// recorder, when non-nil, logs the external stimuli this manager applies -
+	// joins, leaves, submits, and per-tick inputs - for deterministic replay.
 	// Every hook is nil-guarded, so recording off changes nothing.
 	// recSuppressLeave silences the leave hook during a quit,
 	// whose removal is a consequence StepDiffs regenerates rather than an
@@ -120,7 +120,7 @@ type roomPlayer struct {
 	accountID    string
 	// color is the "#RRGGBB" background other browsers draw this player's ☻ on.
 	// It rides the roster and nothing else: no element proc reads it,
-	// no tile carries it, and SetPlayerColor deliberately records no op — see
+	// no tile carries it, and SetPlayerColor deliberately records no op - see
 	// there for why that is the correct asymmetry with SetPlayerName.
 	color string
 	// handle/hasProfile are the public profile summary. They are
@@ -342,7 +342,7 @@ func (rm *RoomManager) HighScores() THighScoreList {
 // That shift-then-write is what HighScoresAdd does before it draws (EDITOR.PAS
 // HighScoresAdd, mirrored at game.go's HighScoreEntryEvent), so the marked row
 // carries the score the player just earned and the rows below it are the ones
-// their entry displaces — not the untouched list with one slot renamed.
+// their entry displaces - not the untouched list with one slot renamed.
 // The shift is applied to a copy: the real list is written only when the name
 // comes back, in RecordHighScore.
 func (rm *RoomManager) HighScoreLines(highlightPos, highlightScore int16) []string {
@@ -398,7 +398,7 @@ func admitHighScoreName(raw string) string {
 
 // RecordHighScore writes the name a quitting player typed into the slot their
 // score earned, then persists the list. Returns false if that player has no
-// pending entry — a client cannot claim a slot it was never offered.
+// pending entry - a client cannot claim a slot it was never offered.
 func (rm *RoomManager) RecordHighScore(playerID PlayerID, name string) bool {
 	return rm.recordAdmittedHighScore(playerID, admitHighScoreName(name))
 }
@@ -850,20 +850,20 @@ func (rm *RoomManager) StepDiffs(inputs map[PlayerID]PlayerInput) map[PlayerID]D
 }
 
 // StepDiffsWithBoards is StepDiffs plus the same tick's frame addressed to a
-// BOARD rather than to a player — what a read-only watcher of that room
+// BOARD rather than to a player - what a read-only watcher of that room
 // is sent.
 //
 // The two share one step and one dirty-cell drain, deliberately: a watcher that
 // re-rendered the room from a second pass could disagree with the players in it,
 // and a watcher that drained its own cells would take them from the players. So
 // the board frame is the player frame minus the two things only a participant
-// has — the HUD, which is one player's inventory, and the events, which are
+// has - the HUD, which is one player's inventory, and the events, which are
 // addressed to somebody who can answer them.
 func (rm *RoomManager) StepDiffsWithBoards(inputs map[PlayerID]PlayerInput) (map[PlayerID]DiffMessage, map[int16]DiffMessage) {
 	// Record this tick before stepping: the buffered ops are exactly the
 	// external stimuli that arrived since the last step, and inputs is what the
 	// step consumes. Quit/transfer removals happen below and are deliberately
-	// not recorded — playback regenerates them.
+	// not recorded - playback regenerates them.
 	rm.recorder.flush(inputs)
 	rm.settleArrivalKits()
 
@@ -943,7 +943,7 @@ func (rm *RoomManager) StepDiffsWithBoards(inputs map[PlayerID]PlayerInput) (map
 				}
 			case WalkClickEvent:
 				// Always attributed to the mover, same as a player's own pickup/shot
-				// sound (deviation per-player-sound) — never room-wide.
+				// sound (deviation per-player-sound) - never room-wide.
 				if playerID, found := rm.playerIDForStat(boardID, ev.StatId); found {
 					rm.pendingPlayerEvents[playerID] = append(rm.pendingPlayerEvents[playerID], ev)
 				}
@@ -998,8 +998,8 @@ func (rm *RoomManager) StepDiffsWithBoards(inputs map[PlayerID]PlayerInput) (map
 		events := ProtocolEvents(roomEvents[boardID])
 		players := rm.playerSnapshotsForRoom(room)
 		// One hash for the room, not one per recipient. Every frame built below
-		// carries the same value — it is the room's state, and the room stepped
-		// once — and the watcher's frame added here is the third audience for it.
+		// carries the same value - it is the room's state, and the room stepped
+		// once - and the watcher's frame added here is the third audience for it.
 		hash := StateHash(room.Engine)
 		boardDiffs[room.BoardID] = DiffMessage{
 			Type:    MessageTypeDiff,
@@ -1093,7 +1093,7 @@ func (rm *RoomManager) PlayerState(playerID PlayerID) (*PlayerState, bool) {
 
 // ApplyPlayerState overwrites a player's state wholesale. The server calls it on
 // the authenticated fresh-join path to hand a returning account the inventory
-// from its sidecar — a stimulus the room cannot derive, so it is recorded like a
+// from its sidecar - a stimulus the room cannot derive, so it is recorded like a
 // join. Only a state that was actually applied is logged: a refused
 // call changes nothing here, and replaying it would change nothing there.
 func (rm *RoomManager) ApplyPlayerState(playerID PlayerID, state PlayerState) bool {
@@ -1184,20 +1184,20 @@ func (rm *RoomManager) Snapshot(playerID PlayerID) (SnapshotMessage, bool) {
 }
 
 // SpectatorSnapshot is the whole-screen frame a read-only watcher of boardID
-// gets, plus the room engine it was rendered from — nil when that board
+// gets, plus the room engine it was rendered from - nil when that board
 // has nobody in it. The server compares that engine against the one it rendered
 // last, which is how a watcher is re-sent a full frame when a board it is
 // watching comes back to life under a new engine.
 //
 // It is deliberately NOT Snapshot with the player parts blanked. Snapshot does
 // two things a watcher must not do: it drains the room's dirty cells (they are
-// the only notice the players already in the room get that someone appeared —
+// the only notice the players already in the room get that someone appeared -
 // see there), and it drains the engine's events. A watcher takes nothing from
 // the room; it reads the screen the room has already drawn.
 //
 // The event channel stays shut for the same reason the HUD does. Every event is
-// addressed to somebody who can answer it — a scroll wants a reply, a save
-// prompt wants a filename, a high score wants a name — and a watcher can answer
+// addressed to somebody who can answer it - a scroll wants a reply, a save
+// prompt wants a filename, a high score wants a name - and a watcher can answer
 // none of them; a room-wide #play would be the one safe member of the set, and
 // half-opening the channel for it is how the other half gets let through later.
 //
@@ -1507,8 +1507,8 @@ func (rm *RoomManager) freezeRoomIfEmpty(boardID int16) {
 	rm.syncFrozenBoardToLiveRooms(boardID)
 }
 
-// copyWorldScope copies the world-scope subset of TWorldInfo — state shared by
-// every room of a world rather than per-player or per-engine — from src to dst.
+// copyWorldScope copies the world-scope subset of TWorldInfo - state shared by
+// every room of a world rather than per-player or per-engine - from src to dst.
 // It is the single list the two seams (refresh/publish) iterate: adding the next
 // world-scope field is one line here. Flags is the only world-scope field
 // play mutates; Name is world-scope but immutable during play and read
@@ -1598,7 +1598,7 @@ func (rm *RoomManager) SubmitScrollReply(playerID PlayerID, objectStatID int16, 
 		return false
 	}
 	// A reply must answer a scroll this player was shown, with a label
-	// that scroll offered. Anything else is dropped whole — not even treated as
+	// that scroll offered. Anything else is dropped whole - not even treated as
 	// a dismissal, because a dismissal of a Scroll element removes it from the
 	// board (GameStepWithInputs' deferred RemoveStat).
 	if !player.takeOpenScroll(objectStatID, label) {

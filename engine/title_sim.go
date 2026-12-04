@@ -6,7 +6,7 @@ import "sync"
 //
 // Vanilla's title screen is GamePlayLoop running board 0 with GameStateElement
 // = E_MONITOR (GAME.PAS:1610-1622), so board 0's monsters mill about behind the
-// menu. The obstacle to reproducing that here was never the tick — it was
+// menu. The obstacle to reproducing that here was never the tick - it was
 // ownership: board 0's objects `#set` flags on World.Info, and a title room cut
 // from the live RoomManager would push those writes into every play room, for
 // as long as any browser anywhere sat on the title screen.

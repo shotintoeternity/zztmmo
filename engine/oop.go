@@ -507,7 +507,7 @@ func (e *Engine) OopExecute(statId int16, position *int16, name string) {
 	stat := &e.Board.Stats[statId]
 	// activePlayer is the PlayerState that #give/#take/#endgame etc. act on.
 	// Use the nearest player to the triggering stat so that in multiplayer,
-	// the player who walked into the object gets the inventory change — not
+	// the player who walked into the object gets the inventory change - not
 	// always stat 0. In single-player this resolves to stat 0 as before.
 	activePlayerStatId := e.NearestPlayer(int16(stat.X), int16(stat.Y))
 	activePlayer := e.PlayerFor(activePlayerStatId)
@@ -687,7 +687,7 @@ func (e *Engine) OopExecute(statId int16, position *int16, name string) {
 					for e.OopFindLabel(statId, e.OopWord, &labelStatId, &labelDataPos, "\r:") {
 						// OOP.PAS:706-711 advances the data POINTER by
 						// labelDataPos+1 bytes and writes there, which is the
-						// second byte of the "\r:" match — the ':' itself.
+						// second byte of the "\r:" match - the ':' itself.
 						// Replace indexes 1-based, so the same byte is
 						// labelDataPos+2 (M16.6).
 						e.Board.Stats[labelStatId].Data = Replace(e.Board.Stats[labelStatId].Data, labelDataPos+2, '\'')

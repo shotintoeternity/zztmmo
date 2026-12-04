@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { build } from "esbuild";
 
-// M19.1 — the tint rule, tested as pure logic under Node (the editor_cursor.ts
+// M19.1 - the tint rule, tested as pure logic under Node (the editor_cursor.ts
 // pattern). The rule is the whole correctness of the task: a cell is tinted only
 // where the roster places a player AND the cell the server drew there is still
 // char 2 in attribute 0x1F. Everything below is a case where those two disagree.
@@ -77,7 +77,7 @@ const tint = (roster, cells) => playerTintCells({ roster, cells, boardCols: BOAR
 // --- the three yield cases, which are the point of deriving from the screen --
 
 // 1. A DARK ROOM. The server sent something else for that square (vanilla draws
-//    E_EMPTY there), so the player is invisible — and stays invisible, without
+//    E_EMPTY there), so the player is invisible - and stays invisible, without
 //    this module knowing anything about darkness or torches.
 {
   const cells = blankScreen();
@@ -91,7 +91,7 @@ const tint = (roster, cells) => playerTintCells({ roster, cells, boardCols: BOAR
 
 // 2. THE ENERGIZER BLINK. ElementPlayerTick writes 0x0F and then a cycling
 //    attribute, so the char is right and the attribute is not. The blink must
-//    win — it is how you can see you are invincible.
+//    win - it is how you can see you are invincible.
 {
   const cells = blankScreen();
   for (const blinkColor of [0x0f, 0x2f, 0x3f, 0xef, PLAYER_TINT_COLOR]) {

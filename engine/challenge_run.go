@@ -3,14 +3,14 @@ package zztgo
 // Challenge runs (M32.1): an isolated, always-recorded play instance whose only
 // product is a server-observed result.
 //
-// A run is a WorldInstance like any other — it ticks, it has reconnect grace, it
-// is evicted when it goes idle, it is closed on shutdown — but it is keyed by
+// A run is a WorldInstance like any other - it ticks, it has reconnect grace, it
+// is evicted when it goes idle, it is closed on shutdown - but it is keyed by
 // challengeRunKey, which SanitizeSaveName rejects. That single fact is what
 // isolates it: `?world=` cannot name it, no file resolves to it, and the
 // surfaces that walk hosted worlds BY DIRECTORY NAME (the picker and its
 // occupancy, ZZT TV's busy rooms, favorites, title thumbnails) cannot see it at
-// all. The three places that walk s.Instances and would otherwise pick a run up
-// — autosave, friends-here presence, and the join path's play counter — exclude
+// all. The three places that walk s.Instances and would otherwise pick a run up -
+// autosave, friends-here presence, and the join path's play counter - exclude
 // it explicitly, and M32.1's tests assert each of those exclusions.
 //
 // What a run deliberately does NOT do to the source world: no play count, no
@@ -59,15 +59,15 @@ type ChallengeRun struct {
 
 // challengeCompletion is handed out of the locked tick section so the file
 // writes, the leaderboard write and the client message all happen outside
-// inst.mu — the same discipline the rest of Tick follows.
+// inst.mu - the same discipline the rest of Tick follows.
 type challengeCompletion struct {
 	run    *ChallengeRun
 	result ChallengeResult
 }
 
 // ResolveChallengeWorld resolves a catalogue row's world through the SAME
-// identity path /play uses — SanitizeSaveName, then LoadPristineWorld out of the
-// hosting directory — and refuses honestly.
+// identity path /play uses - SanitizeSaveName, then LoadPristineWorld out of the
+// hosting directory - and refuses honestly.
 //
 // A world that is missing or corrupt fails here rather than at the first tick,
 // and a world some account OWNS (an .access.json written by the editor, M16.17b)
@@ -197,7 +197,7 @@ func (s *WebSocketServer) discardChallengeRun(key string) {
 
 // publicWorldName is the world name a frame tells its client it is in. For an
 // ordinary instance that is its key; for a challenge run the key is not a world
-// at all, so the run reports the world it is being played on — which is what the
+// at all, so the run reports the world it is being played on - which is what the
 // browser shows, and what a share link would name.
 func (inst *WorldInstance) publicWorldName() string {
 	if inst == nil {
@@ -213,7 +213,7 @@ func (inst *WorldInstance) publicWorldName() string {
 //
 // A run key reclaims THIS browser's attempt: the key is minted by the server and
 // only ever handed to the one connection that started the run, and reclaiming
-// one is refused unless the account matches — a guest's run is reclaimable by
+// one is refused unless the account matches - a guest's run is reclaimable by
 // the guest connection that holds the key, and a signed-in player's run is not
 // reclaimable by anyone else at all.
 func (s *WebSocketServer) resolveChallengeJoin(challengeID, runKey string, account AuthenticatedAccount, authenticated bool) (*WorldInstance, *ChallengeRun, error) {
@@ -342,7 +342,7 @@ func measureChallengeTick(def ChallengeDefinition, ticks int, playerID PlayerID,
 
 // challengeEvidence is the run's final state fingerprint: every live room's
 // StateHash, in board order, hex encoded. Replaying the cited recording must
-// reproduce it exactly — that is what makes a row checkable rather than merely
+// reproduce it exactly - that is what makes a row checkable rather than merely
 // stored.
 func challengeEvidence(rm *RoomManager) string {
 	if rm == nil {
@@ -372,14 +372,14 @@ func challengeEvidence(rm *RoomManager) string {
 // player is signed in, and tells the run's own client. It runs outside inst.mu.
 //
 // The recorder is closed HERE rather than at eviction because the two things
-// that make a result useful — replaying it and watching it — both need the file
+// that make a result useful - replaying it and watching it - both need the file
 // flushed, and the player is offered both the moment they finish.
 func (s *WebSocketServer) finishChallengeRun(inst *WorldInstance, completion *challengeCompletion) ChallengeResultMessage {
 	run := completion.run
 	result := completion.result
 
-	// The swap happens under inst.mu — the lock every join, submit and step of
-	// this instance already takes — so a recorder cannot be detached out from
+	// The swap happens under inst.mu - the lock every join, submit and step of
+	// this instance already takes - so a recorder cannot be detached out from
 	// under a goroutine that is recording into it. Close runs after the unlock:
 	// it drains a writer goroutine and flushes a file, and no tick waits on that.
 	inst.mu.Lock()
@@ -400,7 +400,7 @@ func (s *WebSocketServer) finishChallengeRun(inst *WorldInstance, completion *ch
 		RecordingID: result.RecordingID,
 	}
 	if run.AccountID == "" {
-		// A guest played a real run and gets a real result — it is just not a
+		// A guest played a real run and gets a real result - it is just not a
 		// public row. Said out loud, because a silently missing row reads as a
 		// bug rather than as the sign-in boundary it is. On a server without
 		// sign-in (M37.7) there is no boundary to cross, so it is not offered.

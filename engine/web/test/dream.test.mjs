@@ -35,7 +35,7 @@ assert.equal(longName.length, 1);
 assert.ok(longName[0].length <= 42, `progress line too wide: ${longName[0].length}`);
 // M18.7: the cut is marked with three ASCII periods. CP437 has no horizontal
 // ellipsis glyph, and the single "\x85" this used to append draws as 'a' with a
-// grave accent — a stray letter on the screen testers watch while a world
+// grave accent - a stray letter on the screen testers watch while a world
 // generates. Assert the exact marker, and that no CP437-unmappable character
 // reached the line.
 assert.ok(longName[0].endsWith("..."), `over-width line should end in "...": ${longName[0]}`);
@@ -51,7 +51,7 @@ assert.equal(reported[0].length, 42);
 
 // M12.18: the server emits two wire events for one logical step (the world
 // loop's "painting" with index/total, then paintBoard's "painting" with only a
-// detail — generation.go:224/374; "planning" twins the same way at 198/342).
+// detail - generation.go:224/374; "planning" twins the same way at 198/342).
 // Each poll returns the full cumulative array, so replay one as it grows and
 // assert every progress line renders exactly once per poll.
 const polledSequence = [
@@ -65,7 +65,7 @@ const polledSequence = [
   { stage: "painting", board: "Lunar Liftoff", attempt: 1, maxAttempts: 3, detail: "asking Claude for board ZWD" },
 ];
 for (let polled = 1; polled <= polledSequence.length; polled++) {
-  // Poll the same prefix twice — a repeated poll of an unchanged job must not
+  // Poll the same prefix twice - a repeated poll of an unchanged job must not
   // duplicate lines either.
   for (let repeat = 0; repeat < 2; repeat++) {
     const lines = generationLines(polledSequence.slice(0, polled));
@@ -201,7 +201,7 @@ assert.deepEqual(
 );
 
 // M16.17c: a salvaged dream is complete AND retryable. The world name must
-// arrive together with that state — the client enters the world and offers the
+// arrive together with that state - the client enters the world and offers the
 // repaint, so dropping either field here is the whole defect.
 const salvageCalls = [];
 const salvageReplies = [
@@ -253,7 +253,7 @@ console.log("M16.17c salvage offer: a complete-and-retryable dream carries its w
 
 // M16.17d: the plan's name was taken (a classic, or another account's), so the
 // world was minted one instead. The player chose neither name, so the line says
-// only the thing they need — which world is theirs.
+// only the thing they need - which world is theirs.
 assert.deepEqual(
   generationLines([{ stage: "naming", detail: "GEN0A3F" }]),
   ["Your world is called GEN0A3F"],

@@ -16,7 +16,7 @@ func (s *WebSocketServer) identifyPlayer(playerID PlayerID) (accountID, name str
 
 // moderationTarget is everything an operator action needs to know about the
 // person it names: who they are, which connection to end, and where and when the
-// action lands — the last two because an audit line that cannot say which world
+// action lands - the last two because an audit line that cannot say which world
 // and which tick is a note, not a record.
 type moderationTarget struct {
 	inst    *WorldInstance
@@ -73,7 +73,7 @@ func (s *WebSocketServer) locatePlayer(playerID PlayerID) (moderationTarget, boo
 
 // isOperator is the whole of operator status: an account on the allowlist the
 // deployment configured (M21.2). A guest has no account and can never match, and
-// an unset or empty allowlist matches nobody — the check fails closed, so a
+// an unset or empty allowlist matches nobody - the check fails closed, so a
 // misconfigured server has no moderators rather than any.
 func (s *WebSocketServer) isOperator(accountID string) bool {
 	return accountID != "" && s.Moderators[accountID]
@@ -120,7 +120,7 @@ func (s *WebSocketServer) tellPlayer(ctx context.Context, client *webSocketClien
 // wait on another player's browser (M16.14e).
 //
 // Nothing here removes the player from their room. Closing the socket ends its
-// read loop, which runs handleReadLoopExit — the same teardown a closed tab runs,
+// read loop, which runs handleReadLoopExit - the same teardown a closed tab runs,
 // detaching with the usual reconnect grace. A kicked player may return; a refused
 // one is turned away at the door when they try.
 func (s *WebSocketServer) endConnection(client *webSocketClient) {
@@ -194,8 +194,8 @@ func (s *WebSocketServer) submitModeration(ctx context.Context, client *webSocke
 
 	// Only now, after the authority check: the operator's display name is read
 	// from their room rather than from the connection, which never carries one
-	// for a player. The audit's identity is the account id — that is what a denial
-	// is recorded against — and the name is here so a record read a month later
+	// for a player. The audit's identity is the account id - that is what a denial
+	// is recorded against - and the name is here so a record read a month later
 	// names a person instead of an opaque id.
 	_, operatorName, _ := s.identifyPlayer(operator)
 	audit.OperatorName = CP437String(operatorName)
@@ -238,8 +238,8 @@ func (s *WebSocketServer) submitModeration(ctx context.Context, client *webSocke
 	switch action {
 	case ModerationActionMute:
 		// Durable only in the sense a mute can be: keyed to the account, so a
-		// reconnect does not lift it. It still ends with the process, by decision
-		// — refusal is the sanction that outlives a restart (moderation.go).
+		// reconnect does not lift it. It still ends with the process, by decision -
+		// refusal is the sanction that outlives a restart (moderation.go).
 		result.Durable = s.mutes.set(req.PlayerID, target.account, true)
 		s.tellPlayer(ctx, target.client, ModerationActionMute,
 			"A moderator has muted you in chat.", false)

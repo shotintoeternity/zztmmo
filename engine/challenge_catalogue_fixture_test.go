@@ -10,7 +10,7 @@ import (
 
 // The challenge catalogue this repository ships is EMPTY (challenge.go): Gem
 // Dash came off the board before beta. The machinery stayed, so the tests that
-// prove it still need a challenge to point at — and they bring their own rather
+// prove it still need a challenge to point at - and they bring their own rather
 // than reading one out of the product.
 //
 // gemDashFixture is that row. It is the course the M32/M34 suites were written
@@ -41,8 +41,8 @@ func withChallengeCatalogue(t *testing.T, defs ...ChallengeDefinition) {
 	t.Cleanup(func() { challengeCatalogue = previous })
 }
 
-// writeChallengeCatalogueFile writes a catalogue where a SUBPROCESS can read it
-// — the real-browser suite runs the production binary, which a package-level
+// writeChallengeCatalogueFile writes a catalogue where a SUBPROCESS can read it -
+// the real-browser suite runs the production binary, which a package-level
 // swap cannot reach, so it is handed -challenges instead.
 func writeChallengeCatalogueFile(t *testing.T, dir string, defs ...ChallengeDefinition) string {
 	t.Helper()

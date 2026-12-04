@@ -1,11 +1,11 @@
-// M16.18a — the on-screen touch control surface, under Node against a fake DOM.
+// M16.18a - the on-screen touch control surface, under Node against a fake DOM.
 //
 // This is the pure half of the proof. It exercises the mapping and the mode
 // gating without a browser, so a mistyped code string (`"NumPad8"` typechecks
 // perfectly and simply never moves the player) is named here, at the line that
 // declares it, instead of surfacing as a mysterious timeout in the real-browser
-// matrix. The other half — that these buttons actually move, shoot, light a
-// torch and pause a real server through a real touchscreen — is
+// matrix. The other half - that these buttons actually move, shoot, light a
+// torch and pause a real server through a real touchscreen - is
 // engine/web/test/platform_matrix.test.mjs, driven by TestM1618PlatformMatrix.
 //
 // Two properties matter most and are asserted from both directions:
@@ -15,7 +15,7 @@
 //     have to learn (keys.ts owns the vocabulary; the server decodes the same
 //     keymask either way), so touch cannot drift from the keyboard path.
 //   * A CONTROL IS ONLY ON SCREEN WHERE IT MEANS SOMETHING. Fire is a space,
-//     and behind an open text surface a space belongs in the buffer — so the
+//     and behind an open text surface a space belongs in the buffer - so the
 //     gameplay controls must be absent in `modal` mode, and the title menu's
 //     World/Play must be absent while a room is being played.
 
@@ -111,7 +111,7 @@ for (const button of [...buttons, ...menuRows]) {
 }
 
 // ---------------------------------------------------------------------------
-// The mapping — every control is a key the keyboard already sends
+// The mapping - every control is a key the keyboard already sends
 // ---------------------------------------------------------------------------
 
 // Each control carries a stable data-touch id: the browser matrix names its
@@ -155,7 +155,7 @@ assert.deepEqual(pressed("⏎"), [
   { down: false, code: "Enter", key: "Enter" },
 ]);
 
-// The three M16.18a gameplay controls. Torch and Pause are command bytes — one
+// The three M16.18a gameplay controls. Torch and Pause are command bytes - one
 // tap, one byte, exactly as ElementPlayerTick's `switch UpCase(InputKeyPressed)`
 // expects (elements.go:1498-1530).
 assert.deepEqual(pressed("Torch"), [
@@ -260,7 +260,7 @@ controls.setMode("playing");
 assert.deepEqual(visible(), [...DPAD, "⌨", "⏎", "Chat", "Players", "Pause", "Torch", "Fire", "☰"]);
 
 // The whole point of the gate: behind an open window there is no Fire to tap,
-// so a space cannot land in the game instead of the text buffer — and no Torch
+// so a space cannot land in the game instead of the text buffer - and no Torch
 // or Pause either, which would be a command byte sent from behind a modal. Chat
 // and Players are gated for the same reason from M21.5 on: their letters would
 // land in the buffer of the very window they opened.
@@ -268,7 +268,7 @@ controls.setMode("modal");
 assert.deepEqual(visible(), [...DPAD, "⌨", "⏎", "Esc"]);
 
 // A yes/no prompt answers to Y, N and Escape only (yesNoKey), so it is the one
-// window that offers its answers — and it must not offer them anywhere else,
+// window that offers its answers - and it must not offer them anywhere else,
 // where 'y' and 'n' are two more letters that would land in a text buffer.
 controls.setMode("prompt");
 assert.deepEqual(visible(), [...DPAD, "⌨", "⏎", "Esc", "Yes", "No"]);
@@ -290,7 +290,7 @@ controls.setMode("title");
 assert.deepEqual(visible(), [...DPAD, "⌨", "⏎", "Color", "World", "Play", "Editor"], "modes are reversible");
 
 // The direction pad is laid out as a cross by :nth-child (style.css), so it must
-// be present in every mode that HAS one — hiding a single arrow would silently
+// be present in every mode that HAS one - hiding a single arrow would silently
 // re-letter the others. "watching" is deliberately absent from this list: it
 // hides all four together, which is a bar without a pad rather than a broken
 // one.
@@ -302,7 +302,7 @@ for (const mode of ["title", "playing", "editor", "modal", "prompt"]) {
 }
 
 // ---------------------------------------------------------------------------
-// M39.1 — the ☰ menu
+// M39.1 - the ☰ menu
 // ---------------------------------------------------------------------------
 
 const more = byLabel("☰");
@@ -374,7 +374,7 @@ byLabel("▲").dispatch("pointerup");
 assert.equal(menu.hidden, true, "the pad closes the menu");
 
 // A mode change closes it, so a menu opened in play cannot float over the
-// window Save or Quit opens — and nothing in it is offered outside play.
+// window Save or Quit opens - and nothing in it is offered outside play.
 openMenu();
 controls.setMode("prompt");
 assert.equal(menu.hidden, true, "a mode change closes the menu");
@@ -391,7 +391,7 @@ controls.setMode("playing");
 assert.equal(menu.hidden, false, "a redraw in the same mode leaves the menu open");
 
 // ---------------------------------------------------------------------------
-// M39.2 — the editor's ☰ menu
+// M39.2 - the editor's ☰ menu
 // ---------------------------------------------------------------------------
 
 const editorView = (editor) => ({ view3d: false, firstPerson: false, editor: { drawing: false, picker: null, busy: false, ...editor } });

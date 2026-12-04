@@ -73,7 +73,7 @@ jobs:
     timeout-minutes: 20
     # M16.9's real-browser visual parity harness. It has its own job because it
     # needs node_modules and a pinned Chromium, which the `engine` job above
-    # deliberately does not install — the Go tests skip themselves when the
+    # deliberately does not install - the Go tests skip themselves when the
     # harness is absent rather than reddening a checkout that never asked for a
     # browser. On failure the cell diff and the actual/expected/diff PNGs are
     # uploaded: a golden failure is a picture, and reading it as a log is
@@ -133,14 +133,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     # The single M16 certification command (task M16.1, extended by M16.20). It
-    # runs every clean gate — including the real-browser track, which is why the
+    # runs every clean gate - including the real-browser track, which is why the
     # Playwright engines are installed by the command itself rather than by a
-    # step here — and emits a deterministic report keyed by the parity manifest.
+    # step here - and emits a deterministic report keyed by the parity manifest.
     # `-require-certified` makes an uncertified manifest a failure: M16.20 has
     # landed, so a row falling back to `unverified` or a suite skipping itself
     # must redden this job rather than pass quietly. The tree is asserted clean:
     # the command writes only gitignored files. Aggregate line coverage is
-    # deliberately never computed here — parity is proven row by row in the
+    # deliberately never computed here - parity is proven row by row in the
     # manifest, not by a coverage percentage.
     steps:
       - uses: actions/checkout@v4

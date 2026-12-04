@@ -2,7 +2,7 @@ package zztgo
 
 import "testing"
 
-// M7.1 — vanilla authored start squares win over terrain. A fake wall, floor
+// M7.1 - vanilla authored start squares win over terrain. A fake wall, floor
 // art, or other walkable non-empty tile at Board.Info.StartPlayerX/Y must not
 // make a fresh joiner drift to the nearest truly empty square.
 

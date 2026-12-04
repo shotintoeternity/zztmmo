@@ -11,13 +11,13 @@ package zztgo
 //     (BroadcastGlobalChat) and the line is never written to that socket.
 //  2. **Per-recipient.** A block changes what ONE person receives and nothing
 //     else. It is not a mute: it never affects what anyone else sees, and the
-//     blocked player is never told — a block that announces itself invites the
+//     blocked player is never told - a block that announces itself invites the
 //     retaliation it exists to prevent.
 //  3. **Durability follows identity.** A signed-in player's block is keyed on the
 //     target's accountID and stored in the M19.3 preferences store, so it
 //     survives a restart and a different browser. A guest has no durable id to
 //     key on, so their block is keyed on the target's PlayerID and lasts the
-//     session — and the UI has to say so rather than silently forgetting it.
+//     session - and the UI has to say so rather than silently forgetting it.
 //
 // This is service state, not simulation state: no lock here is ever held with
 // inst.mu, nothing recorded, nothing hashed.
@@ -26,7 +26,7 @@ import "sync"
 
 // chatBlockSet is one blocker's live view: the connection ids and the accounts
 // they will not hear from. Both are consulted on every line, because a target
-// can be addressable by one and not the other — a guest has no account, and an
+// can be addressable by one and not the other - a guest has no account, and an
 // account that is currently offline has no connection id.
 type chatBlockSet struct {
 	players  map[PlayerID]bool
@@ -73,7 +73,7 @@ func (b *chatBlocks) seedAccounts(blocker PlayerID, accounts []string) {
 // set records (or lifts) one block. The target's PlayerID is always keyed on, so
 // a block takes effect immediately for the connection in front of the player;
 // the accountID is keyed on as well when there is one, which is what outlives
-// the connection. It reports whether the block is durable — the caller has to
+// the connection. It reports whether the block is durable - the caller has to
 // tell the blocker, since a guest target cannot be blocked past this session.
 func (b *chatBlocks) set(blocker, target PlayerID, targetAccount string, blocked bool) (durable bool) {
 	if target == 0 || target == blocker {
@@ -81,7 +81,7 @@ func (b *chatBlocks) set(blocker, target PlayerID, targetAccount string, blocked
 		// rather than tolerated and skipped at the read: a set holding id 0 would
 		// suppress every history line whose id the loader cleared, and one
 		// holding the blocker's own account would persist it into their stored
-		// blocks — where it would outlive the mistake.
+		// blocks - where it would outlive the mistake.
 		return false
 	}
 	b.mu.Lock()
@@ -103,7 +103,7 @@ func (b *chatBlocks) set(blocker, target PlayerID, targetAccount string, blocked
 
 // suppresses answers the only question the fan-out asks: may this recipient be
 // sent this line? A zero sender id and an empty sender account are both
-// unaddressable and can never be suppressed — which is deliberate, because that
+// unaddressable and can never be suppressed - which is deliberate, because that
 // is the shape of a server announcement, and a shutdown warning is not chat.
 func (b *chatBlocks) suppresses(recipient, sender PlayerID, senderAccount string) bool {
 	if recipient == sender {
@@ -139,7 +139,7 @@ func (b *chatBlocks) blockedAccounts(blocker PlayerID) []string {
 }
 
 // forget drops a departed player's set. Their PlayerID is never minted again in
-// this process, so keeping it would be a leak rather than a memory — and a
+// this process, so keeping it would be a leak rather than a memory - and a
 // guest's block was only ever promised for the session.
 func (b *chatBlocks) forget(blocker PlayerID) {
 	b.mu.Lock()

@@ -244,7 +244,7 @@ func TestMarkdownRendersTheDeviceMatrix(t *testing.T) {
 	}
 }
 
-// The real committed matrix must satisfy the same rules the synthetic ones do —
+// The real committed matrix must satisfy the same rules the synthetic ones do -
 // otherwise the gate only ever ran against test data.
 func TestCommittedDeviceMatrixHasNoUnexplainedSkip(t *testing.T) {
 	devices, err := loadDeviceMatrix(filepath.Join("..", "..", "..", "fixtures", "parity", "device-matrix.json"))
@@ -284,7 +284,7 @@ func goTestGateIndex(t *testing.T, gates []gateResult) int {
 }
 
 // ---------------------------------------------------------------------------
-// M16.20 — silent skips
+// M16.20 - silent skips
 // ---------------------------------------------------------------------------
 
 // TestUndeclaredSkipBlocksCertification is the mechanised half of M16.20's "no
@@ -443,8 +443,8 @@ func TestGoGatesCarryATimeoutBeyondTheDefault(t *testing.T) {
 }
 
 // The panic `go test` prints when a package outlives its -timeout is recognised
-// as a timeout, and ordinary output — including a test named "timed out" and a
-// panic of any other kind — is not (task M33.3).
+// as a timeout, and ordinary output - including a test named "timed out" and a
+// panic of any other kind - is not (task M33.3).
 func TestTimeoutPanicIsRecognised(t *testing.T) {
 	yes := []string{
 		"panic: test timed out after 10m0s\n",

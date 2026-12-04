@@ -30,9 +30,9 @@ type WorldListEntry struct {
 	Editors int `json:"editors,omitempty"`
 	// Kind is how the picker groups a world (M18.9):
 	//
-	//   classic — worlds.manifest.json knows it, so it has a real title/author
-	//   dreamed — this server generated it (a NAME.zwd sits beside NAME.ZZT)
-	//   local   — neither: a community .ZZT the manifest does not cover, or an
+	//   classic - worlds.manifest.json knows it, so it has a real title/author
+	//   dreamed - this server generated it (a NAME.zwd sits beside NAME.ZZT)
+	//   local - neither: a community .ZZT the manifest does not cover, or an
 	//             editor-published world
 	//
 	// The client shows classics and dreams on the empty-query first screen and
@@ -108,7 +108,7 @@ func worldIsDreamed(dir, world string) bool {
 //
 // Where several names collapse, the one that already equals its identity wins
 // ("TOWN" over "town"): that is the name the join path opens, the key the
-// occupancy maps are built under, and the stem the sidecar lookups below want —
+// occupancy maps are built under, and the stem the sidecar lookups below want -
 // a dream writes GEN123.zwd and GEN123.meta.json beside GEN123.ZZT, so a
 // surviving "gen123" would reclassify the world as `local` and lose its title.
 // A name outside SanitizeSaveName's charset has no identity to collapse onto
@@ -158,8 +158,8 @@ func WorldListEntries(dir string, worlds []string, playerCounts, editorCounts ma
 				entry.Kind = WorldKindLocal
 				entry.Author = "Local"
 			}
-			// M14.4: a world made here has a title of its own — what the plan
-			// called it, or what the editor's world-property dialog says — and
+			// M14.4: a world made here has a title of its own - what the plan
+			// called it, or what the editor's world-property dialog says - and
 			// the stem is only its identity. Where a sidecar records one, it is
 			// what the picker shows. The manifest's own titles are handled
 			// below and are not overridden: a classic's title is the Museum's.
@@ -205,13 +205,13 @@ func museumMetadataForWorld(world string) (museumWorldEntry, bool) {
 }
 
 // WorldIsCanonical reports whether a name belongs to a canonical Museum of ZZT
-// world — the population worlds.manifest.json knows, which the picker groups as
+// world - the population worlds.manifest.json knows, which the picker groups as
 // `classic`. It is the predicate behind M18.11 (owner decision 2026-07-31: the
 // canonical worlds are the main world, and player-authored content never
 // overwrites one).
 //
 // It exists because the ownership guard cannot answer this question. M16.17b
-// decided — deliberately — that a world with no .access.json belongs to nobody
+// decided - deliberately - that a world with no .access.json belongs to nobody
 // and stays open, and the shipped classics are exactly that population: no
 // access file, so without this they are writable by any dream or publish that
 // lands on their name. This asks the manifest instead of the disk, so it is

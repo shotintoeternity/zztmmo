@@ -13,7 +13,7 @@ package main
 //
 // Certification (PARITY.md §2, §3): the product is certified only when every
 // manifest row is `pass` or an owner-approved `deviation` (or a non-claim
-// `out-of-scope`) — no `unverified`, `gap`, or `unknown` — AND every clean gate
+// `out-of-scope`) - no `unverified`, `gap`, or `unknown` - AND every clean gate
 // passes. A `pass` row must name the exact test that certifies it; a `pass` with
 // an empty `test` is itself a blocker. Aggregate line coverage is never consulted:
 // parity is proven row by row, not by a coverage percentage.
@@ -52,7 +52,7 @@ type manifest struct {
 
 // The mirror of fixtures/parity/device-matrix.json the report consumes. The
 // file is authored by hand and enforced against real runs by
-// TestM1618PlatformMatrix; here it is rendered, and one rule is applied — a
+// TestM1618PlatformMatrix; here it is rendered, and one rule is applied - a
 // profile the matrix does not cover must say why. An unexplained skip is a
 // certification blocker, which is what makes "the matrix contains no unexplained
 // skip" a property of the artifact rather than a promise about it.
@@ -87,8 +87,8 @@ type deviceMatrix struct {
 }
 
 // skipRecord is one test the certification run skipped (task M16.20). A skip
-// is invisible in `go test`'s default output — a suite that skips itself
-// because a browser is not installed reports the same "ok" as one that ran —
+// is invisible in `go test`'s default output - a suite that skips itself
+// because a browser is not installed reports the same "ok" as one that ran -
 // which is exactly the "silent skip" M16.20's DoD forbids. The go test gates
 // therefore run under `-json`, every skip is recorded here by name, and a skip
 // that does not declare itself blocks certification.
@@ -115,8 +115,8 @@ func (s skipRecord) declared() bool {
 
 // gateResult is one clean gate (go build/vet/test/-race, npm ci/test/build).
 // Output is deliberately excluded from the report model: it is nondeterministic.
-// main.go streams gate output to the console; only the pass/fail verdict — which
-// is a deterministic function of the tree — is recorded here.
+// main.go streams gate output to the console; only the pass/fail verdict - which
+// is a deterministic function of the tree - is recorded here.
 type gateResult struct {
 	Name    string `json:"name"`
 	Command string `json:"command"`
@@ -126,7 +126,7 @@ type gateResult struct {
 
 	// TimedOut marks a gate that ran out of wall clock rather than failing on
 	// the tree (task M33.3): `go test` panicked with "test timed out after …".
-	// It is `omitempty` on purpose — a green run never carries the field, so
+	// It is `omitempty` on purpose - a green run never carries the field, so
 	// M16.20's two-clone byte-identical-report property is untouched, and a run
 	// that does carry it has already failed certification on the gate itself.
 	TimedOut bool `json:"timedOut,omitempty"`
@@ -156,7 +156,7 @@ type dimensionSummary struct {
 	OutOfScope int    `json:"outOfScope"`
 }
 
-// verifiedRow is a `pass` row and the exact test certifying it — the DoD's
+// verifiedRow is a `pass` row and the exact test certifying it - the DoD's
 // "reports the exact test covering each already-verified row".
 type verifiedRow struct {
 	ID        string `json:"id"`
@@ -343,7 +343,7 @@ func certificationBlockers(m *manifest, gates []gateResult, devices *deviceMatri
 			continue
 		}
 		if g.TimedOut {
-			// A timeout is a blocker like any other — but it is a fact about
+			// A timeout is a blocker like any other - but it is a fact about
 			// the wall clock, not about the tree, and the report says which it
 			// is so nobody reads it as a red suite (task M33.3).
 			blockers = append(blockers, fmt.Sprintf("clean gate %q ran out of wall clock: `go test` timed out, so the gate reached no verdict (raise its -timeout or find what hung)", g.Name))
@@ -361,7 +361,7 @@ func certificationBlockers(m *manifest, gates []gateResult, devices *deviceMatri
 // deviceMatrixBlockers is M16.18's DoD, mechanised: the report must carry a
 // device/browser matrix, and that matrix must contain no unexplained skip. A
 // covered profile that names no evidence is the same failure wearing the other
-// hat — a claim with nothing behind it.
+// hat - a claim with nothing behind it.
 func deviceMatrixBlockers(devices *deviceMatrix) []string {
 	if devices == nil {
 		return []string{"no device/browser matrix was recorded (fixtures/parity/device-matrix.json, task M16.18)"}

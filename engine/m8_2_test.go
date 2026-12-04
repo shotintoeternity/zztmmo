@@ -9,7 +9,7 @@ import "testing"
 
 // TestResetMessageNotShownFlagsCoversAllPlayers seeds two players, dirties
 // their hint flags, then asserts ResetMessageNotShownFlags clears them for
-// both — not just stat 0.
+// both - not just stat 0.
 func TestResetMessageNotShownFlagsCoversAllPlayers(t *testing.T) {
 	e := NewEngine()
 	e.Headless = true

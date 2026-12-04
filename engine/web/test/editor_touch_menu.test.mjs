@@ -1,4 +1,4 @@
-// M39.2 — the editor's ☰ menu, in a real browser on a touch profile.
+// M39.2 - the editor's ☰ menu, in a real browser on a touch profile.
 //
 // Driven by engine/m39_2_browser_test.go, which hosts EDIT (fixtures/editor.zwd)
 // on the PRODUCTION zzt-server binary and runs this script against it.

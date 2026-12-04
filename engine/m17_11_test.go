@@ -13,7 +13,7 @@ import (
 
 // TestM1711WorldsAPIReportsLiveEditingOccupancy is the M17.11 server claim:
 // /api/worlds reports editing occupancy per world beside playing occupancy, the
-// two never being confused for each other, and both are live — they rise as
+// two never being confused for each other, and both are live - they rise as
 // people arrive and fall as they leave, rather than being join-time snapshots.
 //
 // The counts are also read while the sessions churn, which is the data race

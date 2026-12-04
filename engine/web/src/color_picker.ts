@@ -1,4 +1,4 @@
-// color_picker.ts — M19.2: the window where a player picks the 24-bit background
+// color_picker.ts - M19.2: the window where a player picks the 24-bit background
 // their ☻ is drawn on (M19.1 draws it; this chooses it).
 //
 // Pure in the player_tint.ts / editor_cursor.ts shape: no DOM, no canvas, no
@@ -13,7 +13,7 @@
 // cannot say.
 //
 // THE SWATCH IS THE PLAYER GLYPH, IN THE COLOUR AS FOREGROUND. Each row draws
-// char 2 — the ☻ the row is offering to paint — in attribute `i`, so its
+// char 2 - the ☻ the row is offering to paint - in attribute `i`, so its
 // background nibble is black: one write per row stands for all sixteen colors,
 // and the black cells either side keep the one color that IS the window's
 // background (dark blue) from vanishing into it. Showing the smiley on every row
@@ -24,7 +24,7 @@
 //
 // WHY THE 16 QUICK PICKS AT ALL. The owner's 2026-07-10 design names purists:
 // somebody who wants to be DOS light-cyan should not have to know that is
-// #55ffff. They are ordinary picks — each one submits its hex like any other, so
+// #55ffff. They are ordinary picks - each one submits its hex like any other, so
 // nothing downstream has to know a quick pick from a typed one.
 
 import type { WriteText } from "./sidebar";
@@ -52,7 +52,7 @@ export type ColorPick = { name: string; hex: string };
 
 /**
  * The DOS 16, in palette order, with the EGA hex main.ts already paints them
- * with (`ega`) — a quick pick has to be the color the player has been looking
+ * with (`ega`) - a quick pick has to be the color the player has been looking
  * at since 1991, not a fresh approximation of it.
  *
  * The names for 9..15 are ZZT's own (ColorNames, GAME.PAS:92), which is why the
@@ -90,7 +90,7 @@ export type ColorPickerModal = {
   title: string;
   /** 0..15 a quick pick, CUSTOM_INDEX the typed field, VANILLA_INDEX no color. */
   selected: number;
-  /** The typed hex digits, without the '#' — the window draws that. */
+  /** The typed hex digits, without the '#' - the window draws that. */
   custom: string;
   /**
    * What is picked now, so the window can say so and the player can leave
@@ -148,7 +148,7 @@ export function colorPickerValue(m: ColorPickerModal): string | null {
  * colorPickerKey is the window's whole input rule.
  *
  * ↑↓ walk a column, ←→ change column, and the two rows below the grid are the
- * bottom of it — so the d-pad alone reaches every row, which is what makes the
+ * bottom of it - so the d-pad alone reaches every row, which is what makes the
  * window work on a phone (M16.18a's controls send exactly these codes).
  *
  * A hex digit typed anywhere lands in the custom field and moves the cursor
@@ -156,7 +156,7 @@ export function colorPickerValue(m: ColorPickerModal): string | null {
  * to find the row first. Nothing else here is a shortcut, so no keystroke means
  * two things at once.
  *
- * Every key is consumed by the caller whatever this returns — a window that let
+ * Every key is consumed by the caller whatever this returns - a window that let
  * 'P' through would start the game underneath it (the M16.18a Fire lesson).
  */
 export function colorPickerKey(m: ColorPickerModal, event: ColorKeyLike): ColorPickerKeyResult {
@@ -198,7 +198,7 @@ export function colorPickerKey(m: ColorPickerModal, event: ColorKeyLike): ColorP
         return "ignore";
       }
       // '#' is drawn by the window rather than stored, so typing one is taken as
-      // the start of a hex — a pasted "#ff8800" types the same as "ff8800".
+      // the start of a hex - a pasted "#ff8800" types the same as "ff8800".
       if (event.key === "#") {
         m.custom = "";
         m.selected = CUSTOM_INDEX;
@@ -286,7 +286,7 @@ export const PREVIEW_COLOR = 0x1f;
 /**
  * Where the typed color's ☻ is drawn, and what color it should be tinted.
  * main.ts feeds this to the same per-cell RGB override the board uses, so the
- * smiley on the hex row is painted by the code that paints the real one — the
+ * smiley on the hex row is painted by the code that paints the real one - the
  * preview cannot drift from the thing it previews.
  *
  * Only the hex row needs this: the sixteen quick picks and the vanilla default
@@ -315,7 +315,7 @@ export function renderColorPicker(write: WriteText, m: ColorPickerModal) {
   write(TEXT_WINDOW_X + 4, FIRST_ROW, HINT_COLOR, "Pick a color for your smiley:");
 
   // The default, at the top and where the window opens: the vanilla ZZT player,
-  // shown as the thing itself — char 2 in 0x1F, white on blue, untinted.
+  // shown as the thing itself - char 2 in 0x1F, white on blue, untinted.
   drawCursor(write, COLUMN_X[0], VANILLA_ROW, m.selected === VANILLA_INDEX);
   write(COLUMN_X[0] + 2, VANILLA_ROW, PREVIEW_COLOR, String.fromCharCode(PREVIEW_CHAR));
   write(
@@ -332,7 +332,7 @@ export function renderColorPicker(write: WriteText, m: ColorPickerModal) {
     drawCursor(write, x, y, m.selected === i);
     // The swatch is the player himself in the color as FOREGROUND (attribute
     // `i`, so its background nibble is black), with a black cell either side of
-    // it so that dark blue — the window's own background — is still a ☻ you can
+    // it so that dark blue - the window's own background - is still a ☻ you can
     // see rather than a hole in the window.
     write(x + 2, y, i, String.fromCharCode(PREVIEW_CHAR));
     write(x + 4, y, m.selected === i ? SELECTED_COLOR : NORMAL_COLOR, DOS_PICKS[i].name);

@@ -1,11 +1,11 @@
-// M32.1 — the challenge client's pure half: route precedence, the CP437
+// M32.1 - the challenge client's pure half: route precedence, the CP437
 // windows, and the ghost overlay.
 //
 // The claim worth naming here is the ghost's. Every assertion below asks the
 // same thing in a different way: a ghost is a CELL, indexed by the ticks THIS
 // attempt has drawn, refused when it belongs to another challenge or another
 // version, and gone once its track runs out. Nothing in this module can send
-// anything — there is no socket in it to send with.
+// anything - there is no socket in it to send with.
 
 import assert from "node:assert/strict";
 import { build } from "esbuild";
@@ -40,7 +40,7 @@ assert.equal(deep.challengeLinkID("/play/TOWN"), "");
 assert.equal(deep.challengePath(), "/challenge");
 assert.equal(deep.challengePath("gem-dash"), "/challenge/gem-dash");
 
-// A challenge route must never be read as a world deep link — the two prefixes
+// A challenge route must never be read as a world deep link - the two prefixes
 // are disjoint, which is what stops /challenge/<id> joining a world called <id>.
 assert.equal(deep.deepLinkWorldName("/challenge/gem-dash"), "");
 assert.equal(deep.watchLinkWorldName("/challenge/gem-dash"), "");
@@ -221,7 +221,7 @@ assert.equal(challenge.ghostOverlayCell(track, -1, 1), null);
 assert.equal(challenge.ghostOverlayCell(null, 0, 1), null);
 
 // The ghost glyph is deliberately not the player's ☻ (0x02) or its blink phase
-// (0x01) — those are what M31.1's reduced-flashing filter rewrites.
+// (0x01) - those are what M31.1's reduced-flashing filter rewrites.
 assert.notEqual(challenge.GHOST_CHAR, 0x01);
 assert.notEqual(challenge.GHOST_CHAR, 0x02);
 

@@ -86,7 +86,7 @@ func TestDisplayIOErrorInteractiveStillOpensWindow(t *testing.T) {
 	// Install the buffer headless, then drop the flag: presentInstall opens a
 	// real terminal (and os.Exit(1)s when there is none), so the drawing this
 	// test wants to see goes to tcell's simulation screen instead. Everything
-	// above present_tcell.go — DisplayIOError, TextWindow*, video.go — runs the
+	// above present_tcell.go - DisplayIOError, TextWindow*, video.go - runs the
 	// interactive path exactly as a player's terminal does.
 	e.Headless = true
 	e.VideoInstall()

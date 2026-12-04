@@ -1,4 +1,4 @@
-// watch_live.ts — the spectator channel: a lineup of worlds somebody is
+// watch_live.ts - the spectator channel: a lineup of worlds somebody is
 // currently playing, cycled like a TV channel.
 //
 // The rotation is the point. With no target chosen, it advances through the

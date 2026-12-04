@@ -8,7 +8,7 @@ import (
 
 // TestCP437WireRoundTrip is the bug from the Cafe scroll and the Yanni poster:
 // a CP437 byte went through encoding/json, came back U+FFFD, and the client's
-// `charCodeAt(i) & 0xff` drew it as 0xFD — "²". Every case here asserts the
+// `charCodeAt(i) & 0xff` drew it as 0xFD - "²". Every case here asserts the
 // byte the client actually recovers, which is the only thing that matters.
 func TestCP437WireRoundTrip(t *testing.T) {
 	cases := []struct {
@@ -18,7 +18,7 @@ func TestCP437WireRoundTrip(t *testing.T) {
 		{"ascii-untouched", "POSTER:"},
 		{"e-acute", "Caf\x82 de L'Enfer"},       // 0x82, the reported bug
 		{"infinity", "\xec_\xec"},               // 0xEC, the poster
-		{"accidental-valid-utf8", "\xc3\xb4"},   // ├┤ — decodes as "ô" and slips
+		{"accidental-valid-utf8", "\xc3\xb4"},   // ├┤ - decodes as "ô" and slips
 		{"box-drawing-run", "\xc9\xcd\xcd\xbb"}, // ╔══╗
 		{"solid-block", "\xdb\xdb\xdb"},         // ▓ walls in a sign
 		{"all-256-bytes", allBytes()},

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { build } from "esbuild";
 
-// M19.3 — "a signed-in player's stored color wins over localStorage; a guest
+// M19.3 - "a signed-in player's stored color wins over localStorage; a guest
 // keeps localStorage only", as pure logic under Node (the resume.ts pattern).
 // The server half is proved in engine/m19_3_test.go; what is proved here is the
 // decision this browser makes about which of two answers to believe, and the
@@ -61,7 +61,7 @@ const defaultPrefs = (overrides) => ({
 
 {
   // A signed-in player who has never chosen anything has no document, so their
-  // browser's pick still applies — and the server adopts it at the next join.
+  // browser's pick still applies - and the server adopts it at the next join.
   const account = { authenticated: true, stored: false, color: "" };
   assert.equal(effectivePlayerColor({ account, local: "#ff0000" }), "#ff0000");
   // An unauthenticated document is not a document at all.
@@ -164,7 +164,7 @@ function jsonResponse(body, { ok = true, status = 200 } = {}) {
 }
 
 {
-  // "No color" is said out loud — an empty color is sent, not omitted — because
+  // "No color" is said out loud - an empty color is sent, not omitted - because
   // a request that leaves the field out is indistinguishable from a browser
   // that never had one, and the account would keep the old color forever.
   const { fetchFn, calls } = stubFetch(() => jsonResponse({ authenticated: true, stored: true }));

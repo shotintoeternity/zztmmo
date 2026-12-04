@@ -11,7 +11,7 @@ import (
 // writes the player's score into it *before* HighScoresInitTextWindow renders,
 // so the "-- You! --" row shows the score just earned and the rows under it are
 // the ones the entry displaces. HighScoreLines used to only rename a slot,
-// which printed the slot's own score beside the marker — -1 for an empty one.
+// which printed the slot's own score beside the marker - -1 for an empty one.
 //
 // terminalPlacementLines is that terminal path, run for its lines only: the
 // same mutation and the same HighScoresInitTextWindow the interactive client

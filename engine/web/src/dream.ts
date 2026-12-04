@@ -1,4 +1,4 @@
-// M12.5 — browser-side orchestration for the plan-then-paint generation job.
+// M12.5 - browser-side orchestration for the plan-then-paint generation job.
 // Keeping this independent of the canvas makes the flow driveable under Node:
 // the UI supplies rendering and the final join; this module supplies protocol
 // requests, polling, and the ZZT-style status copy.
@@ -13,7 +13,7 @@ const PROGRESS_LINE_WIDTH = TEXT_WINDOW_WIDTH - 8;
 
 // Three ASCII periods, not a single ellipsis glyph: CP437 has no horizontal
 // ellipsis. This line used to append "\x85" commented as one, which the font
-// sheet draws as 'a' with a grave accent — every clamped progress line ended in
+// sheet draws as 'a' with a grave accent - every clamped progress line ended in
 // a stray accented letter (M18.7). Three periods also match the copy above
 // ("Imagining the world...").
 const PROGRESS_ELLIPSIS = "...";
@@ -42,7 +42,7 @@ export type GenerationJob = {
   retryable?: boolean;
   failedBoard?: string;
   // M17.13: the boards that would not paint and were salvaged into stub rooms.
-  // Set on a *complete* job — the world is playable but incomplete.
+  // Set on a *complete* job - the world is playable but incomplete.
   stubbedBoards?: string[];
   progress?: GenerationProgress[];
 };
@@ -51,7 +51,7 @@ export type GenerationJob = {
  * DreamResult is what a finished job hands back. A salvaged dream (M17.13) is
  * complete AND retryable: it hosts a world whose lost rooms are stubs, and it
  * keeps the resume state that repaints them. So the world name arrives together
- * with the salvage state rather than instead of it — the caller enters the world
+ * with the salvage state rather than instead of it - the caller enters the world
  * and offers the repaint, which is the whole of M16.17c.
  */
 export type DreamResult = {
@@ -94,7 +94,7 @@ type Fetcher = (input: RequestInfo | URL, init?: RequestInit) => Promise<Respons
 // attempt with only a detail (generation.go:374); `planning` is emitted twice
 // the same way. Both twins render the identical line, so the scroll showed
 // every step twice (M12.18). Collapse consecutive events that share an
-// identity — stage+board+attempt, the fields that name a step — rather than
+// identity - stage+board+attempt, the fields that name a step - rather than
 // comparing rendered strings, and keep whichever twin carries the "N of M"
 // placement.
 function dedupeProgress(progress: GenerationProgress[]): GenerationProgress[] {
@@ -149,7 +149,7 @@ export function generationLines(progress: GenerationProgress[]): string[] {
     }
     // M16.17d: the plan's own name was a canonical world or another player's,
     // so the world was minted one instead. The player chose neither name, so
-    // the line says only the thing they need — which world is theirs.
+    // the line says only the thing they need - which world is theirs.
     if (event.stage === "naming") {
       return event.detail ? `Your world is called ${event.detail}` : "Naming the world...";
     }
@@ -218,7 +218,7 @@ async function pollDreamJob(
     onProgress(job.progress ?? []);
     if (job.status === "complete" && job.world) {
       // M16.17c: a complete job may still be retryable. Carry that out rather
-      // than dropping it on the floor — the server kept the resume state for
+      // than dropping it on the floor - the server kept the resume state for
       // exactly this job id, and it is the only way back to the lost rooms.
       return {
         world: job.world,

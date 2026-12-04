@@ -1,4 +1,4 @@
-// editor_controller.ts — the board editor's client-side state and the parts of
+// editor_controller.ts - the board editor's client-side state and the parts of
 // its behaviour that need nothing from main.ts.
 
 import type { EditorInspect } from "./editor";
@@ -166,8 +166,8 @@ export const editor: {
   retainLeaseOnClose: false,
   // What the browser puts back around a reconnect's fresh snapshot (M16.14f), or
   // null when no reconnect is in flight. The session owns the world; these are
-  // the things it does not own — the board this browser was looking at and where
-  // its cursor was — captured when the socket closed. The brush, text mode and
+  // the things it does not own - the board this browser was looking at and where
+  // its cursor was - captured when the socket closed. The brush, text mode and
   // draw mode need no capture: they are client-only and nothing resets them.
   restore: null,
   // The F1/F2/F3 element category tables, delivered once on the entry snapshot.
@@ -177,13 +177,13 @@ export const editor: {
   // (EDITOR.PAS:808-842).
   categoryMenu: null,
   // M17.10: the W collaborator legend. It overlays the same sidebar rows as the
-  // category picker but is not modal — the cursor keeps moving and editing while
+  // category picker but is not modal - the cursor keeps moving and editing while
   // it is up, so you can watch a coloured cursor and read its name at once.
   presencePanel: false,
   sidebarMenu: null,
   statPrompt: null,
   // Set when a menu selection placed a stat-backed element, so the diff reply
-  // carrying the new stat can open its editor — EditorLoop calls EditorEditStat
+  // carrying the new stat can open its editor - EditorLoop calls EditorEditStat
   // right after AddStat (EDITOR.PAS:766-772).
   statEditAfterPlace: false,
 };
@@ -208,7 +208,7 @@ export function editorBool(value: boolean): string {
 // editorBoardName is EditorGetBoardName with titleScreenIsNone TRUE (editor.go:
 // 854): the board-edge rows and a passage's "Room:" readout call the title board
 // "None". The wire list carries board 0 under its real name so the board
-// SWITCHER — vanilla's one titleScreenIsNone-false caller — can still offer it.
+// SWITCHER - vanilla's one titleScreenIsNone-false caller - can still offer it.
 export function editorBoardName(id: number): string {
   if (id === 0) return "None";
   return editor.properties.boards.find((board) => board.id === id)?.name ?? "None";

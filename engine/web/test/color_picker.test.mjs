@@ -1,4 +1,4 @@
-// M19.2 — the color picker's rules, without a browser.
+// M19.2 - the color picker's rules, without a browser.
 //
 // The picker is pure (src/color_picker.ts), so everything that decides what a
 // player ends up wearing is testable here: what each row means, what the arrows
@@ -51,7 +51,7 @@ const type = (m, text) => {
 
 // ---------------------------------------------------------------------------
 // The 16 quick picks are the DOS palette, and they are the palette this client
-// already paints with — a purist picking "Cyan" must get the cyan they have been
+// already paints with - a purist picking "Cyan" must get the cyan they have been
 // looking at since 1991, not a fresh approximation of it. (main.ts's `ega`.)
 // ---------------------------------------------------------------------------
 const EGA = [
@@ -167,8 +167,8 @@ assert.equal(DOS_PICKS[1].name, "Dark Blue");
 }
 
 // ---------------------------------------------------------------------------
-// Typing a color. A hex digit means the same thing wherever the cursor is —
-// the worldSearch precedent — and nothing else in this window is a shortcut.
+// Typing a color. A hex digit means the same thing wherever the cursor is -
+// the worldSearch precedent - and nothing else in this window is a shortcut.
 // ---------------------------------------------------------------------------
 {
   const m = picker("");
@@ -183,7 +183,7 @@ assert.equal(DOS_PICKS[1].name, "Dark Blue");
   colorPickerKey(m, key("KeyA", "a"));
   assert.equal(m.custom, "a");
 
-  // Case is not information — the wire and the storage carry lower case.
+  // Case is not information - the wire and the storage carry lower case.
   m.custom = "";
   type(m, "FF00AA");
   assert.equal(m.custom, "ff00aa");
@@ -212,7 +212,7 @@ assert.equal(DOS_PICKS[1].name, "Dark Blue");
 }
 
 // ---------------------------------------------------------------------------
-// Enter and Escape — what actually reaches localStorage and the join.
+// Enter and Escape - what actually reaches localStorage and the join.
 // ---------------------------------------------------------------------------
 {
   const quick = picker("");
@@ -248,7 +248,7 @@ assert.equal(DOS_PICKS[1].name, "Dark Blue");
 // ---------------------------------------------------------------------------
 // Every row shows the ☻ it is offering, so there is no separate preview line:
 // the sixteen quick picks and the vanilla row draw theirs with an EGA attribute,
-// and only the typed hex — the one color no attribute can express — needs the
+// and only the typed hex - the one color no attribute can express - needs the
 // tint. That cell is the real paint path: char 2 in 0x1F with a 24-bit
 // background over it, which is exactly what the board draws and exactly what
 // M19.1's tint gate accepts. A preview that could not be tinted would be a
@@ -319,7 +319,7 @@ assert.equal(DOS_PICKS[1].name, "Dark Blue");
 
   // The interior is the window's own blue, filled before anything is written on
   // it. renderTextWindow gets this from drawLine; a window that lays out its own
-  // interior has to do it, and the first version of this one did not — the
+  // interior has to do it, and the first version of this one did not - the
   // frame's black showed between the text and the picker was the only window on
   // screen that did not match the others.
   for (let y = 6; y <= 20; y += 1) {

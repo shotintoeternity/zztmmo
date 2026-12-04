@@ -14,8 +14,8 @@ import (
 // clamp, so an error message shorter than 40 bytes panicked with a slice-bounds
 // error instead of opening the window. `write TOWN.ZZT: no space left on
 // device` (38 bytes) is exactly the disk-full case the window's own text is
-// about. GAME.PAS:664 builds the title from Str(IOResult, ...) — an error
-// *number* — and truncates nothing, so the 40 is the machine conversion's
+// about. GAME.PAS:664 builds the title from Str(IOResult, ...) - an error
+// *number* - and truncates nothing, so the 40 is the machine conversion's
 // invention and there is no vanilla behavior to be faithful to; the fix is the
 // clamp the slice always needed.
 func TestDisplayIOErrorTitleClampsShortMessages(t *testing.T) {
@@ -71,7 +71,7 @@ func TestDisplayIOErrorTitleClampsShortMessages(t *testing.T) {
 
 // End to end on the path the panic actually lived on: a short error reaches the
 // terminal build's DisplayIOError and gets the window, not a slice-bounds
-// runtime error. Before the clamp this test did not fail — it took the test
+// runtime error. Before the clamp this test did not fail - it took the test
 // binary down with it.
 func TestDisplayIOErrorInteractiveShortMessageOpensWindow(t *testing.T) {
 	prevE, prevKeyChan, prevRejected := E, keyChan, TextWindowRejected
@@ -99,7 +99,7 @@ func TestDisplayIOErrorInteractiveShortMessageOpensWindow(t *testing.T) {
 	// deferred restore above writes, and the restore waits for the goroutine to
 	// actually exit. `close(stop)` alone only signals: both select cases can be
 	// ready at once and Go picks between them at random, so the feeder could
-	// still be evaluating its send — reading the global — while the restore
+	// still be evaluating its send - reading the global - while the restore
 	// reassigned it. Defers run LIFO, so this one runs before the restore.
 	keys := make(chan byte, 1)
 	keyChan = keys

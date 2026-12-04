@@ -1,4 +1,4 @@
-// M5.12 — navigable .HLP help windows.
+// M5.12 - navigable .HLP help windows.
 //
 // The editor's help (EDITOR.HLP, opened by the editor's H key) and the title
 // About window are graphs of cross-referenced .HLP files. Vanilla
@@ -10,7 +10,7 @@
 // without closing the whole window.
 //
 // Help windows are read-only (selectable === false), so they never send
-// sendScrollReply — object scrolls (M3.10) stay on that path untouched.
+// sendScrollReply - object scrolls (M3.10) stay on that path untouched.
 
 import type { TextModal } from "./modal";
 

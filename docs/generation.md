@@ -20,8 +20,8 @@ This is the default path:
    the API for that board only.
 5. Only a fully accepted world is persisted and hosted.
 
-This keeps renderer-owned details — row lengths, legend bytes, stat bookkeeping,
-and passage encoding — out of the model's prompt. The prompt still includes the
+This keeps renderer-owned details - row lengths, legend bytes, stat bookkeeping,
+and passage encoding - out of the model's prompt. The prompt still includes the
 ZZT mechanics, OOP rules, corpus-derived composition guidance, and compact
 semantic notes from relevant real boards.
 

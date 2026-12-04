@@ -33,7 +33,7 @@ func crossFileLinks(lines []string) []string {
 	return out
 }
 
-// M5.12 — every editor/title/game help file reachable by a "!-FILE" link must be
+// M5.12 - every editor/title/game help file reachable by a "!-FILE" link must be
 // served. The browser now follows these links (web/src/help.ts), so a target that
 // fails validHelpFile or is missing from HelpDir would be a dead link (a 404 error
 // window) in the editor's help graph.

@@ -1,4 +1,4 @@
-// museum.ts — the client half of Museum of ZZT search.
+// museum.ts - the client half of Museum of ZZT search.
 //
 // The server proxies the Museum's API (it holds the network access and the
 // rate limiting); this file turns what comes back into rows for the world

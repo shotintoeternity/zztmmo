@@ -1,10 +1,10 @@
-// M9.1 — board-change transition fade.
+// M9.1 - board-change transition fade.
 //
 // Vanilla covers every board change with TransitionDrawBoardChange
 // (GAME.PAS / engine game.go:1484): it fills the 60x25 viewport with purple
 // '\xdb' blocks in a shuffled order, then reveals the new board in that SAME
-// order. This module is the pure, DOM-free half of the browser port — the order
-// and the per-cell fill/reveal decision — so a node test can exercise it exactly
+// order. This module is the pure, DOM-free half of the browser port - the order
+// and the per-cell fill/reveal decision - so a node test can exercise it exactly
 // like resume.ts / modal.ts. The rendering half lives in main.ts's drawScreen.
 //
 // Presentation only: the shuffle uses a caller-supplied rng (Math.random in the
@@ -12,7 +12,7 @@
 // order need not match the server's seeded TransitionTable.
 
 // The full-block glyph and its DOS colour, matching TransitionDrawToFill('\xdb',
-// 0x05) — purple (fg 5) on black.
+// 0x05) - purple (fg 5) on black.
 export const TRANSITION_FILL_CH = 0xdb;
 export const TRANSITION_FILL_COLOR = 0x05;
 
@@ -21,7 +21,7 @@ export interface TransitionState {
   order: number[];
   // Reverse map: cell index -> its position in `order`.
   orderPos: Map<number, number>;
-  // order.length — the number of cells in one phase.
+  // order.length - the number of cells in one phase.
   total: number;
   // Steps processed so far, 0..2*total. [0,total) is the fill phase; [total,
   // 2*total) is the reveal phase.
@@ -62,14 +62,14 @@ export function createTransition(order: number[]): TransitionState {
 }
 
 // cellSource decides how a board cell renders. `pos` is the cell's position in
-// the fill/reveal order (undefined for a cell not in the order — treated as
+// the fill/reveal order (undefined for a cell not in the order - treated as
 // already-new so nothing outside the viewport is ever masked).
 //
 //   fill phase   (step <  total): cells reached so far are purple, the rest old.
 //   reveal phase (step >= total): cells reached so far are new,    the rest purple.
 //
 // Because the same order drives both phases, a cell filled early is also
-// revealed early — matching vanilla's "same order" guarantee.
+// revealed early - matching vanilla's "same order" guarantee.
 export function cellSource(
   pos: number | undefined,
   step: number,

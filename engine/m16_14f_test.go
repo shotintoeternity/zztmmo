@@ -1,16 +1,16 @@
 package zztgo
 
-// M16.14f — the editor socket reconnects.
+// M16.14f - the editor socket reconnects.
 //
 // Before this, `connectEditor`'s close listener called showTitle() and stopped:
-// any close at all — a blip, a server restart, a laptop lid — dropped a
+// any close at all - a blip, a server restart, a laptop lid - dropped a
 // collaborator to the title screen of the world they were editing, while the
 // game socket had had backoff and a resume token since M13.2. The reconnect is
 // a re-enter, because the session's world lives on the server and editorEnter
 // answers with a full snapshot.
 //
-// These are the wire-level halves of the change. The browser half — a socket
-// closed under a real browser, which repaints without anybody touching a key —
+// These are the wire-level halves of the change. The browser half - a socket
+// closed under a real browser, which repaints without anybody touching a key -
 // is web/test/editor_reconnect.test.mjs, reached from
 // TestM1614fBrowserEditorReconnectsAfterItsSocketIsClosed.
 //
@@ -87,7 +87,7 @@ func (c *m1614fEditor) send(message interface{}) {
 }
 
 // lease asks for a lease and returns the reply, which is "granted" or
-// "refused" — the session answers both, and which one it is is the whole point
+// "refused" - the session answers both, and which one it is is the whole point
 // of every lease assertion below.
 func (c *m1614fEditor) lease(kind string, boardID int16) EditorLeaseMessage {
 	c.t.Helper()
@@ -108,7 +108,7 @@ func (c *m1614fEditor) switchBoard(boardID int16) EditorSnapshotMessage {
 }
 
 // inspect moves this member's cursor, which is what the session records as its
-// presence position — the thing a reconnect has to bring back.
+// presence position - the thing a reconnect has to bring back.
 func (c *m1614fEditor) inspect(x, y int16) EditorInspectMessage {
 	c.t.Helper()
 	c.send(EditorInspectMessage{Type: MessageTypeEditorInspect, X: x, Y: y})
@@ -168,7 +168,7 @@ func TestM1614fEditorEntryCarriesAMembershipToken(t *testing.T) {
 }
 
 // TestM1614fReconnectTakesOverTheMembershipItLeft is the drop the server has
-// not noticed yet — the case that would otherwise leave the session counting
+// not noticed yet - the case that would otherwise leave the session counting
 // two members and fanning out to a socket nobody reads. The reconnect arrives
 // while the old connection is still open, so nothing here waits for a timeout:
 // the takeover is what makes it deterministic.
@@ -244,7 +244,7 @@ func TestM1614fReconnectTakesOverTheMembershipItLeft(t *testing.T) {
 
 // TestM1614fATokenWhoseMembershipEndedEntersFresh is the ordinary case: the
 // server noticed the drop first, so there is nothing to take over. The browser
-// re-enters as a new member — and the lease its old membership held was handed
+// re-enters as a new member - and the lease its old membership held was handed
 // back on the way out, exactly as an abrupt disconnect leaves it today.
 func TestM1614fATokenWhoseMembershipEndedEntersFresh(t *testing.T) {
 	server, wsURL := m1614fServer(t)
@@ -337,8 +337,8 @@ func TestM1614fAMembershipTokenDoesNotCrossAccounts(t *testing.T) {
 
 // reconnectControlRoutes adds M16.14f's endpoints to the harness control
 // listener (m169Harness.controlMux), beside M16.13's and M16.14's. They exist so
-// the browser script can make the drop REAL — the server closes the socket under
-// the page, which is the failure being recovered from — and can then read what
+// the browser script can make the drop REAL - the server closes the socket under
+// the page, which is the failure being recovered from - and can then read what
 // the session says about who is in it, rather than believing the screen it is
 // also asserting on.
 func (h *m169Harness) reconnectControlRoutes(mux *http.ServeMux) {
@@ -363,7 +363,7 @@ func (h *m169Harness) reconnectControlRoutes(mux *http.ServeMux) {
 
 	// Close every editor socket the way a lost connection does: no close
 	// handshake, no editorExit, nothing the client can prepare for. This is the
-	// point of the suite — the browser is not asked to simulate a drop, it is
+	// point of the suite - the browser is not asked to simulate a drop, it is
 	// dropped.
 	mux.HandleFunc("/control/editor/drop", func(w http.ResponseWriter, r *http.Request) {
 		session := h.editorSession()
@@ -426,7 +426,7 @@ type m1614fReport struct {
 	// Closed is how many editor sockets the server really closed.
 	Closed int `json:"closed"`
 	// MembersAfter is how many members the session held once the browser was
-	// back — one person is one member.
+	// back - one person is one member.
 	MembersAfter int `json:"membersAfter"`
 	// KeysPressedDuringRecovery must be zero: the DoD is a browser that comes
 	// back without the player touching anything.
@@ -436,9 +436,9 @@ type m1614fReport struct {
 
 // TestM1614fBrowserEditorReconnectsAfterItsSocketIsClosed is the DoD's browser
 // clause. A real Chromium edits a world, the server closes its editor socket
-// underneath it, and the page must come back — repainted from a snapshot it
+// underneath it, and the page must come back - repainted from a snapshot it
 // could not have had before, on the board its author was on, with its cursor
-// where they left it — without a keystroke.
+// where they left it - without a keystroke.
 func TestM1614fBrowserEditorReconnectsAfterItsSocketIsClosed(t *testing.T) {
 	m169Parallel(t)
 	h := m1613NewHarness(t)

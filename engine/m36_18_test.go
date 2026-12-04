@@ -1,6 +1,6 @@
 package zztgo
 
-// M36.18 — an evicted world comes back with its progress.
+// M36.18 - an evicted world comes back with its progress.
 //
 // After idle eviction GetOrCreateInstance reloaded the pristine .ZZT and
 // ignored autosave/<NAME>.SAV, against the M13.3 policy that an autosave beats

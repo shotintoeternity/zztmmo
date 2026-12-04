@@ -1,14 +1,14 @@
 // World generation: turning a sentence typed by a player into a playable .ZZT.
 //
-// GenerationService runs the pipeline — premise to plan (plan.go), plan to
+// GenerationService runs the pipeline - premise to plan (plan.go), plan to
 // per-board ZWD source from a language model, ZWD to a compiled world
 // (zwd.go), then validation. It is written to survive a model that returns
 // nonsense: a board that will not compile or will not validate is retried, and
 // then stubbed rather than allowed to sink the world around it, which is why
 // generationResume tracks stubs instead of failing the whole run.
 //
-// Nothing here is in the simulation's determinism envelope — a model's output
-// is not reproducible — but everything downstream of it is: the ZWD compiler is
+// Nothing here is in the simulation's determinism envelope - a model's output
+// is not reproducible - but everything downstream of it is: the ZWD compiler is
 // deterministic, and the world it produces is an ordinary .ZZT file that the
 // engine cannot distinguish from a 1991 one.
 //
@@ -179,13 +179,13 @@ var ErrGenerationUnavailable = fmt.Errorf("world generation is not configured")
 // currently playing (M16.17b). Its whole point is to be raised BEFORE the first
 // byte is written: persistGeneratedWorld replaces NAME.ZZT and its three
 // sidecars, and HostGeneratedWorld's own occupancy refusal comes too late to
-// undo that — the room keeps playing the copy in memory and notices nothing,
+// undo that - the room keeps playing the copy in memory and notices nothing,
 // and the next restore-on-boot loads somebody else's dream. The API turns it
 // into a 409; nothing about it is retryable, because the answer changes only
 // when the last player leaves that world.
 var ErrGeneratedWorldOccupied = errors.New("already occupied")
 
-// refuseIfOccupied is the guard itself. It is asked twice per generation — once
+// refuseIfOccupied is the guard itself. It is asked twice per generation - once
 // as soon as the name is known, so an occupied name costs no model spend, and
 // again immediately before persistence, because a generation takes minutes and
 // somebody can walk into the target world during any of them. The editor's
@@ -213,7 +213,7 @@ var ErrGeneratedWorldNotYours = errors.New("world belongs to another account")
 // .access.json the editor writes and asks the same question saveEditorWorld
 // asks (WorldAccess.CanEdit): the owner and their collaborators may dream over
 // a world, nobody else may, and a world with no access file belongs to nobody
-// and stays open — which is what keeps the ~100 shipped worlds and every
+// and stays open - which is what keeps the ~100 shipped worlds and every
 // pre-M16.17b dream reachable. An unauthenticated request is "nobody", so it
 // can still take an unowned name and can never take an owned one.
 func refuseIfNotOurs(dir, name string, account AuthenticatedAccount) error {
@@ -256,7 +256,7 @@ func refuseIfCanonical(name string) error {
 // would have given them, so the world they just made is protected from the next
 // person who types its name. A world that already has an access file keeps it
 // (the check above has already established the dreamer may write here), and a
-// guest's dream stays unowned — exactly saveEditorWorld's rule.
+// guest's dream stays unowned - exactly saveEditorWorld's rule.
 func claimGeneratedWorld(dir, name string, account AuthenticatedAccount, ownerName string) error {
 	if dir == "" || account.ID == "" {
 		return nil
@@ -311,7 +311,7 @@ var ErrGenerationBudget = errors.New("generation daily limit reached: the server
 // GenerationDailyMaxDefault is the ceiling a server with no
 // ZZT_GENERATION_DAILY_MAX gets. Sized for the beta: a generation is a plan
 // call plus one call per board plus repairs, so the worst case is a few dollars
-// each — see AWS.md's "World Generation (Anthropic) Config".
+// each - see AWS.md's "World Generation (Anthropic) Config".
 const GenerationDailyMaxDefault = 25
 
 // generationDailyWindow is the rolling span DailyMax counts over.
@@ -422,7 +422,7 @@ func GenerationServiceFromEnv() (*GenerationService, error) {
 
 // GenerationRequest is one dream, named by everything the pipeline needs to
 // decide whether it may happen: who is pacing it (Client, the rate-limit key),
-// who is asking for it (Account — empty for a guest, which owns nothing and can
+// who is asking for it (Account - empty for a guest, which owns nothing and can
 // take no owned name), and where it lands.
 type GenerationRequest struct {
 	Client   string
@@ -484,7 +484,7 @@ func (g *GenerationService) generate(ctx context.Context, req GenerationRequest)
 	// success path the world's file blocks the name from here on anyway.
 	//
 	// Only a MINTED name is released here. A typed name was never reserved, and
-	// releasing one would hand back a reservation this dream does not hold — if
+	// releasing one would hand back a reservation this dream does not hold - if
 	// a player typed exactly the stem another dream had just minted, that dream
 	// would lose its hold on it.
 	if minted {
@@ -520,19 +520,19 @@ func (g *GenerationService) generate(ctx context.Context, req GenerationRequest)
 // The browser sends no name: it sends a premise, and the plan the model wrote
 // carries a WorldName. Before M14.4 that title WAS the identity, so a plan that
 // happened to name an owned world or a classic produced a refusal aimed at a
-// choice the player did not make, could not see and had no way to fix — and
+// choice the player did not make, could not see and had no way to fix - and
 // M16.17d answered it with a 20-bit hash and a hope. Now the title is a title
 // (recorded in the world's meta sidecar) and the identity is MINTED: the title
 // only seeds a family of stems, and minting takes the first member nothing else
-// has a claim on. So a dream cannot collide with anything — not a classic, not
-// another account's world, not a concurrent dream — and there is nothing left
+// has a claim on. So a dream cannot collide with anything - not a classic, not
+// another account's world, not a concurrent dream - and there is nothing left
 // for either refusal to be raised about.
 //
 // A name the PLAYER typed is not minted and keeps refusing exactly as it did.
 // They chose it, the conflict is legible to them, and quietly handing them a
 // different world under a different name would be the worse answer. Occupancy
-// is never resolved here for either path: an occupied world is transient — the
-// same name works once the last player leaves — while ownership and canonical
+// is never resolved here for either path: an occupied world is transient - the
+// same name works once the last player leaves - while ownership and canonical
 // status are not.
 //
 // The second return reports whether the name was minted. A minted name is
@@ -567,7 +567,7 @@ func (g *GenerationService) resolveGeneratedName(ctx context.Context, req Genera
 	}
 	if name != seed {
 		// The player never chose either name. All they need is the one to look
-		// for — the picker shows them the title, but the world's own screens and
+		// for - the picker shows them the title, but the world's own screens and
 		// its high-score table are still the stem.
 		g.report(ctx, GenerationProgress{Stage: "naming", Detail: name})
 	}
@@ -577,8 +577,8 @@ func (g *GenerationService) resolveGeneratedName(ctx context.Context, req Genera
 // RetryBoard resumes a generation that failed with a GenerationBoardError
 // (M12.22): the failed board's attempt budget is reset and painting re-enters
 // at that board, keeping the plan and every board painted before it. Retries
-// skip the per-client rate limit — the player is continuing one admitted
-// generation, not starting another — but still take a concurrency slot so
+// skip the per-client rate limit - the player is continuing one admitted
+// generation, not starting another - but still take a concurrency slot so
 // retries cannot dogpile the API. The caller must not run two retries of the
 // same failure concurrently (the async job layer enforces this by flipping the
 // job back to running under its lock before spawning the retry).
@@ -623,7 +623,7 @@ func (g *GenerationService) retryAdmitted(ctx context.Context, boardErr *Generat
 	defer func() { <-g.sem }()
 	st := boardErr.resume
 	// M14.4: the first attempt released this world's name when it returned the
-	// failure being retried. Re-hold it for the same reason it was held then —
+	// failure being retried. Re-hold it for the same reason it was held then -
 	// the retry is going to persist under it. Best-effort: if another dream has
 	// taken it since, the persist-time guards are the same last word they were
 	// before minting existed.
@@ -771,7 +771,7 @@ func (g *GenerationService) paintAndFinish(ctx context.Context, st *generationRe
 			return GenerationResult{}, fmt.Errorf("assembled world did not validate: %w", simErr)
 		}
 		simulationClean = len(crashed) == 0
-		// A stub board is a known, accepted hole in the topology — it deliberately
+		// A stub board is a known, accepted hole in the topology - it deliberately
 		// does not realize its plan row. Repainting it would burn attempts it has
 		// already exhausted, so its problems are neither repaired nor counted. A
 		// crash is the exception: it is added after this and never dropped, because
@@ -786,8 +786,8 @@ func (g *GenerationService) paintAndFinish(ctx context.Context, st *generationRe
 		}
 		// M18.8: objects that talk at board load rather than on touch. Repaired
 		// like any other board problem, but deliberately kept out of `crashed`:
-		// they must never stub a board — deleting a room over a misplaced #end
-		// trades a small defect for a large one — and must never fail the world
+		// they must never stub a board - deleting a room over a misplaced #end
+		// trades a small defect for a large one - and must never fail the world
 		// at the final validateGeneratedZWD gate.
 		talkative, auditErr := auditObjectPreludes(data)
 		if auditErr != nil {
@@ -822,7 +822,7 @@ func (g *GenerationService) paintAndFinish(ctx context.Context, st *generationRe
 				break
 			}
 			// M17.13: unresolved cross-board problems are dangling exits and
-			// missing progression, not a broken world — the assembly already
+			// missing progression, not a broken world - the assembly already
 			// compiled and validated above. Ship it and say what is wrong.
 			g.report(ctx, GenerationProgress{Stage: "salvaging", Detail: "accepting world with unresolved cross-board problems: " + formatGenerationProblems(problems)})
 			break
@@ -841,7 +841,7 @@ func (g *GenerationService) paintAndFinish(ctx context.Context, st *generationRe
 	}
 
 	// M12.23: the last word before persistence. Everything above is allowed to
-	// salvage, stub, and accept — but a world that panics or bails out when played
+	// salvage, stub, and accept - but a world that panics or bails out when played
 	// is not a degraded world, it is a broken one, and it never reaches a browser.
 	// Skipped when the round that ended the loop already simulated cleanly.
 	if !simulationClean {
@@ -851,7 +851,7 @@ func (g *GenerationService) paintAndFinish(ctx context.Context, st *generationRe
 	}
 
 	// Bucket-2 detection (M12.16 folded bullet 3): one-way passage colors are
-	// reported for visibility, never re-colored procedurally — a deliberately
+	// reported for visibility, never re-colored procedurally - a deliberately
 	// one-way passage is legitimate, and the authoring rule prevents accidents
 	// upstream. Informational only, so it never rejects an otherwise good world.
 	if notes := CheckZWDPassageReciprocity(world); len(notes) > 0 {
@@ -887,7 +887,7 @@ func (g *GenerationService) paintAndFinish(ctx context.Context, st *generationRe
 	st.written, st.hasWritten = sha256.Sum256(data), true
 	// M14.4: the plan's WorldName is the world's TITLE, not its identity. It is
 	// recorded here so the picker can show what the model actually called the
-	// world — which is the whole reason the stem no longer has to carry it, and
+	// world - which is the whole reason the stem no longer has to carry it, and
 	// the reason minting a different stem costs the player nothing to read.
 	if err := writeWorldMeta(g.outputDir, name, WorldMeta{
 		Title:  plan.WorldName,
@@ -896,7 +896,7 @@ func (g *GenerationService) paintAndFinish(ctx context.Context, st *generationRe
 		return GenerationResult{}, err
 	}
 	// The dreamer owns what they dreamed, the way the editor's publisher owns
-	// what they published — so the next person to type this name is refused.
+	// what they published - so the next person to type this name is refused.
 	if err := claimGeneratedWorld(g.outputDir, name, st.account, st.server.accountPublicName(st.account)); err != nil {
 		return GenerationResult{}, err
 	}
@@ -1868,7 +1868,7 @@ func assembleGeneratedZWD(worldName string, plan Plan, sections map[string]strin
 		// the titleScreenBrief, but it draws letter-SHAPED clusters of Text tiles
 		// that never resolve into the name (the #1 M12.17 baseline finding). The
 		// pipeline already knows the name, so we STAMP it as one clean centered
-		// row of literal Text glyphs and strip the model's stray title text —
+		// row of literal Text glyphs and strip the model's stray title text -
 		// derive, don't require (M12.13).
 		if board.Index == 0 {
 			section, _ = stampTitleWordmark(section, plan.WorldName)
@@ -1886,12 +1886,12 @@ func assembleGeneratedZWD(worldName string, plan Plan, sections map[string]strin
 // / evalTitleWordmark gate reads the glyph out of each Text tile's Color byte,
 // so one contiguous row of one-glyph-per-cell Text is exactly what "spells the
 // world name" means. Block-letter fonts spread a name across five rows and so
-// can never satisfy that single-row check — literal one-tile-per-letter is the
+// can never satisfy that single-row check - literal one-tile-per-letter is the
 // only representation that passes, and the only one the model cannot garble.
 //
 // It works purely at the ZWD-text level (grid + legend surgery) so the persisted
 // sidecar and the hosted world stay identical, and on any structural surprise it
-// returns the section unchanged — the compiler remains the security boundary.
+// returns the section unchanged - the compiler remains the security boundary.
 func stampTitleWordmark(section, displayName string) (string, []string) {
 	var warnings []string
 	wordmark := foldWordmark(displayName)
@@ -2209,9 +2209,9 @@ func stubEscapeTarget(plan Plan, board PlanBoard) (string, bool) {
 }
 
 // generatedStubBoard builds the salvage board substituted for a board whose
-// paint attempts were exhausted (M17.13). Unlike generatedPlaceholderBoard — a
+// paint attempts were exhausted (M17.13). Unlike generatedPlaceholderBoard - a
 // sealed empty room, fine as a transient stand-in for a board that has not been
-// painted YET — this one is traversable: it re-declares the plan's edge exits
+// painted YET - this one is traversable: it re-declares the plan's edge exits
 // and opens a doorway in each matching border wall, and it places a real
 // Passage tile for every planned passage link. A player who wanders into a room
 // that never generated can always leave it the way the plan intended, so one
@@ -2244,7 +2244,7 @@ func generatedStubBoard(plan Plan, board PlanBoard, sections map[string]string) 
 
 	// Edge exits: declare the plan's neighbor and cut a three-cell doorway in
 	// that border so the player can actually reach the edge. Links to board 0
-	// are skipped — the compiler rejects edge exits to the title board.
+	// are skipped - the compiler rejects edge exits to the title board.
 	var exits [4]string
 	for _, link := range board.Links {
 		if link.Kind != "edge" {
@@ -2400,7 +2400,7 @@ func (f generatedBoardFailure) String() string {
 	return fmt.Sprintf("board %d %q: %s", f.ID, f.Name, f.Err)
 }
 
-// M18.8 — objects that do their talking at board load instead of on touch.
+// M18.8 - objects that do their talking at board load instead of on touch.
 //
 // ZZT runs an object's program from line 1 on its first tick: ElementObjectTick
 // executes while stat.DataPos >= 0 (elements.go), and #end is what parks it by
@@ -2414,7 +2414,7 @@ func (f generatedBoardFailure) String() string {
 // versions are both wrong:
 //
 //   - "the program must start with #end" flags every legitimate object that
-//     runs at load — patrollers that #walk, controllers that #cycle or #bind,
+//     runs at load - patrollers that #walk, controllers that #cycle or #bind,
 //     objects that #restart themselves.
 //   - "nothing may happen during an unattended headless run" cannot tell this
 //     bug from an intentional board-entry cutscene, which fires unattended too
@@ -2423,14 +2423,14 @@ func (f generatedBoardFailure) String() string {
 // What separates them is whether the object HAS labels. An object with a
 // :touch (or any label) is event-driven by construction, so player-visible work
 // before that first label is happening at the wrong time. An object with no
-// labels at all is a one-shot — a sign that speaks once, a cutscene — and
+// labels at all is a one-shot - a sign that speaks once, a cutscene - and
 // running at load is the whole point of it, so it is never flagged.
 //
 // The offending set was measured, not guessed, against the 1920 labeled object
 // programs in the 134 community worlds under llmworld/examples: #endgame in a
 // prelude occurs 0 times, #give/#take 3 times (two of those a parse artifact),
-// and bare text 50 lines across a handful of objects. #play stays benign — 38
-// authored occurrences, the @maestro board-music pattern — as do #cycle (314),
+// and bare text 50 lines across a handful of objects. #play stays benign - 38
+// authored occurrences, the @maestro board-music pattern - as do #cycle (314),
 // #if (77), #restart (46), #char (35), #try (32) and the rest of the setup
 // vocabulary. Erring narrow matters: a false positive here silently burns a
 // repair attempt on every future dream.
@@ -2554,7 +2554,7 @@ func oopPreludeOffence(line string) string {
 	}
 	switch line[0] {
 	case '\'', '/', '?', ':', '@':
-		// Comment, movement, label, name — none of these reach the player.
+		// Comment, movement, label, name - none of these reach the player.
 		return ""
 	}
 	// Anything else on its own line is text ZZT shows the player: a bare line,
@@ -2574,7 +2574,7 @@ func truncateForPrompt(s string, max int) string {
 // auditObjectPreludes reports every board holding an object that does
 // player-visible work before its first label. Findings are advisory: they feed
 // the repair loop, but unlike a crash they never stub a board and never fail a
-// world — an object talking at the wrong moment is a world worth shipping and
+// world - an object talking at the wrong moment is a world worth shipping and
 // worth fixing, in that order.
 func auditObjectPreludes(data []byte) ([]generatedBoardFailure, error) {
 	e := NewEngine()
@@ -2769,9 +2769,9 @@ func validateGeneratedZWD(data []byte) error {
 }
 
 // generatedNameSeed is the stem minting starts from for a world nobody named:
-// the plan's title cleaned down to the DOS charset, or — when the title carries
+// the plan's title cleaned down to the DOS charset, or - when the title carries
 // nothing that survives that (M14.4 also requires an alphanumeric, since the
-// picker drops names without one) — the hash below.
+// picker drops names without one) - the hash below.
 //
 // It is only a seed. Whether the stem is free is mintWorldName's question, and
 // the answer is a different member of the same family, never a refusal.
@@ -2800,7 +2800,7 @@ func generatedNameSeed(planName, premise string) (string, error) {
 //
 // M14.4: this is 20 bits, so as a NAME it was a near-even-odds birthday
 // collision at ~1000 worlds. It is safe as a seed and unsafe as an identity,
-// which is the whole distinction — mintWorldName checks the family it opens.
+// which is the whole distinction - mintWorldName checks the family it opens.
 func generatedFallbackSaveName(planName, premise string) (string, error) {
 	h := fnv.New32a()
 	_, _ = h.Write([]byte(planName + "\n" + premise))

@@ -6,12 +6,12 @@ package zztgo
 // Every rule here exists to hold one of three boundaries:
 //
 //  1. Only server-created runs count. A challenge is named by an id that
-//     resolves in THIS table — never by a world file, a metadata sidecar, OOP
+//     resolves in THIS table - never by a world file, a metadata sidecar, OOP
 //     text, or a route parameter a browser chose. Nothing below reads anything a
 //     player can write.
 //  2. The challenge clock is service time, not sim time. A UTC date picks
 //     WHICH challenge is today's (ChallengeForDate, at the web boundary), but a
-//     run's measured result is a deterministic tick count and in-sim counters —
+//     run's measured result is a deterministic tick count and in-sim counters -
 //     see ChallengeResult. No wall-clock latency reaches a leaderboard row.
 //  3. Ghosts are presentation. Nothing in this file has any notion of a second
 //     player; a ghost is a track extracted from a finished recording
@@ -59,7 +59,7 @@ type ChallengeGoal struct {
 // Version is the staleness fence: bump it when anything that changes what a run
 // MEANS changes (the world, the start board, the goal). A stored result or a
 // ghost track carrying an older Version is refused rather than compared against
-// runs of a different game — see challengeResultIsStale.
+// runs of a different game - see challengeResultIsStale.
 type ChallengeDefinition struct {
 	ID      string        `json:"id"`
 	Title   string        `json:"title"`
@@ -87,7 +87,7 @@ var challengeCatalogue []ChallengeDefinition
 //
 // The rows are validated rather than trusted. An id travels in URLs and in
 // stored result keys, and a world name is opened off disk, so both are held to a
-// narrow shape here — where a bad row is a startup error naming itself — instead
+// narrow shape here - where a bad row is a startup error naming itself - instead
 // of somewhere later where it would be a path.
 func LoadChallengeCatalogue(path string) error {
 	if strings.TrimSpace(path) == "" {
@@ -184,8 +184,8 @@ func ChallengeByID(id string) (ChallengeDefinition, bool) {
 //
 // This is the ONE place service time touches the layer, and it touches only the
 // choice of row: whole UTC days since the Unix epoch, modulo the catalogue. A
-// date is a stable, shareable name for "today's challenge" — the same day gives
-// the same row on every server and in every test — and it never reaches a
+// date is a stable, shareable name for "today's challenge" - the same day gives
+// the same row on every server and in every test - and it never reaches a
 // result, where the measured quantity is ticks.
 func ChallengeForDate(now time.Time) (ChallengeDefinition, bool) {
 	if len(challengeCatalogue) == 0 {
@@ -245,8 +245,8 @@ func ChallengeGoalLine(goal ChallengeGoal) string {
 //
 // It is deliberately NOT a name SanitizeSaveName accepts. That is the whole
 // isolation argument: `?world=` cannot reach it, no file on disk resolves to it,
-// and every surface that walks hosted worlds by their directory names — the
-// picker, occupancy, ZZT TV, friends-here — cannot see it without being taught
+// and every surface that walks hosted worlds by their directory names - the
+// picker, occupancy, ZZT TV, friends-here - cannot see it without being taught
 // to, rather than being kept out by remembering to exclude it. (TestM321... asserts
 // the key is unsanitizable, because that property is what the rest rests on.)
 func challengeRunKey(challengeID string, seq int64) string {
@@ -254,8 +254,8 @@ func challengeRunKey(challengeID string, seq int64) string {
 }
 
 // isChallengeRunKey reports whether an instance key belongs to a challenge run.
-// The few places that walk s.Instances and must NOT see a run — autosave and
-// friends-here presence — ask this.
+// The few places that walk s.Instances and must NOT see a run - autosave and
+// friends-here presence - ask this.
 func isChallengeRunKey(name string) bool {
 	return strings.HasPrefix(name, "!challenge:")
 }
