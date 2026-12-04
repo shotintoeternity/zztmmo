@@ -50,7 +50,7 @@ BROWSER_PARALLEL ?= 3
 # still runs everything else.
 #
 # `npm test` is in here because rule 3 sends client work to this target and to
-# nothing else, and 918c9da shipped with it unrun: that commit deleted exports
+# nothing else, and 640c99c shipped with it unrun: that commit deleted exports
 # and filters under web/src, ran this family green, and left two node suites
 # importing names that no longer existed - red in `make parity` and `make
 # certify`, which is where it was found. It sits before the Go tests on

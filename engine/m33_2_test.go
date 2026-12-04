@@ -42,7 +42,7 @@ var m332DefaultWorldAllowed = map[string]string{
 // warm their profile.
 //
 // Empty since M34.5. Its one entry excused first_visit_journey.test.mjs, a
-// script 918c9da deleted (owner instruction 2026-08-11) along with the WELCOME
+// script 640c99c deleted (owner instruction 2026-08-11) along with the WELCOME
 // world it was about; check B iterates the scripts on disk, so the entry was
 // never reached and never evaluated after that. The map and this comment stay:
 // the next cold-visit suite needs the seam, and an empty allowlist is a claim
@@ -179,7 +179,7 @@ func TestM332BrowserScriptsDeclareTheirVisit(t *testing.T) {
 // That entry is unfalsifiable - the one property this file exists to deny its
 // subjects - and it goes on excusing whatever is next given the name. M34.5 was
 // filed on exactly that: m332ColdVisitAllowed still excused
-// first_visit_journey.test.mjs nine days after 918c9da deleted it.
+// first_visit_journey.test.mjs nine days after 640c99c deleted it.
 //
 // A key that is present but unreached is the same defect wearing a different
 // hat (the file no longer does the thing the excuse is about), so it is

@@ -30,7 +30,7 @@ func rawSection(section string) string {
 // consequence: the blueprint decoder runs with DisallowUnknownFields, so a model
 // that writes `type` where the contract says `kind` is rejected - and that
 // rejection must cost one board's attempt, not the world. The deployed build at
-// 6e7dc60 failed every generation this way.
+// b4579fe failed every generation this way.
 func TestM1223MalformedOperationKindRepairsOnlyThatBoard(t *testing.T) {
 	plan := generationPlan("1. start: begin. #endgame")
 	malformed := `{"version":1,"board":"Start","start":{"x":1,"y":1},` +

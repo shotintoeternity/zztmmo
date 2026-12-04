@@ -49,7 +49,7 @@ M12.23, M17.1–M17.7, M16.0–M16.8a - has fully landed.)
    landed; the box is deliberately owner-gated per NOTES.md 2026-07-20/30
    (the M17.3/M17.7 no-self-certification lesson).
    **Verified and ticked by the owner 2026-07-30** against deployed commit
-   `0745214` - page, world join, and a Dream generation, all in a real
+   `9eb55b1` - page, world join, and a Dream generation, all in a real
    browser. Evidence in NOTES.md 2026-07-30.
 1. M16.16a - chat admission + Museum cache-commit hardening. Direct abuse
    surface the moment strangers join; small and fully specced.
@@ -116,7 +116,7 @@ M12.23, M17.1–M17.7, M16.0–M16.8a - has fully landed.)
    ranks BELOW M16.15 - it needs load to show at all, and both candidate fixes
    trade something. M16.14a also verified `go test -race` for the first time
    since the sweep landed and found it RED on M16.14's own harness, filed as
-   M16.14c and pre-existing at `c8c9552`: take that one FIRST, it is test-only
+   M16.14c and pre-existing at `8b53e15`: take that one FIRST, it is test-only
    and a required CI job is red. **M16.14c landed 2026-07-31** - the harness now
    binds both ports before it serves, and the full `-race` suite reports no data
    race. It filed **M16.14d** on its way through - a 1ms margin in the browser
@@ -206,7 +206,7 @@ M12.23, M17.1–M17.7, M16.0–M16.8a - has fully landed.)
    loses its editor socket), and every client now has a bounded outbound queue
    drained by its own writer goroutine, so no broadcast - and no tick - waits on
    a browser. Act 11 is green 5 of 5 under the load that used to fail it.
-   **M16.20 landed 2026-08-02**: two clean clones of `95982bd` each certified
+   **M16.20 landed 2026-08-02**: two clean clones of `15684c4` each certified
    with 8/8 gates green and rendered byte-identical reports, and the owner -
    reading them, approving the five deviations and nine out-of-scope rows, and
    waiving the independent review that has not been possible since M16.0 - ticked
@@ -245,7 +245,7 @@ M12.23, M17.1–M17.7, M16.0–M16.8a - has fully landed.)
    milestones closed, execution continues out of the backlog bullets at the foot
    of this file: **"Open selected worlds to their title screen before play"
    landed 2026-08-03**, where the behaviour turned out to have shipped in
-   `715b498` and what actually landed is the proof that it stays - a picker
+   `a819124` and what actually landed is the proof that it stays - a picker
    selection now has to show that world's own title board and join nothing.
    **"Set and protect the co-op product cutline" landed 2026-08-03** as well:
    three browsers, one shared world, four claims each watched failing against a
@@ -310,7 +310,7 @@ M12.23, M17.1–M17.7, M16.0–M16.8a - has fully landed.)
    sample taken four acts earlier, so the assertion stays exact and stops
    depending on how far a guessed hold walked. It filed nothing, and it
    regenerated the parity manifest, which M18.17 had left missing its own row -
-   `TestParityManifest` was red at `4ab6c7a`. **No ranked ordinary task is open.**
+   `TestParityManifest` was red at `284d5f2`. **No ranked ordinary task is open.**
    Execution continues out of the backlog bullets at the foot of this file
    (the one unchecked bullet there, 20–30-player scaling, is owner-gated on
    production measurements), with M19, M22 and M23 still unranked pending the
@@ -418,7 +418,7 @@ M12.23, M17.1–M17.7, M16.0–M16.8a - has fully landed.)
    a guest plays the same run without creating a public row. It shipped the
    first-party GEMDASH course, and filed **M33.1** on its way through: its rule-3
    full `ZZT_BROWSER=1` run found SEVEN browser suites red - including the co-op
-   cutline - and a stashed clean tree at `bd859b0` reproduces every one of them,
+   cutline - and a stashed clean tree at `85b0038` reproduces every one of them,
    so they are pre-existing rather than M32.1's. M33.1 is the next task, because
    CUTLINE.md's policy keeps the cutline green before another roadmap system is
    promoted. **M33.1 landed 2026-08-09** and corrected its own premise: the seven
@@ -519,7 +519,7 @@ M12.23, M17.1–M17.7, M16.0–M16.8a - has fully landed.)
    cutline included.
 
 12. **M37 - after the M36 deploy (filed 2026-11-03).** The M36 batch is on
-   production at `5502194`, and every box above it is ticked. M37 numbers what
+   production at `b05a5c5`, and every box above it is ticked. M37 numbers what
    is left in the order to take it. M37.1, production sign-in, is **deferred**:
    the owner is undecided about the Google setup (2026-11-03). **M37.2, the
    restore drill, is done** (2026-11-03): data and host halves both proven.
@@ -2112,7 +2112,7 @@ these are live breakage in front of the player.
 
 - [x] **M17.3 - Audio stopped working entirely (owner-reported regression).**
   Symptom: "Music isn't working anymore at all." `sound.ts`'s `ZztSound` is
-  unchanged since M4.4 (`d53ff01`), and the current uncommitted edits to
+  unchanged since M4.4 (`161cf2f`), and the current uncommitted edits to
   `main.ts` do not touch any `zztSound`/`setEnabled`/`resume` call, so the break
   is elsewhere in the trigger chain - **git-bisect the regression first, then fix
   the specific cause.** Surgical map of the chain: `startPlay` enables + resumes
@@ -3735,7 +3735,7 @@ gap task has landed.
   (`AuthService.HandleStart` / `exchangeCode` vs. `m1614NewHarness`), which fails
   the `engine-race` CI job and `make parity`'s `go test -race` gate.
 
-  PRE-EXISTING at commit `c8c9552` (M16.14): verified 2026-07-31 by stashing
+  PRE-EXISTING at commit `8b53e15` (M16.14): verified 2026-07-31 by stashing
   M16.14a's changes and re-running - same two races, so it came in with the sweep
   that needed absolute IdP endpoints. `go test -race -short ./...` is green
   (the browser harness skips itself in short mode), which is how it went
@@ -3810,7 +3810,7 @@ gap task has landed.
   COLLAB**, the world that member was editing.
 
   **Reproduction and blame.** It needs load: 6/6 pass idle, and with eight busy
-  loops on a 10-core machine it failed 2/3 at HEAD and **1/3 at `5667e1e`**,
+  loops on a 10-core machine it failed 2/3 at HEAD and **1/3 at `81558a5`**,
   which predates M16.14b - so it is pre-existing, not the fan-out gate's doing
   (NOTES.md 2026-08-01). Since M18.12 the suite needs `ZZT_BROWSER=1`.
 
@@ -4055,7 +4055,7 @@ gap task has landed.
   `go test -race -count=10 -timeout 90m ./` green in 17m35s. It filed nothing.
   **One thing it fixed on the way through, out of scope but blocking:** the
   parity manifest was missing `task.M18.17`, so `TestParityManifest` and
-  `TestParityManifestIsCanonical` were RED at `4ab6c7a` on an unmodified
+  `TestParityManifestIsCanonical` were RED at `284d5f2` on an unmodified
   checkout - M18.17 landed without the `PARITY_SCAFFOLD=1` regeneration its box
   needs. Regenerating for M16.15b's own row picked up both.
 
@@ -4614,7 +4614,7 @@ gap task has landed.
   suites failed. They now read the committed `fixtures/TOWN.ZZT` and fail closed.
 
   **The two green reports landed 2026-08-02**, once M16.14e unblocked them
-  (NOTES.md 2026-08-02). Two independent clean `git clone`s of `95982bd`, each
+  (NOTES.md 2026-08-02). Two independent clean `git clone`s of `15684c4`, each
   run through `make certify`, sequentially: **8/8 gates PASS in both**, both
   `371 rows | verdict: CERTIFIED`, and `report.json`/`report.md`
   **byte-identical** across the runs (`27e95781…` / `e88d57be…`). 357 `pass`,
@@ -4779,7 +4779,7 @@ lists. Every task: `cd engine && go build ./... && go test ./...` green,
   writing it**, and note that the guard is in-process, so a restart refills the
   window. While there, confirm the deployed binary is new enough to have the
   ceiling and the `X-Forwarded-For` client key at all: production predates
-  commit `0745214`, so a redeploy is part of this task, not a precondition.
+  commit `9eb55b1`, so a redeploy is part of this task, not a precondition.
 
   Production is live, unlike dev. **Confirm with the owner before touching it**,
   use the authorize-verify-revoke SSH procedure (AWS.md
@@ -5249,7 +5249,7 @@ lists. Every task: `cd engine && go build ./... && go test ./...` green,
 - [x] **M18.16 - M18.15's own test races on `keyChan`, and `go test -race` is a
   required CI job.** Filed 2026-08-03 by the module-identity backlog item, which
   ran `-race` as part of its verification and found it red. **Pre-existing at
-  `bfd028a`** and reproduced there by stashing that work - the module rename
+  `260f721`** and reproduced there by stashing that work - the module rename
   cannot cause a data race, and the failure reproduces under the old module path.
   This is the M16.14c situation again: test-only, but a required CI job is red,
   so it should be taken before anything that needs a green gate.
@@ -5362,7 +5362,7 @@ foot of this file marked promoted. **Unranked**: the execution-priority list is
 owner-owned and this milestone is not in it - the owner ranks it before
 work starts.
 
-The problem, re-checked against the code at `3f1e736` and still live: every
+The problem, re-checked against the code at `5313350` and still live: every
 player is the identical white-on-blue ☻. `ElementPlayerTick`
 (`engine/elements.go:1365-1368`) re-asserts `Color = 0x1F` and glyph `'\x02'` on
 every tick for every un-energized player, so in a busy room nobody can tell
@@ -5555,7 +5555,7 @@ The background says which player; the glyph says that it is a player.
 
 - [x] **M19.2a - the picker journey asserts a row label M19.2 renamed.** Filed
   2026-08-03 by M19.3's rule-3 browser run, and reproduced on a stashed-clean
-  tree at `17cb7e9`, so it is not M19.3's. Commit `17cb7e9` renamed the window's
+  tree at `e518478`, so it is not M19.3's. Commit `e518478` renamed the window's
   vanilla row to `Default (white on blue)` and updated
   `color_picker_journey.test.mjs`'s navigation steps, but left the needle list at
   line 234 asserting the old `No color (the vanilla ZZT player)`. The picker
@@ -5608,7 +5608,7 @@ The background says which player; the glyph says that it is a player.
 
 - [x] **M16.11a - journey 1 times out waiting for a qualifying high score.**
   Filed 2026-08-03 alongside M19.2a, from the same run and reproduced the same
-  way at `17cb7e9`. `TestM1611BrowserEndToEndPlayerJourneys` completes fifteen
+  way at `e518478`. `TestM1611BrowserEndToEndPlayerJourneys` completes fifteen
   steps of the acceptance journey - torch, gem, ammo, a shot, a key, a door, the
   vendor purchase, bear damage, a passage, death, respawn - and then times out
   "waiting for a score that qualifies for the high-score table" with `score: 0`
@@ -5649,7 +5649,7 @@ The background says which player; the glyph says that it is a player.
   over-corrects past it, and still ends on the gem. Note 5 in the file header
   records the trap for the next reader.
   One thing found on the way through, NOT caused by this task: `go test ./...`
-  was already red at `41a8cdf` - that commit landed M19.2a without regenerating
+  was already red at `f0f0f64` - that commit landed M19.2a without regenerating
   `fixtures/parity/manifest.json`, so `TestParityManifest` and
   `TestParityManifestIsCanonical` both failed on an untouched checkout. Verified
   by stashing to a clean tree. Regenerated here with the documented
@@ -7874,7 +7874,7 @@ StateHash.
 ## M33 - The browser suites are red before anything new lands
 
 Filed 2026-08-09 by M32.1's rule-3 full `ZZT_BROWSER=1` run, and **reproduced on
-a clean stashed tree at `bd859b0`**, so it is pre-existing and not M32.1's doing.
+a clean stashed tree at `85b0038`**, so it is pre-existing and not M32.1's doing.
 Ranked as the next task: one of the seven is the co-op cutline, and CUTLINE.md's
 policy is that the cutline stays green before another roadmap system is promoted.
 
@@ -7908,14 +7908,14 @@ policy is that the cutline stays green before another roadmap system is promoted
   **Landed 2026-08-09, with the premise corrected: there are FIVE causes and no
   client regression.** The one-cause hypothesis does not survive the evidence -
   and neither does "fix the client, never the assertions", because every cause is
-  behaviour the owner asked for and shipped. M29.1 (`4148db9`) changed the
+  behaviour the owner asked for and shipped. M29.1 (`3492cef`) changed the
   server's default `-world` to LOBBY, which two harnesses had been inheriting;
-  M23.3 (`14ceb83`) gave a fresh guest's root visit WELCOME instead of the
+  M23.3 (`ae5902a`) gave a fresh guest's root visit WELCOME instead of the
   picker, and every suite opens a brand-new browser context, so every suite
-  silently became a first visit; M24.1 (`74886d5`) put an Account menu behind G
-  and an action list in front of Block; M25.1 (`e6ed0f8`) and M26.1 (`fd52342`)
-  added rows above Block; M31.1 (`256a7de`) added one above Sign in; M27.1
-  (`c7c8ffa`) reworded the picker's search line. Each of those commits added its
+  silently became a first visit; M24.1 (`1a09b3e`) put an Account menu behind G
+  and an action list in front of Block; M25.1 (`6b956fb`) and M26.1 (`7cd9d87`)
+  added rows above Block; M31.1 (`d31b4f9`) added one above Sign in; M27.1
+  (`a2843d2`) reworded the picker's search line. Each of those commits added its
   own new browser journey and updated its own unit tests, and none of them ran
   the existing suites - because the real-browser family is opt-in (rule 3). No
   client source is touched here. The two harnesses now NAME their world, a
@@ -7989,10 +7989,10 @@ policy is that the cutline stays green before another roadmap system is promoted
   report from a genuine gate failure; `make parity` green; the session gate
   `cd engine && go build ./... && go test ./...` green.
 
-  **Landed 2026-08-10** (`d24088a`; the working notes were written the evening
+  **Landed 2026-08-10** (`efb384d`; the working notes were written the evening
   before, so they file under NOTES.md's 2026-08-09 heading). The filing was too
   kind to itself: `make parity` on an
-  unmodified `5b16a60` was already being KILLED at 600.88s on the default
+  unmodified `0caa195` was already being KILLED at 600.88s on the default
   ten-minute package timeout and reporting it as `clean gate "go test" failed`,
   which is the sentence a genuinely red suite produces. Both go gates now carry
   `-timeout 30m` - ~2.8x the measured 635.5s browser gate and the same number
@@ -8590,7 +8590,7 @@ can guess.
     `TestM169BrowserCanvasGoldens` for the bottom row it writes.
   - **M33.1** cites SIX of the seven suites its filing names. The seventh,
     `TestM232WelcomeWorldThreeBrowserJourney`, was deleted with the WELCOME
-    world by `918c9da` (owner instruction 2026-08-11) along with M23.2's and
+    world by `640c99c` (owner instruction 2026-08-11) along with M23.2's and
     M23.3's own task boxes; citing an adjacent suite would have been the
     dishonest fix, so the row says where it went. The staleness check found
     this - it went red on the name before this paragraph was written, which is
@@ -8598,7 +8598,7 @@ can guess.
 
   Filed **M34.5** on the way through: the same sweep looked for what certifies
   M33.2 and found `m332ColdVisitAllowed` still excusing
-  `first_visit_journey.test.mjs`, a script `918c9da` deleted. Check B iterates
+  `first_visit_journey.test.mjs`, a script `640c99c` deleted. Check B iterates
   the files on disk, so a deleted one is never reached and its allowlist entry
   is never evaluated - an unfalsifiable excuse, which is the one thing M33.2
   exists to forbid.
@@ -8608,7 +8608,7 @@ can guess.
   M33.2 and found a name with nothing behind it. `m332ColdVisitAllowed`
   (`engine/m33_2_test.go:42-44`) exempts `first_visit_journey.test.mjs` from
   check B's `markProfileWarm` requirement, on the grounds that a fresh guest's
-  first visit is its subject. That script was deleted by `918c9da` (owner
+  first visit is its subject. That script was deleted by `640c99c` (owner
   instruction 2026-08-11) along with the WELCOME world it was about, and the
   entry stayed.
 
@@ -8627,7 +8627,7 @@ can guess.
      exempted from the check, inheriting an excuse written for a script it has
      no relationship to.
   2. The entry documents a claim about the product ("a fresh guest's first
-     visit opens WELCOME") that `918c9da` deliberately reversed. Read as
+     visit opens WELCOME") that `640c99c` deliberately reversed. Read as
      documentation, which is what an allowlist reason is, it is now false.
 
   DoD: `m332ColdVisitAllowed` names only scripts that exist. Add the staleness
@@ -8668,8 +8668,8 @@ can guess.
 
 ## M36 - Pre-testing cleanup: code-review findings
 
-Filed 2026-11-02 from a `/code-review` of `origin/dev..dev` (`8c97450`, the CP437
-"Café, not Caf²" fix, and `5f759c4`, the CHARSET glyph sheet). These are the
+Filed 2026-11-02 from a `/code-review` of `origin/dev..dev` (`572793c`, the CP437
+"Café, not Caf²" fix, and `940c44a`, the CHARSET glyph sheet). These are the
 reviewer's findings and have not yet been reproduced, so each task starts by
 reproducing its finding in a failing test. If it does not reproduce, record that
 in NOTES.md and tick nothing.
@@ -8702,14 +8702,14 @@ copy; the fix still starts from a failing test written in the repo first.
   `BoardChange(1)`, or delete the loop and its claim. DoD: deleting a gap row
   from `fixtures/charset.zwd` reddens the test.
 
-- [x] **M36.2 - inbound editor text is CP437, not UTF-8.** `8c97450` sends board
+- [x] **M36.2 - inbound editor text is CP437, not UTF-8.** `572793c` sends board
   and world names out as widened CP437 runes (`EditorProperties.BoardName` and
   `WorldName`), but `EditorPropertyMessage.Text` (`engine/editor_session.go:1069`)
   and `EditorBoardMessage.Name` (`:1314`, `:1529`) are still read as plain Go
   strings. A name containing a high byte (`"Caf\x82"`) therefore comes back
   UTF-8 encoded and grows a byte on every edit, and `editorString(...,
   SizeOfBoardName-1)` truncates by bytes, so it can cut a UTF-8 sequence in half.
-  This is the round-trip bug `8c97450` fixed for programs, left in place for
+  This is the round-trip bug `572793c` fixed for programs, left in place for
   names. Fix it by making these fields `CP437String` or `cp437Decode`-ing them
   on receipt. DoD: a test edits a high-byte board name and a high-byte world
   name twice each through the socket and gets the original bytes back.
@@ -8766,7 +8766,7 @@ copy; the fix still starts from a failing test written in the repo first.
   `TestM365EncodeMatchesRuneWidening` pins the output to the old encoder for
   all 256 byte values.
 
-- [x] **M36.6 - one encoding policy at the protocol boundary.** `8c97450`
+- [x] **M36.6 - one encoding policy at the protocol boundary.** `572793c`
   switched hand-picked fields to `CP437String`. Other outbound fields that carry
   world bytes (`ProfileResultMessage.Lines`, `EditorElementMenu.Title`, and the
   `ModerateResult`/`FollowResult` names built from world names) and every inbound
@@ -8965,7 +8965,7 @@ copy; the fix still starts from a failing test written in the repo first.
   this player has a scroll open from that stat, or that the label is one of its
   hyperlinks, so a client can send any object to any label at any time. Record
   the open scroll per player (stat and offered labels) and drop replies that do
-  not match. Mind the 9aef707 drain fix (TASKS-BETA.md "Scroll hyperlinks do
+  not match. Mind the 53ae154 drain fix (TASKS-BETA.md "Scroll hyperlinks do
   not work"). DoD: an unsolicited reply and a forged label are both ignored;
   `TestScrollReplyRunsWhileTheReaderIsStillWalkingIn` still passes.
 
@@ -9130,7 +9130,7 @@ copy; the fix still starts from a failing test written in the repo first.
   commit that changes nothing else.
   DoD: each assertion, when deliberately broken, reddens its test.
 
-  *Resolved 2026-11-03 in two commits.* (a)-(d) are `f888941`. The malformed
+  *Resolved 2026-11-03 in two commits.* (a)-(d) are `2918a9f`. The malformed
   test's three frames used to share one socket, and the first, non-JSON, closed
   it, so the rest were written to a dead connection. Each frame now gets its own
   joined socket and a pinned close status: 1007 (wsjson's own refusal) for the
@@ -9204,7 +9204,7 @@ copy; the fix still starts from a failing test written in the repo first.
 
 ## M37 - After the M36 deploy: what is left, and whose call it is
 
-Filed 2026-11-03, after the M36 batch was deployed to production at `5502194`.
+Filed 2026-11-03, after the M36 batch was deployed to production at `b05a5c5`.
 Every earlier box is ticked, so these are the open items, **numbered in the
 order to take them**. Most need the owner: production access, an outside
 console, or a product decision. Each says which.
@@ -9279,7 +9279,7 @@ console, or a product decision. Each says which.
   there with the same archives, and check R in a real browser.
 
   *Host half done 2026-11-03; box ticked.* SSH to dev was opened by the AWS
-  CLI (owner decision) and revoked after. Production's build `5502194` went to
+  CLI (owner decision) and revoked after. Production's build `b05a5c5` went to
   dev first. The documented steps ran as written: 35 autosaves restored, all
   22 player worlds listed, and R in headless Chromium on `dev.zztmmo.com`
   restored WARTORN.SAV and joined it. AWS.md now covers the two 409s a
@@ -9599,7 +9599,7 @@ log, so the server can replay the inputs itself and measure what they do. The
 product is a workbench in the browser, an "assisted" board beside each live
 challenge leaderboard, and a replay link on every row that anyone can watch.
 
-**The substrate, read from code on 2026-11-04** (citations as of `422b6b0`):
+**The substrate, read from code on 2026-11-04** (citations as of `c05e928`):
 - A recording is `recHeader` and then one `recTick` per tick
   (`session_record.go:53`, `:106`). A tick is `{Tick, Ops, Inputs}`, the
   stimuli and the input map that tick was stepped with. It holds no frames.
@@ -10017,7 +10017,7 @@ files (`elements.go`, `game.go`, `oop.go`, `sounds.go`, `txtwind.go`,
 `zzt.go`) are never in scope.
 
 **Status 2026-11-09 (handoff).** M40.1–M40.8 and the gap task M40.3a are
-done and pushed (through `ecdcfc1`). Each task that touched `web/src` ran a
+done and pushed (through `55731df`). Each task that touched `web/src` ran a
 green full `make browser`; M40.7 (Go comments only) ran `go test ./...`.
 **Next: M40.9.** Three things the earlier tasks learned:
 - **Go tests pin client and server text.** `m16_13_test.go` and
@@ -10253,7 +10253,7 @@ green full `make browser`; M40.7 (Go comments only) ran `go test ./...`.
   ones a reader needs, and the milestone-tag count in these files at least
   halves.
   **Done 2026-11-07.** Five comments-only commits, one per file (the last
-  covers the three small files). `git diff -U0 f394970 -- '*.go' | grep -vE
+  covers the three small files). `git diff -U0 e9cd134 -- '*.go' | grep -vE
   '^[-+][[:space:]]*//'` shows nothing but headers. Milestone tags in the
   seven files, counted as `M<n>.<n>[a-z]` on `//` lines, went from 205 to
   2. The two kept are the M21.2 refusal-ordering references in
@@ -10272,7 +10272,7 @@ green full `make browser`; M40.7 (Go comments only) ran `go test ./...`.
   comments-only diff check, and `make browser` still runs (rule 3).
   **Done 2026-11-07.** Four comments-only commits, one per region of the
   file. The check is the TS form of M40.7's, so JSDoc lines count as
-  comment lines: `git diff -U0 63f17c7 -- engine/web/src/main.ts | grep -E
+  comment lines: `git diff -U0 3c5d690 -- engine/web/src/main.ts | grep -E
   '^[-+]' | grep -vE '^(---|\+\+\+)' | grep -vE
   '^[-+][[:space:]]*(//|/\*|\*)'` prints nothing. Milestone tags on comment
   lines went from 118 to 2. The two kept are the M1.3 deviation on the
@@ -10304,8 +10304,8 @@ green full `make browser`; M40.7 (Go comments only) ran `go test ./...`.
     `saveWriteHook`, `atomicWriteData`, 9 sites). Group them under one
     `testHooks` field per type.
   DoD: each commit stands alone and is green. The web items run `make browser`.
-  **Done 2026-11-13** in five commits (e86d254, bed4863, dbe60f9, ad26dbd,
-  367f60c). One `WorldListEntries(dir, worlds, players,
+  **Done 2026-11-13** in five commits (a3d283c, b4c7407, 161f0a7, 3a3f6b9,
+  b40ba53). One `WorldListEntries(dir, worlds, players,
   editors)`; the museum-only branch only a test reached went with its test.
   `joinSanitized` also covers `LoadWorld` and `replayPath` (the spec's
   `websocket_server.go:3342` had moved to `ws_editor.go`). Test seams sit
@@ -10369,7 +10369,7 @@ node suite add under a minute outside the package.
   DoD: `make browser` green five runs in a row at the default cap, with the
   Mac awake (`caffeinate`). The commit records the measured wall time
   before and after. `make certify` is unchanged and green.
-  **Done 2026-11-13** (7025d59, 50a6a2e). There are 30 top-level browser
+  **Done 2026-11-13** (c6699f7, 483b66c). There are 30 top-level browser
   tests, not 18. 28 call `m169Parallel(t)`. The two M16.10 control-keys
   tests stay serial because both run `control_keys.test.mjs`, which writes
   fixed `test-results` paths. Two shared things were fixed first: one
@@ -10505,7 +10505,7 @@ board."
   `TestM43bTwoPlayersReenterSameSquare` pinned the old diagonal and now pins
   north; `TestM43bReenterOntoMonsterKeepsMonster`'s last step allows the
   lion, now beside the player, to attack as lions do. No replay fixture
-  changed. The follow-up commit (`7549bee`) moves the co-op cutline's third
+  changed. The follow-up commit (`8ab24db`) moves the co-op cutline's third
   player, now one square east of the start and in the first player's path,
   a square south before her walk, and regenerates eight canvas goldens whose
   only change is the second player's face moving from the start's north-west
@@ -10536,7 +10536,7 @@ board."
   the next at 6,11. A further test pins that a save carries no player tile,
   which is what this fix relies on. `go test ./...` passes. `make browser-only`
   ran the co-op cutline (which saves and restores), the M16.11 journeys and the
-  M16.15 persistence journeys. Deployed 2026-11-26 at `65f9e0a`; a guest join of COTS24HR on production landed at 30,14.
+  M16.15 persistence journeys. Deployed 2026-11-26 at `847a8e7`; a guest join of COTS24HR on production landed at 30,14.
 
 - [x] **M42.4 - the start, one step aside, or an error.** Owner rule
   2026-11-25: "Players should automatically spawn on each board in the same
@@ -10568,7 +10568,7 @@ board."
   Done note (2026-11-25): `m42_4_test.go` pins start, N, E, S, W and the sixth
   refused with the board unchanged, a blocked side skipped, an object on the
   start, the start reused once its player walks off, and the distinct message.
-  `go test ./...` passes. Deployed 2026-11-26 at `65f9e0a`.
+  `go test ./...` passes. Deployed 2026-11-26 at `847a8e7`.
 
 - [x] **M42.5 - a refused join says why and stops asking.** Found 2026-11-25
   checking M42.4 in a real browser: with five players on TOWN's start, a
@@ -10586,7 +10586,7 @@ board."
   `join_refusal.test.mjs`; checked by hand in Chromium against a local
   zzt-server with five sockets on TOWN's start: the window shows over the
   title, and no further join is sent. No browser journey drives a refused
-  join yet. `make browser` passes. Deployed 2026-11-26 at `65f9e0a`.
+  join yet. `make browser` passes. Deployed 2026-11-26 at `847a8e7`.
 
 - [x] **M42.6 - a board's one-time `#give` reaches only the first player who
   arrives.** Owner-reported 2026-11-26 after the
@@ -10632,7 +10632,7 @@ board."
   player per board, and a touch gift left alone; three of them fail without
   the hook. The COTS24HR route on a restored world now hands the arrival 120
   torches on its first tick on Apartment. `go test ./...` passes, no replay
-  fixture moved. Deployed 2026-11-26 at `02ab5f5`: a guest join of
+  fixture moved. Deployed 2026-11-26 at `158da75`: a guest join of
   Apartment on production got the kit on its first tick.
 
 - [x] **M42.7 - the join snapshot is compressed on the wire.** Owner-reported
@@ -10664,7 +10664,7 @@ board."
   client is answered with compression and still gets a full snapshot (fails
   with compression off), and that a Safari client offering it is answered
   without. `go test ./...` and `make browser` pass, WebKit profiles included.
-  Deployed 2026-11-26 at `02ab5f5` with M42.8.
+  Deployed 2026-11-26 at `158da75` with M42.8.
 
 - [x] **M42.8 - the play socket is open before P.** Owner decision
   2026-11-26, the follow-up M42.7 offered: of the ~1.65 s between P and the
@@ -10691,7 +10691,7 @@ board."
   waits for a title the server named. And journey 1's quit step waited for
   "a socket closed", which a dropped prewarm satisfied early: the e2e and
   co-op journeys now count closes only of sockets that joined. `make browser`
-  passes. Deployed 2026-11-26 at `02ab5f5`: P to first snapshot, measured
+  passes. Deployed 2026-11-26 at `158da75`: P to first snapshot, measured
   from the owner's network against production, went from ~1,640 ms to
   ~290 ms (one round trip).
 
@@ -10704,7 +10704,7 @@ M11's multi-world hosting. Every task here must leave the replay fixture
 unchanged: these are ownership/plumbing changes, never simulation changes.
 
 - [x] **M14.0 - World-scope state: one seam instead of scattered syncs.**
-  The flag-propagation bug (fixed 2026-07-11, commit 67a642c) was patched by
+  The flag-propagation bug (fixed 2026-07-11, commit a1298b4) was patched by
   copying flags into each room's engine before it steps and publishing after
   (`room_manager.go:423-426`, `:473`, `syncWorldFlagsFromRoom` `:745`, and
   the freeze path `:737`). Correct, but it is a per-field dance: the NEXT
@@ -11933,7 +11933,7 @@ implementation):**
   `cmd/zzt-parity/report_test.go` were updated. Verified: `go build`, `go vet` and
   `go test -count=1 ./...` green, and a throwaway clean clone builds and tests under
   the new path. `go test -race -count=1 ./...` is **red, and was already red at
-  `bfd028a`** - M18.15's own test races on the `keyChan` global; reproduced at HEAD
+  `260f721`** - M18.15's own test races on the `keyChan` global; reproduced at HEAD
   by stashing this work, and filed as **M18.16** rather than fixed here, since a
   module rename cannot cause a data race and the fix is test-harness surgery in
   someone else's task.
@@ -12077,7 +12077,7 @@ implementation):**
   join semantics after the player chooses to start, and make sure direct links or
   reconnects still land in the expected room/session.
   **Done 2026-08-03**, and the code was re-checked first (the M18.13 precedent).
-  The behaviour itself **landed 2026-07-13** in `715b498` and the bullet was
+  The behaviour itself **landed 2026-07-13** in `a819124` and the bullet was
   never ticked: `enterWorld` selects the world, repaints its board 0 from
   `/api/title`, and stops, because `selectWorldForTitle` returns
   `startPlay: false` - P is the only thing that joins. Every route into a world
@@ -12094,7 +12094,7 @@ implementation):**
   contract as three claims at every picker selection - no socket opened, no
   snapshot arrived, and the board on screen came from `/api/title?world=` the
   world just chosen. Watched failing first: with `selectWorldForTitle` returning
-  `startPlay: true` (the pre-`715b498` behaviour) the suite fails in 5s on
+  `startPlay: true` (the pre-`a819124` behaviour) the suite fails in 5s on
   `selecting ACCEPT must stop at its title screen, not join a room; opened
   ws://…/ws?world=ACCEPT`.
   The other two clauses were checked rather than assumed. Join semantics: P →

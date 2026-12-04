@@ -28,7 +28,7 @@ import (
 // green on the machine that wrote it and red in CI.
 //
 // GEMDASH is deliberately absent. It is the board a challenge run is played on
-// and 0bf54ee took it out of the picker on purpose ("not a world anybody
+// and 5b28c8c took it out of the picker on purpose ("not a world anybody
 // published"), so a script that reached it through the picker would be testing
 // a route the product does not have.
 //

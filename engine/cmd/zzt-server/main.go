@@ -70,7 +70,7 @@ func main() {
 	server.WorldsDir = *worldsDir
 	// PvP is deployment policy, not world content: this is the only way to turn
 	// it on, and it applies to every instance the server hosts. M30.1 shipped the
-	// engine capability against first-party ARENA; 918c9da removed that world and
+	// engine capability against first-party ARENA; 640c99c removed that world and
 	// with it the only thing that set the flag, leaving the switch unreachable.
 	server.SetFriendlyFire(*friendlyFire)
 	if *friendlyFire {

@@ -430,7 +430,7 @@ to certify. `cmd/zzt-parity/report_test.go` holds each of those as its own test,
 and the M16.20 session performed the perturbation live (NOTES.md 2026-08-01),
 as did the certification session below (NOTES.md 2026-08-02).
 
-**The certification runs (2026-08-02, commit `95982bd`).** Two independent clean
+**The certification runs (2026-08-02, commit `15684c4`).** Two independent clean
 `git clone`s, each run through `make certify` sequentially - a clone carries no
 untracked world, no `node_modules` and no build cache, which is the point.
 Both: 8/8 gates PASS, `371 rows | verdict: CERTIFIED`, 357 `pass` /
@@ -446,7 +446,7 @@ product therefore has full feature parity **within this contract** - meaning
 this document's 371-row manifest, with those five approved deviations and nine
 out-of-scope rows, on the platforms §6a covers. It does not mean bug-for-bug
 identity with vanilla ZZT in the abstract, and it is a claim about the tree at
-`95982bd`: it survives only as long as `make certify` keeps passing, which is
+`15684c4`: it survives only as long as `make certify` keeps passing, which is
 why CI runs it on every push. One half of the gate was **waived rather than
 met** - an independent review of the oracle chain, never done since
 M16.0; `TestM1620OracleInputsMatchTheirPinnedHashes` and

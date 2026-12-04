@@ -7,7 +7,7 @@ import (
 
 // Task M36.2 - inbound editor names are CP437, not UTF-8.
 //
-// 8c97450 widened board and world names on the way OUT (EditorProperties
+// 572793c widened board and world names on the way OUT (EditorProperties
 // BoardName/WorldName are CP437String), but the fields that bring a name back
 // IN were plain strings. The browser's name prompt is pre-filled with the name
 // exactly as received and only lets a person type ASCII (modal.ts entry

@@ -262,7 +262,7 @@ try {
   // -------------------------------------------------------------------------
   await openPicker(ada);
   cells = await readCells(ada.page);
-  // "Default (white on blue)" is the vanilla row's label as 17cb7e9 renamed it -
+  // "Default (white on blue)" is the vanilla row's label as e518478 renamed it -
   // that commit moved the row to the top and updated this suite's navigation but
   // not this needle, which is the whole of M19.2a.
   for (const needle of ["Dark Blue", "Yellow", "Any color:", "Default (white on blue)", "Esc cancels"]) {
@@ -421,7 +421,7 @@ try {
   assert.equal(await pip.page.locator('[data-touch="fire"]').isVisible(), false, "no Fire button over the picker");
   assert.equal(await colorButton.isVisible(), false, "and the title-only controls step aside too");
 
-  // The window opens on the default row at the TOP (17cb7e9), so the pad route
+  // The window opens on the default row at the TOP (e518478), so the pad route
   // to Grey - the foot of the dark column, #aaaaaa - is one Down into the grid's
   // top-left and seven more down the column. Up from the top row is a no-op,
   // which is what this leg used to rely on when the default sat at the bottom

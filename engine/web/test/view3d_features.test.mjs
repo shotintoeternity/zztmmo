@@ -252,7 +252,7 @@ try {
   // 3. The arrows walk, and facing north they walk the text screen's way
   // =========================================================================
   //
-  // The arrows ALWAYS move you -- that is 1f91e4d's decision and it stands. The
+  // The arrows ALWAYS move you -- that is 9715c29's decision and it stands. The
   // frame they are read in is what follows the camera, and facing north is the
   // identity, so at eye level looking north the vocabulary is exactly the text
   // screen's. Section 3a turns and shows the frame move.
