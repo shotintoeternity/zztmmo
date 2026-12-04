@@ -10,11 +10,11 @@
 //
 // Two properties matter most and are asserted from both directions:
 //
-//   * EVERY CONTROL IS A KEY THE KEYBOARD ALREADY HAS. Fire is the space bar,
+//   * every control is a key the keyboard already has. Fire is the space bar,
 //     Torch is T, Pause is P. Nothing here invents an input the server would
 //     have to learn (keys.ts owns the vocabulary; the server decodes the same
 //     keymask either way), so touch cannot drift from the keyboard path.
-//   * A CONTROL IS ONLY ON SCREEN WHERE IT MEANS SOMETHING. Fire is a space,
+//   * a control is only on screen where it means something. Fire is a space,
 //     and behind an open text surface a space belongs in the buffer - so the
 //     gameplay controls must be absent in `modal` mode, and the title menu's
 //     World/Play must be absent while a room is being played.

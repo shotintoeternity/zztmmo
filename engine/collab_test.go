@@ -2,7 +2,7 @@ package zztgo
 
 // Collaborative editor invariants in real browsers.
 //
-// WHAT THIS IS. Three real browsers open ONE editor session on one world: two
+// What this is. Three real browsers open ONE editor session on one world: two
 // signed-in accounts and a signed-out guest. Live diffs and cursors, local
 // echo, out-of-order replies, per-board and per-stat leases, release on an
 // abrupt disconnect, ownership/invite/read-only refusal, simultaneous cell
@@ -10,7 +10,7 @@ package zztgo
 // through those browsers against the production server objects, on the shared
 // browser harness.
 //
-// THREE AUTHORITIES, DELIBERATELY. A collaborative claim is not provable from
+// Three authorities, deliberately. A collaborative claim is not provable from
 // one place:
 //
 //   1. THE CANVAS of each browser, decoded to CP437 cells. It is the only place
@@ -21,13 +21,13 @@ package zztgo
 //      read-only flags, per-member boards and every held lease come from the
 //      server's own maps, so "the lease was released" is not inferred from a
 //      dialog.
-//   3. THE SERIALIZED WORLD, parsed by soloEditorReadVanillaWorld - the independent
+//   3. The serialized world, parsed by soloEditorReadVanillaWorld - the independent
 //      vanilla-format reader, which shares no code with this fork's
 //      loader. "Both browsers converged on one serialized world" is checked
 //      against that parse at every schedule checkpoint, and "an unauthorized
 //      operation left the bytes unchanged" is checked as bytes.
 //
-// SIGNING IN IS REAL. The browser presses G on the title screen, which is the
+// Signing in is real. The browser presses G on the title screen, which is the
 // product's own sign-in path (title.ts TITLE_CODES), and the whole OAuth
 // redirect dance runs against a hermetic identity provider served by this test
 // binary: it checks the PKCE challenge it was given before it issues a code, and

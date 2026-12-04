@@ -7,7 +7,7 @@ package zztgo
 // is evicted when it goes idle, it is closed on shutdown - but it is keyed by
 // challengeRunKey, which SanitizeSaveName rejects. That single fact is what
 // isolates it: `?world=` cannot name it, no file resolves to it, and the
-// surfaces that walk hosted worlds BY DIRECTORY NAME (the picker and its
+// surfaces that walk hosted worlds by directory name (the picker and its
 // occupancy, ZZT TV's busy rooms, favorites, title thumbnails) cannot see it at
 // all. The three places that walk s.Instances and would otherwise pick a run up -
 // autosave, friends-here presence, and the join path's play counter - exclude

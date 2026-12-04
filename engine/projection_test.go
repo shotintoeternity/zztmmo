@@ -2,13 +2,13 @@ package zztgo
 
 // Multiplayer projection and invariants.
 //
-// THE CLAIM THIS SWEEP MAKES. A player's `V` experience - the vanilla-behaviour
+// The claim this sweep makes. A player's `V` experience - the vanilla-behaviour
 // contract of PARITY.md §2 - must not change because other people are in the
 // world. Everything multiplayer adds is either invisible to that player or is
 // one of the approved deviations in PARITY.md §4, and each of those is
 // pinned here at its boundary rather than left as a general claim.
 //
-// HOW IT IS TESTED. The 24 committed oracle scenarios (fixtures/oracle/*.scn)
+// How it is tested. The 24 committed oracle scenarios (fixtures/oracle/*.scn)
 // are already the certified schedules: the oracle parity tests prove them
 // against the vanilla oracle, and the equivalence tests prove Engine and
 // RoomManager agree on them. Part A runs them a third time - unchanged, through
@@ -45,7 +45,7 @@ import (
 // Part A - the committed schedules, solo versus with company
 // ---------------------------------------------------------------------------
 
-// WHY THE BYSTANDERS SHARE THE SUBJECT'S BOARD. "Put them in another room" was
+// Why the bystanders share the subject's board. "Put them in another room" was
 // the first design, and it is not expressible here: every committed oracle
 // world runs its schedule on board 0 (`World.Info.CurrentBoard` is 0 for all 24 -
 // the title monitor and the play board are the same board), ten of them have

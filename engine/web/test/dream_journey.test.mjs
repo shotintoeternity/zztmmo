@@ -14,7 +14,7 @@
 //   service.dream - the browser half of the journey: a premise becomes a
 //                       world this same browser plays
 //
-// AND FOR THE SALVAGED DREAM'S REPAINT OFFER. The scripted
+// And for the salvaged dream's repaint offer. The scripted
 // model refuses to paint the START board on its first call, so the server
 // salvages it into a stub room and marks the job `complete` AND `retryable`
 // with `stubbedBoards: ["Start"]`, so the client can repaint the missing
@@ -29,7 +29,7 @@
 // A player who took the offer from inside the stub room would be the one
 // occupant blocking it.
 //
-// TWO THINGS THAT SILENTLY PRODUCE A "PASSING" TEST:
+// Two things that silently produce a "PASSING" TEST:
 //   1. "Dream a world" is ALSO the title sidebar's own menu row (title.ts).
 //      Every search here is confined to the 60-column board area, where the
 //      modals live, so a sidebar match can never stand in for a window.

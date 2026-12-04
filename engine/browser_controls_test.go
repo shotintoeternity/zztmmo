@@ -2,7 +2,7 @@ package zztgo
 
 // Real-browser control, modal, and audio parity.
 //
-// WHAT THIS ADDS. The canvas goldens prove what the client DRAWS. This proves
+// What this adds. The canvas goldens prove what the client DRAWS. This proves
 // what it DOES with input, and what it does with sound. The existing
 // engine/web/test/{keys,modal,title,sound,mobile_text_input}.test.mjs bundle
 // one client module under Node and call its exports; that is a useful unit net

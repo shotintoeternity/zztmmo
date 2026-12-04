@@ -10,7 +10,7 @@ package zztgo
 // /play/ACCEPT reaches the client because spaFileServer falls back to the app
 // for any path that is not a file, which no in-process harness would exercise.
 //
-// TWO WORLDS, AND WHICH IS WHICH MATTERS. TOWN is the startup world, so a boot
+// Two worlds, and which is which matters. TOWN is the startup world, so a boot
 // with no deep link paints TOWN's board 0; ACCEPT is the deep link's target. A
 // suite that deep-linked to the startup world would pass without the feature.
 //

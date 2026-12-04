@@ -15,7 +15,7 @@
 //   * /control/editor/board + world - the tiles and the serialized .ZZT, which
 //     engine/collab_test.go re-reads with an independent vanilla-format parser.
 //
-// THREE THINGS A SHARED SESSION MUST GET RIGHT, each required by its own act:
+// Three things a shared session must get right, each required by its own act:
 //   (a) board- and world-scoped changes reach every member they concern - the
 //       frame to those watching that board, the switcher's board list to all;
 //   (b) an invited collaborator edits without re-entering the editor;

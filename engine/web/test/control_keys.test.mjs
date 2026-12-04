@@ -4,7 +4,7 @@
 // hosts the CONTROL world (fixtures/control.zwd) on the production server
 // objects with the tick loop under this script's control.
 //
-// WHY THIS EXISTS. engine/web/test/{modal,title,keys}.test.mjs bundle a single
+// Why this exists. engine/web/test/{modal,title,keys}.test.mjs bundle a single
 // client module under Node and call its exported functions. That is useful, and
 // it is not evidence that a KEY WORKS: it cannot catch a handler that never
 // registers, a modal that swallows the key before the router sees it, an

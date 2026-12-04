@@ -19,14 +19,14 @@
 //                         address bar shareable
 //   mode.title - the title-screen pause a deep link must not bypass
 //
-// WHAT A BROWSER CANNOT PROVE HERE, AND WHO PROVES IT. That /api/worlds lists
+// What a browser cannot prove here, and who proves it. That /api/worlds lists
 // one entry per joinable world is a Go-side claim; that the server
 // carries a /play/… return path through the OAuth state cookie is
 // TestSignInReturnsToTheDeepLinkedTitleScreen. The Google leg of act 4 is
 // stubbed at the browser: what is asserted here is which return path the CLIENT
 // asks for, and that arriving back on it lands on the same title screen.
 //
-// TWO THINGS THAT SILENTLY PRODUCE A "PASSING" TEST:
+// Two things that silently produce a "PASSING" TEST:
 //   1. Columns 60..79 are the sidebar. Every window search below is confined to
 //      the 60-column board area, so a sidebar match cannot stand in for a window.
 //   2. `go test` caches this test and the .mjs is not a tracked dependency -

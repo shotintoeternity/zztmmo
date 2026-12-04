@@ -758,7 +758,7 @@ func TestThirtyNetworkClientLoadAndMetrics(t *testing.T) {
 
 	// Perform 50 load ticks sending input masks.
 	//
-	// NOTE ON WHAT THIS MEASURES: the timer below spans the client-side writes
+	// Note on what this measures: the timer below spans the client-side writes
 	// of one keymask per bot. It is the harness's own fan-out cost, NOT the
 	// server's tick duration and NOT a round-trip latency - a write returns
 	// once the frame is buffered. Server responsiveness is asserted separately,

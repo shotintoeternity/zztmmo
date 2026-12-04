@@ -5,19 +5,19 @@
 // instances rather than two tabs, for the coop_journey.test.mjs reason: separate
 // storage per player, and no throttled timers in a background tab.
 //
-// WHAT THIS SUITE PROVES, and why it has to be a browser at all. The Go tests
+// What this suite proves, and why it has to be a browser at all. The Go tests
 // prove the negative - that a color reaches no tile, no hash and no recording.
 // Only a canvas can prove the positive: that the pixels behind one player's ☻
 // are that player's color, in BOTH players' browsers, and that they differ. The
 // glyph never changes; the whole feature is the background.
 //
-// READING THE CANVAS. The golden decoder maps a background to the nearest EGA
+// Reading the canvas. The golden decoder maps a background to the nearest EGA
 // index, which is exactly what a 24-bit tint is not, so this suite reads raw
 // pixels instead: the corners of a cell, which the ☻ glyph never inks. That is
 // also the honest measurement - "what color is the square that player is
 // standing on" is a question about pixels.
 //
-// THE COLOUR ARRIVES FROM localStorage (the color picker writes it; here the
+// The colour arrives from localStorage (the color picker writes it; here the
 // test does). It is set through addInitScript so it is in
 // place before the client reads it at socket open.
 
@@ -278,7 +278,7 @@ try {
   await assertSquareIs(ada, ada.you, ADA_COLOR, "Ada can point at her own smiley");
   await assertSquareIs(bo, bo.you, BO_COLOR, "Bo can point at his own smiley");
 
-  // THE GLYPH IS ALWAYS WHITE, whatever it is standing on, rather than
+  // The glyph is always white, whatever it is standing on, rather than
   // auto-contrasted against its background. The reason is identification:
   // a white ☻ is the player and only the player, and a black one reads as some
   // other element on boards full of dark-on-bright tiles. Bo's yellow is the

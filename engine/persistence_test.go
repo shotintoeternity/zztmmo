@@ -2,7 +2,7 @@ package zztgo
 
 // Persistence, reconnect, and replay service journey.
 //
-// WHAT THIS ADDS. The persistence seams each have unit coverage already:
+// What this adds. The persistence seams each have unit coverage already:
 // save/restore, reconnect grace, autosave/restore-on-boot, and
 // record/replay. Every one of those drives a RoomManager or a
 // WebSocketServer object in the test process. None of them proves that the

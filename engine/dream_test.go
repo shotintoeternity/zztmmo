@@ -2,7 +2,7 @@ package zztgo
 
 // ZWD, publishing, and Dream service journey.
 //
-// WHAT THIS ADDS. Every stage of the generation pipeline already has unit
+// What this adds. Every stage of the generation pipeline already has unit
 // coverage: the plan/paint/repair loop, the browser flow module, the
 // cross-board and crash repairs, the targeted retry, the salvage, the spend
 // ceiling, the prelude audit. All of it
@@ -36,7 +36,7 @@ package zztgo
 //                         …GenerationStagesAreAllRenderedByTheClient
 //   input.title-dream - the same browser journey (the key that opens it)
 //
-// THREE DEFECTS ARE GUARDED HERE, each by a test that fails if it returns:
+// Three defects are guarded here, each by a test that fails if it returns:
 // concurrent compiles writing the shared element table
 // (…ConcurrentGenerationsShareTheElementTableSafely, joined by
 // …CompileBesideATickingRoomLeavesItUnmoved and …ElementTableIsBuiltAtBoot),
@@ -452,7 +452,7 @@ func TestDreamConcurrencySemaphoreAdmitsOnlyMaxConcurrent(t *testing.T) {
 // table with no elements in it. So the table is built once, at boot
 // (gamevars.go ensureElementDefs), and no compile writes it again.
 //
-// WHY IT MATTERS BEYOND THIS TEST. /api/generate ships with MaxConcurrent 2 and
+// Why it matters beyond this test. /api/generate ships with MaxConcurrent 2 and
 // production runs ZZT_GENERATION_CONCURRENCY=2, so two players
 // dreaming at once is the designed case, not an edge one. An async generation
 // runs on its own goroutine (web_api.go runGenerationJob), where a panic is not

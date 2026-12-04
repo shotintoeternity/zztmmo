@@ -4,7 +4,7 @@
 // and TOWN (fixtures/TOWN.ZZT) on the production zzt-server binary and runs this
 // script against it. CUTLINE.md is the manual form of the same journey.
 //
-// WHY THIS SUITE EXISTS. Every other browser suite drives ONE player, or drives
+// Why this suite exists. Every other browser suite drives ONE player, or drives
 // several through the editor. Nothing asserted that a small group can play a
 // world together and see the same world while they do it - which is the whole
 // product. The cutline is that claim, written down once and kept green: before
@@ -17,7 +17,7 @@
 // samples held keys on a 55ms interval, so a backgrounded player would simply
 // stop walking.
 //
-// THE FOUR CLAIMS, and where each is asserted:
+// The four claims, and where each is asserted:
 //   1. one world, not three copies - a pickup one player takes is gone for the
 //      others, and a door one player unlocks stays open for the group;
 //   2. one authoritative result - clients in the same room report the SAME
@@ -31,7 +31,7 @@
 // evidence that a real ZZT world is playable by a group: three players meet in
 // Room One, agree on the world, and watch one of them leave through a board edge.
 //
-// FOUR THINGS THAT SILENTLY PRODUCE A "PASSING" TEST THAT NEVER PLAYS AT ALL -
+// Four things that silently produce a "PASSING" test that never plays at all -
 // inherited from e2e_journey.test.mjs, and all four still bite here:
 //  1. An instantaneous keyboard.press() usually moves nobody. The client sends
 //     a frame on the key edges and re-sends the held mask every 55ms, and the
@@ -46,7 +46,7 @@
 //  4. `go test` caches the Go driver and this .mjs is not a tracked dependency -
 //     iterate with `-count=1` or you will read a stale pass.
 //
-// ON THE HASH COMPARISON. StateHash is a uint64 and JSON.parse would round it
+// On the hash comparison. StateHash is a uint64 and JSON.parse would round it
 // through a double, so the digits are pulled out of the raw frame text and
 // compared as strings. Equal servers therefore compare equal exactly, and a
 // difference in any bit shows.
@@ -556,7 +556,7 @@ try {
   // on one row would read as a wall to whoever is behind. Each of the three ends
   // this act on a square of their own.
   //
-  // AND SHE LEAVES ROW 12 TO DO IT. A step is not one tile, and
+  // And she leaves row 12 to do it. A step is not one tile, and
   // `walkUntil` stops as soon as the player is SEEN at its target - so aiming an
   // eastward walk at row 12's x=25 means the step that arrives there may have two
   // tiles left in it, and the second one walks INTO the vendor at (26,12). The

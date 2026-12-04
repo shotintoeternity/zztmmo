@@ -2,7 +2,7 @@ package zztgo
 
 // The mobile and browser-platform contract.
 //
-// WHAT THIS FILE CERTIFIES. Every other browser sweep drives one Chromium at one
+// What this file certifies. Every other browser sweep drives one Chromium at one
 // desktop size with no touch. This one drives the same built client across the
 // declared device/browser matrix - three engines, portrait and landscape phone
 // screens, deviceScaleFactor 3 - and asks the platform's questions rather than
@@ -12,7 +12,7 @@ package zztgo
 // surface modalAcceptsTextInput names (modal.ts) is exercised on every profile
 // that declares it.
 //
-// THE MATRIX IS A COMMITTED DECLARATION, NOT A RUN LOG. fixtures/parity/
+// The matrix is a committed declaration, not a run log. fixtures/parity/
 // device-matrix.json names each profile, its screen, the surfaces it covers, and -
 // for anything it does not cover - the reason. The parity report renders that
 // file (cmd/zzt-parity/report.go) and refuses to certify while a skip carries no
@@ -21,7 +21,7 @@ package zztgo
 // less (or more) than the claim. Neither half can drift without the other going
 // red.
 //
-// TEXT ENTRY AND TOUCH GAMEPLAY ARE SEPARATE CLAIMS (manifest rows
+// Text entry and touch gameplay are separate claims (manifest rows
 // mode.mobile-textentry and mode.mobile-touchplay). A profile that
 // declares `touchplay` plays the game with no keyboard at all, and
 // deviceMatrixCheckObservation holds that run to the same claim-versus-evidence rule

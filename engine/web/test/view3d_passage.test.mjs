@@ -78,7 +78,7 @@ try {
   const before = await serverState();
   console.log("standing at", JSON.stringify(before.players[0]));
 
-  // Step onto it, then take animation frames ONE AT A TIME through the change.
+  // Step onto it, then take animation frames one at a time through the change.
   await page.keyboard.down("ArrowUp");
   await step({ await: { dx: 0, dy: -1, key: 0xc8 } });
   await page.keyboard.up("ArrowUp");

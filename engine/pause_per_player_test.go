@@ -220,7 +220,7 @@ func TestPausePerPlayerDeathDoesNotUnmute(t *testing.T) {
 // position, and never sets the destination tile to E_PLAYER - faithful to
 // GAME.PAS:1163, which relies on GamePlayLoop's terminal-only pause branch to
 // redraw and restore E_PLAYER on unpause. Headless, nothing restores it, and
-// GameStepWithInputs dispatches tick procs BY TILE ELEMENT, so the player stat
+// GameStepWithInputs dispatches tick procs by tile element, so the player stat
 // never runs its tick again.
 func TestReenterWhenZappedKeepsPlayerOnBoard(t *testing.T) {
 	e, p1, _ := twoPlayerBoard(t)

@@ -13,7 +13,7 @@
 //
 //   * the canvas is the EDITOR, on the board the author was on, with the cursor
 //     where they left it - and not the title screen;
-//   * a tile painted into the session WHILE THE BROWSER WAS AWAY is on that
+//   * a tile painted into the session while the browser was away is on that
 //     canvas, which only a fresh snapshot can put there;
 //   * the socket is live afterwards: a keystroke reaches the session.
 //

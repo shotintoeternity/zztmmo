@@ -2,7 +2,7 @@ package zztgo
 
 // The real-browser visual parity harness.
 //
-// WHAT THIS IS. A pinned Playwright Chromium drives the *built* client against
+// What this is. A pinned Playwright Chromium drives the *built* client against
 // the production server objects, and every golden is read back out of the
 // browser's own <canvas> backing store - never from Go's PNG renderer
 // (render_png.go), which shares this repo's font and palette tables and would
@@ -11,7 +11,7 @@ package zztgo
 // client's own font atlas (web/test/lib/canvas.mjs), so a one-cell glyph or
 // colour regression names the cell rather than reporting "N pixels differ".
 //
-// WHY THE SERVER RUNS IN-PROCESS. Goldens of a *running* game are only stable
+// Why the server runs in-process. Goldens of a *running* game are only stable
 // if the tick is stable: objects move, energizers blink, and the title board
 // animates, all on the server's 110ms wall-clock ticker. So this harness wires
 // up exactly what cmd/zzt-server's main() wires up - the same WebSocketServer,
@@ -22,7 +22,7 @@ package zztgo
 // parsing and process lifecycle; the end-to-end journeys and the
 // production-boundary tests drive the real binary.
 //
-// WHY THAT ALSO MAKES THE ACCEPTANCE-WORLD RUN DETERMINISTIC. A journey against
+// Why that also makes the acceptance-world run deterministic. A journey against
 // the real binary cannot promise a run that catches a client/server tick-order
 // change, because real key-hold timing decides how many ticks a held arrow
 // spans. Here the browser still produces every input -

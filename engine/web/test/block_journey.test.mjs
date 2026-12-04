@@ -5,14 +5,14 @@
 // player_color.test.mjs's reason: separate storage per player, and no throttled
 // timers in a background tab.
 //
-// WHAT THIS SUITE IS FOR, given that chat_block_test.go already proves the block at
+// What this suite is for, given that chat_block_test.go already proves the block at
 // the socket. It proves the half a socket test cannot: that a player can actually
 // DO it - that 'L' opens the list, that the person who just spoke is on it, that
 // the confirmation says whether the block will last, and that the blocked lines
 // then stop appearing in the chat window. A server that filtered perfectly behind
 // an unreachable window would pass every Go test in the tree.
 //
-// HOW THE NEGATIVE IS PROVED, since "the line never arrives" cannot be waited
+// How the negative is proved, since "the line never arrives" cannot be waited
 // for: Bo's blocked line is sent first and read back on Bo's OWN screen (so it
 // was broadcast), and only then does Ada say something that nobody blocks. Each
 // client's socket is FIFO, so Ada's chat window showing her own line without Bo's

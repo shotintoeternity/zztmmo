@@ -4,7 +4,7 @@
 // zzt-server binary and runs this script against it (no control listener, no
 // test hooks - the claim is about the software we ship).
 //
-// WHAT THIS PROVES THAT color_picker.test.mjs CANNOT. The unit test owns the
+// What this proves that color_picker.test.mjs CANNOT. The unit test owns the
 // rules; only a browser can show that the window is on the screen, that its keys
 // go to it and not to the title menu underneath, that the pick reaches
 // localStorage and survives a reload, and that the join the server reads carries
@@ -12,7 +12,7 @@
 // the screen decoder maps a background to the nearest EGA index, which is
 // exactly what an arbitrary color is not.
 //
-// THE TOUCH LEG shows the picker is reachable on a touch profile. A phone
+// The touch leg shows the picker is reachable on a touch profile. A phone
 // reaches the title menu's ' C ' through the on-screen bar and then drives the
 // window with the pad and Enter, which is why the picker's whole vocabulary is
 // arrows plus Enter plus Escape - and why the hex field is typed rather than
@@ -61,7 +61,7 @@ async function openClient(label, { hasTouch = false } = {}) {
 
   page.on("pageerror", (err) => c.pageErrors.push(String(err)));
 
-  // The wire is recorded IN THE PAGE, not through Playwright's websocket events:
+  // The wire is recorded in the page, not through Playwright's websocket events:
   // this suite reloads twice (that is the reload and the reconnect it exists to
   // prove) and an init script is re-installed on every navigation, where a
   // listener attached to the first socket is not. Each load starts a fresh

@@ -11,7 +11,7 @@
 //   * Chrome, dialogs and readouts are asserted on the DECODED CANVAS - that is
 //     the only place a handler that never registered, or a modal that swallowed
 //     a key, shows up.
-//   * Every world change is asserted against the EDITOR SESSION ITSELF, through
+//   * Every world change is asserted against the editor session itself, through
 //     the harness control listener (/control/editor/board). A client that drew a
 //     convincing tile it never sent would satisfy the first check and fail this
 //     one.

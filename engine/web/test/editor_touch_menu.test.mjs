@@ -3,7 +3,7 @@
 // Driven by engine/editor_touch_menu_browser_test.go, which hosts EDIT (fixtures/editor.zwd)
 // on the PRODUCTION zzt-server binary and runs this script against it.
 //
-// WHAT THIS PROVES THAT touch_controls.test.mjs CANNOT. The unit test owns the
+// What this proves that touch_controls.test.mjs CANNOT. The unit test owns the
 // rows and their gating against a fake DOM. Only a browser shows that a tapped
 // row reaches main.ts's editor handler, that the server places the tile, and
 // that the F1 picker (a sidebar picker answered by a letter a phone cannot

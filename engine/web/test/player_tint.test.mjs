@@ -90,7 +90,7 @@ const tint = (roster, cells) => playerTintCells({ roster, cells, boardCols: BOAR
   );
 }
 
-// 2. THE ENERGIZER BLINK. ElementPlayerTick writes 0x0F and then a cycling
+// 2. The energizer blink. ElementPlayerTick writes 0x0F and then a cycling
 //    attribute, so the char is right and the attribute is not. The blink must
 //    win - it is how you can see you are invincible.
 {
@@ -106,7 +106,7 @@ const tint = (roster, cells) => playerTintCells({ roster, cells, boardCols: BOAR
   }
 }
 
-// 3. THE ROSTER IS AHEAD OF THE SCREEN. A dead player mid-respawn, or a roster
+// 3. The roster is ahead of the screen. A dead player mid-respawn, or a roster
 //    that arrived a tick before the cells did, claims a square that holds
 //    something else. Painting it would put a floating colored block on the
 //    board.

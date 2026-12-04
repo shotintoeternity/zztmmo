@@ -7,7 +7,7 @@
 // against that same declaration - so a profile cannot quietly cover less than it
 // claims, and a claim cannot quietly cover a profile that never ran.
 //
-// WHAT THIS PROVES THAT THE OTHER BROWSER SUITES DO NOT. Those drive one
+// What this proves that the other browser suites do not. Those drive one
 // Chromium at one desktop size with no touch. This is the same built client on
 // three engines and five screens, and the questions are the platform's rather
 // than the game's:
@@ -18,13 +18,13 @@
 //     and unscrolled - a clipped column 79 is a missing sidebar, and a stretched
 //     aspect ratio is a lost DOS geometry.
 //
-//   * NATIVE KEYBOARD ACTIVATION. A phone raises its keyboard for a focused
+//   * native keyboard activation. A phone raises its keyboard for a focused
 //     native control and never for a canvas, so the client mounts a hidden
 //     1px <input>/<textarea> (MobileTextInputBridge) while an editable
 //     modal is open and focuses it inside a touch gesture. Whether it mounts, and
 //     whether the gesture focuses it, is a per-engine fact.
 //
-//   * COMPOSITION AND DELETION. An IME (and Android's ordinary keyboard) reports
+//   * composition and deletion. An IME (and Android's ordinary keyboard) reports
 //     keydown keyCode 229 and delivers the real text only as composition events.
 //     mobile_text_input.test.mjs drives that adapter under Node against a fake
 //     DOM; here the events are real ones on a real element in a real engine.
@@ -33,7 +33,7 @@
 //     (S saves, T lights a torch, arrows walk). While a text surface is open,
 //     none of it may reach the server - asserted on the wire, not on the screen.
 //
-// EVERY TEXT SURFACE, EACH WITH ITS OWN ALPHABET. modalAcceptsTextInput
+// Every text surface, each with its own alphabet. modalAcceptsTextInput
 // (modal.ts) names seven: popupEntry, worldSearch, multilineEntry, chat, entry,
 // programEditor and colorPicker. This script reaches all seven
 // through the production launch flow, in the order the player meets them, and
@@ -46,7 +46,7 @@
 // seed/extra/shows/isolationEcho), which is a property of the surface and not of
 // the platform, so every profile certifies every surface.
 //
-// NAVIGATION IS KEYBOARD-DRIVEN EVEN ON A TOUCH PROFILE, deliberately. What a
+// Navigation is keyboard-driven even on a touch profile, deliberately. What a
 // touch profile certifies on the way from screen to screen is text entry and
 // layout, so the script uses real key events to get there and the touch path
 // only where the touch path is the thing under test.
@@ -771,7 +771,7 @@ async function certifyTouchModalIsolation(page, where) {
 /**
  * Certify one open text surface and record what was checked.
  *
- * THE SURFACE'S ALPHABET. A text surface is not a free-text field: the
+ * The surface's alphabet. A text surface is not a free-text field: the
  * save prompt's `alphanum` charset upper-cases what it accepts, and the color
  * picker's hex field takes `[0-9a-f]` and drops everything else. What the
  * battery types, and what it then expects to see, is therefore declared per

@@ -5,14 +5,14 @@
 // world picker (never stageTownPlayer), and asserts on the protocol traffic
 // that browser actually exchanges (page.on("websocket")) plus the canvas.
 //
-// WHY THE PROTOCOL FRAMES: the client renders to a single <canvas> via the
+// Why the protocol frames: the client renders to a single <canvas> via the
 // CP437 atlas and exposes no DOM state, so there is nothing meaningful to
 // assert against in the page itself. The frames are its real observable
 // behaviour - a keystroke that never reached the server, or a server reply the
 // client never applied, shows up here immediately. This keeps the test honest
 // without adding test-only hooks to production code.
 //
-// FIVE THINGS THAT SILENTLY PRODUCE A "PASSING" TEST THAT NEVER PLAYS AT ALL:
+// Five things that silently produce a "PASSING" test that never plays at all:
 //
 //  1. An instantaneous keyboard.press() usually moves nobody. The client sends
 //     a frame on the key edges (handleKeyDown/handleKeyUp) and re-sends the

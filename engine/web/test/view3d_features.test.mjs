@@ -3,7 +3,7 @@
 // Driven by engine/view3d_features_test.go, which hosts fixtures/view3d.zwd on the
 // production server objects with the tick loop under this script's control.
 //
-// WHY THIS EXISTS. The toggle suite proves the toggle: V clears the
+// Why this exists. The toggle suite proves the toggle: V clears the
 // board columns to transparent, the three.js chunk arrives, and the page comes
 // back pixel-identical. That is the smallest true thing and it is not the
 // feature. A player who presses 3 meets a vocabulary -- which keys walk, which

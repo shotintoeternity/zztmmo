@@ -2,7 +2,7 @@ package zztgo
 
 // Solo browser editor and portable-output parity.
 //
-// WHAT THIS IS. The editor is the one part of the product a player uses to
+// What this is. The editor is the one part of the product a player uses to
 // produce a FILE, and a file is the only artifact that outlives this server. So
 // this sweep has two halves that have to hold together:
 //
@@ -28,7 +28,7 @@ package zztgo
 //     compared field by field against the editor session's own live state,
 //     which is the authority the browser was editing.
 //
-//     WHAT THAT DOES AND DOES NOT CLAIM. It claims the bytes conform to the
+//     What that does and does not claim. It claims the bytes conform to the
 //     published format: every record boundary lands where the format says, no
 //     board is short or long, no trailing bytes are left over, and every field
 //     the editor believes it wrote is where a foreign reader would look for it.
@@ -39,7 +39,7 @@ package zztgo
 //     documents the same constraint). Handing vanilla ZZT a *static* world this
 //     editor authored would close that last gap.
 //
-// WHY THE EDITOR NEEDS NO TICK LOCK. An EditorSession is never ticked (it is
+// Why the editor needs no tick lock. An EditorSession is never ticked (it is
 // deliberately not a RoomManager room), so nothing in the editor moves between
 // keystrokes and there is no tick order to pin. The harness still runs the
 // production server objects with the ticker stopped; ticks are taken only for

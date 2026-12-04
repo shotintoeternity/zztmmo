@@ -20,14 +20,14 @@
 //   service.museum - the browser half of search → select → host → join
 //   service.chat - the identity a chat line carries, on screen
 //
-// WHAT A BROWSER CANNOT PROVE, AND WHO PROVES IT. That the archive was fetched
+// What a browser cannot prove, and who proves it. That the archive was fetched
 // once and cached, that only the selected world was written to the hosting
 // directory, that the instance has exactly this client, and that the PERSISTED
 // chat record is attributed to the account - all of that is asserted by the Go
 // test that runs this script, and the chat record is also read back here
 // through the control listener so the two agree.
 //
-// TWO THINGS THAT SILENTLY PRODUCE A "PASSING" TEST:
+// Two things that silently produce a "PASSING" TEST:
 //   1. The sidebar carries its own menu rows; every canvas search here is
 //      confined to the 60-column board area where the windows live, so a
 //      sidebar match can never stand in for a window.

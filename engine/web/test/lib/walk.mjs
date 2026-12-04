@@ -7,7 +7,7 @@
 // helper lives once, here, and a fix lands in both journeys at once.
 //
 // ---------------------------------------------------------------------------
-// HOW A HELD KEY BECOMES TILES. Stated exactly, because the wrong model makes
+// How a held key becomes tiles. Stated exactly, because the wrong model makes
 // "pick a hold and hope" look like the only available design.
 //
 //   * The client sends on the key EDGES - handleKeyDown and handleKeyUp both
@@ -217,7 +217,7 @@ export async function walkUntil(c, code, done, describe, options = {}) {
  * Vertical first, then horizontal: the target is reached by clearing the
  * starting row before travelling along the target's own row.
  *
- * WHY THE HOLD STILL GROWS, even though the release is closed on observed
+ * Why the hold still grows, even though the release is closed on observed
  * movement. Closing the loop makes the common step one tile; it does not make
  * it one tile always, because the zero mask can still lose its race with the
  * next tick boundary (see the header). While a step size k stays constant,

@@ -1256,7 +1256,7 @@ func TestWebSocketDebugCommandMessageOverWire(t *testing.T) {
 // `want` as playerID's pending input, so the caller's next Tick consumes the
 // input it just wrote instead of finding nothing there.
 //
-// WHY THIS EXISTS. A fixed `time.Sleep(5 * time.Millisecond)` would only
+// Why this exists. A fixed `time.Sleep(5 * time.Millisecond)` would only
 // guess that the goroutine had run by then. That guess holds on an idle
 // workstation and fails under the load of a full browser-family run, where
 // `TestWebSocketReconstructsAuthoritativeScreen` ends with the player two
@@ -1277,7 +1277,7 @@ func TestWebSocketDebugCommandMessageOverWire(t *testing.T) {
 // connection are ordered, so no later write can overtake the one being waited
 // for.
 //
-// A CONSEQUENCE OF THE ABOVE, since the code does not say it out loud: for
+// A consequence of the above, since the code does not say it out loud: for
 // `want == PlayerInput{}` this returns immediately, because a consumed map has
 // no entry for the player and a missing entry reads as the zero value. That is
 // not a hole. A tick that finds no entry and a tick that finds an explicit zero

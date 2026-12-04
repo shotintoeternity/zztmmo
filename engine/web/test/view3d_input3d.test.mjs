@@ -19,7 +19,7 @@
 // is the property that keeps the text screen and the world speaking the same
 // vocabulary.
 //
-// A NOTE ON THE NAME. facingMask does not resolve WASD into walking with
+// A note on the name. facingMask does not resolve WASD into walking with
 // turning on the arrows: that would take the game's oldest control away and
 // walk into the S/Save collision the text screen avoids by having no WASD.
 // Walking stays on the arrows, turning stays with the camera, and only the

@@ -1,6 +1,6 @@
 // input3d.ts - the camera keys, and the frame the arrows are read in.
 //
-// THE ARROWS ALWAYS MOVE YOU. That is the oldest promise this game makes and
+// The arrows always move you. That is the oldest promise this game makes and
 // nothing here breaks it: an arrow has meant "walk" since 1991, and a view is
 // not a reason for it to mean "turn". Putting turning on the arrows and
 // walking on WASD would be wrong twice over -- it takes the game's oldest

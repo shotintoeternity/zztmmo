@@ -4,19 +4,19 @@
 //
 // Three claims, all of which need a browser to make:
 //
-//   * FOCUS NEVER LEAKS TEXT INTO MOVEMENT. A player typing in chat is pressing
+//   * focus never leaks text into movement. A player typing in chat is pressing
 //     the same physical keys that walk, shoot, save, and quit. It has to
 //     be checked, and the only place it can honestly be checked is the
 //     wire: not "the player did not appear to move" but "no input frame was
 //     sent at all".
 //
-//   * IME COMMIT AND DELETE. mobile_text_input.test.mjs drives the bridge's
+//   * IME commit and delete. mobile_text_input.test.mjs drives the bridge's
 //     pure adapter under Node. The bridge's actual job is to own a hidden
 //     native control and translate ITS events, and composition is the case
 //     where a keydown reports keyCode 229 and is useless - so the events have
 //     to be real ones on a real element, in a context that reports touch.
 //
-//   * A DROPPED CONNECTION RESUMES, AND STILL TAKES INPUT. The reconnect
+//   * a dropped connection resumes, and still takes input. The reconnect
 //     journey proves the resume puts the player back in place. What it does not
 //     press afterwards is a key: a client whose listeners did not survive the
 //     rejoin would look perfectly correct and be unplayable.

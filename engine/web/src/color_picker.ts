@@ -6,13 +6,13 @@
 // value and returns what changed, so every rule below is unit-testable under
 // Node. main.ts owns the storage key and the join; modal.ts routes the keys.
 //
-// THE WINDOW IS THE CP437 TEXT-WINDOW FURNITURE (textwindow.ts), like every other
+// The window is the CP437 TEXT-WINDOW FURNITURE (textwindow.ts), like every other
 // window this client draws, but it lays out its own interior instead of feeding
 // renderTextWindow a line list: the 16 quick picks are a two-column grid and
 // each row has to be drawn in the color it offers, which a text-window line
 // cannot say.
 //
-// THE SWATCH IS THE PLAYER GLYPH, IN THE COLOUR AS FOREGROUND. Each row draws
+// The swatch is the player glyph, in the colour as foreground. Each row draws
 // char 2 - the ☻ the row is offering to paint - in attribute `i`, so its
 // background nibble is black: one write per row stands for all sixteen colors,
 // and the black cells either side keep the one color that IS the window's
@@ -22,7 +22,7 @@
 // the window. Only the typed color needs a preview cell of its own, since
 // no attribute can express a 24-bit background.
 //
-// WHY THE 16 QUICK PICKS AT ALL. They are for purists:
+// Why the 16 quick picks at all. They are for purists:
 // somebody who wants to be DOS light-cyan should not have to know that is
 // #55ffff. They are ordinary picks - each one submits its hex like any other, so
 // nothing downstream has to know a quick pick from a typed one.

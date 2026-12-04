@@ -11,7 +11,7 @@
 // and palette tables, so it would happily agree with a client bug. The goldens
 // come from the browser: page pixels in, cells out.
 //
-// DECODING, AND WHY IT IS SOUND. A cell holds at most two colours: the glyph ink
+// Decoding, and why it is sound. A cell holds at most two colours: the glyph ink
 // (foreground) and the fill (background). Decode is:
 //   1. map every pixel to an EGA palette index (exact match; an unknown colour
 //      is an error, not a guess);

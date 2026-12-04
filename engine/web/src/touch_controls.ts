@@ -11,7 +11,7 @@
 // windows that are on letter keys a phone cannot press, and Esc / Yes / No are
 // what a window and its confirmation answer to once one is open.
 //
-// FIRE IS THE SPACE BAR, not a new idea. ElementPlayerTick shoots on
+// Fire is the space bar, not a new idea. ElementPlayerTick shoots on
 // `InputShiftPressed || InputKeyPressed == ' '` (elements.go:1424), and the
 // server's keymask decode sets Shift for the shoot bit too
 // (inputMessageToPlayerInput), so holding this one button covers both of
@@ -20,12 +20,12 @@
 // and suppresses the step (Shift+dir). One button, because a phone has one
 // thumb free.
 //
-// A BUTTON IS ONLY ON SCREEN WHERE IT MEANS SOMETHING (`modes`). That is not
+// A button is only on screen where it means something (`modes`). That is not
 // tidiness: Fire is a space, and behind an open text surface a space belongs in
 // the buffer, not in the game - a gameplay control that is not on screen cannot
 // leak a tap into it.
 //
-// THE BAR RESERVES ITS OWN HEIGHT. It is `position: fixed`, so left to
+// The bar reserves its own height. It is `position: fixed`, so left to
 // itself it is drawn ON the board: on a landscape phone the letterboxed screen
 // fills the viewport's height and the controls land on the bottom seven text
 // rows - the end of the board and the sidebar's Save/Pause/Quit block. The bar
@@ -37,13 +37,13 @@
 // phone (a 150px bar, against 96px for the two the title screen needs) and stay
 // on one at 844px landscape.
 //
-// THE ☰ MENU IS WHERE THE REST OF THE KEYBOARD LIVES. The bar is already
+// The ☰ menu is where the rest of the keyboard lives. The bar is already
 // three rows tall on a portrait phone, so the less-used commands (Save, Help,
 // Quit, and the 3D view's controls) sit in a panel the `more` button opens. The
 // panel is appended beside the bar, never inside it, so `--touch-bar-h` keeps
 // measuring the bar alone and opening the menu cannot move the board.
 //
-// THE EDITOR'S ☰ MENU holds the editor's key commands, because the
+// The editor's ☰ menu holds the editor's key commands, because the
 // editor's bar is only the pad, ⌨ and Enter. The editor is driven on the client
 // (main.ts handleEditorKey switches on event.code), so every editor row taps
 // the key exactly as the 3D rows do; there is no command byte to send. Three of

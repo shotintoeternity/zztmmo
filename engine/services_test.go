@@ -2,7 +2,7 @@ package zztgo
 
 // The auth, chat, and Museum service journey.
 //
-// WHAT THIS IS. Everything a stranger touches on their way in - Google sign-in,
+// What this is. Everything a stranger touches on their way in - Google sign-in,
 // the identity their chat carries, the world picker, and the Museum of ZZT
 // import - driven through the SAME mux cmd/zzt-server mounts (`/ws` on the
 // WebSocketServer, `/api/` on the WebAPI) against two hermetic fakes: an
@@ -11,7 +11,7 @@ package zztgo
 // a handler: the session cookie a test uses is the one HandleCallback set, and
 // the archive bytes a world is hosted from arrive over HTTP.
 //
-// WHY THE FAKES ARE CHECKERS, NOT RUBBER STAMPS. An identity provider that
+// Why the fakes are checkers, not rubber stamps. An identity provider that
 // hands out a token for any request would let a broken PKCE implementation
 // certify itself. servicesIdP refuses an authorize call without the harness client
 // id or an S256 challenge, remembers the challenge each code was bound to, and
@@ -20,14 +20,14 @@ package zztgo
 // second Play was a cache hit" and "the refused download never left the
 // process" are counted rather than assumed.
 //
-// THE THREE THINGS EVERY REFUSAL ROW ASSERTS. A security refusal is only
+// The three things every refusal row asserts. A security refusal is only
 // certified if it changed nothing: no session cookie, no cache entry, no hosted
 // .ZZT, no new instance, and - for the auth rows - a WebSocket join carrying
 // whatever cookie the refusal left behind is still a guest. Those are checked
 // from the server's own maps and from the filesystem, never from the response
 // body alone.
 //
-// WHAT IS DELIBERATELY NOT REPEATED HERE. The chat admission boundary (120
+// What is deliberately not repeated here. The chat admission boundary (120
 // printable CP437 bytes, the rolling 5-per-10s window) and the Museum
 // post-validation cache commit are pinned at the service level, with the clock
 // injected, by their own tests. This file certifies the halves those tests do

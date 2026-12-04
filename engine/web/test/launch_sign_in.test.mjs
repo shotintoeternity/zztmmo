@@ -5,7 +5,7 @@
 // on and a hermetic fake Google on the control listener, so the whole redirect
 // chain is real.
 //
-// WHAT THIS PROVES THAT modal.test.mjs CANNOT. The unit test owns the box: the
+// What this proves that modal.test.mjs CANNOT. The unit test owns the box: the
 // hint row, Tab, and G staying a letter. Only a browser shows that main.ts
 // learns sign-in exists from /api/auth/me and offers it in the open box, that
 // Tab (and, on a phone, the bar's Google button) really leaves for Google and

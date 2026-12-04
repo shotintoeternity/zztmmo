@@ -3250,7 +3250,7 @@ function setCell(cell: ScreenCell) {
   // would make every reader repeat the `?? 0`.
   cell.element = cell.element ?? 0;
   cells[cell.y * COLS + cell.x] = cell;
-  // ONLY THE BOARD INVALIDATES THE BOARD. cellsRevision tells the 3D view to
+  // Only the board invalidates the board. cellsRevision tells the 3D view to
   // rebuild its geometry (see feedView3D), and BoardScene.build reads only
   // x < BOARD_COLS, so a sidebar write -- every HUD repaint, and every turn in
   // 3D -- must not bump it, or each one costs a full scene rebuild.
@@ -4954,7 +4954,7 @@ function drawSidebar() {
   drawView3DRows();
 }
 
-// WHERE NORTH IS, from where you are standing -- a needle, not a heading.
+// Where north is, from where you are standing -- a needle, not a heading.
 //
 // The arrow points at north rather than naming the way you face, because that
 // is the question a player in a board actually has. ZZT worlds are written in
