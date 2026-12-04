@@ -79,9 +79,19 @@ func TestCP437LinesRoundTrip(t *testing.T) {
 // this ever stops failing to round-trip, encoding/json changed and the codec
 // can be revisited.
 func TestCP437PlainStringStillCorrupts(t *testing.T) {
-	b, _ := json.Marshal("Caf\x82")
-	if !strings.Contains(string(b), "�") {
-		t.Fatalf("encoding/json no longer substitutes U+FFFD: %s", b)
+	const in = "Caf\x82"
+	b, err := json.Marshal(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Go versions differ on whether the replacement character is written as
+	// the rune or as a \ufffd escape, so compare what comes back instead.
+	var back string
+	if err := json.Unmarshal(b, &back); err != nil {
+		t.Fatal(err)
+	}
+	if back == in {
+		t.Fatalf("encoding/json round-trips a CP437 byte now: %s", b)
 	}
 }
 
