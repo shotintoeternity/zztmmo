@@ -147,7 +147,7 @@ assert.ok(
 const assistedActions = challenge.challengeRowActionLines(assistedRows[0], true);
 assert.ok(assistedActions.some((line) => line.includes("25 ticks, assisted")));
 assert.ok(assistedActions.includes("!watch;Watch the replay"), "an assisted row links to its replay");
-assert.ok(assistedActions.includes("!ghost;Race this assisted ghost"), "racing an assisted ghost is offered, labelled (M38.0.4)");
+assert.ok(assistedActions.includes("!ghost;Race this assisted ghost"), "racing an assisted ghost is offered, labelled");
 assert.ok(challenge.ghostStatusLine({ name: "bo", ticks: 25, points: [], division: "assisted" }).endsWith("TAS"));
 assert.ok(!challenge.ghostStatusLine({ name: "ada", ticks: 30, points: [] }).includes("TAS"));
 

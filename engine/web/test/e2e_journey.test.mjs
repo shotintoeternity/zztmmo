@@ -296,7 +296,7 @@ try {
   const acceptJoin = firstJoins.find((j) => j.url.includes("world=ACCEPT"));
   assert.ok(
     acceptJoin && acceptJoin.openedAt < pressedPAt,
-    `P must join on the socket the title screen already opened (M42.8); joins: ${JSON.stringify(firstJoins)}, P at ${pressedPAt}`,
+    `P must join on the socket the title screen already opened; joins: ${JSON.stringify(firstJoins)}, P at ${pressedPAt}`,
   );
   assert.ok(
     sockets.some((u) => u.includes("world=ACCEPT")),
@@ -310,7 +310,7 @@ try {
   );
   assert.equal(seen.hud.gems, 0, "starts with no gems");
   assert.equal(seen.hud.ammo, 0, "starts with no ammo");
-  assert.ok(seen.resumeToken, "join snapshot must carry a resume token (M13.2)");
+  assert.ok(seen.resumeToken, "join snapshot must carry a resume token");
   const firstPlayerId = seen.you.id;
   console.log(`  - joined: board ${seen.boardId} at (${seen.you.x},${seen.you.y}), token issued`);
 
@@ -411,7 +411,7 @@ try {
     until: () => seen.boardId !== boardBefore,
   });
   await waitFor(() => seen.boardChanges > 0, "a boardChange message");
-  assert.ok(has("transfer"), `the traveller must receive a "transfer" event (M16.8a); saw ${JSON.stringify(eventTypes())}`);
+  assert.ok(has("transfer"), `the traveller must receive a "transfer" event; saw ${JSON.stringify(eventTypes())}`);
   assert.equal(seen.hud.ammo, ammoBefore + 5, "ammo survives the board change");
   console.log(`  - passage taken: board ${boardBefore} -> ${seen.boardId}, transfer event delivered`);
 

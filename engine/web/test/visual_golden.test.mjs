@@ -225,7 +225,7 @@ try {
   const state2 = await serverState();
   assert.equal(state2.players.length, 2, "both browsers must be in the room");
   const [p1, p2] = state2.players;
-  assert.notDeepEqual({ x: p1.x, y: p1.y }, { x: p2.x, y: p2.y }, "the arrivals must not share a square (M4.3b push-out)");
+  assert.notDeepEqual({ x: p1.x, y: p1.y }, { x: p2.x, y: p2.y }, "the arrivals must not share a square (push-out)");
 
   // Pause each player in turn: the "Pausing..." label and the blinking player
   // glyph are drawn locally, at the local player's square only.
@@ -462,7 +462,7 @@ try {
     "window-highscore-placement",
     "The \"New high score for GOLDEN\" list shown when a quitting score places, with vanilla's " +
       "\"-- You! --\" marker on the earned slot, carrying the score the player just earned — " +
-      "HighScoresAdd shifts the list down and writes the score before it draws (M16.9a).",
+      "HighScoresAdd shifts the list down and writes the score before it draws.",
   );
   assert.ok(hasText(placement, "-- You! --"), "the placement window marks the earned slot");
   // The marked row must show this run's score, not the slot's old one

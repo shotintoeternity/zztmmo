@@ -388,7 +388,7 @@ console.log("modal.test.mjs: all assertions passed");
   assert.equal(onScreen[2].source, "museum");
 }
 
-console.log("modal.test.mjs: M17.11 live occupancy passed");
+console.log("modal.test.mjs: live occupancy passed");
 
 // The picker's first screen is curated. A full listing can run to 134 worlds,
 // 69 of them uncatalogued files rendering as "by Local ????". Those are
@@ -550,7 +550,7 @@ console.log("modal.test.mjs: M17.11 live occupancy passed");
   assert.equal(modalAcceptsTextInput(null), false);
 }
 
-console.log("modal.test.mjs: M18.9 curated world picker passed");
+console.log("modal.test.mjs: curated world picker passed");
 
 // The launch name box's optional sign-in. Tab takes it, because Tab never
 // types a letter: G, the title menu's sign-in key, has to stay a letter here.
@@ -615,4 +615,4 @@ console.log("modal.test.mjs: M18.9 curated world picker passed");
   assert.equal(handleModalKey(box, key("Tab", "Tab")), "ignore", "Tab offers nothing in the username box");
 }
 
-console.log("modal.test.mjs: M37.8 launch sign-in offer passed");
+console.log("modal.test.mjs: launch sign-in offer passed");

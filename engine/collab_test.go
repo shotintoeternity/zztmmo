@@ -34,7 +34,7 @@ package zztgo
 // the token endpoint refuses a verifier that does not hash to it. No cookie is
 // injected into the browser - the session cookie is the one HandleCallback set.
 //
-// THREE INVARIANTS THE TESTS AT THE FOOT OF THIS FILE HOLD.
+// Three invariants the tests at the foot of this file hold.
 //
 //   a. Board- and world-scoped changes reach every member. A per-cell
 //      editorDiff is broadcast to everyone viewing the board, and so are Clear
@@ -645,7 +645,7 @@ func TestCollaborativeEditorInBrowsers(t *testing.T) {
 	// Every divergence this sweep has recorded is covered by a test below. A
 	// finding here is a NEW one and fails the run.
 	if len(report.Findings) > 0 {
-		t.Errorf("the run recorded %d divergence(s) M16.14a does not cover:\n  %s",
+		t.Errorf("the run recorded %d divergence(s) the invariants do not cover:\n  %s",
 			len(report.Findings), strings.Join(report.Findings, "\n  "))
 	}
 }

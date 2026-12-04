@@ -79,7 +79,7 @@ func TestBrowserHarnessesNameTheirWorld(t *testing.T) {
 		seen++
 		if !strings.Contains(text, `"-world"`) {
 			t.Errorf("%s launches the shipped server but never passes \"-world\", so it inherits whatever the server defaults to today.\n"+
-				"Name the world this suite is about (M29.1 moved that default from TOWN to LOBBY and silently changed three harnesses' subject; see NOTES.md 2026-08-09).\n"+
+				"Name the world this suite is about (a changed default would silently change the harness's subject).\n"+
 				"If inheriting the default really is what this suite tests, add it to browserLintDefaultWorldAllowed with the reason.", file)
 		}
 	}
@@ -152,7 +152,7 @@ func TestBrowserScriptsDeclareTheirVisit(t *testing.T) {
 		if !warm {
 			t.Errorf("web/test/%s navigates the launch flow without saying which visitor it is.\n"+
 				"Call markProfileWarm(context) before the first page loads if the suite is about a returning player (the usual case), or add it to browserLintColdVisitAllowed if a first visit is its subject.\n"+
-				"M23.3 made a fresh guest's root visit open WELCOME instead of the picker; a script that does not declare this only passes while its harness happens not to host WELCOME (see NOTES.md 2026-08-09).", name)
+				"A fresh guest's root visit can open a welcome world instead of the picker; a script that does not declare which visitor it is only passes while its harness happens not to host one.", name)
 		}
 	}
 	browserLintReportStaleAllowlist(t, "browserLintColdVisitAllowed", browserLintColdVisitAllowed, consulted,

@@ -210,4 +210,4 @@ try {
 if (failures.length) {
   throw new Error(failures.join("\n"));
 }
-console.log("launch_sign_in.test.mjs: M37.8 passed");
+console.log("launch_sign_in.test.mjs: passed");

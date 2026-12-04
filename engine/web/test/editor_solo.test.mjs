@@ -7,7 +7,7 @@
 // ticks: an EditorSession is never stepped, which is exactly why the editor can
 // never disturb a live room.
 //
-// TWO KINDS OF ASSERTION, ON PURPOSE.
+// Two kinds of assertion, on purpose.
 //   * Chrome, dialogs and readouts are asserted on the DECODED CANVAS - that is
 //     the only place a handler that never registered, or a modal that swallowed
 //     a key, shows up.

@@ -190,7 +190,7 @@ async function glyphInk(c, col, row, background) {
 }
 
 async function dumpFailure(err) {
-  console.error("M19.1 player-color suite FAILED:", err);
+  console.error("player-color suite FAILED:", err);
   for (const c of clients) {
     console.error(
       `--- ${c.label}: you=${JSON.stringify(c.you)} roster=${JSON.stringify(c.roster)} ` +
@@ -208,7 +208,7 @@ async function dumpFailure(err) {
 let ada, bo;
 
 try {
-  console.log(`=== M19.1: two colored players in one room, against ${baseURL} ===`);
+  console.log(`=== two colored players in one room, against ${baseURL} ===`);
 
   ada = await openClient("Ada", "Ada", ADA_COLOR);
   bo = await openClient("Bo", "Bo", BO_COLOR);
@@ -243,7 +243,7 @@ try {
     );
     assert.ok(
       Object.values(names).includes("Ada") && Object.values(names).includes("Bo"),
-      `${c.label}'s roster must carry both names (M19.1 puts Name on PlayerSnapshot), got ${JSON.stringify(names)}`,
+      `${c.label}'s roster must carry both names (Name is on PlayerSnapshot), got ${JSON.stringify(names)}`,
     );
   }
 
@@ -317,7 +317,7 @@ try {
     assert.deepEqual(c.pageErrors, [], `${c.label} must reach this point with no page errors`);
   }
 
-  console.log("=== M19.1 player color: PASS ===");
+  console.log("=== player color: PASS ===");
 } catch (err) {
   await dumpFailure(err);
   process.exitCode = 1;

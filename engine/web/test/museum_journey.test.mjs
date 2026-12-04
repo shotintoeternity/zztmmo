@@ -10,7 +10,7 @@
 //   the chosen world's title     → P joins it
 //   C → the chat window          → the line comes back under the ACCOUNT's name
 //
-// WHAT THIS SUITE IS EVIDENCE FOR:
+// What this suite is evidence for:
 //   service.auth - the browser half: G signs in, and the sidebar names
 //                         the account the identity provider issued
 //   service.world-picker - the picker's own listing and metadata rows
@@ -320,7 +320,7 @@ assert.deepEqual(pageErrors, [], "the page threw");
 assert.deepEqual(consoleErrors, [], "the console carried errors");
 
 console.log(
-  `M16.16 browser journey: G → ${DISPLAY_NAME} → W → "${ARCHIVE_TITLE}" → ${HOSTED_WORLD} hosted, joined, and chatted in` +
+  `browser journey: G → ${DISPLAY_NAME} → W → "${ARCHIVE_TITLE}" → ${HOSTED_WORLD} hosted, joined, and chatted in` +
     `\n  picker row: ${boardText(results, detail.y).trim()}` +
     `\n  chat: <${chat[0].from}> ${chat[0].text}`,
 );

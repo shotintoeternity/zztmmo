@@ -266,7 +266,7 @@ assert.equal(DOS_PICKS[1].name, "Dark Blue");
   const at = cells.find((cell) => cell.x === preview.x && cell.y === preview.y);
   assert.ok(at, "the preview cell is drawn where colorPickerPreview says it is");
   assert.equal(at.text, String.fromCharCode(PREVIEW_CHAR), "the preview glyph is the player, char 2");
-  assert.equal(at.color, PREVIEW_COLOR, "in the one attribute the M19.1 tint gate accepts");
+  assert.equal(at.color, PREVIEW_COLOR, "in the one attribute the tint gate accepts");
   // It sits on the hex row itself, beside the color it stands for.
   const field = cells.find((cell) => cell.text === "#7f3fbf");
   assert.ok(field && field.y === preview.y, "the typed color's ☻ is on the row with the hex");
@@ -329,7 +329,7 @@ assert.equal(DOS_PICKS[1].name, "Dark Blue");
   }
 
   // The frame is drawn, and it is the shared one: strTop's corner piece.
-  assert.ok(cells.some((cell) => cell.text.startsWith("\xc6\xd1")), "the window is the M4.1 CP437 frame");
+  assert.ok(cells.some((cell) => cell.text.startsWith("\xc6\xd1")), "the window is the CP437 frame");
 
   // Each swatch is the player glyph in its color as FOREGROUND (attribute i,
   // background black), so every row shows the smiley it offers and dark blue

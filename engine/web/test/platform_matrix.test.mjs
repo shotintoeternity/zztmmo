@@ -284,7 +284,7 @@ async function checkLayout(page, label) {
     // and this is the line that says which of the two broke.
     assert.ok(
       canvas.top + canvas.height <= layout.touchBar.top + 1,
-      `${where}: the screen ends at y=${canvas.top + canvas.height} but the control bar starts at y=${layout.touchBar.top} — the bar's height is not reserved, so it is drawn on the board (M16.18b)`,
+      `${where}: the screen ends at y=${canvas.top + canvas.height} but the control bar starts at y=${layout.touchBar.top} — the bar's height is not reserved, so it is drawn on the board`,
     );
   }
 

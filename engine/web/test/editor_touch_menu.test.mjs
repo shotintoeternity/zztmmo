@@ -152,7 +152,7 @@ try {
   assert.equal(await bar("more").isVisible(), false, "☰ is not on the title bar");
 
   assert.deepEqual(pageErrors, [], "no page errors");
-  console.log("=== M39.2 editor touch menu: PASS ===");
+  console.log("=== editor touch menu: PASS ===");
 } catch (err) {
   console.error(err);
   try {

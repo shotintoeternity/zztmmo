@@ -1704,7 +1704,7 @@ func TestServicesBrowserAuthAndMuseumJourney(t *testing.T) {
 	goldensParallel(t)
 	h, fake := servicesNewBrowserHarness(t)
 	out := h.runBrowserScript("museum_journey.test.mjs")
-	t.Logf("M16.16 browser journey:\n%s", out)
+	t.Logf("browser journey:\n%s", out)
 
 	if _, downloads := fake.counts(); downloads != 1 {
 		t.Errorf("the Museum served the archive %d times, want exactly one (the selection is a cache hit)", downloads)

@@ -33,7 +33,7 @@
 // after the key is up. It cannot: one input, one tick.
 //
 // ---------------------------------------------------------------------------
-// WHAT CLOSING THE LOOP BUYS, AND WHAT IT DOES NOT.
+// What closing the loop buys, and what it does not.
 //
 // It buys a hold that ends when the tile actually lands instead of after a
 // fixed 95ms, so a step tracks load instead of assuming it.

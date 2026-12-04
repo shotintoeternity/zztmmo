@@ -6,7 +6,7 @@
 // "Dreaming a world" progress window, and then the world itself - entered
 // through the client's own title screen and played over a real WebSocket.
 //
-// WHAT THIS SUITE IS EVIDENCE FOR:
+// What this suite is evidence for:
 //   input.title-dream - D is what opens the flow
 //   mode.modal-dream - the prompt window and the progress window, read off
 //                       the canvas rather than out of the module under Node
@@ -338,9 +338,9 @@ assert.deepEqual(pageErrors, [], "the page threw");
 assert.deepEqual(consoleErrors, [], "the console carried errors");
 
 console.log(
-  `M16.17 dream journey: D → premise → ${[...stageLines].length} progress lines → ${WORLD} entered and played` +
+  `dream journey: D → premise → ${[...stageLines].length} progress lines → ${WORLD} entered and played` +
     `\n  progress window showed: ${[...stageLines].join(" | ")}` +
-    `\n  M16.17c: the salvaged room was offered for repaint, the offer was accepted, and the repainted room was played`,
+    `\n  the salvaged room was offered for repaint, the offer was accepted, and the repainted room was played`,
 );
 
 await context.close();

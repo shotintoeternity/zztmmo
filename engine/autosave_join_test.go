@@ -71,7 +71,7 @@ func TestAutosaveJoinASavedBoardCarriesNoPlayerTile(t *testing.T) {
 	world.rooms[joinStartBoard].Engine.MoveStat(world.players[a].statID, 16, 12)
 	saved := world.snapshotWorldNoSaver()
 	if _, _, ok := authoredPlayerTile(saved, joinStartBoard); ok {
-		t.Fatal("a save kept a player tile; M42.3's reliance on designWorld needs revisiting")
+		t.Fatal("a save kept a player tile; the join's reliance on designWorld needs revisiting")
 	}
 }
 

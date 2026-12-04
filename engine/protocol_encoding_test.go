@@ -200,7 +200,7 @@ func TestProtocolStringFieldsAreClassified(t *testing.T) {
 		if _, ok := protocolEncodingStringFields[key]; !ok {
 			t.Errorf("%s is a plain string on the wire with no stated reason it is ASCII. "+
 				"If it can carry world bytes make it CP437String/CP437Lines; if it is typed text, fold it where "+
-				"it is admitted; otherwise add it to protocolEncodingStringFields with the reason (M36.6).", key)
+				"it is admitted; otherwise add it to protocolEncodingStringFields with the reason.", key)
 		}
 	}
 	var stale []string

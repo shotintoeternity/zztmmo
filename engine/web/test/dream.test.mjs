@@ -188,7 +188,7 @@ try {
 assert.ok(planFailure instanceof DreamFailure);
 assert.equal(planFailure.retryable, false);
 
-console.log("M12.5 dream flow: success, failure, and M12.22 retry paths passed");
+console.log("dream flow: success, failure, and retry paths passed");
 
 // A salvaged board renders as a named loss, not as a raw stage token.
 assert.deepEqual(
@@ -249,7 +249,7 @@ assert.equal(repainted.world, "DREAM");
 assert.equal(salvagedBoards(repainted), "", "the repainted world has no rooms left to offer");
 assert.deepEqual(JSON.parse(salvageCalls.at(-2).init.body), { retry: "gen-6", async: true });
 
-console.log("M16.17c salvage offer: a complete-and-retryable dream carries its world and its lost rooms");
+console.log("salvage offer: a complete-and-retryable dream carries its world and its lost rooms");
 
 // The plan's name was taken (a classic, or another account's), so the
 // world was minted one instead. The player chose neither name, so the line says
@@ -259,4 +259,4 @@ assert.deepEqual(
   ["Your world is called GEN0A3F"],
 );
 assert.deepEqual(generationLines([{ stage: "naming" }]), ["Naming the world..."]);
-console.log("M16.17d naming line: the minted world name reaches the progress window");
+console.log("naming line: the minted world name reaches the progress window");

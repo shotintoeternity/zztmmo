@@ -24,7 +24,7 @@ func TestLaunchBoxOffersSignIn(t *testing.T) {
 		server.RequireUsername = true
 	})
 	out := h.runBrowserScript("launch_sign_in.test.mjs")
-	if !strings.Contains(out, "launch_sign_in.test.mjs: M37.8 passed") {
+	if !strings.Contains(out, "launch_sign_in.test.mjs: passed") {
 		t.Fatalf("launch_sign_in.test.mjs did not report its pass line:\n%s", out)
 	}
 	t.Logf("browser output:\n%s", out)

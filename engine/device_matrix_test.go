@@ -240,7 +240,7 @@ func TestDeviceMatrixIsWellFormed(t *testing.T) {
 	// would leave that claim with nothing behind it, so the absence is named
 	// here rather than discovered at certification.
 	if touchPlayProfiles == 0 {
-		t.Error("no profile declares `touchplay`: the mode.mobile-touchplay claim would have no covering run (task M16.18a)")
+		t.Error("no profile declares `touchplay`: the mode.mobile-touchplay claim would have no covering run")
 	}
 
 	// The contract says "supported desktop engines", plural: a matrix that only
@@ -499,7 +499,7 @@ func TestDeviceMatrixProductCopyMakesNoTouchGameplayClaim(t *testing.T) {
 			"touch controls",
 		} {
 			if strings.Contains(strings.ToLower(copyText), claim) {
-				t.Errorf("README.md claims %q while touch gameplay is an open gap (M16.18a)", claim)
+				t.Errorf("README.md claims %q while touch gameplay is an open gap", claim)
 			}
 		}
 	}

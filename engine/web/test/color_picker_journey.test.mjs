@@ -220,7 +220,7 @@ async function openPicker(c) {
 }
 
 async function dumpFailure(err) {
-  console.error("M19.2 color-picker suite FAILED:", err);
+  console.error("color-picker suite FAILED:", err);
   for (const c of clients) {
     let wire = "unavailable";
     try {
@@ -239,7 +239,7 @@ async function dumpFailure(err) {
 }
 
 try {
-  console.log(`=== M19.2: the color picker, against ${baseURL} ===`);
+  console.log(`=== the color picker, against ${baseURL} ===`);
 
   // -------------------------------------------------------------------------
   // 1. The menu row, before anything is picked.
@@ -434,7 +434,7 @@ try {
     assert.deepEqual(c.pageErrors, [], `${c.label} must reach this point with no page errors`);
   }
 
-  console.log("=== M19.2 color picker: PASS ===");
+  console.log("=== color picker: PASS ===");
 } catch (err) {
   await dumpFailure(err);
   process.exitCode = 1;

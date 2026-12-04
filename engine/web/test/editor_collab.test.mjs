@@ -102,7 +102,7 @@ function note(text) {
 
 function finding(text) {
   findings.push(text);
-  note(`FINDING (M16.14a): ${text}`);
+  note(`FINDING: ${text}`);
 }
 
 // ---------------------------------------------------------------------------
@@ -1229,7 +1229,7 @@ try {
     assert.deepEqual(unexpected, [], `${ed.label}: the page must log no console errors`);
   }
   assert.deepEqual(findings, [],
-    "M16.14a closed every divergence this sweep filed; a new one is a new gap task, not a passing run");
+    "every known divergence is closed; a new one is a failure, not a passing run");
   console.log(`\ncollaborative editor: ${checkpoints.length} convergence checkpoints, no divergence`);
 } catch (err) {
   failed = true;

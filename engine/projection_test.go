@@ -296,7 +296,7 @@ func TestProjectionEnergizedBlinkIsCancelledByCompany(t *testing.T) {
 		withCompany, bystanders := blinkPhases(others)
 		if !bytes.Equal(withCompany, solo) {
 			t.Fatalf("with %d other player(s): energised glyph sequence = %v, want the solo %v — "+
-				"company must not cancel the energiser blink (M16.12a)", others, withCompany, solo)
+				"company must not cancel the energiser blink", others, withCompany, solo)
 		}
 		for i, ch := range bystanders {
 			if ch != 0x02 {

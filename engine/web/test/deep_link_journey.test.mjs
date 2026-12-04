@@ -13,7 +13,7 @@
 // /play/town is what proves the name was resolved through /api/worlds (the
 // world's listed identity) rather than passed along as typed.
 //
-// WHAT THIS SUITE IS EVIDENCE FOR:
+// What this suite is evidence for:
 //   mode.deep-link - /play/<world> lands on that world's title screen,
 //                         refuses a name nothing answers to, and keeps the
 //                         address bar shareable
@@ -286,7 +286,7 @@ try {
   assert.equal(
     townEntries.length,
     1,
-    `${STARTUP} must be one entry to resolve to (M18.13): ${JSON.stringify(townEntries)}`,
+    `${STARTUP} must be one entry to resolve to: ${JSON.stringify(townEntries)}`,
   );
 
   for (const spelling of [STARTUP.toLowerCase(), STARTUP]) {

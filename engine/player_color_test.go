@@ -165,7 +165,7 @@ func TestColorNeverChangesStateHash(t *testing.T) {
 // on-disk schema must not move for it.
 func TestAColoredSessionRecordsByteIdentically(t *testing.T) {
 	if recordVersion != 2 {
-		t.Fatalf("recordVersion is %d: M19.1 adds no recorded op, so it must stay at 2 "+
+		t.Fatalf("recordVersion is %d: the player color adds no recorded op, so it must stay at 2 "+
 			"(a bump here means a color reached the recording)", recordVersion)
 	}
 

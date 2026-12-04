@@ -17,7 +17,7 @@
   /* Height the on-screen touch controls have taken out of the viewport. Zero
      everywhere the bar is not built (desktop, and any engine reporting no touch
      points); touch_controls.ts publishes the measured height where it is, and
-     the screen letterboxes into what is left - M16.18b, the fixed bar that used
+     the screen letterboxes into what is left - the fixed bar that used
      to sit on the bottom seven text rows of a landscape phone. */
   --touch-bar-h: 0px;
 }

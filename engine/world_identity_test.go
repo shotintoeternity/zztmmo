@@ -233,7 +233,7 @@ func TestAnExistingWorldResolvesUnderItsOldName(t *testing.T) {
 	}
 	entries := WorldListEntries(dir, ListWorlds(dir), nil, nil)
 	if len(entries) != 1 || entries[0].World != "OLDWORLD" {
-		t.Fatalf("a pre-M14.4 world stopped resolving: %+v", entries)
+		t.Fatalf("a world without a stored identity stopped resolving: %+v", entries)
 	}
 	if entries[0].Title != "OLDWORLD" {
 		t.Errorf("untitled world's title = %q, want the stem it has always shown", entries[0].Title)
@@ -453,7 +453,7 @@ func TestWorldIdentityAnEditorPublishKeepsTheAuthoredTitle(t *testing.T) {
 	}
 	if loaded.Info.Name != "SALTCELL" {
 		t.Errorf("the published .ZZT carries Info.Name %q, want the save stem — "+
-			"M14.4 must not change what vanilla writes into the file", loaded.Info.Name)
+			"the world identity must not change what vanilla writes into the file", loaded.Info.Name)
 	}
 
 	// Taking the title back off removes the sidecar, so the picker never shows

@@ -442,7 +442,7 @@ var soloEditorCommands = []soloEditorCommand{
 	// --- world operations (ws_editor.go serveEditorWorld) ----------
 	{"op.world.save", "publish the world so others can play it", "browser"},
 	{"op.world.download", "download the world as portable .ZZT", "browser"},
-	{"op.world.upload", "replace the world from a .ZZT file, through the M7.5 gate", "browser"},
+	{"op.world.upload", "replace the world from a .ZZT file, through the upload validation gate", "browser"},
 	{"op.world.invite", "invite a collaborator by account id", "browser"},
 
 	// --- the remaining editor protocol messages --------------------------
@@ -481,7 +481,7 @@ func soloEditorFuncBody(t *testing.T, src, header, sentinel string) string {
 	t.Helper()
 	start := strings.Index(src, header)
 	if start < 0 {
-		t.Fatalf("%q no longer appears in the source — the M16.13 command scanner is looking at code that moved", header)
+		t.Fatalf("%q no longer appears in the source — the command scanner is looking at code that moved", header)
 	}
 	open := strings.Index(src[start:], "{")
 	if open < 0 {
@@ -1025,7 +1025,7 @@ func TestSoloEditorExitAndPassagePickersStillSayNone(t *testing.T) {
 		}
 	}
 	if strings.Contains(main+controller, ".filter((board) => board.id !== 0)") {
-		t.Error("the board list filters board 0 out again; that is M16.13a's second finding")
+		t.Error("the board list filters board 0 out again; the title board must stay reachable")
 	}
 }
 

@@ -772,7 +772,7 @@ func persistenceAssertTracksReplayed(t *testing.T, tracks []persistenceTrack, re
 // replay must reproduce every StateHash the wire actually carried.
 func TestPersistenceReconnectAndReplayJourney(t *testing.T) {
 	if testing.Short() {
-		t.Skip("skipping the M16.15 subprocess journey in short mode")
+		t.Skip("skipping the subprocess journey in short mode")
 	}
 	dirs := persistenceNewDirs(t)
 	srv := persistenceStart(t, dirs,
@@ -1199,7 +1199,7 @@ func persistenceWaitForAutosave(t *testing.T, dirs persistenceDirs, what string,
 // does NOT reset: the world starts over, the signed-in account does not.
 func TestPersistenceCrashRestartRestoreFreshAndCorruptSkip(t *testing.T) {
 	if testing.Short() {
-		t.Skip("skipping the M16.15 restart matrix in short mode")
+		t.Skip("skipping the restart matrix in short mode")
 	}
 	dirs := persistenceNewDirs(t)
 	srv := persistenceStart(t, dirs, "-autosave", "1", "-fresh")
@@ -1334,7 +1334,7 @@ func persistencePostJSON(t *testing.T, url string, body interface{}) (int, strin
 // server contract underneath it, including every refusal.
 func TestPersistenceRestoreRoutesThroughTheBinary(t *testing.T) {
 	if testing.Short() {
-		t.Skip("skipping the M16.15 route journey in short mode")
+		t.Skip("skipping the route journey in short mode")
 	}
 	dirs := persistenceNewDirs(t)
 	srv := persistenceStart(t, dirs, "-fresh")

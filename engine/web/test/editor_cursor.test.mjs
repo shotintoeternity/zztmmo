@@ -99,7 +99,7 @@ const onBoard2 = editorCursorOverlay({ blink: 1, cursor, presence: boarded, self
 assert.equal(onBoard2.length, 2, "switching boards reveals that board's collaborator instead");
 assert.equal(onBoard2[1].color, 0x0a, "the board-2 collaborator is the one now shown");
 const unfiltered = editorCursorOverlay({ blink: 1, cursor, presence: boarded, selfId: "me", boardCols, rows });
-assert.equal(unfiltered.length, 3, "omitting boardId keeps pre-M17.12 behaviour (no filtering)");
+assert.equal(unfiltered.length, 3, "omitting boardId keeps the unfiltered behaviour");
 
 const peerRevealed = editorCursorOverlay({ blink: 0, cursor, presence, selfId: "me", boardCols, rows });
 assert.deepEqual(peerRevealed, [], "collaborator cursors blink off with the local one");

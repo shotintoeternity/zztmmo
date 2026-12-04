@@ -499,7 +499,7 @@ func TestDreamConcurrentGenerationsShareTheElementTableSafely(t *testing.T) {
 	}
 	if len(got) > 0 {
 		t.Fatalf("%d of %d concurrent compiles of one valid ZWD document failed; first: %v.\n"+
-			"A compile must read the element table and never rebuild it (M16.17a).",
+			"A compile must read the element table and never rebuild it.",
 			len(got), workers*rounds, got[0])
 	}
 }
@@ -562,7 +562,7 @@ func TestDreamCompileBesideATickingRoomLeavesItUnmoved(t *testing.T) {
 	for board, wantHash := range want {
 		if got[board] != wantHash {
 			t.Errorf("board %d after %d ticks: alone %016x, with compiles running beside it %016x.\n"+
-				"A generation must not move what a room already being played simulates (M16.17a).",
+				"A generation must not move what a room already being played simulates.",
 				board, ticks, wantHash, got[board])
 		}
 	}
@@ -1705,7 +1705,7 @@ func dreamFirstIndex(stages []string, want string) int {
 //	recording replays to the same StateHash it put on the wire.
 func TestDreamJourneyThroughTheShippedBinary(t *testing.T) {
 	if testing.Short() {
-		t.Skip("skipping the M16.17 subprocess journey in short mode")
+		t.Skip("skipping the subprocess journey in short mode")
 	}
 
 	// The scripted model: a good plan, a title board that paints first time, and
@@ -1912,7 +1912,7 @@ func dreamAssertReplayed(t *testing.T, who string, board int16, live, replayed [
 	if i != len(live) {
 		t.Fatalf("%s on board %d: the replay reproduced only %d of %d live (tick,StateHash) fingerprints — "+
 			"first unmatched %+v, and the replay holds %d for that board.\n"+
-			"A generation running beside a live room must not change what that room simulates (see M16.17a).",
+			"A generation running beside a live room must not change what that room simulates.",
 			who, board, i, len(live), live[i], len(replayed))
 	}
 	t.Logf("%s on board %d: all %d live (tick,StateHash) fingerprints reproduced by the replay", who, board, len(live))
@@ -2036,7 +2036,7 @@ func TestPublishedAndDreamedWorldsShareOneHostingDirectory(t *testing.T) {
 		t.Errorf("the picker calls the dreamed world %q, want %q", kinds["DREAMT"], WorldKindDreamed)
 	}
 	if kinds["HANDMADE"] != WorldKindLocal {
-		t.Errorf("the picker calls the published world %q, want %q — only a dream leaves a .zwd sibling (M18.9)", kinds["HANDMADE"], WorldKindLocal)
+		t.Errorf("the picker calls the published world %q, want %q — only a dream leaves a .zwd sibling", kinds["HANDMADE"], WorldKindLocal)
 	}
 }
 
@@ -2370,7 +2370,7 @@ func TestDreamDerivedNameFallsBackWhereATypedNameIsRefused(t *testing.T) {
 func TestBrowserDreamJourney(t *testing.T) {
 	goldensParallel(t)
 	if testing.Short() {
-		t.Skip("skipping the M16.17 browser journey in short mode")
+		t.Skip("skipping the browser journey in short mode")
 	}
 	goldensRequireBrowserHarness(t)
 	goldensRequireClientBuild(t)
@@ -2420,7 +2420,7 @@ func TestBrowserDreamJourney(t *testing.T) {
 	if got := model.callsFor("board", "start"); got < 2 {
 		t.Errorf("the accepted repaint made %d call(s) for the failed board, want a second attempt", got)
 	}
-	t.Logf("M16.17c: job gen-1 was salvaged, the browser was offered the repaint, took it, "+
+	t.Logf("job gen-1 was salvaged, the browser was offered the repaint, took it, "+
 		"and the job finished with no stubbed boards after %d start-board calls", model.callsFor("board", "start"))
 }
 

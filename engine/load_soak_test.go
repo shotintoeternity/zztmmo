@@ -59,7 +59,7 @@ func museumBaseUrlFakeMuseum(w http.ResponseWriter, r *http.Request) {
 		_, _ = w.Write([]byte(`{"status":"SUCCESS","count":0,"data":{"results":[]}}`))
 		return
 	}
-	http.Error(w, "M41.3 fake Museum: no such endpoint", http.StatusNotFound)
+	http.Error(w, "fake Museum: no such endpoint", http.StatusNotFound)
 }
 
 func getLoadSoakServerBinary(t *testing.T) string {
@@ -851,7 +851,7 @@ func TestThirtyNetworkClientLoadAndMetrics(t *testing.T) {
 	// Publish metrics summary. Everything logged here is measured by this run
 	// on this machine; nothing is extrapolated to other client counts or to
 	// any particular host. See the scaling note at the end.
-	t.Logf("=== M16.19 30-NETWORK-CLIENT LOAD TEST METRICS (measured, this host) ===")
+	t.Logf("=== 30-NETWORK-CLIENT LOAD TEST METRICS (measured, this host) ===")
 	t.Logf("Clients: %d network WebSockets over TCP", clientCount)
 	t.Logf("Ticks driven: %d (input sent every 110ms)", runTicks)
 	t.Logf("Client-side write fanout p50: %v", p50)
