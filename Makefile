@@ -1,6 +1,6 @@
 # Repo-level commands for ZZTMMO.
 #
-# `make parity` is the single M16 certification command: it runs the clean gates -
+# `make parity` is the single certification command: it runs the clean gates -
 # npm ci, the pinned Playwright engines, the client build, npm test, then go
 # build/vet/test/-race with the real-browser suites required rather than
 # skippable - and writes a deterministic JSON + Markdown report keyed by the
@@ -9,12 +9,12 @@
 # fails, and writes only gitignored files, so a clean run leaves `git status`
 # empty.
 #
-# `make certify` is the same run under the M16.20 gate: an uncertified manifest -
+# `make certify` is the same run, gated: an uncertified manifest -
 # any `unverified`/`gap` row, any `pass` naming no test, any undeclared test
 # skip - is a failure rather than an expected state.
 #
 # `make browser` is the everyday half of that: the opt-in real-browser family and
-# nothing else around it. Client work runs it before a commit (M33.2).
+# nothing else around it. Client work runs it before a commit.
 
 .PHONY: parity certify browser browser-only parity-report parity-canaries oracle-tools oracle-regen world
 
@@ -31,43 +31,39 @@ world:
 parity:
 	cd engine && go run ./cmd/zzt-parity -out ../fixtures/parity
 
-# The same run, gated: not-certified is a failure (task M16.20).
+# The same run, gated: not-certified is a failure.
 certify:
 	cd engine && go run ./cmd/zzt-parity -require-certified -out ../fixtures/parity
 
-# How many browser journeys run at once (task M41.1). Each is a real browser
+# How many browser journeys run at once. Each is a real browser
 # and a server, so the cap guards against load stalls more than it buys speed.
 # The test side only calls t.Parallel when BROWSER_PARALLEL is set, so `make
 # certify`, which never sets it, runs the family serially.
 BROWSER_PARALLEL ?= 3
 
-# The opt-in real-browser family, run on purpose (task M33.2). This is what
+# The opt-in real-browser family, run on purpose. This is what
 # "run the browser suites" means: it builds the client the
-# suites load - a stale web/dist is the M18.0a failure, and the suites cannot
-# tell it from a working one - runs the client's own node unit suite, and then
+# suites load - a stale web/dist fails in ways the suites cannot
+# tell from a client bug - runs the client's own node unit suite, and then
 # runs the Go tests with the browser family requested rather than skipped. Ten
 # minutes, and the price of moving a menu three journeys walk. `make certify`
 # still runs everything else.
 #
-# `npm test` is in here because rule 3 sends client work to this target and to
-# nothing else, and 640c99c shipped with it unrun: that commit deleted exports
-# and filters under web/src, ran this family green, and left two node suites
-# importing names that no longer existed - red in `make parity` and `make
-# certify`, which is where it was found. It sits before the Go tests on
-# purpose: it fails in seconds, and the family it guards costs ten minutes.
+# `npm test` is in here because client work runs this target and nothing
+# else: a change that deletes an export under web/src can leave this family
+# green and a node suite importing a name that is gone. It sits before the Go
+# tests on purpose: it fails in seconds, and the family it guards costs ten minutes.
 #
 # -timeout is not decoration: with the family running, the engine package takes
-# most of ten minutes, and `go test`'s default IS ten minutes - M33.1's run
-# finished with eight seconds to spare and M33.2's first run died on the wall
-# clock with a suite three seconds in. A timeout panic reads exactly like a
-# hung suite, so the margin is spent here rather than in the next person's
-# afternoon (M33.3 carries the same fix to the certification run).
+# most of ten minutes, and `go test`'s default is ten minutes. A timeout
+# panic reads exactly like a hung suite, so the margin is spent here rather
+# than in the next person's afternoon.
 browser:
 	cd engine/web && npm run build
 	cd engine/web && npm test
 	cd engine && ZZT_BROWSER=1 BROWSER_PARALLEL=$(BROWSER_PARALLEL) go test -timeout 30m -count=1 -parallel $(BROWSER_PARALLEL) ./...
 
-# The targeted half (owner decision 2026-11-02): for a SERVER change to
+# The targeted half: for a server change to
 # something a browser reads (a route, a status code, a protocol field) with no
 # change under engine/web/src. It builds the client and runs the node suite
 # exactly as `browser` does, then runs only the Go tests matching RUN with the
@@ -76,8 +72,8 @@ browser:
 # so grep those files for the route or script, e.g.
 #   make browser-only RUN='TestDreamJourney|TestBrowserDreamJourney'
 # Not a substitute for `make browser`: client work still runs the whole family,
-# because the failure rule 3 guards is a client change moving something an
-# OLDER journey walks, which no RUN chosen for the new feature would include.
+# because the failure it guards against is a client change moving something an
+# older journey walks, which no RUN chosen for the new feature would include.
 # The whole family also runs once before a push or deploy.
 browser-only:
 	@test -n "$(RUN)" || { echo "usage: make browser-only RUN='<go test -run regexp>'"; exit 2; }
@@ -95,7 +91,7 @@ parity-report:
 parity-canaries:
 	cd engine && go test -tags canary -count=1 ./...
 
-# M16.2 vanilla oracle - maintainer tooling only; tests never run these.
+# Vanilla oracle - maintainer tooling only; tests never run these.
 # oracle-tools builds the pinned Zeta harness and fetches the pinned ZZT.EXE.
 # oracle-regen additionally re-records fixtures/oracle/*.capture.txt.
 oracle-tools:

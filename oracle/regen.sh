@@ -1,5 +1,5 @@
 #!/bin/sh
-# oracle/regen.sh - regenerate the committed oracle captures (M16.2, M16.3).
+# oracle/regen.sh - regenerate the committed oracle captures.
 #
 # EXPLICIT MAINTAINER COMMAND (make oracle-regen). Tests never run the oracle;
 # they compare the engine against the captures this script commits. Every input

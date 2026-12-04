@@ -1,4 +1,4 @@
-# EVAL — generation prompting-quality evaluation (M12.17)
+# EVAL — generation prompting-quality evaluation
 
 The generation prompts (planner, board painter, `ZWD.md` spec, `STYLE.md`
 idiom, retrieval few-shots, title-screen brief, opt-in web grounding) are
@@ -37,7 +37,7 @@ writes a scored Markdown report embedding the screenshots. Configuration
 comes from the same env vars as generation (`ANTHROPIC_API_KEY`,
 `ANTHROPIC_MODEL`, `ANTHROPIC_MAX_TOKENS`); `ZZT_EVAL_JUDGE_MODEL` overrides
 the judge's model. The baseline report for comparing future prompt edits is
-recorded in NOTES.md (M12.17 entry).
+`llmworld/eval/baseline/report.md`.
 
 ## Premise set
 

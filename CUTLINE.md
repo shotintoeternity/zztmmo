@@ -17,7 +17,7 @@ shared-ZZT experience; it has traded it for something else. That is a decision
 the owner may still take - but it should be taken deliberately, with the red run
 in front of them, rather than discovered later by a group of testers.
 
-The journey is not a substitute for the M16 certification suite (see PARITY.md).
+The journey is not a substitute for the certification suite (see PARITY.md).
 Certification asks whether one player's experience matches vanilla ZZT; the
 cutline asks whether a group has an experience at all.
 
@@ -57,7 +57,7 @@ their own name. It takes roughly 65 seconds.
 The script is `engine/web/test/coop_journey.test.mjs`; its driver is
 `engine/coop_cutline_test.go`. Both carry the reasoning behind the assertions.
 The three players are walked by `engine/web/test/lib/walk.mjs`, shared with the
-M16.11 journeys (M16.11e); its header is where the input/tick mechanism that
+end-to-end journeys; its header is where the input/tick mechanism that
 makes a step land is written down.
 
 ## Running it by hand
@@ -107,6 +107,6 @@ Then, with three windows open on it - call the players Ada, Bo and Cy:
    *All three meet in the same room, and when one of them walks off the edge of
    the board the other two watch her go and are left with two players.*
 
-If a step disagrees with what is written here, the cutline is red. Record what
-happened in NOTES.md before changing anything - the journey is evidence, and a
+If a step disagrees with what is written here, the cutline is red. Write down what
+happened before changing anything - the journey is evidence, and a
 step quietly relaxed to keep it green is worth less than a red run.

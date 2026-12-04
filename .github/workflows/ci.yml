@@ -39,8 +39,7 @@ jobs:
   engine-race:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    # Required job: the default-instance room-lifecycle race is fixed (M13.4,
-    # NOTES.md 2026-07-12). The whole world ticks through one lock per instance,
+    # Required job. The whole world ticks through one lock per instance,
     # so `go test -race ./...` must stay green.
     steps:
       - uses: actions/checkout@v4
@@ -71,7 +70,7 @@ jobs:
   browser-goldens:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    # M16.9's real-browser visual parity harness. It has its own job because it
+    # The real-browser visual parity harness. It has its own job because it
     # needs node_modules and a pinned Chromium, which the `engine` job above
     # deliberately does not install - the Go tests skip themselves when the
     # harness is absent rather than reddening a checkout that never asked for a
@@ -104,7 +103,7 @@ jobs:
           key: playwright-${{ runner.os }}-${{ hashFiles('engine/web/package-lock.json') }}
           restore-keys: |
             playwright-${{ runner.os }}-
-      # Firefox and WebKit are here for M16.18's device/browser matrix, which
+      # Firefox and WebKit are here for the device/browser matrix, which
       # certifies the client on all three desktop engines. The golden suites use
       # Chromium alone; installing the other two costs about a minute and is what
       # keeps the matrix from being a matrix in name only.
@@ -113,7 +112,7 @@ jobs:
       - run: npm run build
         working-directory: engine/web
       # ZZT_BROWSER=1 is what asks for the real-browser suites: they are opt-in
-      # for everyday runs (owner decision 2026-08-01) so a one-line engine change
+      # for everyday runs so a one-line engine change
       # does not pay eleven Playwright suites, and mandatory under `make certify`.
       # Without it this job would run and report nothing.
       - run: go test -count=1 -run 'TestBrowserCanvas|TestBrowserControl|TestBrowserAudio|TestBrowserEditor|TestBrowserFocus|TestBrowserView3D|TestCollab|TestDeviceMatrix|TestGoldens|TestSoloEditor|TestStalled|TestPlacementWindow|TestPlatformMatrix|TestEditorReconnect|TestEditorEntryCarries|TestEditorCommandManifest|TestEditorSessionInstalls|TestInvitedCollaborator|TestLeavingTheEditor|TestReconnectTakesOver|TestRoomKeepsGameElements' -v ./...
@@ -132,12 +131,12 @@ jobs:
   parity:
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    # The single M16 certification command (task M16.1, extended by M16.20). It
+    # The single certification command. It
     # runs every clean gate - including the real-browser track, which is why the
     # Playwright engines are installed by the command itself rather than by a
     # step here - and emits a deterministic report keyed by the parity manifest.
-    # `-require-certified` makes an uncertified manifest a failure: M16.20 has
-    # landed, so a row falling back to `unverified` or a suite skipping itself
+    # `-require-certified` makes an uncertified manifest a failure:
+    # a row falling back to `unverified` or a suite skipping itself
     # must redden this job rather than pass quietly. The tree is asserted clean:
     # the command writes only gitignored files. Aggregate line coverage is
     # deliberately never computed here - parity is proven row by row in the
@@ -188,7 +187,7 @@ jobs:
           # The manifest and the report are the claim; run.json carries the
           # tool/environment hashes and per-gate timings, load-metrics.txt the
           # bounded-load run's measured numbers, and test-results the browser
-          # diffs and traces (task M16.20).
+          # diffs and traces.
           path: |
             fixtures/parity/manifest.json
             fixtures/parity/device-matrix.json

@@ -1,4 +1,4 @@
-# The vanilla oracle (M16.2)
+# The vanilla oracle
 
 An independent ground-truth runner for ZZT 3.2 behavior: the **real ZZT.EXE**
 executing under the [Zeta](https://github.com/asiekierka/zeta) 8086 emulator,
@@ -25,16 +25,16 @@ whole point is comparing this engine against state it did not generate.
   identical world bytes feed two independent interpreters).
   `engine/oracle_worlds_test.go` locks each `.ZZT` to its `.zwd` source;
   re-pinning after an edit is `ZZT_PARITY_REGEN=1` plus `make oracle-regen`.
-  ORCLROOM is the M16.2 seam world; the M16.3 sweep added ORCLMOVE (terrain,
+  ORCLROOM is the seam world. The basics are ORCLMOVE (terrain,
   walls, text, pushing, board-edge refusal), ORCLITEM (ammo/gem/torch/keys/
   doors), ORCLDARK (darkness and torches), ORCLNRG (energizer), ORCLSHOT
   (shooting, breakable, ricochet, max-shots), ORCLPASS (passages, post-passage
-  unpause, board-edge transfer), and ORCLTIME (per-board time limit). M16.4
-  added ORCLPUSH, ORCLDEV, ORCLMECH, ORCLBLNK and ORCLRIDE (movers and
-  devices); M16.5 added ORCLBEAST (lion/ruffian/bear and contact damage),
+  unpause, board-edge transfer), and ORCLTIME (per-board time limit). Movers
+  and devices are ORCLPUSH, ORCLDEV, ORCLMECH, ORCLBLNK and ORCLRIDE;
+  creatures are ORCLBEAST (lion/ruffian/bear and contact damage),
   ORCLFIRE (bullets by source, ricochet branches, stars), ORCLOOZE (shark and
   slime), ORCLPEDE (centipedes), and ORCLHUNT (energizer inversion and a
-  duplicator fed by a creature). M16.6 added the four ZZT-OOP worlds: ORCLTALK
+  duplicator fed by a creature). The four ZZT-OOP worlds are ORCLTALK
   (labels, #send targets, #zap/#restore/#bind, locking, the instruction budget,
   messages, windows and hyperlinks), ORCLWALK (every direction word and the
   commands that take one), ORCLCOND (conditions, flags and the six counters),

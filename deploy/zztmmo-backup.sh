@@ -46,7 +46,7 @@ MANIFEST="$SRC_DIR/SHIPPED_WORLDS"
 # Companion files a player-created world can have beside its .ZZT: the three
 # "Dream a world" writes (generation.go persistGeneratedWorld), the editor's
 # ownership record (world_access.go), and the world's title (world_title.go -
-# M14.4 moved a world's display name out of its 8-character filename, so the
+# a world's display name lives outside its 8-character filename, so the
 # sidecar is the only place the name a player reads exists).
 COMPANION_EXTS=(.zwd .plan.md .prompt.txt .access.json .meta.json)
 

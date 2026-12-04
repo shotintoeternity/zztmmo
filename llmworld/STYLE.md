@@ -5,7 +5,7 @@ Museum of ZZT games (1997+, high-rated, ZZT-format only) plus the vanilla
 worlds shipped with the engine. Two boards were selected per game by a score
 favoring object/stat density, authored text, and color variety
 (`engine/gen_llmworld_test.go`). This document is the raw material for the
-M12.3 generation system prompt: what good ZZT boards actually do, with named
+generation system prompt: what good ZZT boards actually do, with named
 corpus files as evidence.
 
 ## Corpus at a glance
@@ -44,7 +44,7 @@ whole visual vocabulary, and good boards exploit them:
 - **Fake walls are floor carpet** (51/200 boards): Fake 0x70 (gray floor),
   0x07 (dim texture), 0xFF (bright panel) give interiors a filled, furnished
   feel and cost nothing at runtime. Player start squares frequently sit on
-  fake-wall floors — spawn logic must tolerate that (M7.1).
+  fake-wall floors — spawn logic must tolerate that.
 - **Background bits as paint**: colors like 0x4E, 0x78, 0x8F use the
   background nibble to fill the cell even when the glyph is sparse.
   Blinking-bit colors (0x80+) appear as deliberate effects on STK-style
@@ -106,7 +106,7 @@ The scripts in the corpus are short, ritualized, and voice-heavy:
 - **Immediate Touch Feedback**: Every interactive object that can be touched (defines a `:touch` label) **must** provide immediate textual feedback. When touched, they should say something so that the player knows what is happening. This should be conveyed either via direct dialogue (e.g., the character speaking: `Step away from the control panel!`) or via third-person/narrator description (e.g., `The ancient console hums, but the security lockout prevents input.`). Never have a touch trigger a silent gameplay action without accompanying text.
 - The writing voice is second-person, wry, and short — one or two lines per
   beat, exclamation-heavy, parentheticals for asides. Vendor-style menus use
-  `!label;text` choice lines (see TASKS.md M3.10's vendor fixture).
+  `!label;text` choice lines.
 
 ## 6. Color conventions worth copying
 
@@ -119,7 +119,7 @@ The scripts in the corpus are short, ritualized, and voice-heavy:
 
 ## 7. Structural limits observed in real boards
 
-These match the M12.0 limits table and are routinely approached, not
+These match the limits table and are routinely approached, not
 exceeded: ≤150 stats (hit exactly by Small Spaces), 60×25 grid, one player
 per board, exits by name to adjacent boards, OOP blocks a few dozen lines at
 most. Dense boards spend their stat budget on transporters/creatures OR on
