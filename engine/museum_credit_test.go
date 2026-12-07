@@ -134,3 +134,30 @@ func TestMuseumCreditTextFitsOnePickerLine(t *testing.T) {
 		}
 	}
 }
+
+func TestMuseumPlayOfAWorldAlreadyHeldKeepsItsProgress(t *testing.T) {
+	museum, dir, _ := museumCreditHarness(t, http.StatusOK, museumCreditCatalogue)
+	museumCreditPlay(t, museum)
+	server := museum.Server
+	server.mu.Lock()
+	first := server.Instances["KKWORLD"]
+	server.mu.Unlock()
+	if first == nil {
+		t.Fatal("first play hosted nothing")
+	}
+	// The sidecar is gone, as it is for every world fetched before credits
+	// were recorded: the second play must restore it and disturb nothing else.
+	if err := os.Remove(worldMetaPath(dir, "KKWORLD")); err != nil {
+		t.Fatal(err)
+	}
+	museumCreditPlay(t, museum)
+	server.mu.Lock()
+	second := server.Instances["KKWORLD"]
+	server.mu.Unlock()
+	if second != first {
+		t.Fatal("a second play of an identical world replaced the live instance")
+	}
+	if meta, ok, _ := loadWorldMeta(dir, "KKWORLD"); !ok || meta.Title != "The Lost Monkeys" {
+		t.Fatalf("second play did not restore the credit: %+v", meta)
+	}
+}

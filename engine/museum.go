@@ -270,6 +270,17 @@ func (m *MuseumService) Play(ctx context.Context, req MuseumPlayRequest) (Museum
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return MuseumPlayResponse{}, err
 	}
+	hostedPath := filepath.Join(dir, name+".ZZT")
+	// A world this server already holds, byte for byte, is joined as it
+	// stands. Hosting it again would put a pristine copy in place of whatever
+	// progress its players have made, and there is nothing new to write. An
+	// occupied world still takes the refusal below.
+	if existing, err := os.ReadFile(hostedPath); err == nil && bytes.Equal(existing, selected.Data) &&
+		refuseIfOccupied(m.Server, name) == nil {
+		commitCache()
+		m.recordCatalogueCredit(ctx, dir, name, req)
+		return MuseumPlayResponse{World: name}, nil
+	}
 	// The same three questions the editor's publish and generation ask,
 	// asked before the first byte is written. The request is anonymous, so it is
 	// "nobody" to the ownership guard: it may take an unowned name and never an
@@ -277,7 +288,6 @@ func (m *MuseumService) Play(ctx context.Context, req MuseumPlayRequest) (Museum
 	if err := museumRefuseOverwrite(m.Server, dir, name, req.Filename); err != nil {
 		return MuseumPlayResponse{}, err
 	}
-	hostedPath := filepath.Join(dir, name+".ZZT")
 	// Write beside the target and rename over it only once the world is hosted:
 	// a failed write or a late occupancy refusal (somebody walked in after the
 	// check above) leaves the previous file exactly as it was, and a crash
