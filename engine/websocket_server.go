@@ -1537,9 +1537,9 @@ func (s *WebSocketServer) worldsDir() string {
 
 // LoadWorldBytes parses vanilla .ZZT bytes into a TWorld without touching
 // disk. data is untrusted (an uploaded/generated/museum world reaching a live
-// server goroutine outside any per-tick recover), so every board is validated
-// here - see validateWorldBoards - rather than left to panic whenever a room
-// first opens one.
+// server goroutine outside any per-tick recover), so every board is decoded
+// here - see validateWorldBoards - and a world with a damaged board that play
+// can reach is refused.
 func LoadWorldBytes(data []byte) (TWorld, error) {
 	scratch := newSnapshotEngine()
 	if err := scratch.worldReadFrom(bytes.NewReader(data), false, nil); err != nil {

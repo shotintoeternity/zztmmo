@@ -863,8 +863,7 @@ func EditorGetBoardName(boardId int16, titleScreenIsNone bool) (EditorGetBoardNa
 	} else if boardId == E.World.Info.CurrentBoard {
 		EditorGetBoardName = E.Board.Name
 	} else {
-		boardData := E.World.BoardData[boardId]
-		EditorGetBoardName = LoadString(boardData[:SizeOfBoardName])
+		EditorGetBoardName = editorBoardName(E, boardId)
 	}
 	return
 }

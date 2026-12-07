@@ -1182,7 +1182,12 @@ func (e *Engine) RemoveStat(statId int16) {
 				goto StatDataInUse
 			}
 		}
-		stat.Data = ""
+		// ZZT-QUIRK: GAME.PAS:938 frees the program and leaves the pointer
+		// and DataLen in the slot. A stat removed by its own program is
+		// still executing it, and vanilla goes on reading the freed text for
+		// the rest of the tick; the text stays readable here for the same
+		// reason. When the removed stat is not the last, the slot is
+		// overwritten by the stat above it, as in vanilla.
 	}
 StatDataInUse:
 	if statId < e.CurrentStatTicked {

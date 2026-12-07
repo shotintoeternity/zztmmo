@@ -159,7 +159,7 @@ func (e *Engine) OopAnalyze(statId int16) ([]OopLabelInfo, []OopWarning) {
 // matches the search tile the way FindTileOnBoard would match it (element, plus
 // color when the command names one), and only when the replacement is an element
 // that carries no stat. A generated world reached the browser with exactly this
-// line behind a :touch label and panicked on a later room tick, which is why this
+// line behind a :touch label, which is why this
 // lives here - in the analyzer both the editor and the generation gate run -
 // rather than in a prompt instruction.
 func oopSelfErasingChange(e *Engine, statId int16, from, to TTile) string {

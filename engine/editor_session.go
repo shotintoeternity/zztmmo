@@ -1538,9 +1538,9 @@ func validateEditorWorldBoards(world TWorld) error {
 	return nil
 }
 
-// safeBoardOpen runs BoardOpen under a recover. BoardOpen has no bounds checks -
-// a truncated or internally inconsistent .BRD would slice past its data and
-// panic. The editor session is isolated and never ticked, so recovering here
+// safeBoardOpen runs boardOpenStrict under a recover and reports whether the
+// board decoded. A truncated or internally inconsistent .BRD slices past its
+// data and panics there. The editor session is isolated and never ticked, so recovering here
 // only rejects a bad import; it cannot affect any live room or the sim.
 func safeBoardOpen(e *Engine, boardId int16) (ok bool) {
 	defer func() {

@@ -19,11 +19,10 @@ func (e *Engine) OopError(statId int16, message string) {
 
 func (e *Engine) OopReadChar(statId int16, position *int16) {
 	stat := &e.Board.Stats[statId]
-	// ZZT-QUIRK: RemoveStat frees a program but leaves its pointer and DataLen
-	// in the slot (GAME.PAS:938), and an object that removes itself is still
-	// sent THUD by the rest of its own tick (ELEMENTS.PAS ElementObjectTick),
-	// so vanilla searches freed memory for the label. Here the freed text is
-	// empty, and reading past it yields the same #0 as reading past DataLen.
+	// A slot past StatCount can carry a DataLen with no text behind it (a
+	// stat bound to one a board file lists after it, for one). Vanilla reads
+	// whatever memory the pointer names; here it reads as the end of the
+	// program.
 	if *position >= 0 && *position < stat.DataLen && int(*position) < len(stat.Data) {
 		e.OopChar = stat.Data[*position]
 		*position++

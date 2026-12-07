@@ -51,14 +51,14 @@ func TestAnObjectThatDiesAgainstAWallDoesNotStopTheBoard(t *testing.T) {
 // object stays where it is and is sent THUD.
 func TestAnObjectSteppingPastTheTopEdgeIsBlocked(t *testing.T) {
 	e := playableEngine(t)
-	id := addObjectWithProgram(e, 9, 2, "#end\r:thud\r#char 33\r")
+	id := addObjectWithProgram(e, 9, 1, "#end\r:thud\r#char 33\r")
 	e.Board.Stats[id].StepY = -2
 	for i := 0; i < 6; i++ {
 		e.GameStep(nil)
 	}
 	stat := e.Board.Stats[id]
-	if stat.X != 9 || stat.Y != 2 {
-		t.Fatalf("object at (%d,%d), want it left at (9,2)", stat.X, stat.Y)
+	if stat.X != 9 || stat.Y != 1 {
+		t.Fatalf("object at (%d,%d), want it left at (9,1)", stat.X, stat.Y)
 	}
 	if stat.P1 != 33 {
 		t.Fatalf("object char = %d, want 33: THUD should have run", stat.P1)

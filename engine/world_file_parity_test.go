@@ -11,10 +11,10 @@ import (
 // World/title/portable-file parity sweep.
 //
 // This file covers load-boundary hardening: malformed fixtures cannot
-// panic. BoardOpen and worldReadFrom themselves
-// have zero bounds checking on RLE run counts, StatCount, or board data
-// length, unlike the .BRD import path's safeBoardOpen guard
-// (editor_session.go). A truncated or adversarial .ZZT/.SAV reaching
+// panic. boardOpenStrict and worldReadFrom do not
+// bounds-check RLE run counts or StatCount; the .BRD import path guards them
+// with safeBoardOpen (editor_session.go), and BoardOpen falls back to a blank
+// board. A truncated or adversarial .ZZT/.SAV reaching
 // LoadWorldBytes, LoadPristineWorld, RoomManager.LoadWorld, or
 // RoomManager.RestoreSnapshot runs outside any recover on the multiplayer
 // path, so unvalidated it could panic a live server goroutine and take every
