@@ -19,6 +19,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode"
 )
 
 const (
@@ -295,7 +296,64 @@ func (m *MuseumService) Play(ctx context.Context, req MuseumPlayRequest) (Museum
 		return MuseumPlayResponse{}, err
 	}
 	commitCache()
+	m.recordCatalogueCredit(ctx, dir, name, req)
 	return MuseumPlayResponse{World: name}, nil
+}
+
+const (
+	museumTitleMaxRunes  = 60
+	museumAuthorMaxRunes = 60
+)
+
+// recordCatalogueCredit writes the Museum's title, author and year beside a
+// world it has just hosted, so the picker shows them instead of the stem.
+//
+// The text comes from the Museum's own catalogue, looked up here by the
+// archive's exact letter and filename; the play request is anonymous and
+// nothing it says is used. A classic the manifest already describes needs no
+// sidecar, and a sidecar that exists is left alone: it may be a title somebody
+// gave the world in the editor. A failed lookup is not a failed play.
+func (m *MuseumService) recordCatalogueCredit(ctx context.Context, dir, name string, req MuseumPlayRequest) {
+	if _, ok := museumMetadataForWorld(name); ok {
+		return
+	}
+	if _, exists, err := loadWorldMeta(dir, name); err != nil || exists {
+		return
+	}
+	results, err := m.searchField(ctx, "filename", req.Filename)
+	if err != nil {
+		return
+	}
+	for _, result := range results {
+		if !strings.EqualFold(result.Letter, req.Letter) || !strings.EqualFold(result.Filename, req.Filename) {
+			continue
+		}
+		meta := WorldMeta{
+			Title:  museumCreditText(result.Title, museumTitleMaxRunes),
+			Author: museumCreditText(strings.Join(result.Author, ", "), museumAuthorMaxRunes),
+			Source: worldMetaSourceMuseum,
+		}
+		if len(result.ReleaseDate) >= 4 {
+			if _, err := strconv.Atoi(result.ReleaseDate[:4]); err == nil {
+				meta.Created = result.ReleaseDate[:4]
+			}
+		}
+		_ = writeWorldMeta(dir, name, meta)
+		return
+	}
+}
+
+// museumCreditText is catalogue text made safe to show on one picker line:
+// control characters dropped, runs of whitespace collapsed, and cut at max.
+func museumCreditText(raw string, max int) string {
+	fields := strings.FieldsFunc(raw, func(r rune) bool {
+		return unicode.IsSpace(r) || unicode.IsControl(r)
+	})
+	runes := []rune(strings.Join(fields, " "))
+	if len(runes) > max {
+		runes = runes[:max]
+	}
+	return strings.TrimSpace(string(runes))
 }
 
 type museumZipWorld struct {

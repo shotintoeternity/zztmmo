@@ -170,6 +170,9 @@ func WorldListEntries(dir string, worlds []string, playerCounts, editorCounts ma
 				if meta.Author != "" {
 					entry.Author = meta.Author
 				}
+				if meta.Created != "" {
+					entry.Created = meta.Created
+				}
 			}
 			out = append(out, entry)
 			continue

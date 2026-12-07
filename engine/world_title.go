@@ -29,10 +29,19 @@ import (
 // WorldMeta is the display half of a world: what a player reads in the picker.
 // It never reaches a path - SanitizeSaveName has nothing to say about it and
 // two worlds may carry the same title.
+//
+// Source says where the title and author came from when it was not a player
+// here. A Museum world's author is the name the Museum's catalogue gives, not
+// an account's username, so nothing that acts on a player's name may act on it.
 type WorldMeta struct {
-	Title  string `json:"title,omitempty"`
-	Author string `json:"author,omitempty"`
+	Title   string `json:"title,omitempty"`
+	Author  string `json:"author,omitempty"`
+	Created string `json:"created,omitempty"`
+	Source  string `json:"source,omitempty"`
 }
+
+// worldMetaSourceMuseum marks a sidecar written from the Museum's catalogue.
+const worldMetaSourceMuseum = "museum"
 
 func worldMetaPath(dir, worldName string) string {
 	return filepath.Join(dir, worldName+".meta.json")

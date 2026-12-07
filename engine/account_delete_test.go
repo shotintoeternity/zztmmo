@@ -106,6 +106,10 @@ func TestDeletingAnAccountForgetsItEverywhere(t *testing.T) {
 	if err := writeWorldMeta(h.worldsDir, "DREAM", WorldMeta{Title: "A Dream", Author: "ada"}); err != nil {
 		t.Fatal(err)
 	}
+	// A Museum world credited to somebody the catalogue also calls "ada".
+	if err := writeWorldMeta(h.worldsDir, "ADAWORLD", WorldMeta{Title: "Ada's Quest", Author: "ada", Source: worldMetaSourceMuseum}); err != nil {
+		t.Fatal(err)
+	}
 
 	// A real, signed-in challenge run, finished and recorded.
 	conn, snap := h.run(t, "?challenge=gem-dash", &ada)
@@ -210,6 +214,9 @@ func TestDeletingAnAccountForgetsItEverywhere(t *testing.T) {
 	}
 	if meta, _, _ := loadWorldMeta(h.worldsDir, "DREAM"); meta.Author != DeletedPlayerName || meta.Title != "A Dream" {
 		t.Fatalf("DREAM meta = %+v", meta)
+	}
+	if meta, _, _ := loadWorldMeta(h.worldsDir, "ADAWORLD"); meta.Author != "ada" {
+		t.Fatalf("a Museum credit was rewritten by an account deletion: %+v", meta)
 	}
 
 	store, err := NewChallengeStore(ChallengeStorePath(h.savesDir))

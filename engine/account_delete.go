@@ -299,7 +299,9 @@ func releaseWorlds(dir, accountID, username string) (int, error) {
 	for _, path := range metas {
 		name := strings.TrimSuffix(filepath.Base(path), ".meta.json")
 		meta, ok, err := loadWorldMeta(dir, name)
-		if err != nil || !ok || meta.Author != username {
+		// A Museum world's author is a catalogue credit. It can spell the same
+		// as a username without being that account.
+		if err != nil || !ok || meta.Author != username || meta.Source == worldMetaSourceMuseum {
 			continue
 		}
 		meta.Author = DeletedPlayerName
