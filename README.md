@@ -17,7 +17,7 @@ Explore classic `.ZZT` worlds in synchronized rooms, chat while you play, read s
 *   **Chat like it's 1999 with better sockets:** Browser clients get global chat. Turn saves on and it persists to JSONL.
 *   **Save the shared mess:** You can write room snapshots to disk and restore them later, so a party keeps its puzzle progress instead of starting from a pristine world every session.
 *   **Friendly fire is on:** Player bullets hurt other players, in every world. Whoever runs the server decides that, not the world file, so a world you downloaded can't make your party hostile and can't protect you from each other either. Run a co-op server with `-friendly-fire=false`.
-*   **Race the daily challenge:** `/challenge` opens a timed first-party course inside the same client. Every run is a recorded, isolated session, so a time is measured in simulation ticks and you can check it by replaying the recording it cites. You can race it as a ghost too, drawn on your own screen and nowhere else. Signing in posts a time; a guest can still run the course and see their own.
+*   **Race a challenge, when one is running:** A server can offer a timed first-party course at `/challenge`, inside the same client. The beta server isn't running one yet. Every run is a recorded, isolated session, so a time is measured in simulation ticks and you can check it by replaying the recording it cites. You can race it as a ghost too, drawn on your own screen and nowhere else. Signing in posts a time; a guest can still run the course and see their own.
 
 ## The ZZT Feel
 
@@ -27,7 +27,7 @@ The simulation is server-authoritative. Clients send keyboard state and command 
 
 ## Beta Notes
 
-ZZTMMO is in a small public beta. It's a real server running real ZZT worlds, and it's also a work in progress. The point of the beta is to find where it bends.
+ZZTMMO is in a small invited beta. It's a real server running real ZZT worlds, and it's also a work in progress. The point of the beta is to find where it bends.
 
 **Scope.** The beta aims at desktop browsers with a keyboard, and that's what the certification covers. A touchscreen can now play rather than only type: phones and tablets get an on-screen direction pad plus Fire, Torch and Pause, which send the same keys a keyboard does. The controls take their own strip of the screen in either orientation, so the board and the sidebar stay whole. A landscape phone shows the screen smaller rather than partly under the buttons.
 
@@ -36,7 +36,7 @@ ZZTMMO is in a small public beta. It's a real server running real ZZT worlds, an
 *   Worlds run live on the server, so a restart returns everyone to the title screen. Save with **S** and come back with **R**. A planned restart warns connected players a minute ahead; an unplanned one doesn't.
 *   **D**, "Dream a world", asks a language model for a brand-new world. It's rate limited per player, and the server has a daily ceiling. If it refuses, that's the limit talking, not a crash. Generation takes a couple of minutes and can fail on a board or two; the failed rooms come back as empty stubs rather than sinking the world.
 *   Multiplayer changes some of ZZT's assumptions. Boards tick for everyone standing on them, so another player can spring a trap, take the item you were walking toward, or wander off the edge mid-scroll.
-*   A crowded board can put a late arrival somewhere the world never meant anyone to stand. Spawn placement looks for the nearest free square rather than the nearest square you could reach on foot.
+*   You arrive on the board's start square, or one step beside it. If a group is standing on all five, the next arrival is told "Start crowded" and should try again once somebody has walked off. Step away from the start when you arrive.
 *   The community wrote the Museum of ZZT worlds, and wrote them for one player. Some are wonderful; some will do something strange with several.
 
 **Reporting problems.** Press **F** on the title screen for the in-game pointer, or go straight to [GitHub issues](https://github.com/shotintoeternity/zztmmo/issues). The useful reports say which world you were in, what you did, and what happened. A screenshot of the board helps a lot.
