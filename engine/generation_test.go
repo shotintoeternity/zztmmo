@@ -133,7 +133,25 @@ func generatedBlueprint(t *testing.T, name string, title bool) string {
 	return string(data)
 }
 
+// crashOnSelfErasingChange makes the play check panic on any board holding a
+// program with `#change Object Empty` in it, standing in for a board that
+// crashes the engine.
+func crashOnSelfErasingChange(t *testing.T) {
+	t.Helper()
+	step := generatedBoardStep
+	t.Cleanup(func() { generatedBoardStep = step })
+	generatedBoardStep = func(e *Engine) {
+		for i := int16(1); i <= e.Board.StatCount; i++ {
+			if strings.Contains(e.Board.Stats[i].Data, "#change Object Empty") {
+				panic("a board that crashes")
+			}
+		}
+		step(e)
+	}
+}
+
 func TestGeneratedValidationTicksEveryBoard(t *testing.T) {
+	crashOnSelfErasingChange(t)
 	planText := generationPlan("1. start: begin. #endgame")
 	plan, err := ParsePlan(planText)
 	if err != nil {

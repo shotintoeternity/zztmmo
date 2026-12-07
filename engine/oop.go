@@ -19,7 +19,12 @@ func (e *Engine) OopError(statId int16, message string) {
 
 func (e *Engine) OopReadChar(statId int16, position *int16) {
 	stat := &e.Board.Stats[statId]
-	if *position >= 0 && *position < stat.DataLen {
+	// ZZT-QUIRK: RemoveStat frees a program but leaves its pointer and DataLen
+	// in the slot (GAME.PAS:938), and an object that removes itself is still
+	// sent THUD by the rest of its own tick (ELEMENTS.PAS ElementObjectTick),
+	// so vanilla searches freed memory for the label. Here the freed text is
+	// empty, and reading past it yields the same #0 as reading past DataLen.
+	if *position >= 0 && *position < stat.DataLen && int(*position) < len(stat.Data) {
 		e.OopChar = stat.Data[*position]
 		*position++
 	} else {

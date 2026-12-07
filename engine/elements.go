@@ -902,13 +902,30 @@ func (e *Engine) ElementDuplicatorDraw(x, y int16, ch *byte) {
 	}
 }
 
+// tileOrBoardEdge is the tile at (x, y), or a board edge when the square lies
+// outside the tile array.
+//
+// ZZT-QUIRK: a world file can give a stat a step longer than one cell, so the
+// square it steps toward can be past the edge row or column. Vanilla indexes
+// Board.Tiles unchecked, and the array is laid out column by column
+// (GAMEVARS.PAS TBoard), so the row above the top edge is the bottom edge of
+// the column before and the row below the bottom edge is the top edge of the
+// column after: a board edge either way. A column outside the array reads
+// whatever neighbours it in memory; that is a board edge here too.
+func (e *Engine) tileOrBoardEdge(x, y int16) TTile {
+	if x < 0 || x > BOARD_WIDTH+1 || y < 0 || y > BOARD_HEIGHT+1 {
+		return TileBoardEdge
+	}
+	return e.Board.Tiles[x][y]
+}
+
 func (e *Engine) ElementObjectTick(statId int16) {
 	stat := &e.Board.Stats[statId]
 	if stat.DataPos >= 0 {
 		e.OopExecute(statId, &stat.DataPos, "Interaction")
 	}
 	if stat.StepX != 0 || stat.StepY != 0 {
-		if ElementDefs[e.Board.Tiles[int16(stat.X)+stat.StepX][int16(stat.Y)+stat.StepY].Element].Walkable {
+		if ElementDefs[e.tileOrBoardEdge(int16(stat.X)+stat.StepX, int16(stat.Y)+stat.StepY).Element].Walkable {
 			e.MoveStat(statId, int16(stat.X)+stat.StepX, int16(stat.Y)+stat.StepY)
 		} else {
 			e.OopSend(-statId, "THUD", false)

@@ -60,9 +60,8 @@ func TestMalformedOperationKindRepairsOnlyThatBoard(t *testing.T) {
 // and repaired - rather than failing the whole world with an unattributed
 // "headless validation panicked".
 func TestCrashingBoardIsNamedAndRepaired(t *testing.T) {
+	crashOnSelfErasingChange(t)
 	plan := generationPlan("1. start: begin. #endgame")
-	// #change Object Empty rewrites the running object's own tile and leaves its
-	// stat pointing at nothing; the next tick reads a stat with no element.
 	crashing := strings.Replace(generatedBoard("Start", false),
 		"    @finale\n    #end\n", "    @finale\n    #change Object Empty\n    #end\n", 1)
 	if crashing == generatedBoard("Start", false) {

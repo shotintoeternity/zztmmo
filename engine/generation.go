@@ -2686,8 +2686,8 @@ func oopObjectLabel(data string) string {
 
 // simulateGeneratedBoards ticks every board of a compiled world headlessly and
 // reports each one that panics or bails out. Simulating only the title
-// board is not enough: a `#change Object Empty` on board 2 panics on a later
-// room tick and so is invisible until somebody walks in.
+// board is not enough: a program on board 2 that panics on a later room tick
+// is otherwise invisible until somebody walks in.
 //
 // Every failure is attributed to its board, and the engine is rebuilt after one,
 // because a panic mid-tick leaves half-applied state that would otherwise blame
@@ -2721,6 +2721,12 @@ func simulateGeneratedBoards(data []byte) ([]generatedBoardFailure, error) {
 	return failures, nil
 }
 
+// generatedBoardStep advances the board under simulation by one tick. It is a
+// variable so a test can stand in a step that panics: the engine tolerates
+// every program the compiler accepts, and what happens after a panic still
+// needs covering.
+var generatedBoardStep = func(e *Engine) { e.GameStep(nil) }
+
 // simulateGeneratedBoard runs one board for 200 ticks with nobody at the
 // controls. It returns the board's name (empty if it could not even be opened)
 // and the failure, or "" when the board survives.
@@ -2738,7 +2744,7 @@ func simulateGeneratedBoard(e *Engine, boardID int16) (name string, problem stri
 	e.GamePlayExitRequested = false
 	e.SetInputSource(&ScriptedInput{})
 	for i := 0; i < 200; i++ {
-		e.GameStep(nil)
+		generatedBoardStep(e)
 		if e.GamePlayExitRequested {
 			return name, fmt.Sprintf("requested exit at step %d", i+1)
 		}

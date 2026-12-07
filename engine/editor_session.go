@@ -1548,7 +1548,7 @@ func safeBoardOpen(e *Engine, boardId int16) (ok bool) {
 			ok = false
 		}
 	}()
-	e.BoardOpen(boardId)
+	e.boardOpenStrict(boardId)
 	return true
 }
 

@@ -134,7 +134,31 @@ func (e *Engine) BoardClose() {
 	copy(e.World.BoardData[e.World.Info.CurrentBoard], boardData)
 }
 
+// BoardOpen decodes a board of the world into e.Board.
+//
+// ZZT-QUIRK: vanilla (GAME.PAS BoardOpen) trusts the stored bytes and, for a
+// board shorter than its own layout, decodes whatever follows the allocation
+// in memory. Community worlds carry such boards, typically a stub of a few
+// bytes after the last real one that nothing leads to. There is no memory to
+// read here, so a board that cannot be decoded opens as the blank board
+// BoardCreate makes, and the rest of the world stays playable.
 func (e *Engine) BoardOpen(boardId int16) {
+	defer func() {
+		if recover() != nil {
+			if boardId < 0 || boardId > e.World.BoardCount {
+				boardId = e.World.Info.CurrentBoard
+			}
+			e.BoardCreate()
+			e.World.Info.CurrentBoard = boardId
+		}
+	}()
+	e.boardOpenStrict(boardId)
+}
+
+// boardOpenStrict is BoardOpen without the blank-board fallback: it panics on
+// bytes that do not decode, which is how a caller that must refuse a damaged
+// board (safeBoardOpen) learns of one.
+func (e *Engine) boardOpenStrict(boardId int16) {
 	var (
 		ptr    []byte
 		ix, iy int16
@@ -721,6 +745,13 @@ func (e *Engine) worldReadFrom(f io.Reader, titleOnly bool, progress func()) err
 			return err
 		}
 		e.World.BoardLen[boardId] = LoadInt16(lenBuf)
+		// A length with the top bit set is a board of 32768 bytes or more.
+		// GAME.PAS WorldLoad hands it to GetMem as an unsigned size, but no
+		// board that large fits the 20000 bytes of IoTmpBuf BoardClose writes
+		// through, so the file is refused as damaged.
+		if e.World.BoardLen[boardId] < 0 {
+			return ErrWorldCorrupt
+		}
 
 		e.World.BoardData[boardId] = make([]byte, e.World.BoardLen[boardId])
 		if _, err := io.ReadFull(f, e.World.BoardData[boardId]); err != nil {
@@ -730,19 +761,59 @@ func (e *Engine) worldReadFrom(f io.Reader, titleOnly bool, progress func()) err
 	return nil
 }
 
-// validateWorldBoards decodes every board in world once, under recover, so a
-// truncated or internally inconsistent board (a lying RLE run count, or a
-// StatCount past MAX_STAT) is refused here instead of panicking a later, real
-// BoardOpen - room creation and board transfers on the multiplayer path both
-// assume a board they open has already decoded cleanly once. It runs against
-// a disposable scratch engine (newSnapshotEngine, snapshot.go), never the
-// caller's live board, and reuses safeBoardOpen (editor_session.go), the same
-// recover idiom the .BRD import path already relies on.
+// validateWorldBoards decodes every board in world once, under recover, and
+// refuses the world when a board that play can reach is truncated or
+// internally inconsistent (a lying RLE run count, or a StatCount past
+// MAX_STAT). Room creation and board transfers on the multiplayer path open
+// boards outside any per-tick recover, and a damaged board a player can walk
+// into is better refused at load than served as a blank room.
+//
+// A damaged board that nothing leads to is tolerated: community worlds carry
+// a stub of a few bytes after their last real board, and refusing the whole
+// world over a board nobody can enter is the wrong trade. Reachable means the
+// title board, the world's current board, or the target of a passage or an
+// edge link on a board that does decode. BoardOpen gives a damaged board the
+// blank fallback if something opens it all the same.
+//
+// It runs against a disposable scratch engine (newSnapshotEngine,
+// snapshot.go), never the caller's live board, and reuses safeBoardOpen
+// (editor_session.go), the same recover idiom the .BRD import path relies on.
 func validateWorldBoards(world TWorld) error {
 	scratch := newSnapshotEngine()
 	scratch.World = world
+	var damaged, reachable [MAX_BOARD + 1]bool
+	reach := func(boardID int16) {
+		if boardID >= 0 && boardID <= world.BoardCount {
+			reachable[boardID] = true
+		}
+	}
+	reach(0)
+	reach(world.Info.CurrentBoard)
+	anyDamaged := false
 	for boardID := int16(0); boardID <= world.BoardCount; boardID++ {
 		if !safeBoardOpen(scratch, boardID) {
+			damaged[boardID] = true
+			anyDamaged = true
+			continue
+		}
+		for _, neighbor := range scratch.Board.Info.NeighborBoards {
+			reach(int16(neighbor))
+		}
+		for i := int16(0); i <= scratch.Board.StatCount; i++ {
+			stat := &scratch.Board.Stats[i]
+			if int16(stat.X) > BOARD_WIDTH+1 || int16(stat.Y) > BOARD_HEIGHT+1 {
+				continue
+			}
+			if scratch.Board.Tiles[stat.X][stat.Y].Element == E_PASSAGE {
+				reach(int16(stat.P3))
+			}
+		}
+	}
+	if !anyDamaged {
+		return nil
+	}
+	for boardID := int16(0); boardID <= world.BoardCount; boardID++ {
+		if damaged[boardID] && reachable[boardID] {
 			return fmt.Errorf("%w: board %d", ErrWorldCorrupt, boardID)
 		}
 	}
