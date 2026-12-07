@@ -111,3 +111,36 @@ func TestAReleasedWorldIsMarkedSoAJoinResolvesItAgain(t *testing.T) {
 		t.Fatal("the released instance is not marked evicted")
 	}
 }
+
+// Released for the count, not for the clock, and the progress is still there.
+func TestAWorldReleasedForTheCountComesBackWithItsProgress(t *testing.T) {
+	server := evictionProgressServer(t)
+	server.InstanceEvictIdleTicks = 1 << 30
+	server.InstanceIdleMax = 1
+	first := evictionProgressPlay(t, server)
+	// The tick after the last player leaves writes the autosave; BETA is then
+	// idle, and alone it is within the count.
+	server.Tick(context.Background())
+	server.Tick(context.Background())
+	if got := fmt.Sprint(idleCapHosted(server)); got != "[BETA]" {
+		t.Fatalf("hosted = %s, want [BETA] kept while it is the only idle world", got)
+	}
+
+	idleCapHost(t, server, "OTHER")
+	server.Tick(context.Background())
+	if got := fmt.Sprint(idleCapHosted(server)); got != "[OTHER]" {
+		t.Fatalf("hosted = %s, want BETA released for the count", got)
+	}
+
+	again, err := server.GetOrCreateInstance("BETA")
+	if err != nil {
+		t.Fatalf("GetOrCreateInstance(BETA): %v", err)
+	}
+	if again == first {
+		t.Fatal("the count did not release the instance")
+	}
+	again.mu.Lock()
+	world := again.RoomManager.FrozenWorld()
+	again.mu.Unlock()
+	evictionProgressAssertProgress(t, world, true)
+}
