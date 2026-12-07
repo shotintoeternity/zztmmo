@@ -13,6 +13,7 @@
 package zztgo
 
 import (
+	"compress/gzip"
 	"context"
 	"encoding/json"
 	"errors"
@@ -1341,6 +1342,39 @@ func writeJSON(w http.ResponseWriter, value interface{}) {
 	_ = json.NewEncoder(w).Encode(value)
 }
 
+// writeCompressedJSON is writeJSON for a large answer: gzip when the client
+// says it reads gzip. The world list carries a thumbnail per world, which is
+// megabytes of very repetitive JSON on a full shelf.
+func writeCompressedJSON(w http.ResponseWriter, r *http.Request, value interface{}) {
+	w.Header().Add("Vary", "Accept-Encoding")
+	if !acceptsGzip(r) {
+		writeJSON(w, value)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Content-Encoding", "gzip")
+	zw := gzip.NewWriter(w)
+	_ = json.NewEncoder(zw).Encode(value)
+	_ = zw.Close()
+}
+
+func acceptsGzip(r *http.Request) bool {
+	for _, part := range strings.Split(r.Header.Get("Accept-Encoding"), ",") {
+		coding := strings.TrimSpace(part)
+		if i := strings.IndexByte(coding, ';'); i >= 0 {
+			if strings.Contains(strings.ReplaceAll(coding[i:], " ", ""), "q=0") &&
+				!strings.Contains(coding[i:], "q=0.") {
+				continue
+			}
+			coding = strings.TrimSpace(coding[:i])
+		}
+		if strings.EqualFold(coding, "gzip") {
+			return true
+		}
+	}
+	return false
+}
+
 // defaultWorldName is the world a request with no `?world` means: the one this
 // server was actually started with. Every title handler asks here instead of
 // hardcoding a name, because a hardcoded one goes stale when the server's
@@ -1538,7 +1572,7 @@ func (a *WebAPI) handleWorlds(w http.ResponseWriter, r *http.Request) {
 		entries[i].Thumbnail = a.titleThumbnail(dir, entries[i].World)
 	}
 	shelves := buildWorldShelves(entries, authenticated, prefs.FavoriteWorlds)
-	writeJSON(w, struct {
+	writeCompressedJSON(w, r, struct {
 		Worlds  []WorldListEntry `json:"worlds"`
 		Shelves []WorldShelf     `json:"shelves,omitempty"`
 	}{Worlds: entries, Shelves: shelves})
@@ -1904,7 +1938,10 @@ func TitleScreenCells(world TWorld) []ScreenCell {
 	return screenCells(e)
 }
 
-const maxTitleThumbnailCacheEntries = 128
+// maxTitleThumbnailCacheEntries has to cover the whole shelf. The world list
+// asks for every world's thumbnail on every request, so a cache smaller than
+// the shelf loads and renders the difference again each time the picker opens.
+const maxTitleThumbnailCacheEntries = 4096
 
 func (a *WebAPI) titleThumbnail(dir, world string) *WorldTitleThumbnail {
 	key, ok := titleThumbnailKey(dir, world)
