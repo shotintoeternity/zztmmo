@@ -52,6 +52,14 @@ const ReconnectGraceTicks = 545
 // rule is deterministic and testable on the same clock as reconnect grace.
 const DefaultInstanceEvictIdleTicks = 2727 // about five minutes at 110ms/tick
 
+// DefaultInstanceIdleMax is how many idle hosted worlds the server keeps
+// loaded at once. The idle clock alone lets every world hosted inside one
+// five-minute window sit in memory together, and hosting a world needs no
+// sign-in, so without a count that window is as large as a visitor cares to
+// make it. Past this many, the worlds idle longest are released first; each
+// comes back from its file, and its autosave, when somebody joins it.
+const DefaultInstanceIdleMax = 32
+
 // maxEvictedRejoins bounds how often a join re-resolves an instance that was
 // evicted under it. One retry is all a real race needs; the bound
 // only stops a pathological loop.
@@ -96,6 +104,9 @@ type WebSocketServer struct {
 	// many idle ticks. NewWebSocketServer sets the production default; tests may
 	// lower it to make the rule observable without sleeping.
 	InstanceEvictIdleTicks int
+	// InstanceIdleMax, when >0, is the most idle non-default instances kept
+	// loaded while idle eviction is on; see DefaultInstanceIdleMax.
+	InstanceIdleMax int
 
 	// RecordDir, when non-empty, is where per-instance session recordings are
 	// written. Set it through EnableRecording, which also stamps
@@ -296,6 +307,7 @@ func NewWebSocketServer(world TWorld, defaultBoard int16) *WebSocketServer {
 		TickDuration:            ServerTickDuration,
 		OriginHosts:             []string{"localhost:*", "127.0.0.1:*"},
 		InstanceEvictIdleTicks:  DefaultInstanceEvictIdleTicks,
+		InstanceIdleMax:         DefaultInstanceIdleMax,
 		ReplayEvictIdleTicks:    DefaultReplayEvictIdleTicks,
 		WorkbenchEvictIdleTicks: DefaultWorkbenchEvictIdleTicks,
 		Instances:               make(map[string]*WorldInstance),
@@ -383,6 +395,7 @@ func (s *WebSocketServer) evictIdleInstances() {
 
 	var recorders []*SessionRecorder
 	var evicted []string
+	var idle []idleInstance
 
 	s.mu.Lock()
 	for name, inst := range s.Instances {
@@ -391,12 +404,36 @@ func (s *WebSocketServer) evictIdleInstances() {
 		}
 		recorder, ok := inst.advanceIdleEvictionLocked(s.InstanceEvictIdleTicks)
 		if !ok {
+			if ticks := inst.idleTicksNow(); ticks > 0 {
+				idle = append(idle, idleInstance{name: name, inst: inst, ticks: ticks})
+			}
 			continue
 		}
 		delete(s.Instances, name)
 		evicted = append(evicted, name)
 		if recorder != nil {
 			recorders = append(recorders, recorder)
+		}
+	}
+	if s.InstanceIdleMax > 0 && len(idle) > s.InstanceIdleMax {
+		// Longest idle first, and by name among equals, so which worlds go
+		// does not depend on map order.
+		sort.Slice(idle, func(i, j int) bool {
+			if idle[i].ticks != idle[j].ticks {
+				return idle[i].ticks > idle[j].ticks
+			}
+			return idle[i].name < idle[j].name
+		})
+		for _, candidate := range idle[:len(idle)-s.InstanceIdleMax] {
+			recorder, ok := candidate.inst.advanceIdleEvictionLocked(0)
+			if !ok {
+				continue
+			}
+			delete(s.Instances, candidate.name)
+			evicted = append(evicted, candidate.name)
+			if recorder != nil {
+				recorders = append(recorders, recorder)
+			}
 		}
 	}
 	s.mu.Unlock()
@@ -409,6 +446,23 @@ func (s *WebSocketServer) evictIdleInstances() {
 	}
 }
 
+// idleInstance is a hosted world that is idle but not yet past the idle clock.
+type idleInstance struct {
+	name  string
+	inst  *WorldInstance
+	ticks int
+}
+
+func (inst *WorldInstance) idleTicksNow() int {
+	inst.mu.Lock()
+	defer inst.mu.Unlock()
+	return inst.idleTicks
+}
+
+// advanceIdleEvictionLocked counts one more idle tick and reports whether the
+// instance has now been idle for limit ticks, in which case it is marked
+// evicted and its recorder handed back for closing. An instance somebody is
+// using is never evicted, whatever the limit. The caller holds s.mu.
 func (inst *WorldInstance) advanceIdleEvictionLocked(limit int) (*SessionRecorder, bool) {
 	inst.mu.Lock()
 	defer inst.mu.Unlock()
