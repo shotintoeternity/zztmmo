@@ -18,6 +18,17 @@
 // added to -authors by a person who knows it is the same author.
 //
 // Worlds the Museum flags as explicit are listed and skipped.
+//
+// A long list wants a person's eye before it is fetched: an author's credits
+// include toolkits, music collections and several versions of one game. So
+// -list writes the archives to a file, one per line, and -from fetches exactly
+// the lines left in it:
+//
+//	go run ./cmd/zzt-shelf -server https://example.com -authors "..." -list shelf.txt
+//	go run ./cmd/zzt-shelf -server https://example.com -from shelf.txt
+//
+// Every fetch asks the server to keep what it has: a world already on the
+// shelf under the same name is never replaced by a different file.
 package main
 
 import (
@@ -52,9 +63,10 @@ type searchResponse struct {
 }
 
 type playRequest struct {
-	Letter   string `json:"letter"`
-	Filename string `json:"filename"`
-	ZZTFile  string `json:"zztFile,omitempty"`
+	Letter       string `json:"letter"`
+	Filename     string `json:"filename"`
+	ZZTFile      string `json:"zztFile,omitempty"`
+	KeepExisting bool   `json:"keepExisting"`
 }
 
 type playResponse struct {
@@ -73,22 +85,42 @@ type authorPlan struct {
 }
 
 type shelf struct {
-	server string
-	client *http.Client
-	out    io.Writer
+	server   string
+	client   *http.Client
+	out      io.Writer
+	listPath string
 }
 
 func main() {
 	server := flag.String("server", "", "base URL of the ZZTMMO server, for example https://example.com")
 	authors := flag.String("authors", "", "comma-separated author names, as the Museum credits them")
 	pull := flag.Bool("pull", false, "ask the server to fetch the worlds; without it, only list them")
+	listPath := flag.String("list", "", "write the archives found to this file, one per line, for editing")
+	fromPath := flag.String("from", "", "fetch the archives listed in this file instead of searching")
 	flag.Parse()
 	names := splitNames(*authors)
-	if *server == "" || len(names) == 0 {
+	if *server == "" || (len(names) == 0) == (*fromPath == "") {
 		flag.Usage()
 		os.Exit(2)
 	}
 	s := &shelf{server: strings.TrimRight(*server, "/"), client: &http.Client{Timeout: 3 * time.Minute}, out: os.Stdout}
+	if *fromPath != "" {
+		data, err := os.ReadFile(*fromPath)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "zzt-shelf: %v\n", err)
+			os.Exit(1)
+		}
+		archives, err := parseList(string(data))
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "zzt-shelf: %s: %v\n", *fromPath, err)
+			os.Exit(1)
+		}
+		if s.pullAll(archives) > 0 {
+			os.Exit(1)
+		}
+		return
+	}
+	s.listPath = *listPath
 	failures, err := s.run(names, *pull)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "zzt-shelf: %v\n", err)
@@ -141,11 +173,23 @@ func (s *shelf) run(names []string, pull bool) (int, error) {
 			}
 		}
 	}
+	if s.listPath != "" {
+		if err := os.WriteFile(s.listPath, []byte(formatList(archives)), 0o644); err != nil {
+			return 0, err
+		}
+		fmt.Fprintf(s.out, "\n%d archive(s) written to %s. Delete the lines you do not want, then run with -from.\n", len(archives), s.listPath)
+		return 0, nil
+	}
 	if !pull {
 		fmt.Fprintf(s.out, "\n%d archive(s) would be requested. Run again with -pull to fetch them.\n", len(archives))
 		return 0, nil
 	}
+	return s.pullAll(archives), nil
+}
 
+// pullAll asks the server for each archive and reports each world. It returns
+// how many the server refused.
+func (s *shelf) pullAll(archives []searchResult) int {
 	hosted, failures := 0, 0
 	for _, archive := range archives {
 		worlds, errs := s.fetch(archive)
@@ -159,7 +203,44 @@ func (s *shelf) run(names []string, pull bool) (int, error) {
 		failures += len(errs)
 	}
 	fmt.Fprintf(s.out, "\nDone. %d world(s) on the shelf, %d refused.\n", hosted, failures)
-	return failures, nil
+	return failures
+}
+
+// formatList is the editable list: letter, filename, title and authors,
+// separated by tabs, one archive per line. Only the first two are read back.
+func formatList(archives []searchResult) string {
+	var b strings.Builder
+	b.WriteString("# One archive per line. Delete a line to leave that archive out.\n")
+	for _, a := range archives {
+		fmt.Fprintf(&b, "%s\t%s\t%s\t%s\n", a.Letter, a.Filename, oneLine(a.Title), oneLine(strings.Join(a.Author, ", ")))
+	}
+	return b.String()
+}
+
+func oneLine(text string) string {
+	return strings.Join(strings.Fields(text), " ")
+}
+
+// parseList reads formatList's lines back. Blank lines and lines starting
+// with # are skipped.
+func parseList(text string) ([]searchResult, error) {
+	var archives []searchResult
+	for i, line := range strings.Split(text, "\n") {
+		line = strings.TrimRight(line, "\r")
+		if strings.TrimSpace(line) == "" || strings.HasPrefix(line, "#") {
+			continue
+		}
+		fields := strings.Split(line, "\t")
+		if len(fields) < 2 || fields[0] == "" || fields[1] == "" {
+			return nil, fmt.Errorf("line %d: want letter, tab, filename", i+1)
+		}
+		archive := searchResult{Letter: fields[0], Filename: fields[1]}
+		if len(fields) > 2 {
+			archive.Title = fields[2]
+		}
+		archives = append(archives, archive)
+	}
+	return archives, nil
 }
 
 // plan searches the server for name and sorts what comes back into worlds
@@ -221,7 +302,7 @@ func year(releaseDate string) string {
 // archive holds several. It returns the worlds hosted and the refusals.
 func (s *shelf) fetch(archive searchResult) ([]string, []error) {
 	time.Sleep(requestPause)
-	first, err := s.play(playRequest{Letter: archive.Letter, Filename: archive.Filename})
+	first, err := s.play(playRequest{Letter: archive.Letter, Filename: archive.Filename, KeepExisting: true})
 	if err != nil {
 		return nil, []error{err}
 	}
@@ -232,7 +313,7 @@ func (s *shelf) fetch(archive searchResult) ([]string, []error) {
 	var errs []error
 	for _, choice := range first.Choices {
 		time.Sleep(requestPause)
-		one, err := s.play(playRequest{Letter: archive.Letter, Filename: archive.Filename, ZZTFile: choice.Name})
+		one, err := s.play(playRequest{Letter: archive.Letter, Filename: archive.Filename, ZZTFile: choice.Name, KeepExisting: true})
 		switch {
 		case err != nil:
 			errs = append(errs, fmt.Errorf("%s: %w", choice.Name, err))

@@ -7,6 +7,7 @@ import (
 	"crypto/sha1"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -80,7 +81,16 @@ type MuseumPlayRequest struct {
 	Letter   string `json:"letter"`
 	Filename string `json:"filename"`
 	ZZTFile  string `json:"zztFile,omitempty"`
+	// KeepExisting refuses the play when a different world already has the
+	// name this one would take. A person picking one world from a search
+	// means to play that file; a request made for a whole list of archives
+	// sets this so that no version on the list replaces a world on the shelf.
+	KeepExisting bool `json:"keepExisting,omitempty"`
 }
+
+// ErrMuseumWorldHeld refuses a KeepExisting play whose name belongs to a
+// different world already on the shelf.
+var ErrMuseumWorldHeld = errors.New("a different world already has this name")
 
 type MuseumPlayChoice struct {
 	Name string `json:"name"`
@@ -280,6 +290,11 @@ func (m *MuseumService) Play(ctx context.Context, req MuseumPlayRequest) (Museum
 		commitCache()
 		m.recordCatalogueCredit(ctx, dir, name, req)
 		return MuseumPlayResponse{World: name}, nil
+	}
+	if req.KeepExisting {
+		if _, err := os.Stat(hostedPath); err == nil {
+			return MuseumPlayResponse{}, fmt.Errorf("%w: %s", ErrMuseumWorldHeld, name)
+		}
 	}
 	// The same three questions the editor's publish and generation ask,
 	// asked before the first byte is written. The request is anonymous, so it is

@@ -974,7 +974,8 @@ func generationErrorStatus(err error) int {
 	case errors.Is(err, ErrGenerationUnavailable):
 		return http.StatusServiceUnavailable
 	case errors.Is(err, ErrGeneratedWorldOccupied), errors.Is(err, ErrGeneratedWorldNotYours),
-		errors.Is(err, ErrGeneratedWorldIsCanonical), errors.Is(err, ErrGeneratedWorldModified):
+		errors.Is(err, ErrGeneratedWorldIsCanonical), errors.Is(err, ErrGeneratedWorldModified),
+		errors.Is(err, ErrMuseumWorldHeld):
 		// A name conflict, not a failed generation. Nothing was written -
 		// and nothing will be until that world empties out, or never, if
 		// it is somebody else's or a classic. Only a name the player typed

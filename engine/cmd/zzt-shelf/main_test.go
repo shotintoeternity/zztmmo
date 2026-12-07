@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -129,5 +131,60 @@ func TestPullFetchesEachArchiveOnceAndEveryWorldInside(t *testing.T) {
 func TestSplitNamesDropsBlanksAndRepeats(t *testing.T) {
 	if got := strings.Join(splitNames(" Bongo, bongo ,,KKairos "), "|"); got != "Bongo|KKairos" {
 		t.Fatalf("got %q", got)
+	}
+}
+
+func TestEveryFetchAsksTheServerToKeepWhatItHas(t *testing.T) {
+	var plays []playRequest
+	s, _ := newTestShelf(t, &plays)
+	if _, err := s.run([]string{"Dive"}, true); err != nil {
+		t.Fatal(err)
+	}
+	if len(plays) == 0 {
+		t.Fatal("nothing was fetched")
+	}
+	for _, play := range plays {
+		if !play.KeepExisting {
+			t.Fatalf("a fetch may replace a world on the shelf: %+v", play)
+		}
+	}
+}
+
+func TestAListCanBePrunedAndThenFetched(t *testing.T) {
+	var plays []playRequest
+	s, _ := newTestShelf(t, &plays)
+	s.listPath = filepath.Join(t.TempDir(), "shelf.txt")
+	if _, err := s.run([]string{"Dive"}, true); err != nil {
+		t.Fatal(err)
+	}
+	if len(plays) != 0 {
+		t.Fatalf("writing a list fetched: %+v", plays)
+	}
+	data, err := os.ReadFile(s.listPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The person deletes multi.zip.
+	var kept []string
+	for _, line := range strings.Split(string(data), "\n") {
+		if !strings.Contains(line, "multi.zip") {
+			kept = append(kept, line)
+		}
+	}
+	archives, err := parseList(strings.Join(kept, "\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if failures := s.pullAll(archives); failures != 0 {
+		t.Fatalf("failures = %d", failures)
+	}
+	if len(plays) != 1 || plays[0].Letter != "d" || plays[0].Filename != "dive1.zip" {
+		t.Fatalf("plays = %+v, want dive1.zip only", plays)
+	}
+}
+
+func TestAListLineWithoutAFilenameIsAnError(t *testing.T) {
+	if _, err := parseList("# note\n\nd\n"); err == nil {
+		t.Fatal("a line with no filename was accepted")
 	}
 }

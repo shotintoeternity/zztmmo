@@ -1,7 +1,9 @@
 package zztgo
 
 import (
+	"bytes"
 	"context"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -159,5 +161,41 @@ func TestMuseumPlayOfAWorldAlreadyHeldKeepsItsProgress(t *testing.T) {
 	}
 	if meta, ok, _ := loadWorldMeta(dir, "KKWORLD"); !ok || meta.Title != "The Lost Monkeys" {
 		t.Fatalf("second play did not restore the credit: %+v", meta)
+	}
+}
+
+func TestMuseumKeepExistingPlayNeverReplacesADifferentWorld(t *testing.T) {
+	museum, dir, _ := museumCreditHarness(t, http.StatusOK, museumCreditCatalogue)
+	hosted := filepath.Join(dir, "KKWORLD.ZZT")
+	other := museumTestWorldBytes(t, "OTHER")
+	if err := os.WriteFile(hosted, other, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	museum.lastRequest = time.Now().Add(-time.Hour)
+	_, err := museum.Play(context.Background(), MuseumPlayRequest{Letter: "k", Filename: "kkworld.zip", KeepExisting: true})
+	if !errors.Is(err, ErrMuseumWorldHeld) {
+		t.Fatalf("err = %v, want ErrMuseumWorldHeld", err)
+	}
+	if generationErrorStatus(err) != http.StatusConflict {
+		t.Fatalf("status = %d, want 409", generationErrorStatus(err))
+	}
+	if got, _ := os.ReadFile(hosted); !bytes.Equal(got, other) {
+		t.Fatal("the world on the shelf was replaced")
+	}
+	if _, ok, _ := loadWorldMeta(dir, "KKWORLD"); ok {
+		t.Fatal("a refused play credited the world on the shelf to another archive")
+	}
+
+	// Without the flag the same request is one person choosing that file,
+	// and it replaces the world as it always has.
+	museumCreditPlay(t, museum)
+	if got, _ := os.ReadFile(hosted); bytes.Equal(got, other) {
+		t.Fatal("an ordinary play did not replace the world")
+	}
+
+	// And a KeepExisting play of the identical world is not a conflict.
+	museum.lastRequest = time.Now().Add(-time.Hour)
+	if _, err := museum.Play(context.Background(), MuseumPlayRequest{Letter: "k", Filename: "kkworld.zip", KeepExisting: true}); err != nil {
+		t.Fatalf("identical world refused: %v", err)
 	}
 }
