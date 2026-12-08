@@ -151,6 +151,31 @@ Movement:
 
 }
 
+// leaderOfStatAt is the Leader of the stat at (x, y).
+//
+// ZZT-QUIRK: a centipede segment drawn with no stat behind it makes
+// GetStatIdAt answer -1, and vanilla reads Board.Stats[-1].Leader all the
+// same (ELEMENTS.PAS ElementCentipedeHeadTick). Stats follows Tiles and
+// StatCount in TBoard (GAMEVARS.PAS), a stat is 33 bytes and Leader sits 13
+// bytes in, so those two bytes are the tile at the right edge, row 18: its
+// element in the low byte and its colour in the high one.
+func (e *Engine) leaderOfStatAt(x, y int16) int16 {
+	statId := e.GetStatIdAt(x, y)
+	if statId < 0 {
+		tile := e.Board.Tiles[BOARD_WIDTH+1][18]
+		return int16(uint16(tile.Element) | uint16(tile.Color)<<8)
+	}
+	return e.Board.Stats[statId].Leader
+}
+
+// ElementCentipedeHeadTick moves a centipede: the head, then each segment
+// behind it along the Follower links.
+//
+// ZZT-QUIRK: both walks down the chain end only at a stat with no follower
+// (ELEMENTS.PAS ElementCentipedeHeadTick, `until statId = -1`), so a board
+// file whose segments link in a circle hangs vanilla for good. A chain cannot
+// hold more links than the board has stats, and each walk stops there: the
+// tick ends, and the board plays on with its looped centipede.
 func (e *Engine) ElementCentipedeHeadTick(statId int16) {
 	var (
 		ix, iy int16
@@ -193,7 +218,7 @@ func (e *Engine) ElementCentipedeHeadTick(statId int16) {
 	if stat.StepX == 0 && stat.StepY == 0 {
 		e.Board.Tiles[stat.X][stat.Y].Element = E_CENTIPEDE_SEGMENT
 		stat.Leader = -1
-		for e.Board.Stats[statId].Follower > 0 {
+		for links := int16(0); e.Board.Stats[statId].Follower > 0 && links <= e.Board.StatCount; links++ {
 			tmp = e.Board.Stats[statId].Follower
 			e.Board.Stats[statId].Follower = e.Board.Stats[statId].Leader
 			e.Board.Stats[statId].Leader = tmp
@@ -215,18 +240,18 @@ func (e *Engine) ElementCentipedeHeadTick(statId int16) {
 		ty = int16(stat.Y) - stat.StepY
 		ix = stat.StepX
 		iy = stat.StepY
-		for {
+		for links := int16(0); links <= e.Board.StatCount; links++ {
 			stat2 := &e.Board.Stats[statId]
 			tx = int16(stat2.X) - stat2.StepX
 			ty = int16(stat2.Y) - stat2.StepY
 			ix = stat2.StepX
 			iy = stat2.StepY
 			if stat2.Follower < 0 {
-				if e.Board.Tiles[tx-ix][ty-iy].Element == E_CENTIPEDE_SEGMENT && e.Board.Stats[e.GetStatIdAt(tx-ix, ty-iy)].Leader < 0 {
+				if e.Board.Tiles[tx-ix][ty-iy].Element == E_CENTIPEDE_SEGMENT && e.leaderOfStatAt(tx-ix, ty-iy) < 0 {
 					stat2.Follower = e.GetStatIdAt(tx-ix, ty-iy)
-				} else if e.Board.Tiles[tx-iy][ty-ix].Element == E_CENTIPEDE_SEGMENT && e.Board.Stats[e.GetStatIdAt(tx-iy, ty-ix)].Leader < 0 {
+				} else if e.Board.Tiles[tx-iy][ty-ix].Element == E_CENTIPEDE_SEGMENT && e.leaderOfStatAt(tx-iy, ty-ix) < 0 {
 					stat2.Follower = e.GetStatIdAt(tx-iy, ty-ix)
-				} else if e.Board.Tiles[tx+iy][ty+ix].Element == E_CENTIPEDE_SEGMENT && e.Board.Stats[e.GetStatIdAt(tx+iy, ty+ix)].Leader < 0 {
+				} else if e.Board.Tiles[tx+iy][ty+ix].Element == E_CENTIPEDE_SEGMENT && e.leaderOfStatAt(tx+iy, ty+ix) < 0 {
 					stat2.Follower = e.GetStatIdAt(tx+iy, ty+ix)
 				}
 
