@@ -65,15 +65,45 @@ func TestAnObjectSteppingPastTheTopEdgeIsBlocked(t *testing.T) {
 	}
 }
 
-func TestTileOrBoardEdgeOutsideTheArrayIsABoardEdge(t *testing.T) {
+func TestTileUncheckedReadsTheArrayAsVanillaLaysItOut(t *testing.T) {
 	e := playableEngine(t)
-	for _, at := range [][2]int16{{9, -1}, {9, BOARD_HEIGHT + 2}, {-1, 5}, {BOARD_WIDTH + 2, 5}} {
-		if got := e.tileOrBoardEdge(at[0], at[1]); got != TileBoardEdge {
-			t.Errorf("tileOrBoardEdge(%d,%d) = %+v, want a board edge", at[0], at[1], got)
+	e.Board.Tiles[8][BOARD_HEIGHT].Element = E_GEM
+	for _, c := range []struct {
+		x, y int16
+		want TTile
+	}{
+		{5, 5, e.Board.Tiles[5][5]},
+		{9, -1, e.Board.Tiles[8][BOARD_HEIGHT+1]},
+		{9, -2, e.Board.Tiles[8][BOARD_HEIGHT]},
+		{9, BOARD_HEIGHT + 2, e.Board.Tiles[10][0]},
+		{0, -1, TileBoardEdge},
+		{-1, 5, TileBoardEdge},
+		{BOARD_WIDTH + 2, 5, TileBoardEdge},
+		{100, 5, TileBoardEdge},
+	} {
+		if got := e.tileUnchecked(c.x, c.y); got != c.want {
+			t.Errorf("tileUnchecked(%d,%d) = %+v, want %+v", c.x, c.y, got, c.want)
 		}
 	}
-	if got := e.tileOrBoardEdge(5, 5); got != e.Board.Tiles[5][5] {
-		t.Errorf("tileOrBoardEdge(5,5) = %+v, want the tile there", got)
+}
+
+// A stat a board file places outside the tile array has no square of its
+// own. The board ticks around it.
+func TestAStatPlacedOffTheGridDoesNotStopTheBoard(t *testing.T) {
+	for _, x := range []byte{BOARD_WIDTH + 2, 100} {
+		e := playableEngine(t)
+		e.Board.StatCount++
+		id := e.Board.StatCount
+		e.Board.Stats[id] = StatTemplateDefault
+		e.Board.Stats[id].X = x
+		e.Board.Stats[id].Y = 5
+		e.Board.Stats[id].Cycle = 1
+		for i := 0; i < 10; i++ {
+			e.GameStep(nil)
+		}
+		if e.Board.Stats[id].X != x || e.Board.Stats[id].Y != 5 {
+			t.Fatalf("stat moved to (%d,%d)", e.Board.Stats[id].X, e.Board.Stats[id].Y)
+		}
 	}
 }
 

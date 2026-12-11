@@ -2190,7 +2190,11 @@ func (e *Engine) GameStepWithInputs(inputs map[int16]PlayerInput) {
 			}
 			// Per-player input injection: load this player's input before tick,
 			// zero movement input for non-player stats.
-			if e.Board.Tiles[stat.X][stat.Y].Element == E_PLAYER {
+			//
+			// A stat a board file places outside the tile array is ticked as
+			// whatever tileUnchecked reads under it, which has no tick of its
+			// own, so it stays where the file put it and does nothing.
+			if e.tileUnchecked(int16(stat.X), int16(stat.Y)).Element == E_PLAYER {
 				if inp, ok := inputFor(e.CurrentStatTicked); ok && !unpausedThisStep {
 					e.InputDeltaX = inp.DeltaX
 					e.InputDeltaY = inp.DeltaY
@@ -2213,13 +2217,13 @@ func (e *Engine) GameStepWithInputs(inputs map[int16]PlayerInput) {
 				// InputKeyPressed is intentionally NOT zeroed here: non-player
 				// elements like E_MONITOR read it in their own tick procs.
 			}
-			if e.Board.Tiles[stat.X][stat.Y].Element == E_PLAYER {
+			if e.tileUnchecked(int16(stat.X), int16(stat.Y)).Element == E_PLAYER {
 				prevActingPlayerStatId := e.ActingPlayerStatId
 				e.ActingPlayerStatId = e.CurrentStatTicked
 				ElementDefs[e.Board.Tiles[stat.X][stat.Y].Element].TickProc(e, e.CurrentStatTicked)
 				e.ActingPlayerStatId = prevActingPlayerStatId
 			} else {
-				ElementDefs[e.Board.Tiles[stat.X][stat.Y].Element].TickProc(e, e.CurrentStatTicked)
+				ElementDefs[e.tileUnchecked(int16(stat.X), int16(stat.Y)).Element].TickProc(e, e.CurrentStatTicked)
 			}
 		}
 		e.CurrentStatTicked++

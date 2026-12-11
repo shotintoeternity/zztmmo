@@ -32,6 +32,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"runtime/debug"
 	"sort"
 	"strconv"
 	"strings"
@@ -2734,6 +2735,9 @@ func simulateGeneratedBoard(e *Engine, boardID int16) (name string, problem stri
 	defer func() {
 		if r := recover(); r != nil {
 			problem = fmt.Sprintf("simulation panicked: %v", r)
+			// The journal gets where it happened; the message does not, since
+			// it is shown to visitors and handed to the repair prompt.
+			log.Printf("zztgo: play check: board %d %q: %v\n%s", boardID, name, r, debug.Stack())
 		}
 	}()
 	e.BoardOpen(boardID)

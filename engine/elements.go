@@ -927,21 +927,22 @@ func (e *Engine) ElementDuplicatorDraw(x, y int16, ch *byte) {
 	}
 }
 
-// tileOrBoardEdge is the tile at (x, y), or a board edge when the square lies
-// outside the tile array.
+// tileUnchecked is the tile vanilla reads at (x, y) when the square may lie
+// outside the board.
 //
-// ZZT-QUIRK: a world file can give a stat a step longer than one cell, so the
-// square it steps toward can be past the edge row or column. Vanilla indexes
-// Board.Tiles unchecked, and the array is laid out column by column
-// (GAMEVARS.PAS TBoard), so the row above the top edge is the bottom edge of
-// the column before and the row below the bottom edge is the top edge of the
-// column after: a board edge either way. A column outside the array reads
-// whatever neighbours it in memory; that is a board edge here too.
-func (e *Engine) tileOrBoardEdge(x, y int16) TTile {
-	if x < 0 || x > BOARD_WIDTH+1 || y < 0 || y > BOARD_HEIGHT+1 {
+// ZZT-QUIRK: a world file can give a stat a step longer than one cell, or a
+// position off the grid, and vanilla indexes Board.Tiles unchecked. The array
+// is laid out column by column (GAMEVARS.PAS TBoard), so a row past the top
+// or bottom of a column is a square of the column before or after it: the
+// row above the top edge is the bottom edge of the previous column. An
+// offset outside the whole array reads the board's name, its stat count or
+// its stats in vanilla; here it reads as a board edge.
+func (e *Engine) tileUnchecked(x, y int16) TTile {
+	offset := int(x)*(BOARD_HEIGHT+2) + int(y)
+	if offset < 0 || offset >= (BOARD_WIDTH+2)*(BOARD_HEIGHT+2) {
 		return TileBoardEdge
 	}
-	return e.Board.Tiles[x][y]
+	return e.Board.Tiles[offset/(BOARD_HEIGHT+2)][offset%(BOARD_HEIGHT+2)]
 }
 
 func (e *Engine) ElementObjectTick(statId int16) {
@@ -950,7 +951,7 @@ func (e *Engine) ElementObjectTick(statId int16) {
 		e.OopExecute(statId, &stat.DataPos, "Interaction")
 	}
 	if stat.StepX != 0 || stat.StepY != 0 {
-		if ElementDefs[e.tileOrBoardEdge(int16(stat.X)+stat.StepX, int16(stat.Y)+stat.StepY).Element].Walkable {
+		if ElementDefs[e.tileUnchecked(int16(stat.X)+stat.StepX, int16(stat.Y)+stat.StepY).Element].Walkable {
 			e.MoveStat(statId, int16(stat.X)+stat.StepX, int16(stat.Y)+stat.StepY)
 		} else {
 			e.OopSend(-statId, "THUD", false)
