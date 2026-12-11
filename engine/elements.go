@@ -195,17 +195,17 @@ func (e *Engine) ElementCentipedeHeadTick(statId int16) {
 		e.CalcDirectionRnd(&stat.StepX, &stat.StepY)
 	}
 
-	if !ElementDefs[e.Board.Tiles[int16(stat.X)+stat.StepX][int16(stat.Y)+stat.StepY].Element].Walkable && e.Board.Tiles[int16(stat.X)+stat.StepX][int16(stat.Y)+stat.StepY].Element != E_PLAYER {
+	if !ElementDefs[e.tileOrBoardEdge(int16(stat.X)+stat.StepX, int16(stat.Y)+stat.StepY).Element].Walkable && e.tileOrBoardEdge(int16(stat.X)+stat.StepX, int16(stat.Y)+stat.StepY).Element != E_PLAYER {
 		ix = stat.StepX
 		iy = stat.StepY
 		tmp = (e.Random(2)*2 - 1) * stat.StepY
 		stat.StepY = (e.Random(2)*2 - 1) * stat.StepX
 		stat.StepX = tmp
-		if !ElementDefs[e.Board.Tiles[int16(stat.X)+stat.StepX][int16(stat.Y)+stat.StepY].Element].Walkable && e.Board.Tiles[int16(stat.X)+stat.StepX][int16(stat.Y)+stat.StepY].Element != E_PLAYER {
+		if !ElementDefs[e.tileOrBoardEdge(int16(stat.X)+stat.StepX, int16(stat.Y)+stat.StepY).Element].Walkable && e.tileOrBoardEdge(int16(stat.X)+stat.StepX, int16(stat.Y)+stat.StepY).Element != E_PLAYER {
 			stat.StepX = -stat.StepX
 			stat.StepY = -stat.StepY
-			if !ElementDefs[e.Board.Tiles[int16(stat.X)+stat.StepX][int16(stat.Y)+stat.StepY].Element].Walkable && e.Board.Tiles[int16(stat.X)+stat.StepX][int16(stat.Y)+stat.StepY].Element != E_PLAYER {
-				if ElementDefs[e.Board.Tiles[int16(stat.X)-ix][int16(stat.Y)-iy].Element].Walkable || e.Board.Tiles[int16(stat.X)-ix][int16(stat.Y)-iy].Element == E_PLAYER {
+			if !ElementDefs[e.tileOrBoardEdge(int16(stat.X)+stat.StepX, int16(stat.Y)+stat.StepY).Element].Walkable && e.tileOrBoardEdge(int16(stat.X)+stat.StepX, int16(stat.Y)+stat.StepY).Element != E_PLAYER {
+				if ElementDefs[e.tileOrBoardEdge(int16(stat.X)-ix, int16(stat.Y)-iy).Element].Walkable || e.tileOrBoardEdge(int16(stat.X)-ix, int16(stat.Y)-iy).Element == E_PLAYER {
 					stat.StepX = -ix
 					stat.StepY = -iy
 				} else {
@@ -226,7 +226,7 @@ func (e *Engine) ElementCentipedeHeadTick(statId int16) {
 		}
 		e.Board.Stats[statId].Follower = e.Board.Stats[statId].Leader
 		e.Board.Tiles[e.Board.Stats[statId].X][e.Board.Stats[statId].Y].Element = E_CENTIPEDE_HEAD
-	} else if e.Board.Tiles[int16(stat.X)+stat.StepX][int16(stat.Y)+stat.StepY].Element == E_PLAYER {
+	} else if e.tileOrBoardEdge(int16(stat.X)+stat.StepX, int16(stat.Y)+stat.StepY).Element == E_PLAYER {
 		if stat.Follower != -1 {
 			e.Board.Tiles[e.Board.Stats[stat.Follower].X][e.Board.Stats[stat.Follower].Y].Element = E_CENTIPEDE_HEAD
 			e.Board.Stats[stat.Follower].StepX = stat.StepX
@@ -247,11 +247,11 @@ func (e *Engine) ElementCentipedeHeadTick(statId int16) {
 			ix = stat2.StepX
 			iy = stat2.StepY
 			if stat2.Follower < 0 {
-				if e.Board.Tiles[tx-ix][ty-iy].Element == E_CENTIPEDE_SEGMENT && e.leaderOfStatAt(tx-ix, ty-iy) < 0 {
+				if e.tileUnchecked(tx-ix, ty-iy).Element == E_CENTIPEDE_SEGMENT && e.leaderOfStatAt(tx-ix, ty-iy) < 0 {
 					stat2.Follower = e.GetStatIdAt(tx-ix, ty-iy)
-				} else if e.Board.Tiles[tx-iy][ty-ix].Element == E_CENTIPEDE_SEGMENT && e.leaderOfStatAt(tx-iy, ty-ix) < 0 {
+				} else if e.tileUnchecked(tx-iy, ty-ix).Element == E_CENTIPEDE_SEGMENT && e.leaderOfStatAt(tx-iy, ty-ix) < 0 {
 					stat2.Follower = e.GetStatIdAt(tx-iy, ty-ix)
-				} else if e.Board.Tiles[tx+iy][ty+ix].Element == E_CENTIPEDE_SEGMENT && e.leaderOfStatAt(tx+iy, ty+ix) < 0 {
+				} else if e.tileUnchecked(tx+iy, ty+ix).Element == E_CENTIPEDE_SEGMENT && e.leaderOfStatAt(tx+iy, ty+ix) < 0 {
 					stat2.Follower = e.GetStatIdAt(tx+iy, ty+ix)
 				}
 
@@ -265,7 +265,11 @@ func (e *Engine) ElementCentipedeHeadTick(statId int16) {
 				e.MoveStat(stat2.Follower, tx, ty)
 			}
 			statId = stat2.Follower
-			if statId == -1 {
+			// DEVIATION: vanilla ends the walk only at a follower of -1 and
+			// indexes Board.Stats with any other negative one a board file
+			// carries, reading tile bytes as a stat. Any negative follower
+			// ends the walk here.
+			if statId < 0 {
 				break
 			}
 		}
@@ -671,9 +675,32 @@ func (e *Engine) ElementTransporterDraw(x, y int16, ch *byte) {
 	}
 	stat := &e.Board.Stats[statId]
 	if stat.StepX == 0 {
-		*ch = Ord(TransporterNSChars[stat.StepY*2+3+e.CurrentTick/stat.Cycle%4-1])
+		*ch = transporterChar(TransporterNSChars, stat.StepY*2+3+e.CurrentTick/stat.Cycle%4)
 	} else {
-		*ch = Ord(TransporterEWChars[stat.StepX*2+3+e.CurrentTick/stat.Cycle%4-1])
+		*ch = transporterChar(TransporterEWChars, stat.StepX*2+3+e.CurrentTick/stat.Cycle%4)
+	}
+}
+
+// transporterChar is the character vanilla draws for index (counted from 1)
+// into one of the transporter animation strings.
+//
+// ZZT-QUIRK: the index comes from the stat's step, and a transporter whose
+// step is longer than a cell indexes outside the eight characters
+// (ELEMENTS.PAS ElementTransporterDraw, unchecked). Both strings are typed
+// constants of type string, 256 bytes each and adjacent (ELEMENTS.PAS:45-46):
+// index 0 is the length byte, 8; an index past the text is the constant's
+// zero padding; and a negative index into the east-west string is the
+// padding of the north-south string before it. A negative index into the
+// north-south string reads whatever the linker put before it; that is 0
+// here as well.
+func transporterChar(chars string, index int16) byte {
+	switch {
+	case index >= 1 && int(index) <= len(chars):
+		return chars[index-1]
+	case index == 0:
+		return byte(len(chars))
+	default:
+		return 0
 	}
 }
 
@@ -945,13 +972,29 @@ func (e *Engine) tileUnchecked(x, y int16) TTile {
 	return e.Board.Tiles[offset/(BOARD_HEIGHT+2)][offset%(BOARD_HEIGHT+2)]
 }
 
+// tileOrBoardEdge is the tile at (x, y) for a stat deciding whether to move
+// there: a square off the board is a board edge, so nothing moves onto it.
+//
+// DEVIATION: vanilla reads the tile array unchecked (see tileUnchecked), so a
+// step that leaves the board by two rows or more looks at a playable square
+// of a neighbouring column, and a stat that finds it walkable is moved to
+// coordinates off the board, where it stops ticking and leaves its tile
+// behind. Here the stat is blocked instead. For a step that leaves by one
+// row the two agree: vanilla reads a board edge there too.
+func (e *Engine) tileOrBoardEdge(x, y int16) TTile {
+	if x < 0 || x > BOARD_WIDTH+1 || y < 0 || y > BOARD_HEIGHT+1 {
+		return TileBoardEdge
+	}
+	return e.Board.Tiles[x][y]
+}
+
 func (e *Engine) ElementObjectTick(statId int16) {
 	stat := &e.Board.Stats[statId]
 	if stat.DataPos >= 0 {
 		e.OopExecute(statId, &stat.DataPos, "Interaction")
 	}
 	if stat.StepX != 0 || stat.StepY != 0 {
-		if ElementDefs[e.tileUnchecked(int16(stat.X)+stat.StepX, int16(stat.Y)+stat.StepY).Element].Walkable {
+		if ElementDefs[e.tileOrBoardEdge(int16(stat.X)+stat.StepX, int16(stat.Y)+stat.StepY).Element].Walkable {
 			e.MoveStat(statId, int16(stat.X)+stat.StepX, int16(stat.Y)+stat.StepY)
 		} else {
 			e.OopSend(-statId, "THUD", false)

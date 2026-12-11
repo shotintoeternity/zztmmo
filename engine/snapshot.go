@@ -417,7 +417,7 @@ func snapshotRoomBoard(room *Room) ([]byte, int16) {
 	// RemoveStat shifts the stats above the one it removes.
 	for statID := scratch.Board.StatCount; statID >= 0; statID-- {
 		stat := scratch.Board.Stats[statID]
-		if scratch.Board.Tiles[stat.X][stat.Y].Element == E_PLAYER {
+		if scratch.tileUnchecked(int16(stat.X), int16(stat.Y)).Element == E_PLAYER {
 			scratch.RemovePlayer(statID)
 		}
 	}

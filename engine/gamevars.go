@@ -681,7 +681,7 @@ func (e *Engine) NearestPlayer(x, y int16) int16 {
 	)
 	for i := int16(0); i <= e.Board.StatCount; i++ {
 		stat := &e.Board.Stats[i]
-		if e.Board.Tiles[stat.X][stat.Y].Element == E_PLAYER {
+		if e.tileUnchecked(int16(stat.X), int16(stat.Y)).Element == E_PLAYER {
 			dist := int32(Sqr(int16(stat.X)-x)) + int32(Sqr(int16(stat.Y)-y))
 			if dist < bestDist {
 				bestDist = dist
@@ -697,7 +697,7 @@ func (e *Engine) PlayerCount() int16 {
 	var count int16
 	for i := int16(0); i <= e.Board.StatCount; i++ {
 		stat := &e.Board.Stats[i]
-		if e.Board.Tiles[stat.X][stat.Y].Element == E_PLAYER {
+		if e.tileUnchecked(int16(stat.X), int16(stat.Y)).Element == E_PLAYER {
 			count++
 		}
 	}
