@@ -66,10 +66,7 @@ func newTitleEngine(world TWorld) *Engine {
 	e.GenerateTransitionTable()
 	e.TransitionDrawToBoard()
 
-	stat := e.Board.Stats[0]
-	e.Board.Tiles[stat.X][stat.Y].Element = E_MONITOR
-	e.Board.Tiles[stat.X][stat.Y].Color = ElementDefs[E_MONITOR].Color
-	e.BoardDrawTile(int16(stat.X), int16(stat.Y))
+	e.placeTitleMonitor()
 
 	// The opening paint is delivered as a full Screen() snapshot, not as a diff.
 	e.DrainScreenDirty()
@@ -166,4 +163,18 @@ func (t *TitleSim) Tick() {
 	for sub := range t.subs {
 		sub.merge(dirty)
 	}
+}
+
+// placeTitleMonitor turns the player's square into the monitor the title
+// screen runs under (GAME.PAS GamePlayLoop). A title board whose player stat
+// sits outside the tile array keeps its tiles as they are: vanilla writes the
+// monitor into whatever memory follows the array.
+func (e *Engine) placeTitleMonitor() {
+	stat := e.Board.Stats[0]
+	if int(stat.X) > BOARD_WIDTH+1 || int(stat.Y) > BOARD_HEIGHT+1 {
+		return
+	}
+	e.Board.Tiles[stat.X][stat.Y].Element = E_MONITOR
+	e.Board.Tiles[stat.X][stat.Y].Color = ElementDefs[E_MONITOR].Color
+	e.BoardDrawTile(int16(stat.X), int16(stat.Y))
 }

@@ -227,7 +227,10 @@ func (e *Engine) ElementCentipedeHeadTick(statId int16) {
 		e.Board.Stats[statId].Follower = e.Board.Stats[statId].Leader
 		e.Board.Tiles[e.Board.Stats[statId].X][e.Board.Stats[statId].Y].Element = E_CENTIPEDE_HEAD
 	} else if e.tileOrBoardEdge(int16(stat.X)+stat.StepX, int16(stat.Y)+stat.StepY).Element == E_PLAYER {
-		if stat.Follower != -1 {
+		// DEVIATION: vanilla tests Follower <> -1, and for any other
+		// negative link promotes whatever memory sits before the stat
+		// table. Here a negative link is no follower.
+		if stat.Follower >= 0 {
 			e.Board.Tiles[e.Board.Stats[stat.Follower].X][e.Board.Stats[stat.Follower].Y].Element = E_CENTIPEDE_HEAD
 			e.Board.Stats[stat.Follower].StepX = stat.StepX
 			e.Board.Stats[stat.Follower].StepY = stat.StepY

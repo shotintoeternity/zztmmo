@@ -1930,10 +1930,7 @@ func TitleScreenCells(world TWorld) []ScreenCell {
 	e.GenerateTransitionTable()
 	e.TransitionDrawToBoard()
 
-	stat := e.Board.Stats[0]
-	e.Board.Tiles[stat.X][stat.Y].Element = E_MONITOR
-	e.Board.Tiles[stat.X][stat.Y].Color = ElementDefs[E_MONITOR].Color
-	e.BoardDrawTile(int16(stat.X), int16(stat.Y))
+	e.placeTitleMonitor()
 
 	return screenCells(e)
 }

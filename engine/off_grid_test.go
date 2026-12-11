@@ -100,3 +100,38 @@ func TestACentipedeWithALongStepOrABadFollowerTicks(t *testing.T) {
 		e.GameStep(nil)
 	}
 }
+
+// A head whose follower link is a negative number other than -1 reaches the
+// player: it attacks and promotes nothing.
+func TestACentipedeHeadWithABadFollowerAttacksThePlayer(t *testing.T) {
+	e := playableEngine(t)
+	player := e.Board.Stats[0]
+	e.AddStat(int16(player.X)+1, int16(player.Y), E_CENTIPEDE_HEAD, 0x0F, 1, StatTemplateDefault)
+	head := e.Board.StatCount
+	e.Board.Stats[head].StepX = -1
+	e.Board.Stats[head].P1 = 0
+	e.Board.Stats[head].Follower = -29
+	for i := 0; i < 10; i++ {
+		e.GameStep(nil)
+	}
+}
+
+// A title board whose player stat sits one column past the tile array still
+// gives a title screen and a title simulation.
+func TestATitleBoardWithItsPlayerOffTheGridStillShows(t *testing.T) {
+	e := playableEngine(t)
+	e.Board.Stats[0].X = BOARD_WIDTH + 2
+	e.BoardClose()
+	world := e.World
+
+	if cells := TitleScreenCells(cloneWorld(world)); len(cells) == 0 {
+		t.Fatal("no title screen cells")
+	}
+	sim := NewTitleSim(world)
+	if len(sim.Screen()) == 0 {
+		t.Fatal("no title simulation screen")
+	}
+	for i := 0; i < 10; i++ {
+		sim.Tick()
+	}
+}
