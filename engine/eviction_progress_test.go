@@ -373,3 +373,34 @@ func TestEvictionProgressTestPlayCopyIsNotAutosaved(t *testing.T) {
 		t.Fatal("a private test-play copy was autosaved")
 	}
 }
+
+// A boot loads only the worlds it serves: an autosaved world that nobody has
+// opened stays on disk, and comes back with its progress when it is opened.
+func TestBootLeavesAnAutosavedWorldOnDiskUntilItIsOpened(t *testing.T) {
+	earlier := evictionProgressServer(t)
+	evictionProgressPlay(t, earlier)
+	evictionProgressTickUntilEvicted(t, earlier, "BETA")
+
+	booted := NewWebSocketServer(testEmptyWorld(t), 1)
+	booted.WorldsDir = earlier.WorldsDir
+	booted.SavesDir = earlier.SavesDir
+	booted.mu.Lock()
+	before := len(booted.Instances)
+	booted.mu.Unlock()
+	booted.RestoreAutosaves()
+	booted.mu.Lock()
+	after, loaded := len(booted.Instances), booted.Instances["BETA"] != nil
+	booted.mu.Unlock()
+	if loaded || after != before {
+		t.Fatalf("boot loaded %d instance(s) (BETA loaded: %v), want the %d it started with", after, loaded, before)
+	}
+
+	inst, err := booted.GetOrCreateInstance("BETA")
+	if err != nil {
+		t.Fatal(err)
+	}
+	inst.mu.Lock()
+	world := inst.RoomManager.FrozenWorld()
+	inst.mu.Unlock()
+	evictionProgressAssertProgress(t, world, true)
+}

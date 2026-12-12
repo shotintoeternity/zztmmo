@@ -153,37 +153,32 @@ func (s *WebSocketServer) autosaveWhere(pick func(inst *WorldInstance) bool) {
 	}
 }
 
-// RestoreAutosaves runs at boot, before serving: for every autosave whose name
-// matches a hostable world it restores that world as the instance's starting
-// state. An autosave beats the pristine .ZZT - that is what crash recovery
-// means. A corrupt or truncated file is logged and
-// skipped, never a boot failure. -fresh skips this entirely (caller's choice).
+// RestoreAutosaves runs at boot, before serving. An autosave beats the
+// pristine .ZZT - that is what crash recovery means - so from here on every
+// instance starts from its autosave when it has one. Only the worlds already
+// loaded are restored now; every other world is restored when somebody first
+// asks for it, so a boot loads no more worlds than it serves and its memory
+// does not grow with the number of autosaves on disk. A corrupt or truncated
+// file is logged and skipped, never a boot failure. -fresh skips this entirely
+// (caller's choice).
 func (s *WebSocketServer) RestoreAutosaves() {
 	dir := s.autosaveDir()
 	if dir == "" {
 		return
 	}
 	// From here on this boot trusts the autosaves on disk, so GetOrCreateInstance
-	// loads one whenever it creates an instance: below, and again after an
-	// eviction.
+	// loads one whenever it creates an instance: on a first join, and again
+	// after an eviction.
 	s.mu.Lock()
 	s.restoreAutosaves = true
 	s.mu.Unlock()
+	waiting := 0
 	for _, name := range ListSnapshots(dir) {
 		s.mu.Lock()
-		existed := s.Instances[name] != nil
+		inst := s.Instances[name]
 		s.mu.Unlock()
-		// GetOrCreateInstance returns the already-registered default instance for
-		// its own name, and creates any other from its autosave (falling back to
-		// the pristine world). A name with no hostable world is not ours to
-		// restore - skip it.
-		inst, err := s.GetOrCreateInstance(name)
-		if err != nil {
-			log.Printf("zztgo: autosave %q has no hostable world, skipping: %v", name, err)
-			continue
-		}
-		if !existed {
-			// Already restored (or logged as unrestorable) on creation.
+		if inst == nil {
+			waiting++
 			continue
 		}
 		// The occupancy refusal in RestoreSnapshot is vacuous at boot - nobody has
@@ -191,13 +186,16 @@ func (s *WebSocketServer) RestoreAutosaves() {
 		// error or even panic (a garbage board length reaches a make); recover so a
 		// bad autosave is skipped, never a boot failure.
 		inst.mu.Lock()
-		err = safeRestoreSnapshot(inst.RoomManager, dir, name)
+		err := safeRestoreSnapshot(inst.RoomManager, dir, name)
 		inst.mu.Unlock()
 		if err != nil {
 			log.Printf("zztgo: autosave %q could not be restored, using pristine world: %v", name, err)
 			continue
 		}
 		log.Printf("zztgo: restored autosave %q", name)
+	}
+	if waiting > 0 {
+		log.Printf("zztgo: %d autosave(s) wait for their world to be opened", waiting)
 	}
 }
 
