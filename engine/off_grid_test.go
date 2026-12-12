@@ -135,3 +135,85 @@ func TestATitleBoardWithItsPlayerOffTheGridStillShows(t *testing.T) {
 		sim.Tick()
 	}
 }
+
+// offGridStepper is a stat of the given element next to the top edge whose
+// step reaches several rows past it.
+func offGridStepper(e *Engine, element byte, x, y, stepX, stepY int16) int16 {
+	e.AddStat(x, y, element, 0x0F, 1, StatTemplateDefault)
+	id := e.Board.StatCount
+	e.Board.Stats[id].StepX = stepX
+	e.Board.Stats[id].StepY = stepY
+	return id
+}
+
+func TestARuffianSteppingOffTheBoardIsBlocked(t *testing.T) {
+	for _, step := range [][2]int16{{0, -5}, {-40, 0}, {0, 40}, {70, 0}} {
+		e := playableEngine(t)
+		id := offGridStepper(e, E_RUFFIAN, 20, 3, step[0], step[1])
+		e.Board.Stats[id].P1 = 0
+		e.GameStep(nil)
+		stat := e.Board.Stats[id]
+		if stat.X != 20 || stat.Y != 3 || stat.StepX != 0 || stat.StepY != 0 {
+			t.Fatalf("step %v: ruffian at (%d,%d) step (%d,%d), want it stopped at (20,3)", step, stat.X, stat.Y, stat.StepX, stat.StepY)
+		}
+	}
+}
+
+func TestABulletFlyingOffTheBoardIsRemoved(t *testing.T) {
+	for _, step := range [][2]int16{{0, -5}, {-40, 0}, {0, 40}, {70, 0}} {
+		e := playableEngine(t)
+		offGridStepper(e, E_BULLET, 20, 3, step[0], step[1])
+		before := e.Board.StatCount
+		e.GameStep(nil)
+		if e.Board.StatCount != before-1 || e.Board.Tiles[20][3].Element == E_BULLET {
+			t.Fatalf("step %v: stat count %d (was %d), tile %d; want the bullet gone", step, e.Board.StatCount, before, e.Board.Tiles[20][3].Element)
+		}
+	}
+}
+
+func TestABlinkWallWhoseRayLeavesTheBoardTicks(t *testing.T) {
+	for _, step := range [][2]int16{{0, -5}, {-40, 0}, {0, 40}, {70, 0}, {0, -2}, {2, 0}} {
+		e := playableEngine(t)
+		id := offGridStepper(e, E_BLINK_WALL, 20, 3, step[0], step[1])
+		e.Board.Stats[id].P1 = 0
+		e.Board.Stats[id].P2 = 1
+		for i := 0; i < 12; i++ {
+			e.GameStep(nil)
+		}
+	}
+}
+
+func TestADuplicatorReachingOffTheBoardCopiesNothing(t *testing.T) {
+	for _, step := range [][2]int16{{0, -5}, {0, 5}, {-40, 0}, {40, 0}} {
+		e := playableEngine(t)
+		id := offGridStepper(e, E_DUPLICATOR, 20, 3, step[0], step[1])
+		e.Board.Stats[id].P1 = 5
+		before := e.Board.StatCount
+		e.GameStep(nil)
+		if e.Board.StatCount != before {
+			t.Fatalf("step %v: stat count %d, was %d", step, e.Board.StatCount, before)
+		}
+	}
+}
+
+func TestAPusherSteppingOffTheBoardStaysPut(t *testing.T) {
+	for _, step := range [][2]int16{{0, -5}, {-40, 0}, {0, 40}, {70, 0}} {
+		e := playableEngine(t)
+		id := offGridStepper(e, E_PUSHER, 20, 3, step[0], step[1])
+		e.GameStep(nil)
+		if stat := e.Board.Stats[id]; stat.X != 20 || stat.Y != 3 {
+			t.Fatalf("step %v: pusher at (%d,%d), want (20,3)", step, stat.X, stat.Y)
+		}
+	}
+}
+
+// A boulder pushed toward a square off the board does not move.
+func TestAPushThatWouldLeaveTheBoardMovesNothing(t *testing.T) {
+	e := playableEngine(t)
+	e.Board.Tiles[20][3].Element = E_BOULDER
+	e.ElementPushablePush(20, 3, 0, -5)
+	e.ElementPushablePush(20, -4, 0, -1)
+	if e.Board.Tiles[20][3].Element != E_BOULDER {
+		t.Fatalf("the boulder left (20,3): tile is %d", e.Board.Tiles[20][3].Element)
+	}
+}

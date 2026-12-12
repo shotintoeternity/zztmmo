@@ -105,7 +105,7 @@ func (e *Engine) ElementRuffianTick(statId int16) {
 		if (stat.Y == target.Y || stat.X == target.X) && e.Random(9) <= int16(stat.P1) {
 			e.CalcDirectionSeek(int16(stat.X), int16(stat.Y), &stat.StepX, &stat.StepY)
 		}
-		tile := &e.Board.Tiles[int16(stat.X)+stat.StepX][int16(stat.Y)+stat.StepY]
+		tile := e.tileOrBoardEdge(int16(stat.X)+stat.StepX, int16(stat.Y)+stat.StepY)
 		if tile.Element == E_PLAYER {
 			e.BoardAttack(statId, int16(stat.X)+stat.StepX, int16(stat.Y)+stat.StepY)
 		} else if ElementDefs[tile.Element].Walkable {
@@ -304,7 +304,7 @@ TryMove:
 	ix = int16(stat.X) + stat.StepX
 
 	iy = int16(stat.Y) + stat.StepY
-	iElem = e.Board.Tiles[ix][iy].Element
+	iElem = e.tileOrBoardEdge(ix, iy).Element
 	if ElementDefs[iElem].Walkable || iElem == E_WATER {
 		e.MoveStat(statId, ix, iy)
 		return
@@ -358,7 +358,7 @@ TryMove:
 		e.BoardAttack(statId, ix, iy)
 		return
 	}
-	if e.Board.Tiles[int16(stat.X)+stat.StepY][int16(stat.Y)+stat.StepX].Element == E_RICOCHET && firstTry {
+	if e.tileOrBoardEdge(int16(stat.X)+stat.StepY, int16(stat.Y)+stat.StepX).Element == E_RICOCHET && firstTry {
 		ix = stat.StepX
 		stat.StepX = -stat.StepY
 		stat.StepY = -ix
@@ -366,7 +366,7 @@ TryMove:
 		firstTry = false
 		goto TryMove
 	}
-	if e.Board.Tiles[int16(stat.X)-stat.StepY][int16(stat.Y)-stat.StepX].Element == E_RICOCHET && firstTry {
+	if e.tileOrBoardEdge(int16(stat.X)-stat.StepY, int16(stat.Y)-stat.StepX).Element == E_RICOCHET && firstTry {
 		ix = stat.StepX
 		stat.StepX = stat.StepY
 		stat.StepY = ix
@@ -840,7 +840,7 @@ func (e *Engine) ElementBlinkWallTick(statId int16) {
 		} else {
 			el = E_BLINK_RAY_NS
 		}
-		for int16(e.Board.Tiles[ix][iy].Element) == el && e.Board.Tiles[ix][iy].Color == e.Board.Tiles[stat.X][stat.Y].Color {
+		for int16(e.tileOrBoardEdge(ix, iy).Element) == el && e.tileOrBoardEdge(ix, iy).Color == e.Board.Tiles[stat.X][stat.Y].Color {
 			e.Board.Tiles[ix][iy].Element = E_EMPTY
 			e.BoardDrawTile(ix, iy)
 			ix += stat.StepX
@@ -850,22 +850,27 @@ func (e *Engine) ElementBlinkWallTick(statId int16) {
 		if int16(stat.X)+stat.StepX == ix && int16(stat.Y)+stat.StepY == iy {
 			hitBoundary = false
 			for {
+				// A ray whose step carries it past the board edge ends there,
+				// as it does on reaching the edge itself.
+				if !e.onBoardArray(ix, iy) {
+					break
+				}
 				if e.Board.Tiles[ix][iy].Element != E_EMPTY && ElementDefs[e.Board.Tiles[ix][iy].Element].Destructible {
 					e.BoardDamageTile(ix, iy)
 				}
 				if e.Board.Tiles[ix][iy].Element == E_PLAYER {
 					playerStatId = e.GetStatIdAt(ix, iy)
 					if stat.StepX != 0 {
-						if e.Board.Tiles[ix][iy-1].Element == E_EMPTY {
+						if e.tileOrBoardEdge(ix, iy-1).Element == E_EMPTY {
 							e.MoveStat(playerStatId, ix, iy-1)
-						} else if e.Board.Tiles[ix][iy+1].Element == E_EMPTY {
+						} else if e.tileOrBoardEdge(ix, iy+1).Element == E_EMPTY {
 							e.MoveStat(playerStatId, ix, iy+1)
 						}
 
 					} else {
-						if e.Board.Tiles[ix+1][iy].Element == E_EMPTY {
+						if e.tileOrBoardEdge(ix+1, iy).Element == E_EMPTY {
 							e.MoveStat(playerStatId, ix+1, iy)
-						} else if e.Board.Tiles[ix-1][iy].Element == E_EMPTY {
+						} else if e.tileOrBoardEdge(ix-1, iy).Element == E_EMPTY && e.onBoardArray(ix+1, iy) {
 							// ZZT-QUIRK: the fallback tests the square to the WEST and
 							// then moves the player EAST anyway (ELEMENTS.PAS:845-848),
 							// so a player squeezed by a north-south ray is pushed on top
@@ -917,18 +922,23 @@ func (e *Engine) ElementMove(oldX, oldY, newX, newY int16) {
 }
 
 func (e *Engine) ElementPushablePush(x, y int16, deltaX, deltaY int16) {
+	// A push aimed at a square off the board, or one that would carry its
+	// tile off the board, moves nothing: see tileOrBoardEdge.
+	if !e.onBoardArray(x, y) {
+		return
+	}
 	tile := &e.Board.Tiles[x][y]
 	if tile.Element == E_SLIDER_NS && deltaX == 0 || tile.Element == E_SLIDER_EW && deltaY == 0 || ElementDefs[tile.Element].Pushable {
-		if e.Board.Tiles[x+deltaX][y+deltaY].Element == E_TRANSPORTER {
+		if e.tileOrBoardEdge(x+deltaX, y+deltaY).Element == E_TRANSPORTER {
 			e.ElementTransporterMove(x, y, deltaX, deltaY)
-		} else if e.Board.Tiles[x+deltaX][y+deltaY].Element != E_EMPTY {
+		} else if e.tileOrBoardEdge(x+deltaX, y+deltaY).Element != E_EMPTY {
 			e.ElementPushablePush(x+deltaX, y+deltaY, deltaX, deltaY)
 		}
 
-		if !ElementDefs[e.Board.Tiles[x+deltaX][y+deltaY].Element].Walkable && ElementDefs[e.Board.Tiles[x+deltaX][y+deltaY].Element].Destructible && e.Board.Tiles[x+deltaX][y+deltaY].Element != E_PLAYER {
+		if !ElementDefs[e.tileOrBoardEdge(x+deltaX, y+deltaY).Element].Walkable && ElementDefs[e.tileOrBoardEdge(x+deltaX, y+deltaY).Element].Destructible && e.tileOrBoardEdge(x+deltaX, y+deltaY).Element != E_PLAYER {
 			e.BoardDamageTile(x+deltaX, y+deltaY)
 		}
-		if ElementDefs[e.Board.Tiles[x+deltaX][y+deltaY].Element].Walkable {
+		if ElementDefs[e.tileOrBoardEdge(x+deltaX, y+deltaY).Element].Walkable {
 			e.ElementMove(x, y, x+deltaX, y+deltaY)
 		}
 	}
@@ -975,6 +985,12 @@ func (e *Engine) tileUnchecked(x, y int16) TTile {
 	return e.Board.Tiles[offset/(BOARD_HEIGHT+2)][offset%(BOARD_HEIGHT+2)]
 }
 
+// onBoardArray answers whether (x, y) names a square of the tile array, the
+// board and its ring of edges.
+func (e *Engine) onBoardArray(x, y int16) bool {
+	return x >= 0 && x <= BOARD_WIDTH+1 && y >= 0 && y <= BOARD_HEIGHT+1
+}
+
 // tileOrBoardEdge is the tile at (x, y) for a stat deciding whether to move
 // there: a square off the board is a board edge, so nothing moves onto it.
 //
@@ -985,7 +1001,7 @@ func (e *Engine) tileUnchecked(x, y int16) TTile {
 // behind. Here the stat is blocked instead. For a step that leaves by one
 // row the two agree: vanilla reads a board edge there too.
 func (e *Engine) tileOrBoardEdge(x, y int16) TTile {
-	if x < 0 || x > BOARD_WIDTH+1 || y < 0 || y > BOARD_HEIGHT+1 {
+	if !e.onBoardArray(x, y) {
 		return TileBoardEdge
 	}
 	return e.Board.Tiles[x][y]
@@ -1036,7 +1052,12 @@ func (e *Engine) ElementDuplicatorTick(statId int16) {
 		e.BoardDrawTile(int16(stat.X), int16(stat.Y))
 	} else {
 		stat.P1 = 0
-		if e.Board.Tiles[int16(stat.X)-stat.StepX][int16(stat.Y)-stat.StepY].Element == E_PLAYER {
+		// A duplicator whose step reaches off the board has no source to
+		// copy or no square to copy into, and sounds as a blocked one does:
+		// see tileOrBoardEdge.
+		if !e.onBoardArray(int16(stat.X)-stat.StepX, int16(stat.Y)-stat.StepY) || !e.onBoardArray(int16(stat.X)+stat.StepX, int16(stat.Y)+stat.StepY) {
+			e.SoundQueue(3, "\x18\x01\x16\x01")
+		} else if e.Board.Tiles[int16(stat.X)-stat.StepX][int16(stat.Y)-stat.StepY].Element == E_PLAYER {
 			ElementDefs[e.Board.Tiles[int16(stat.X)+stat.StepX][int16(stat.Y)+stat.StepY].Element].TouchProc(e, int16(stat.X)+stat.StepX, int16(stat.Y)+stat.StepY, 0, &e.InputDeltaX, &e.InputDeltaY)
 		} else {
 			if e.Board.Tiles[int16(stat.X)-stat.StepX][int16(stat.Y)-stat.StepY].Element != E_EMPTY {
@@ -1271,15 +1292,15 @@ func (e *Engine) ElementPusherTick(statId int16) {
 	stat := &e.Board.Stats[statId]
 	startX = int16(stat.X)
 	startY = int16(stat.Y)
-	if !ElementDefs[e.Board.Tiles[int16(stat.X)+stat.StepX][int16(stat.Y)+stat.StepY].Element].Walkable {
+	if !ElementDefs[e.tileOrBoardEdge(int16(stat.X)+stat.StepX, int16(stat.Y)+stat.StepY).Element].Walkable {
 		e.ElementPushablePush(int16(stat.X)+stat.StepX, int16(stat.Y)+stat.StepY, stat.StepX, stat.StepY)
 	}
 	statId = e.GetStatIdAt(startX, startY)
 	stat2 := &e.Board.Stats[statId]
-	if ElementDefs[e.Board.Tiles[int16(stat2.X)+stat2.StepX][int16(stat2.Y)+stat2.StepY].Element].Walkable {
+	if ElementDefs[e.tileOrBoardEdge(int16(stat2.X)+stat2.StepX, int16(stat2.Y)+stat2.StepY).Element].Walkable {
 		e.MoveStat(statId, int16(stat2.X)+stat2.StepX, int16(stat2.Y)+stat2.StepY)
 		e.SoundQueue(2, "\x15\x01")
-		if e.Board.Tiles[int16(stat2.X)-stat2.StepX*2][int16(stat2.Y)-stat2.StepY*2].Element == E_PUSHER {
+		if e.tileOrBoardEdge(int16(stat2.X)-stat2.StepX*2, int16(stat2.Y)-stat2.StepY*2).Element == E_PUSHER {
 			i = e.GetStatIdAt(int16(stat2.X)-stat2.StepX*2, int16(stat2.Y)-stat2.StepY*2)
 			if e.Board.Stats[i].StepX == stat2.StepX && e.Board.Stats[i].StepY == stat2.StepY {
 				ElementDefs[E_PUSHER].TickProc(e, i)
