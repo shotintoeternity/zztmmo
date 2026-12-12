@@ -15,6 +15,7 @@ package zztgo
 import (
 	"compress/gzip"
 	"context"
+	"crypto/subtle"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -61,6 +62,14 @@ type WebAPI struct {
 	// Museum proxies the Museum of ZZT API and hosts downloaded worlds on
 	// demand. Nil is initialized lazily from Server.
 	Museum *MuseumService
+	// MuseumOperatorsOnly closes the Museum routes to everyone but operators.
+	// A Museum play makes the server download and host a world, so a public
+	// deployment keeps that for the accounts it trusts.
+	MuseumOperatorsOnly bool
+	// OperatorToken, when set, is a shared secret a command-line tool sends in
+	// OperatorTokenHeader to act as an operator without a browser sign-in.
+	// Empty means no token is accepted.
+	OperatorToken string
 	// Auth serves browser-facing Google OAuth endpoints. Nil keeps the server in
 	// guest-only mode.
 	Auth           *AuthService
@@ -929,13 +938,34 @@ func (a *WebAPI) museumService() *MuseumService {
 	return a.Museum
 }
 
+// OperatorTokenHeader carries WebAPI.OperatorToken.
+const OperatorTokenHeader = "X-ZZT-Operator-Token"
+
+// museumAllowed answers whether this request may reach the Museum. With
+// MuseumOperatorsOnly set it takes an operator's sign-in or the operator
+// token; a guest, a signed-in player off the allowlist, and a request with no
+// or the wrong token are all turned away, and an unset token matches nothing.
+func (a *WebAPI) museumAllowed(r *http.Request) bool {
+	if !a.MuseumOperatorsOnly {
+		return true
+	}
+	if token := r.Header.Get(OperatorTokenHeader); a.OperatorToken != "" && token != "" &&
+		subtle.ConstantTimeCompare([]byte(token), []byte(a.OperatorToken)) == 1 {
+		return true
+	}
+	account, authenticated := a.authenticatedAccount(r)
+	return authenticated && a.Server != nil && a.Server.isOperator(account.ID)
+}
+
 func (a *WebAPI) handleMuseumSearch(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		http.Error(w, "use GET", http.StatusMethodNotAllowed)
 		return
 	}
 	q := strings.TrimSpace(r.URL.Query().Get("q"))
-	if q == "" {
+	// A visitor who may not use the Museum gets the answer an empty search
+	// gets, so the world picker shows the shelf and nothing else.
+	if q == "" || !a.museumAllowed(r) {
 		writeJSON(w, MuseumSearchResponse{})
 		return
 	}
@@ -950,6 +980,12 @@ func (a *WebAPI) handleMuseumSearch(w http.ResponseWriter, r *http.Request) {
 func (a *WebAPI) handleMuseumPlay(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		http.Error(w, "use POST", http.StatusMethodNotAllowed)
+		return
+	}
+	// Refused before the body is read: nothing is fetched, checked or written
+	// for a visitor who may not add worlds.
+	if !a.museumAllowed(r) {
+		http.Error(w, "The Museum is closed on this server.", http.StatusForbidden)
 		return
 	}
 	var req MuseumPlayRequest

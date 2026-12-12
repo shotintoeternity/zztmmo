@@ -177,6 +177,15 @@ func main() {
 		SavesDir:    *savesDir,
 		Server:      server,
 		Auth:        server.Auth,
+		// The Museum routes make the server fetch and host worlds, so they are
+		// for operators unless the deployment opens them.
+		MuseumOperatorsOnly: os.Getenv("ZZT_MUSEUM_ACCESS") != "open",
+		OperatorToken:       strings.TrimSpace(os.Getenv("ZZT_OPERATOR_TOKEN")),
+	}
+	if api.MuseumOperatorsOnly {
+		log.Printf("museum: operators only (operator token set: %v); ZZT_MUSEUM_ACCESS=open opens it to every visitor", api.OperatorToken != "")
+	} else {
+		log.Printf("museum: open to every visitor")
 	}
 	if generator, err := zztgo.GenerationServiceFromEnv(); err != nil {
 		log.Printf("world generation unavailable: %v", err)

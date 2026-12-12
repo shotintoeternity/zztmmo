@@ -29,6 +29,10 @@
 //
 // Every fetch asks the server to keep what it has: a world already on the
 // shelf under the same name is never replaced by a different file.
+//
+// A server that keeps its Museum routes for operators answers this tool only
+// when ZZT_OPERATOR_TOKEN in the environment matches the server's own. Without
+// it such a server finds nothing and fetches nothing.
 package main
 
 import (
@@ -89,6 +93,8 @@ type shelf struct {
 	client   *http.Client
 	out      io.Writer
 	listPath string
+	// token is sent to a server that keeps the Museum for operators.
+	token string
 }
 
 func main() {
@@ -103,7 +109,7 @@ func main() {
 		flag.Usage()
 		os.Exit(2)
 	}
-	s := &shelf{server: strings.TrimRight(*server, "/"), client: &http.Client{Timeout: 3 * time.Minute}, out: os.Stdout}
+	s := &shelf{server: strings.TrimRight(*server, "/"), client: &http.Client{Timeout: 3 * time.Minute}, out: os.Stdout, token: strings.TrimSpace(os.Getenv(operatorTokenEnv))}
 	if *fromPath != "" {
 		data, err := os.ReadFile(*fromPath)
 		if err != nil {
@@ -329,8 +335,29 @@ func (s *shelf) fetch(archive searchResult) ([]string, []error) {
 	return worlds, errs
 }
 
+// operatorTokenHeader and operatorTokenEnv name the shared secret a server
+// that keeps its Museum routes for operators accepts from this tool.
+const (
+	operatorTokenHeader = "X-ZZT-Operator-Token"
+	operatorTokenEnv    = "ZZT_OPERATOR_TOKEN"
+)
+
+func (s *shelf) do(method, path string, body io.Reader) (*http.Response, error) {
+	req, err := http.NewRequest(method, s.server+path, body)
+	if err != nil {
+		return nil, err
+	}
+	if body != nil {
+		req.Header.Set("Content-Type", "application/json")
+	}
+	if s.token != "" {
+		req.Header.Set(operatorTokenHeader, s.token)
+	}
+	return s.client.Do(req)
+}
+
 func (s *shelf) getJSON(path string, v interface{}) error {
-	resp, err := s.client.Get(s.server + path)
+	resp, err := s.do(http.MethodGet, path, nil)
 	if err != nil {
 		return err
 	}
@@ -342,7 +369,7 @@ func (s *shelf) play(req playRequest) (playResponse, error) {
 	if err != nil {
 		return playResponse{}, err
 	}
-	resp, err := s.client.Post(s.server+"/api/museum/play", "application/json", bytes.NewReader(body))
+	resp, err := s.do(http.MethodPost, "/api/museum/play", bytes.NewReader(body))
 	if err != nil {
 		return playResponse{}, err
 	}

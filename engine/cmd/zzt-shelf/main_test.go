@@ -188,3 +188,25 @@ func TestAListLineWithoutAFilenameIsAnError(t *testing.T) {
 		t.Fatal("a line with no filename was accepted")
 	}
 }
+
+func TestTheOperatorTokenRidesOnEverySearchAndFetch(t *testing.T) {
+	var seen []string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		seen = append(seen, r.URL.Path+" "+r.Header.Get(operatorTokenHeader))
+		w.Write([]byte(`{}`))
+	}))
+	defer server.Close()
+	s := &shelf{server: server.URL, client: server.Client(), out: &bytes.Buffer{}, token: "secret"}
+
+	var search map[string]interface{}
+	if err := s.getJSON("/api/museum/search?q=x", &search); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.play(playRequest{}); err != nil {
+		t.Fatal(err)
+	}
+	want := []string{"/api/museum/search secret", "/api/museum/play secret"}
+	if len(seen) != 2 || seen[0] != want[0] || seen[1] != want[1] {
+		t.Fatalf("requests = %q, want %q", seen, want)
+	}
+}
