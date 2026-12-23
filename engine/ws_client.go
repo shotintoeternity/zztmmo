@@ -36,6 +36,11 @@ type webSocketClient struct {
 	quit       chan struct{}
 	writerDone chan struct{}
 	writeErr   error
+
+	// semantic says the client's join asked for the stat list and world
+	// events (semantic_fields.go). Guarded by mu; without it they are
+	// stripped from every frame before it is queued.
+	semantic bool
 }
 
 const (
@@ -193,8 +198,19 @@ func (c *webSocketClient) setWorldName(worldName string) {
 // ctx is the caller's context and deliberately bounds nothing here: the message
 // belongs to the client it is addressed to, not to whichever connection or tick
 // produced it. The writer's own deadline is what bounds the wire.
+// setSemantic records whether this client receives the semantic fields. Set
+// from its join, before anything is written to it.
+func (c *webSocketClient) setSemantic(semantic bool) {
+	c.mu.Lock()
+	c.semantic = semantic
+	c.mu.Unlock()
+}
+
 func (c *webSocketClient) write(ctx context.Context, message interface{}) error {
 	c.mu.Lock()
+	if !c.semantic {
+		message = withoutSemanticFields(message)
+	}
 	if c.out == nil {
 		// No connection to write to (the session tests build these).
 		err := c.writeErr

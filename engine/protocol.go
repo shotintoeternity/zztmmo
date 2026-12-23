@@ -419,6 +419,9 @@ type JoinMessage struct {
 	// Board is the only other field it reads (0 defaults as for a player);
 	// Name, Color and ResumeToken are ignored.
 	Spectate bool `json:"spectate,omitempty"`
+	// Semantic asks for the stat list, stat identities and world events
+	// (semantic_fields.go). Without it a client's frames carry none of them.
+	Semantic bool `json:"semantic,omitempty"`
 }
 
 // EditorEnterMessage opens an isolated editing copy of World. It is the first

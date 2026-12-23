@@ -689,6 +689,7 @@ func (s *WebSocketServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	pj.joinColor = SanitizePlayerColor(pj.join.Color)
 
 	pj.client = newWebSocketClient(conn, pj.safeWorld)
+	pj.client.setSemantic(pj.join.Semantic)
 	defer pj.client.stop()
 	pj.account, pj.authenticated = s.authAccount(r)
 	// Before anything is joined, spawned or resumed. A refusal that took

@@ -341,6 +341,7 @@ func (s *WebSocketServer) serveReplayHTTP(w http.ResponseWriter, r *http.Request
 	}
 
 	client := newWebSocketClient(conn, "replay:"+id)
+	client.setSemantic(join.Semantic)
 	defer client.stop()
 	account, authenticated := s.authAccount(r)
 	if notice, refused := s.refusedAtTheDoor(account, authenticated); refused {
