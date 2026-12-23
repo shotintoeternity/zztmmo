@@ -829,7 +829,10 @@ type SnapshotMessage struct {
 	Players []PlayerSnapshot `json:"players"`
 	HUD     HUDSnapshot      `json:"hud"`
 	Screen  []ScreenCell     `json:"screen"`
-	Events  []ProtocolEvent  `json:"events,omitempty"`
+	// Stats is every stat the screen discloses, by identity (stat_identity.go).
+	// Presentation only; a client that does not know the field is unaffected.
+	Stats  []StatView      `json:"stats,omitempty"`
+	Events []ProtocolEvent `json:"events,omitempty"`
 	// ResumeToken is set on the arrival snapshots: a join, a resume, and the
 	// snapshot a world transit lands with. The client stores it keyed by world
 	// name and presents it to reclaim a dropped run.
@@ -879,6 +882,13 @@ type DiffMessage struct {
 	Players []PlayerSnapshot `json:"players,omitempty"`
 	HUD     *HUDSnapshot     `json:"hud,omitempty"`
 	Events  []ProtocolEvent  `json:"events,omitempty"`
+	// Stats, StatsGone and StatsFull carry the room's stat list
+	// (Engine.statViewDelta): the views new or changed since the last diff and
+	// the identities no longer visible, or, with StatsFull, the whole list to
+	// replace the client's.
+	Stats     []StatView `json:"stats,omitempty"`
+	StatsGone []uint32   `json:"statsGone,omitempty"`
+	StatsFull bool       `json:"statsFull,omitempty"`
 	// Watchers is SnapshotMessage.Watchers on the per-tick frame. Both a
 	// player's diff and a watcher's carry it.
 	Watchers int `json:"watchers,omitempty"`
@@ -910,9 +920,12 @@ type ScreenCell struct {
 type PlayerSnapshot struct {
 	ID     PlayerID `json:"id"`
 	StatID int16    `json:"statId"`
-	X      int16    `json:"x"`
-	Y      int16    `json:"y"`
-	Health int16    `json:"health"`
+	// StatIdentity is the identity of this player's stat in the room's stat
+	// list, so a client can put a name and color on that entry.
+	StatIdentity uint32 `json:"statIdentity,omitempty"`
+	X            int16  `json:"x"`
+	Y            int16  `json:"y"`
+	Health       int16  `json:"health"`
 	// Name and Color are presentation fields on every snapshot and diff,
 	// never read by the simulation. An absent Color means vanilla
 	// white-on-blue, which is what an old client, a replayed session and a
@@ -1003,6 +1016,7 @@ func NewSnapshotMessage(e *Engine, boardID int16, playerID PlayerID, statID int1
 		Players: players,
 		HUD:     hudSnapshot(e, statID),
 		Screen:  screenCells(e),
+		Stats:   e.snapshotStatViews(),
 		Events:  ProtocolEvents(e.Events),
 	}
 }
@@ -1111,11 +1125,12 @@ func screenCells(e *Engine) []ScreenCell {
 func playerSnapshot(e *Engine, playerID PlayerID, statID int16) PlayerSnapshot {
 	stat := &e.Board.Stats[statID]
 	return PlayerSnapshot{
-		ID:     playerID,
-		StatID: statID,
-		X:      int16(stat.X),
-		Y:      int16(stat.Y),
-		Health: e.PlayerFor(statID).Health,
+		ID:           playerID,
+		StatID:       statID,
+		StatIdentity: e.statIdentityOf(statID),
+		X:            int16(stat.X),
+		Y:            int16(stat.Y),
+		Health:       e.PlayerFor(statID).Health,
 	}
 }
 

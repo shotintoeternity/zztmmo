@@ -997,17 +997,21 @@ func (rm *RoomManager) StepDiffsWithBoards(inputs map[PlayerID]PlayerInput) (map
 		cells := room.Engine.DrainScreenDirty()
 		events := ProtocolEvents(roomEvents[boardID])
 		players := rm.playerSnapshotsForRoom(room)
+		stats, statsGone, statsFull := room.Engine.statViewDelta()
 		// One hash for the room, not one per recipient. Every frame built below
 		// carries the same value - it is the room's state, and the room stepped
 		// once - and the watcher's frame added here is the third audience for it.
 		hash := StateHash(room.Engine)
 		boardDiffs[room.BoardID] = DiffMessage{
-			Type:    MessageTypeDiff,
-			BoardID: room.BoardID,
-			Tick:    room.Engine.CurrentTick,
-			Hash:    hash,
-			Cells:   cells,
-			Players: players,
+			Type:      MessageTypeDiff,
+			BoardID:   room.BoardID,
+			Tick:      room.Engine.CurrentTick,
+			Hash:      hash,
+			Cells:     cells,
+			Players:   players,
+			Stats:     stats,
+			StatsGone: statsGone,
+			StatsFull: statsFull,
 		}
 		for _, playerID := range rm.playerIDs() {
 			player := rm.players[playerID]
@@ -1026,14 +1030,17 @@ func (rm *RoomManager) StepDiffsWithBoards(inputs map[PlayerID]PlayerInput) (map
 			}
 			hud := hudSnapshot(room.Engine, player.statID)
 			diffs[playerID] = DiffMessage{
-				Type:    MessageTypeDiff,
-				BoardID: room.BoardID,
-				Tick:    room.Engine.CurrentTick,
-				Hash:    hash,
-				Cells:   cells,
-				Players: players,
-				HUD:     &hud,
-				Events:  events,
+				Type:      MessageTypeDiff,
+				BoardID:   room.BoardID,
+				Tick:      room.Engine.CurrentTick,
+				Hash:      hash,
+				Cells:     cells,
+				Players:   players,
+				HUD:       &hud,
+				Events:    events,
+				Stats:     stats,
+				StatsGone: statsGone,
+				StatsFull: statsFull,
 			}
 		}
 	}
@@ -1217,6 +1224,7 @@ func (rm *RoomManager) SpectatorSnapshot(boardID int16) (SnapshotMessage, *Engin
 			// "nobody" ProtocolEvent.PlayerStatID already uses.
 			You:    PlayerSnapshot{StatID: -1},
 			Screen: screenCells(engine),
+			Stats:  engine.snapshotStatViews(),
 		}, nil
 	}
 	return SnapshotMessage{
@@ -1229,6 +1237,7 @@ func (rm *RoomManager) SpectatorSnapshot(boardID int16) (SnapshotMessage, *Engin
 		You:       PlayerSnapshot{StatID: -1},
 		Players:   rm.playerSnapshotsForRoom(room),
 		Screen:    screenCells(room.Engine),
+		Stats:     room.Engine.snapshotStatViews(),
 	}, room.Engine
 }
 

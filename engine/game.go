@@ -225,6 +225,7 @@ func (e *Engine) boardOpenStrict(boardId int16) {
 		}
 
 	}
+	e.renumberStatIdentities()
 
 	e.World.Info.CurrentBoard = boardId
 }
@@ -279,6 +280,7 @@ func (e *Engine) BoardCreate() {
 	e.Board.Stats[0].Under.Color = 0
 	e.Board.Stats[0].Data = ""
 	e.Board.Stats[0].DataLen = 0
+	e.renumberStatIdentities()
 }
 
 func (e *Engine) WorldCreate() {
@@ -1152,6 +1154,7 @@ func (e *Engine) AddStat(tx, ty int16, element byte, color, tcycle int16, templa
 	if e.Board.StatCount < MAX_STAT {
 		e.Board.StatCount++
 		e.Board.Stats[e.Board.StatCount] = template
+		e.StatIdentity[e.Board.StatCount] = e.newStatIdentity()
 		stat := &e.Board.Stats[e.Board.StatCount]
 		stat.X = byte(tx)
 		stat.Y = byte(ty)
@@ -1216,6 +1219,7 @@ StatDataInUse:
 	}
 	e.reindexScrollAudienceAfterStatRemoval(statId)
 	e.reindexShotOwnersAfterStatRemoval(statId)
+	e.reindexStatIdentityAfterStatRemoval(statId)
 	for i = statId + 1; i <= e.Board.StatCount; i++ {
 		e.Board.Stats[i-1] = e.Board.Stats[i]
 	}

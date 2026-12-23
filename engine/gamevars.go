@@ -236,6 +236,16 @@ type (
 		// client is shown the scroll. Kept in step with the stat array by
 		// reindexScrollAudienceAfterStatRemoval, like Follower/Leader.
 		ScrollAudience [MAX_STAT + 2]int16
+		// StatIdentity[statId] is the presentation-only identity of each stat,
+		// kept with its stat when RemoveStat renumbers the array. Never read by
+		// the simulation and never hashed. See stat_identity.go.
+		StatIdentity     [MAX_STAT + 2]uint32
+		nextStatIdentity uint32
+		// statViewsSent is the stat list the room's last diff described, and
+		// statViewsResync says a snapshot has been built since, so the next
+		// diff sends the full list. Presentation only.
+		statViewsSent   []StatView
+		statViewsResync bool
 		// PendingDebugCommands holds debug-prompt text submitted by clients,
 		// applied at the top of the next GameStepWithInputs. The '?' prompt was
 		// modal (PromptString blocks on InputReadWaitKey), so like scrolls it
