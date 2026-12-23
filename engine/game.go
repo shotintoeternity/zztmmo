@@ -1399,6 +1399,7 @@ func (e *Engine) MoveStat(statId int16, newX, newY int16) {
 	oldY = int16(stat.Y)
 	stat.X = byte(newX)
 	stat.Y = byte(newY)
+	e.recordWorldEvent(WorldEventMove, e.StatIdentity[statId], e.Board.Tiles[newX][newY].Element, oldX, oldY, newX, newY)
 	e.BoardDrawTile(int16(stat.X), int16(stat.Y))
 	e.BoardDrawTile(oldX, oldY)
 	if e.Board.Info.IsDark && e.Board.Tiles[stat.X][stat.Y].Element == E_PLAYER && e.PlayerFor(statId).TorchTicks > 0 {
@@ -1674,6 +1675,10 @@ func (e *Engine) DamageStat(attackerStatId int16) {
 
 func (e *Engine) BoardDamageTile(x, y int16) {
 	var statId int16
+	// A player is hurt here, not destroyed: DamageStat never removes one.
+	if element := e.Board.Tiles[x][y].Element; element != E_PLAYER {
+		e.recordWorldEvent(WorldEventDestroy, e.identityAt(x, y), element, x, y, x, y)
+	}
 	statId = e.GetStatIdAt(x, y)
 	if statId != -1 {
 		e.DamageStat(statId)
@@ -1720,6 +1725,7 @@ func (e *Engine) BoardShoot(element byte, tx, ty, deltaX, deltaY int16, source i
 		stat.StepX = deltaX
 		stat.StepY = deltaY
 		stat.P2 = 100
+		e.recordWorldEvent(WorldEventShoot, e.StatIdentity[e.Board.StatCount], element, tx, ty, tx+deltaX, ty+deltaY)
 		BoardShoot = true
 	} else if e.Board.Tiles[tx+deltaX][ty+deltaY].Element == E_BREAKABLE || ElementDefs[e.Board.Tiles[tx+deltaX][ty+deltaY].Element].Destructible && (e.Board.Tiles[tx+deltaX][ty+deltaY].Element == E_PLAYER || source >= SHOT_SOURCE_PLAYER_BASE) && e.pointBlankEnergizerTicks(tx+deltaX, ty+deltaY) <= 0 {
 		// The ownership term is GAME.PAS:1246's
@@ -1985,6 +1991,7 @@ func (e *Engine) BoardTimeElapsed(counter *int16, duration int16) bool {
 //   - e.GamePlayExitRequested stops ticking mid-cycle and suppresses the advance,
 //     mirroring the original loop's exit checks.
 func (e *Engine) GameStepWithInputs(inputs map[int16]PlayerInput) {
+	e.WorldEvents = nil
 	e.pendingInputMu.Lock()
 	scrollReplies := e.PendingScrollReplies
 	debugCommands := e.PendingDebugCommands

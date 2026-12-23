@@ -998,6 +998,7 @@ func (rm *RoomManager) StepDiffsWithBoards(inputs map[PlayerID]PlayerInput) (map
 		events := ProtocolEvents(roomEvents[boardID])
 		players := rm.playerSnapshotsForRoom(room)
 		stats, statsGone, statsFull := room.Engine.statViewDelta()
+		world := room.Engine.DrainWorldEvents()
 		// One hash for the room, not one per recipient. Every frame built below
 		// carries the same value - it is the room's state, and the room stepped
 		// once - and the watcher's frame added here is the third audience for it.
@@ -1012,6 +1013,7 @@ func (rm *RoomManager) StepDiffsWithBoards(inputs map[PlayerID]PlayerInput) (map
 			Stats:     stats,
 			StatsGone: statsGone,
 			StatsFull: statsFull,
+			World:     world,
 		}
 		for _, playerID := range rm.playerIDs() {
 			player := rm.players[playerID]
@@ -1041,6 +1043,7 @@ func (rm *RoomManager) StepDiffsWithBoards(inputs map[PlayerID]PlayerInput) (map
 				Stats:     stats,
 				StatsGone: statsGone,
 				StatsFull: statsFull,
+				World:     world,
 			}
 		}
 	}

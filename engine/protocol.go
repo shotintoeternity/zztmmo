@@ -889,6 +889,9 @@ type DiffMessage struct {
 	Stats     []StatView `json:"stats,omitempty"`
 	StatsGone []uint32   `json:"statsGone,omitempty"`
 	StatsFull bool       `json:"statsFull,omitempty"`
+	// World is what happened on the board this tick (world_events.go), in the
+	// order it happened, limited to squares the screen discloses.
+	World []WorldEvent `json:"world,omitempty"`
 	// Watchers is SnapshotMessage.Watchers on the per-tick frame. Both a
 	// player's diff and a watcher's carry it.
 	Watchers int `json:"watchers,omitempty"`

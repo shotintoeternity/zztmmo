@@ -573,6 +573,7 @@ func (e *Engine) ElementBombTick(statId int16) {
 		stat.P1--
 		e.BoardDrawTile(int16(stat.X), int16(stat.Y))
 		if stat.P1 == 1 {
+			e.recordWorldEvent(WorldEventExplode, e.StatIdentity[statId], e.Board.Tiles[stat.X][stat.Y].Element, int16(stat.X), int16(stat.Y), int16(stat.X), int16(stat.Y))
 			e.SoundQueue(1, "`\x01P\x01@\x010\x01 \x01\x10\x01")
 			e.DrawPlayerSurroundings(int16(stat.X), int16(stat.Y), 1)
 		} else if stat.P1 == 0 {
@@ -653,7 +654,9 @@ func (e *Engine) ElementTransporterMove(x, y, deltaX, deltaY int16) {
 			}
 		}
 		if newX != -1 {
-			e.ElementMove(int16(stat.X)-deltaX, int16(stat.Y)-deltaY, newX, newY)
+			fromX, fromY := int16(stat.X)-deltaX, int16(stat.Y)-deltaY
+			e.recordWorldEvent(WorldEventTransport, e.identityAt(fromX, fromY), e.Board.Tiles[fromX][fromY].Element, fromX, fromY, newX, newY)
+			e.ElementMove(fromX, fromY, newX, newY)
 			e.SoundQueue(3, "0\x01B\x014\x01F\x018\x01J\x01@\x01R\x01")
 		}
 	}
@@ -939,6 +942,7 @@ func (e *Engine) ElementPushablePush(x, y int16, deltaX, deltaY int16) {
 			e.BoardDamageTile(x+deltaX, y+deltaY)
 		}
 		if ElementDefs[e.tileOrBoardEdge(x+deltaX, y+deltaY).Element].Walkable {
+			e.recordWorldEvent(WorldEventPush, e.identityAt(x, y), tile.Element, x, y, x+deltaX, y+deltaY)
 			e.ElementMove(x, y, x+deltaX, y+deltaY)
 		}
 	}

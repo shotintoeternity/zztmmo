@@ -246,6 +246,10 @@ type (
 		// diff sends the full list. Presentation only.
 		statViewsSent   []StatView
 		statViewsResync bool
+		// WorldEvents is what happened on the board since the last drain
+		// (world_events.go). Cleared at the top of every step, so an engine
+		// whose frames nobody reads does not accumulate them. Presentation only.
+		WorldEvents []WorldEvent
 		// PendingDebugCommands holds debug-prompt text submitted by clients,
 		// applied at the top of the next GameStepWithInputs. The '?' prompt was
 		// modal (PromptString blocks on InputReadWaitKey), so like scrolls it
