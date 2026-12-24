@@ -1,8 +1,8 @@
 package zztgo
 
-// The stat list, its deltas, stat identities and world events (stat_identity.go,
-// world_events.go) are for a client that draws the board as objects rather
-// than as text. The browser client draws text and never reads them, so they
+// The stat list, its deltas, stat identities, world events (stat_identity.go,
+// world_events.go) and the board's darkness are for a client that draws the
+// board as objects rather than as text. The browser client draws text and never reads them, so they
 // are sent only to a client whose join asked for them (JoinMessage.Semantic).
 // Everyone else's frames are exactly what they would be without these fields.
 //
@@ -47,6 +47,7 @@ func diffWithoutSemanticFields(d DiffMessage) DiffMessage {
 
 func snapshotWithoutSemanticFields(s SnapshotMessage) SnapshotMessage {
 	s.Stats = nil
+	s.Dark = false
 	s.You.StatIdentity = 0
 	s.Players = playersWithoutStatIdentity(s.Players)
 	return s

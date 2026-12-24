@@ -1228,6 +1228,7 @@ func (rm *RoomManager) SpectatorSnapshot(boardID int16) (SnapshotMessage, *Engin
 			You:    PlayerSnapshot{StatID: -1},
 			Screen: screenCells(engine),
 			Stats:  engine.snapshotStatViews(),
+			Dark:   engine.Board.Info.IsDark,
 		}, nil
 	}
 	return SnapshotMessage{
@@ -1241,6 +1242,7 @@ func (rm *RoomManager) SpectatorSnapshot(boardID int16) (SnapshotMessage, *Engin
 		Players:   rm.playerSnapshotsForRoom(room),
 		Screen:    screenCells(room.Engine),
 		Stats:     room.Engine.snapshotStatViews(),
+		Dark:      room.Engine.Board.Info.IsDark,
 	}, room.Engine
 }
 

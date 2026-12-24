@@ -20,7 +20,7 @@ import (
 
 // "world":[ is the event list; a snapshot's "world" (the world's name, a string) is not
 // a semantic field.
-var semanticFieldNames = []string{`"stats"`, `"statsGone"`, `"statsFull"`, `"world":[`, `"statIdentity"`}
+var semanticFieldNames = []string{`"stats"`, `"statsGone"`, `"statsFull"`, `"world":[`, `"statIdentity"`, `"dark"`}
 
 func semanticJoin(t *testing.T, ctx context.Context, url string, semantic bool) (*websocket.Conn, json.RawMessage) {
 	t.Helper()
@@ -125,13 +125,13 @@ func TestStrippingSemanticFieldsLeavesTheSharedFrameAlone(t *testing.T) {
 
 	change := BoardChangeMessage{Type: MessageTypeBoardChange, Snapshot: SnapshotMessage{
 		Type: MessageTypeSnapshot, You: PlayerSnapshot{StatIdentity: 7}, Players: players,
-		Stats: []StatView{{ID: 7}},
+		Stats: []StatView{{ID: 7}}, Dark: true,
 	}}
 	strippedChange := withoutSemanticFields(&change).(*BoardChangeMessage)
-	if strippedChange.Snapshot.Stats != nil || strippedChange.Snapshot.You.StatIdentity != 0 || strippedChange.Snapshot.Players[0].StatIdentity != 0 {
+	if strippedChange.Snapshot.Stats != nil || strippedChange.Snapshot.Dark || strippedChange.Snapshot.You.StatIdentity != 0 || strippedChange.Snapshot.Players[0].StatIdentity != 0 {
 		t.Fatalf("stripped board change still carries semantic fields: %+v", strippedChange.Snapshot)
 	}
-	if change.Snapshot.Stats == nil || change.Snapshot.You.StatIdentity != 7 || players[0].StatIdentity != 7 {
+	if change.Snapshot.Stats == nil || !change.Snapshot.Dark || change.Snapshot.You.StatIdentity != 7 || players[0].StatIdentity != 7 {
 		t.Fatal("stripping a board change changed the message it was given")
 	}
 }

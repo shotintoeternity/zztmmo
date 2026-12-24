@@ -836,6 +836,10 @@ type SnapshotMessage struct {
 	// Presentation only; a client that does not know the field is unaffected.
 	Stats  []StatView      `json:"stats,omitempty"`
 	Events []ProtocolEvent `json:"events,omitempty"`
+	// Dark is the board's own darkness (BoardInfo.IsDark). The screen shows
+	// a dark board's hidden squares in a grey shade a wall can also be drawn
+	// in, so a client that lights the board reads this instead of guessing.
+	Dark bool `json:"dark,omitempty"`
 	// ResumeToken is set on the arrival snapshots: a join, a resume, and the
 	// snapshot a world transit lands with. The client stores it keyed by world
 	// name and presents it to reclaim a dropped run.
@@ -1024,6 +1028,7 @@ func NewSnapshotMessage(e *Engine, boardID int16, playerID PlayerID, statID int1
 		Screen:  screenCells(e),
 		Stats:   e.snapshotStatViews(),
 		Events:  ProtocolEvents(e.Events),
+		Dark:    e.Board.Info.IsDark,
 	}
 }
 
