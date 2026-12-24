@@ -135,3 +135,35 @@ func TestStrippingSemanticFieldsLeavesTheSharedFrameAlone(t *testing.T) {
 		t.Fatal("stripping a board change changed the message it was given")
 	}
 }
+
+// A client that asked is told the board is dark on a dark board and not told
+// on a lit one; a client that did not ask is never told.
+func TestSemanticSnapshotSaysWhetherTheBoardIsDark(t *testing.T) {
+	for _, dark := range []bool{false, true} {
+		world := testSoakWorld(t)
+		setup := NewEngine()
+		setup.Headless = true
+		setup.World = cloneWorld(world)
+		setup.BoardOpen(1)
+		setup.Board.Info.IsDark = dark
+		setup.BoardClose()
+
+		server := NewWebSocketServer(setup.World, 1)
+		httpServer := httptest.NewServer(server)
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		url := "ws" + strings.TrimPrefix(httpServer.URL, "http")
+
+		plain, plainSnap := semanticJoin(t, ctx, url, false)
+		asking, askingSnap := semanticJoin(t, ctx, url, true)
+		if strings.Contains(string(plainSnap), `"dark"`) {
+			t.Errorf("dark=%v: the snapshot of a client that did not ask carries the board's darkness", dark)
+		}
+		if got := strings.Contains(string(askingSnap), `"dark":true`); got != dark {
+			t.Errorf("dark=%v: the snapshot of a client that asked says dark=%v", dark, got)
+		}
+		plain.Close(websocket.StatusNormalClosure, "")
+		asking.Close(websocket.StatusNormalClosure, "")
+		cancel()
+		httpServer.Close()
+	}
+}
