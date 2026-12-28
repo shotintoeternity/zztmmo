@@ -1,0 +1,16 @@
+{
+ "type": "event",
+ "event": {
+  "type": "scroll",
+  "statId": 3,
+  "playerStatId": 0,
+  "title": "Sign",
+  "lines": [
+   "Hello.",
+   "!yes;Say yes"
+  ],
+  "paused": false
+ },
+ "boardId": 1,
+ "tick": 2
+}

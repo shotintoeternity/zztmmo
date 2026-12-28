@@ -1,0 +1,15 @@
+{
+ "type": "event",
+ "event": {
+  "type": "sound",
+  "playerStatId": 0,
+  "notes": [
+   32,
+   1
+  ],
+  "priority": 2,
+  "paused": false
+ },
+ "boardId": 1,
+ "tick": 2
+}

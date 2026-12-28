@@ -59,7 +59,7 @@ func (e *Engine) identityAt(x, y int16) uint32 {
 
 // DrainWorldEvents returns the events recorded since the last drain that a
 // client may see, and clears them. An event is kept when the square it ended
-// on is disclosed by the screen as drawn now (disclosedElement), so nothing
+// on is not hidden by the screen as drawn now (screenHides), so nothing
 // that happens in an unlit part of a dark room, or behind a blank, is sent.
 // A destroyed tile's square shows what replaced it, which in a dark room is
 // fog, so the rule is the screen's and not a list of event kinds.
@@ -68,7 +68,7 @@ func (e *Engine) DrainWorldEvents() []WorldEvent {
 	e.WorldEvents = nil
 	var out []WorldEvent
 	for _, ev := range events {
-		if e.disclosedElement(ev.X-1, ev.Y-1) == 0 {
+		if e.screenHides(ev.X-1, ev.Y-1) {
 			continue
 		}
 		out = append(out, ev)

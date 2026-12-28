@@ -396,6 +396,13 @@ const (
 	InputMaskShoot
 )
 
+// ProtocolVersion is the version of the messages in this file. A client built
+// apart from this server compares it with the version it was written for. It
+// goes up when a change breaks such a client: a message, field or value is
+// removed, renamed or changes meaning. An addition an old client can ignore
+// leaves it alone. TestProtocolContract holds the surface it describes.
+const ProtocolVersion = 1
+
 type JoinMessage struct {
 	Type  string `json:"type"`
 	Name  string `json:"name"`
@@ -840,6 +847,9 @@ type SnapshotMessage struct {
 	// a dark board's hidden squares in a grey shade a wall can also be drawn
 	// in, so a client that lights the board reads this instead of guessing.
 	Dark bool `json:"dark,omitempty"`
+	// Protocol is ProtocolVersion, sent only to a client that asked for the
+	// semantic fields: the browser client ships with its server and needs none.
+	Protocol int `json:"protocol,omitempty"`
 	// ResumeToken is set on the arrival snapshots: a join, a resume, and the
 	// snapshot a world transit lands with. The client stores it keyed by world
 	// name and presents it to reclaim a dropped run.
@@ -1029,6 +1039,8 @@ func NewSnapshotMessage(e *Engine, boardID int16, playerID PlayerID, statID int1
 		Stats:   e.snapshotStatViews(),
 		Events:  ProtocolEvents(e.Events),
 		Dark:    e.Board.Info.IsDark,
+
+		Protocol: ProtocolVersion,
 	}
 }
 
@@ -1107,18 +1119,24 @@ func soundNoteBytes(notes string) []uint16 {
 //     an element that hides itself the same way is covered without anyone
 //     having to remember this function exists.
 func (e *Engine) disclosedElement(sx, sy int16) byte {
-	if sx < 0 || sx >= BOARD_WIDTH || sy < 0 || sy >= BOARD_HEIGHT {
+	if e.screenHides(sx, sy) {
 		return 0
+	}
+	return e.Board.Tiles[sx+1][sy+1].Element
+}
+
+// screenHides reports whether a client may not know what is at a screen
+// position. disclosedElement alone cannot say so: 0 is also the element of an
+// empty square in plain sight.
+func (e *Engine) screenHides(sx, sy int16) bool {
+	if sx < 0 || sx >= BOARD_WIDTH || sy < 0 || sy >= BOARD_HEIGHT {
+		return true
 	}
 	screen := e.Screen[sx][sy]
 	if screen.Ch == '\xb0' && screen.Color == 0x07 {
-		return 0
+		return true
 	}
-	element := e.Board.Tiles[sx+1][sy+1].Element
-	if element != E_EMPTY && screen.Ch == ' ' {
-		return 0
-	}
-	return element
+	return e.Board.Tiles[sx+1][sy+1].Element != E_EMPTY && screen.Ch == ' '
 }
 
 func screenCells(e *Engine) []ScreenCell {

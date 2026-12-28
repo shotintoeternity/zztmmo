@@ -20,7 +20,7 @@ import (
 
 // "world":[ is the event list; a snapshot's "world" (the world's name, a string) is not
 // a semantic field.
-var semanticFieldNames = []string{`"stats"`, `"statsGone"`, `"statsFull"`, `"world":[`, `"statIdentity"`, `"dark"`}
+var semanticFieldNames = []string{`"stats"`, `"statsGone"`, `"statsFull"`, `"world":[`, `"statIdentity"`, `"dark"`, `"protocol"`}
 
 func semanticJoin(t *testing.T, ctx context.Context, url string, semantic bool) (*websocket.Conn, json.RawMessage) {
 	t.Helper()
@@ -74,7 +74,7 @@ func TestSemanticFieldsGoOnlyToAClientThatAsks(t *testing.T) {
 			t.Errorf("the snapshot of a client that did not ask carries %s", name)
 		}
 	}
-	for _, name := range []string{`"stats"`, `"statIdentity"`} {
+	for _, name := range []string{`"stats"`, `"statIdentity"`, `"protocol"`} {
 		if !strings.Contains(string(askingSnap), name) {
 			t.Errorf("the snapshot of a client that asked has no %s", name)
 		}

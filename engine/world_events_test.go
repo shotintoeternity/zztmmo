@@ -147,6 +147,35 @@ func TestWorldEventsInTheDarkAreNotSent(t *testing.T) {
 	}
 }
 
+// A broken wall leaves an empty square, and a shot may have left its first
+// square by the end of the tick. An empty square in plain sight hides nothing,
+// so both events are sent; the same wall broken in the dark is not.
+func TestWorldEventsEndingOnAnEmptySquareAreSent(t *testing.T) {
+	shoot := func(setUp func(*Engine)) *Engine {
+		e := newStatIdentityEngine(t)
+		e.PlayerFor(0).Ammo = 5
+		setUp(e)
+		stepWorld(e, ScriptedTick{DeltaX: 1, Shift: true})
+		drawWholeBoard(e)
+		return e
+	}
+	wall := func(e *Engine) { e.Board.Tiles[16][15] = TTile{Element: E_BREAKABLE, Color: 0x0A} }
+
+	if _, ok := findWorldEvent(shoot(wall).DrainWorldEvents(), WorldEventDestroy); !ok {
+		t.Error("a wall broken in plain sight was not sent")
+	}
+	if _, ok := findWorldEvent(shoot(func(*Engine) {}).DrainWorldEvents(), WorldEventShoot); !ok {
+		t.Error("a shot fired in plain sight was not sent")
+	}
+	dark := shoot(func(e *Engine) {
+		wall(e)
+		e.Board.Info.IsDark = true
+	})
+	if ev, ok := findWorldEvent(dark.DrainWorldEvents(), WorldEventDestroy); ok {
+		t.Errorf("a wall broken in the dark was sent: %+v", ev)
+	}
+}
+
 func TestWorldEventsAreNotPartOfTheStateHash(t *testing.T) {
 	e := newStatIdentityEngine(t)
 	h := StateHash(e)

@@ -1,0 +1,64 @@
+{
+ "type": "diff",
+ "boardId": 1,
+ "tick": 1,
+ "hash": 0,
+ "players": [
+  {
+   "id": 1,
+   "statId": 0,
+   "statIdentity": 3,
+   "x": 15,
+   "y": 15,
+   "health": 100
+  }
+ ],
+ "hud": {
+  "health": 100,
+  "ammo": 5,
+  "gems": 0,
+  "torches": 0,
+  "torchTicks": 0,
+  "energizerTicks": 0,
+  "score": 0,
+  "keys": [
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  "boardTimeSec": 0,
+  "boardTimeHsec": 0,
+  "timeLimitSec": 0,
+  "soundEnabled": true
+ },
+ "stats": [
+  {
+   "id": 3,
+   "element": 4,
+   "x": 15,
+   "y": 15
+  },
+  {
+   "id": 4,
+   "element": 13,
+   "x": 30,
+   "y": 10
+  }
+ ],
+ "statsFull": true,
+ "world": [
+  {
+   "type": "explode",
+   "id": 4,
+   "element": 13,
+   "fromX": 30,
+   "fromY": 10,
+   "x": 30,
+   "y": 10
+  }
+ ]
+}

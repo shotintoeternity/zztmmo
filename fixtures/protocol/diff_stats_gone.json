@@ -1,0 +1,25 @@
+{
+ "type": "diff",
+ "boardId": 1,
+ "tick": 2,
+ "hash": 0,
+ "cells": [
+  {
+   "x": 29,
+   "y": 4,
+   "ch": 32,
+   "color": 15
+  }
+ ],
+ "stats": [
+  {
+   "id": 1,
+   "element": 4,
+   "x": 16,
+   "y": 15
+  }
+ ],
+ "statsGone": [
+  2
+ ]
+}

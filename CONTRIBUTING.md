@@ -72,6 +72,12 @@ run.
 `make certify` sets `ZZT_PARITY_REQUIRE_BROWSER=1`, under which a missing
 browser suite is a hard failure and any undeclared skip blocks certification.
 
+`fixtures/protocol` is the wire protocol as a client in another repository sees
+it: a list of every message, event, field and route, and sample frames. A
+protocol change fails `TestProtocolContract` until the files are written again
+with `ZZT_PROTOCOL_REGEN=1 go test -count=1 -run TestProtocolContract .`.
+Removing or renaming anything also needs a higher `ProtocolVersion`.
+
 ## Repository Layout
 
 ```

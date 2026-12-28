@@ -1,0 +1,87 @@
+{
+ "type": "snapshot",
+ "world": "TOWN",
+ "boardId": 1,
+ "tick": 0,
+ "seed": 1,
+ "hash": 0,
+ "you": {
+  "id": 1,
+  "statId": 0,
+  "statIdentity": 3,
+  "x": 15,
+  "y": 15,
+  "health": 100,
+  "name": "Ana",
+  "color": "#2040c0"
+ },
+ "players": [
+  {
+   "id": 1,
+   "statId": 0,
+   "statIdentity": 3,
+   "x": 15,
+   "y": 15,
+   "health": 100,
+   "name": "Ana",
+   "color": "#2040c0"
+  }
+ ],
+ "hud": {
+  "health": 100,
+  "ammo": 0,
+  "gems": 0,
+  "torches": 0,
+  "torchTicks": 0,
+  "energizerTicks": 0,
+  "score": 0,
+  "keys": [
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  "boardTimeSec": 0,
+  "boardTimeHsec": 0,
+  "timeLimitSec": 0,
+  "soundEnabled": true
+ },
+ "screen": [
+  {
+   "x": 29,
+   "y": 11,
+   "ch": 2,
+   "color": 31,
+   "element": 4
+  },
+  {
+   "x": 14,
+   "y": 14,
+   "ch": 2,
+   "color": 31,
+   "element": 4
+  },
+  {
+   "x": 16,
+   "y": 14,
+   "ch": 157,
+   "color": 6,
+   "element": 6
+  }
+ ],
+ "stats": [
+  {
+   "id": 3,
+   "element": 4,
+   "x": 15,
+   "y": 15
+  }
+ ],
+ "dark": true,
+ "protocol": 1,
+ "resumeToken": "recorded-token",
+ "watchers": 1
+}
