@@ -300,12 +300,15 @@ func NewWebSocketServer(world TWorld, defaultBoard int16) *WebSocketServer {
 		TokensByPlayer: make(map[PlayerID]string),
 		Spectators:     make(map[*webSocketClient]*spectator),
 	}
+	// OriginHosts has each name with and without a port: a native client's
+	// WebSocket library may leave the port out of Origin even when the server
+	// is not on port 80.
 	s := &WebSocketServer{
 		RoomManager:             rm,
 		FriendlyFire:            true,
 		DefaultBoard:            defaultBoard,
 		TickDuration:            ServerTickDuration,
-		OriginHosts:             []string{"localhost:*", "127.0.0.1:*"},
+		OriginHosts:             []string{"localhost", "localhost:*", "127.0.0.1", "127.0.0.1:*"},
 		InstanceEvictIdleTicks:  DefaultInstanceEvictIdleTicks,
 		InstanceIdleMax:         DefaultInstanceIdleMax,
 		ReplayEvictIdleTicks:    DefaultReplayEvictIdleTicks,
