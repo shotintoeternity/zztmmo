@@ -190,14 +190,6 @@ func (c *webSocketClient) setWorldName(worldName string) {
 	c.mu.Unlock()
 }
 
-// write hands one message to this client's writer and returns without waiting
-// for the network. An error means the client is finished - its queue
-// overflowed, or an earlier message failed - never that this one message was
-// slow.
-//
-// ctx is the caller's context and deliberately bounds nothing here: the message
-// belongs to the client it is addressed to, not to whichever connection or tick
-// produced it. The writer's own deadline is what bounds the wire.
 // setSemantic records whether this client receives the semantic fields. Set
 // from its join, before anything is written to it.
 func (c *webSocketClient) setSemantic(semantic bool) {
@@ -206,6 +198,14 @@ func (c *webSocketClient) setSemantic(semantic bool) {
 	c.mu.Unlock()
 }
 
+// write hands one message to this client's writer and returns without waiting
+// for the network. An error means the client is finished - its queue
+// overflowed, or an earlier message failed - never that this one message was
+// slow.
+//
+// ctx is the caller's context and deliberately bounds nothing here: the message
+// belongs to the client it is addressed to, not to whichever connection or tick
+// produced it. The writer's own deadline is what bounds the wire.
 func (c *webSocketClient) write(ctx context.Context, message interface{}) error {
 	c.mu.Lock()
 	if !c.semantic {
